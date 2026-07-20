@@ -18,6 +18,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -29,7 +31,7 @@ public class Booking {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "booking_code", nullable = false, length = 30)
+	@Column(name = "booking_code", nullable = false, unique = true, length = 30)
 	private String bookingCode;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -79,6 +81,80 @@ public class Booking {
 	private long version;
 
 	protected Booking() {
+	}
+
+	private Booking(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			LocalTime startTime,
+			LocalTime endTime,
+			BigDecimal unitPrice,
+			BigDecimal totalPrice,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		this.bookingCode = bookingCode;
+		this.customer = customer;
+		this.field = field;
+		this.bookingDate = bookingDate;
+		this.startTime = startTime;
+		this.endTime = endTime;
+		this.unitPrice = unitPrice;
+		this.totalPrice = totalPrice;
+		this.status = BookingStatus.PENDING_CONFIRMATION;
+		this.contactName = contactName;
+		this.contactPhone = contactPhone;
+		this.notes = notes;
+	}
+
+	public static Booking create(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			LocalTime startTime,
+			LocalTime endTime,
+			BigDecimal unitPrice,
+			BigDecimal totalPrice,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		return new Booking(
+				bookingCode,
+				customer,
+				field,
+				bookingDate,
+				startTime,
+				endTime,
+				unitPrice,
+				totalPrice,
+				contactName,
+				contactPhone,
+				notes);
+	}
+
+	@PrePersist
+	void prePersist() {
+		Instant now = Instant.now();
+		createdAt = now;
+		updatedAt = now;
+	}
+
+	@PreUpdate
+	void preUpdate() {
+		updatedAt = Instant.now();
+	}
+
+	public boolean isCancellable() {
+		return status == BookingStatus.PENDING_PAYMENT
+				|| status == BookingStatus.PENDING_CONFIRMATION
+				|| status == BookingStatus.CONFIRMED;
+	}
+
+	public void cancel() {
+		status = BookingStatus.CANCELLED;
 	}
 
 	public Long getId() {
@@ -139,5 +215,9 @@ public class Booking {
 
 	public Instant getUpdatedAt() {
 		return updatedAt;
+	}
+
+	public long getVersion() {
+		return version;
 	}
 }

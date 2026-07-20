@@ -25,6 +25,10 @@ public interface FieldRepository extends JpaRepository<Field, Long> {
 	@Query("select field from Field field where field.id = :id and field.stadium.owner.id = :ownerId")
 	Optional<Field> findOwnedByIdForUpdate(@Param("id") Long id, @Param("ownerId") Long ownerId);
 
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select field from Field field where field.id = :id")
+	Optional<Field> findByIdForUpdate(@Param("id") Long id);
+
 	Optional<Field> findByIdAndStatus(Long id, FieldStatus status);
 
 	boolean existsByStadiumIdAndNameIgnoreCase(Long stadiumId, String name);

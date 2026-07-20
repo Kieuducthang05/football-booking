@@ -1,0 +1,180 @@
+package com.footballbooking.booking.application;
+
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.Base64;
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.footballbooking.booking.api.BookingResponse;
+import com.footballbooking.booking.api.CreateBookingRequest;
+import com.footballbooking.booking.domain.Booking;
+import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.booking.infrastructure.BookingRepository;
+import com.footballbooking.common.exception.BusinessException;
+import com.footballbooking.common.exception.ResourceNotFoundException;
+import com.footballbooking.config.security.CurrentUserProvider;
+import com.footballbooking.field.domain.Field;
+import com.footballbooking.field.domain.FieldStatus;
+import com.footballbooking.field.infrastructure.FieldRepository;
+import com.footballbooking.pricing.application.BookingPriceSnapshot;
+import com.footballbooking.pricing.application.BookingPricingService;
+import com.footballbooking.stadium.domain.StadiumStatus;
+import com.footballbooking.user.domain.User;
+import com.footballbooking.user.infrastructure.UserRepository;
+
+@Service
+public class BookingService {
+
+	private static final int BOOKING_CODE_RANDOM_BYTES = 15;
+
+	private final BookingRepository bookingRepository;
+	private final FieldRepository fieldRepository;
+	private final UserRepository userRepository;
+	private final BookingPricingService bookingPricingService;
+	private final BookingConflictService bookingConflictService;
+	private final CurrentUserProvider currentUserProvider;
+	private final SecureRandom secureRandom;
+	private final Clock clock;
+
+	public BookingService(
+			BookingRepository bookingRepository,
+			FieldRepository fieldRepository,
+			UserRepository userRepository,
+			BookingPricingService bookingPricingService,
+			BookingConflictService bookingConflictService,
+			CurrentUserProvider currentUserProvider,
+			SecureRandom secureRandom,
+			Clock clock) {
+		this.bookingRepository = bookingRepository;
+		this.fieldRepository = fieldRepository;
+		this.userRepository = userRepository;
+		this.bookingPricingService = bookingPricingService;
+		this.bookingConflictService = bookingConflictService;
+		this.currentUserProvider = currentUserProvider;
+		this.secureRandom = secureRandom;
+		this.clock = clock;
+	}
+
+	@Transactional
+	public BookingResponse create(CreateBookingRequest request) {
+		validateBookingTime(request);
+		Long customerId = currentUserProvider.requireUserId();
+		User customer = userRepository.findById(customerId)
+				.orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+
+		// Serialize booking creation for this field so the final overlap query sees
+		// any earlier concurrent request after that request commits.
+		Field field = fieldRepository.findByIdForUpdate(request.fieldId())
+				.orElseThrow(() -> new ResourceNotFoundException("Field not found"));
+		if (field.getStatus() != FieldStatus.ACTIVE
+				|| field.getStadium().getStatus() != StadiumStatus.ACTIVE) {
+			throw new BusinessException(
+					"FIELD_NOT_AVAILABLE",
+					"The requested field is not available for booking",
+					HttpStatus.CONFLICT);
+		}
+
+		BookingPriceSnapshot price = bookingPricingService.createSnapshot(
+				field.getId(),
+				request.bookingDate(),
+				request.startTime(),
+				request.endTime());
+		if (!bookingConflictService.findOccupyingIntervals(
+				field.getId(),
+				request.bookingDate(),
+				request.startTime(),
+				request.endTime()).isEmpty()) {
+			throw new BusinessException(
+					"BOOKING_CONFLICT",
+					"The requested booking time is no longer available",
+					HttpStatus.CONFLICT);
+		}
+
+		Booking booking = Booking.create(
+				generateBookingCode(),
+				customer,
+				field,
+				request.bookingDate(),
+				request.startTime(),
+				request.endTime(),
+				price.unitPrice(),
+				price.totalPrice(),
+				normalizeRequired(request.contactName()),
+				request.contactPhone(),
+				normalizeOptional(request.notes()));
+		return BookingResponse.from(bookingRepository.saveAndFlush(booking));
+	}
+
+	@Transactional(readOnly = true)
+	public List<BookingResponse> listMine() {
+		return bookingRepository.findAllByCustomerIdOrderByCreatedAtDesc(
+				currentUserProvider.requireUserId())
+				.stream()
+				.map(BookingResponse::from)
+				.toList();
+	}
+
+	@Transactional(readOnly = true)
+	public BookingResponse getMine(Long bookingId) {
+		return BookingResponse.from(bookingRepository.findByIdAndCustomerId(
+				bookingId,
+				currentUserProvider.requireUserId())
+				.orElseThrow(() -> new ResourceNotFoundException("Booking not found")));
+	}
+
+	@Transactional
+	public BookingResponse cancel(Long bookingId) {
+		Booking booking = bookingRepository.findOwnedByIdForUpdate(
+				bookingId,
+				currentUserProvider.requireUserId())
+				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+		if (booking.getStatus() == BookingStatus.CANCELLED) {
+			return BookingResponse.from(booking);
+		}
+		if (!booking.isCancellable()) {
+			throw new BusinessException(
+					"BOOKING_CANNOT_BE_CANCELLED",
+					"A booking in status %s cannot be cancelled".formatted(booking.getStatus()),
+					HttpStatus.CONFLICT);
+		}
+		booking.cancel();
+		return BookingResponse.from(bookingRepository.saveAndFlush(booking));
+	}
+
+	private void validateBookingTime(CreateBookingRequest request) {
+		if (request.bookingDate().isBefore(LocalDate.now(clock))) {
+			throw new BusinessException(
+					"INVALID_BOOKING_DATE",
+					"Booking date must be today or in the future",
+					HttpStatus.BAD_REQUEST);
+		}
+		if (!request.startTime().isBefore(request.endTime())) {
+			throw new BusinessException(
+					"INVALID_BOOKING_TIME",
+					"Booking start time must be before end time",
+					HttpStatus.BAD_REQUEST);
+		}
+	}
+
+	private String generateBookingCode() {
+		byte[] bytes = new byte[BOOKING_CODE_RANDOM_BYTES];
+		secureRandom.nextBytes(bytes);
+		return "BK-" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+	}
+
+	private String normalizeRequired(String value) {
+		return value.trim().replaceAll("\\s+", " ");
+	}
+
+	private String normalizeOptional(String value) {
+		if (value == null || value.isBlank()) {
+			return null;
+		}
+		return value.trim();
+	}
+}
