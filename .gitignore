@@ -1,0 +1,28 @@
+### Environment and secrets ###
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+### Maven and Java ###
+**/target/
+*.class
+
+### IDEs ###
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+
+### Operating systems ###
+.DS_Store
+Thumbs.db
+
+### Logs ###
+*.log
+logs/
