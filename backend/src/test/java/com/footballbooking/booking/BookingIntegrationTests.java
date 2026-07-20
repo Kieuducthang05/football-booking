@@ -37,7 +37,9 @@ import org.springframework.test.web.servlet.MvcResult;
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
+import com.footballbooking.booking.domain.BookingStatus;
 import com.footballbooking.booking.infrastructure.BookingRepository;
+import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.domain.FieldType;
@@ -69,6 +71,9 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private BookingRepository bookingRepository;
+
+	@Autowired
+	private BookingStatusHistoryRepository statusHistoryRepository;
 
 	@Autowired
 	private FieldPriceRepository fieldPriceRepository;
@@ -213,6 +218,13 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(token)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("CANCELLED"));
+		assertThat(statusHistoryRepository
+				.findAllByBookingIdOrderByCreatedAtAscIdAsc(first.get("id").asLong()))
+				.singleElement()
+				.satisfies(change -> {
+					assertThat(change.getOldStatus()).isEqualTo(BookingStatus.PENDING_CONFIRMATION);
+					assertThat(change.getNewStatus()).isEqualTo(BookingStatus.CANCELLED);
+				});
 		createBooking(
 				token,
 				bookingJson(fixture.field().getId(), date, "08:00", "09:00", ""),
@@ -298,6 +310,7 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private void cleanDatabase() {
+		statusHistoryRepository.deleteAllInBatch();
 		bookingRepository.deleteAllInBatch();
 		fieldPriceRepository.deleteAllInBatch();
 		operatingHoursRepository.deleteAllInBatch();

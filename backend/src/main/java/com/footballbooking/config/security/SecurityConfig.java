@@ -60,6 +60,7 @@ public class SecurityConfig {
 						.requestMatchers("/api/owner/stadiums/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/fields/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/field-prices/**").hasRole("OWNER")
+						.requestMatchers("/api/owner/bookings", "/api/owner/bookings/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")
 						.requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())

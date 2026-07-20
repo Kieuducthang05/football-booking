@@ -45,7 +45,7 @@ Trong mỗi file, thực hiện lần lượt: database migration → entity →
 - [ ] OWNER quản lý được địa điểm, sân con, lịch và giá.
 - [ ] CUSTOMER tìm được sân và xem được giờ trống.
 - [ ] Không thể đặt trùng lịch.
-- [ ] OWNER quản lý được trạng thái booking.
+- [x] OWNER quản lý được trạng thái booking.
 - [ ] Có phương án thanh toán.
 - [ ] Chỉ booking hoàn thành mới được đánh giá.
 - [ ] ADMIN quản lý được dữ liệu quan trọng.

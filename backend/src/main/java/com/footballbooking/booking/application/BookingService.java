@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +15,9 @@ import com.footballbooking.booking.api.BookingResponse;
 import com.footballbooking.booking.api.CreateBookingRequest;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.booking.domain.BookingStatusHistory;
 import com.footballbooking.booking.infrastructure.BookingRepository;
+import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
@@ -33,29 +36,35 @@ public class BookingService {
 	private static final int BOOKING_CODE_RANDOM_BYTES = 15;
 
 	private final BookingRepository bookingRepository;
+	private final BookingStatusHistoryRepository statusHistoryRepository;
 	private final FieldRepository fieldRepository;
 	private final UserRepository userRepository;
 	private final BookingPricingService bookingPricingService;
 	private final BookingConflictService bookingConflictService;
 	private final CurrentUserProvider currentUserProvider;
+	private final ApplicationEventPublisher eventPublisher;
 	private final SecureRandom secureRandom;
 	private final Clock clock;
 
 	public BookingService(
 			BookingRepository bookingRepository,
+			BookingStatusHistoryRepository statusHistoryRepository,
 			FieldRepository fieldRepository,
 			UserRepository userRepository,
 			BookingPricingService bookingPricingService,
 			BookingConflictService bookingConflictService,
 			CurrentUserProvider currentUserProvider,
+			ApplicationEventPublisher eventPublisher,
 			SecureRandom secureRandom,
 			Clock clock) {
 		this.bookingRepository = bookingRepository;
+		this.statusHistoryRepository = statusHistoryRepository;
 		this.fieldRepository = fieldRepository;
 		this.userRepository = userRepository;
 		this.bookingPricingService = bookingPricingService;
 		this.bookingConflictService = bookingConflictService;
 		this.currentUserProvider = currentUserProvider;
+		this.eventPublisher = eventPublisher;
 		this.secureRandom = secureRandom;
 		this.clock = clock;
 	}
@@ -142,8 +151,24 @@ public class BookingService {
 					"A booking in status %s cannot be cancelled".formatted(booking.getStatus()),
 					HttpStatus.CONFLICT);
 		}
+		BookingStatus oldStatus = booking.getStatus();
 		booking.cancel();
-		return BookingResponse.from(bookingRepository.saveAndFlush(booking));
+		Booking saved = bookingRepository.saveAndFlush(booking);
+		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
+				saved,
+				oldStatus,
+				BookingStatus.CANCELLED,
+				saved.getCustomer(),
+				null));
+		eventPublisher.publishEvent(new BookingStatusChangedEvent(
+				saved.getId(),
+				saved.getCustomer().getId(),
+				saved.getField().getStadium().getOwner().getId(),
+				oldStatus,
+				BookingStatus.CANCELLED,
+				saved.getCustomer().getId(),
+				null));
+		return BookingResponse.from(saved);
 	}
 
 	private void validateBookingTime(CreateBookingRequest request) {

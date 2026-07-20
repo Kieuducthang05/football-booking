@@ -157,6 +157,10 @@ public class Booking {
 		status = BookingStatus.CANCELLED;
 	}
 
+	public void changeStatus(BookingStatus status) {
+		this.status = status;
+	}
+
 	public Long getId() {
 		return id;
 	}
