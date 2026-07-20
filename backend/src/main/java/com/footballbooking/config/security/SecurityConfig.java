@@ -57,6 +57,7 @@ public class SecurityConfig {
 						.permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers("/api/owner/stadiums/**").hasRole("OWNER")
+						.requestMatchers("/api/owner/fields/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(resourceServer -> resourceServer
