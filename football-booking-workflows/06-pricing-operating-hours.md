@@ -36,12 +36,22 @@ Kiểm tra ownership
 
 ## Checklist
 
-- [ ] Có hai bảng và migration.
-- [ ] OWNER chỉ cấu hình sân của mình.
-- [ ] Chặn open >= close.
-- [ ] Chặn giá âm.
-- [ ] Chặn rule giá chồng chéo.
-- [ ] Ngày đóng cửa không cho booking.
-- [ ] Booking lưu unitPrice/totalPrice.
-- [ ] Thay đổi giá không sửa booking cũ.
-- [ ] Có test ngày đóng và khung giá chồng chéo.
+- [x] Có hai bảng và migration.
+- [x] OWNER chỉ cấu hình sân của mình.
+- [x] Chặn open >= close.
+- [x] Chặn giá âm.
+- [x] Chặn rule giá chồng chéo.
+- [x] Ngày đóng cửa không cho booking.
+- [x] Booking lưu unitPrice/totalPrice.
+- [x] Thay đổi giá không sửa booking cũ.
+- [x] Có test ngày đóng và khung giá chồng chéo.
+
+## Kết quả triển khai
+
+- Migration: `V7__create_pricing_and_operating_hours.sql` tạo hai bảng, foreign key, unique lịch theo ngày, check constraint cho giờ/giá/ngày hiệu lực và các index truy vấn.
+- Giờ hoạt động: `PUT` thay thế nguyên lịch 7 ngày trong một transaction; ngày mở cửa bắt buộc có `openTime < closeTime`, ngày đóng cửa không được gửi giờ.
+- Bảng giá: hỗ trợ CRUD theo field, trạng thái `ACTIVE`/`INACTIVE`, khoảng ngày hiệu lực đóng và giá theo giờ; rule `ACTIVE` chỉ được chạm biên, không được giao nhau đồng thời ở cả khung giờ và ngày hiệu lực.
+- Phân quyền: toàn bộ API ghi/đọc bảng giá của owner lấy danh tính từ access token; tài nguyên của owner khác trả `404`, `OWNER_STAFF` không được dùng API chỉ dành cho `OWNER`.
+- Booking contract: `BookingPricingService` chỉ tạo snapshot khi field/stadium đang hoạt động, booking nằm trong giờ mở cửa và có đúng rule giá bao phủ; snapshot chứa `unitPrice` và `totalPrice` bất biến để workflow 09 lưu trực tiếp vào booking.
+- Thời gian: bật JDBC Java Time trực tiếp để `LocalTime` không bị dịch theo timezone khi lưu PostgreSQL `TIME`.
+- Test: `PricingIntegrationTests` có 7 integration test trên PostgreSQL thật, bao phủ migration, API, ownership/role, giờ không hợp lệ, giá âm, overlap/chạm biên, ngày đóng cửa, phép tính giá và tính bất biến của snapshot sau khi đổi giá.
