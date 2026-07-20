@@ -49,6 +49,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(
 								"/api/health",
+								"/api/fields/*/availability",
 								"/api/stadiums/**",
 								"/api/auth/register",
 								"/api/auth/login",

@@ -1,0 +1,143 @@
+package com.footballbooking.booking.domain;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+import com.footballbooking.field.domain.Field;
+import com.footballbooking.user.domain.User;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
+@Entity
+@Table(name = "bookings")
+public class Booking {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(name = "booking_code", nullable = false, length = 30)
+	private String bookingCode;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "customer_id", nullable = false)
+	private User customer;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "field_id", nullable = false)
+	private Field field;
+
+	@Column(name = "booking_date", nullable = false)
+	private LocalDate bookingDate;
+
+	@Column(name = "start_time", nullable = false)
+	private LocalTime startTime;
+
+	@Column(name = "end_time", nullable = false)
+	private LocalTime endTime;
+
+	@Column(name = "unit_price", nullable = false, precision = 14, scale = 2)
+	private BigDecimal unitPrice;
+
+	@Column(name = "total_price", nullable = false, precision = 14, scale = 2)
+	private BigDecimal totalPrice;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 30)
+	private BookingStatus status;
+
+	@Column(name = "contact_name", nullable = false, length = 100)
+	private String contactName;
+
+	@Column(name = "contact_phone", nullable = false, length = 20)
+	private String contactPhone;
+
+	@Column(length = 1000)
+	private String notes;
+
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@Column(name = "updated_at", nullable = false)
+	private Instant updatedAt;
+
+	@Version
+	@Column(nullable = false)
+	private long version;
+
+	protected Booking() {
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public String getBookingCode() {
+		return bookingCode;
+	}
+
+	public User getCustomer() {
+		return customer;
+	}
+
+	public Field getField() {
+		return field;
+	}
+
+	public LocalDate getBookingDate() {
+		return bookingDate;
+	}
+
+	public LocalTime getStartTime() {
+		return startTime;
+	}
+
+	public LocalTime getEndTime() {
+		return endTime;
+	}
+
+	public BigDecimal getUnitPrice() {
+		return unitPrice;
+	}
+
+	public BigDecimal getTotalPrice() {
+		return totalPrice;
+	}
+
+	public BookingStatus getStatus() {
+		return status;
+	}
+
+	public String getContactName() {
+		return contactName;
+	}
+
+	public String getContactPhone() {
+		return contactPhone;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public Instant getUpdatedAt() {
+		return updatedAt;
+	}
+}
