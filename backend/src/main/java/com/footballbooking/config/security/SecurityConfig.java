@@ -49,12 +49,14 @@ public class SecurityConfig {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(
 								"/api/health",
+								"/api/stadiums/**",
 								"/api/auth/register",
 								"/api/auth/login",
 								"/api/auth/refresh-token",
 								"/api/auth/logout")
 						.permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
+						.requestMatchers("/api/owner/stadiums/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(resourceServer -> resourceServer
