@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class FootballBookingApiApplicationTests {
+class FootballBookingApiApplicationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -29,11 +29,11 @@ class FootballBookingApiApplicationTests {
 	}
 
 	@Test
-	void unknownEndpointUsesStandardErrorResponse() throws Exception {
+	void unknownPrivateEndpointRequiresAuthentication() throws Exception {
 		mockMvc.perform(get("/api/does-not-exist"))
-				.andExpect(status().isNotFound())
-				.andExpect(jsonPath("$.status").value(404))
-				.andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.status").value(401))
+				.andExpect(jsonPath("$.code").value("INVALID_TOKEN"))
 				.andExpect(jsonPath("$.path").value("/api/does-not-exist"))
 				.andExpect(jsonPath("$.trace").doesNotExist());
 	}

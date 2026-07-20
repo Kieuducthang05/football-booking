@@ -1,0 +1,168 @@
+package com.footballbooking.user.application;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Optional;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.footballbooking.auth.application.CredentialNormalizer;
+import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
+import com.footballbooking.common.exception.BusinessException;
+import com.footballbooking.config.security.CurrentUserProvider;
+import com.footballbooking.user.api.ChangePasswordRequest;
+import com.footballbooking.user.api.ProfileResponse;
+import com.footballbooking.user.api.UpdateProfileRequest;
+import com.footballbooking.user.domain.User;
+import com.footballbooking.user.infrastructure.UserRepository;
+
+@Service
+public class UserProfileService {
+
+	private final UserRepository userRepository;
+	private final RefreshTokenRepository refreshTokenRepository;
+	private final CurrentUserProvider currentUserProvider;
+	private final CredentialNormalizer normalizer;
+	private final PasswordEncoder passwordEncoder;
+	private final Clock clock;
+
+	public UserProfileService(
+			UserRepository userRepository,
+			RefreshTokenRepository refreshTokenRepository,
+			CurrentUserProvider currentUserProvider,
+			CredentialNormalizer normalizer,
+			PasswordEncoder passwordEncoder,
+			Clock clock) {
+		this.userRepository = userRepository;
+		this.refreshTokenRepository = refreshTokenRepository;
+		this.currentUserProvider = currentUserProvider;
+		this.normalizer = normalizer;
+		this.passwordEncoder = passwordEncoder;
+		this.clock = clock;
+	}
+
+	@Transactional(readOnly = true)
+	public ProfileResponse getProfile() {
+		return ProfileResponse.from(requireCurrentUser());
+	}
+
+	@Transactional
+	public ProfileResponse updateProfile(UpdateProfileRequest request) {
+		User user = requireCurrentUser();
+		String fullName = user.getFullName();
+		String phone = user.getPhone();
+		String avatarUrl = user.getAvatarUrl();
+
+		if (request.hasFullName()) {
+			fullName = normalizeFullName(request.fullName());
+		}
+		if (request.hasPhone()) {
+			phone = normalizer.phone(request.phone());
+			if (phone != null && userRepository.existsByPhoneAndIdNot(phone, user.getId())) {
+				throw phoneAlreadyExists();
+			}
+		}
+		if (request.hasAvatarUrl()) {
+			avatarUrl = normalizeAvatarUrl(request.avatarUrl());
+		}
+
+		user.updateProfile(fullName, phone, avatarUrl);
+		try {
+			return ProfileResponse.from(userRepository.saveAndFlush(user));
+		}
+		catch (DataIntegrityViolationException exception) {
+			String details = Optional.ofNullable(exception.getMostSpecificCause().getMessage())
+					.orElse("")
+					.toLowerCase();
+			if (details.contains("uk_users_phone")) {
+				throw phoneAlreadyExists();
+			}
+			throw exception;
+		}
+	}
+
+	@Transactional
+	public void changePassword(ChangePasswordRequest request) {
+		User user = requireCurrentUser();
+		if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+			throw new BusinessException(
+					"CURRENT_PASSWORD_INVALID",
+					"Current password is invalid",
+					HttpStatus.BAD_REQUEST);
+		}
+		validateBcryptLength(request.newPassword());
+		user.changePassword(passwordEncoder.encode(request.newPassword()));
+		userRepository.saveAndFlush(user);
+		refreshTokenRepository.revokeAllForUser(user.getId(), clock.instant());
+	}
+
+	@Transactional
+	public void deleteAccount() {
+		User user = requireCurrentUser();
+		Instant now = clock.instant();
+		user.softDelete(now);
+		refreshTokenRepository.revokeAllForUser(user.getId(), now);
+	}
+
+	private User requireCurrentUser() {
+		return userRepository.findById(currentUserProvider.requireUserId())
+				.filter(User::isActive)
+				.orElseThrow(() -> new BusinessException(
+						"INVALID_TOKEN",
+						"Access token is invalid",
+						HttpStatus.UNAUTHORIZED));
+	}
+
+	private String normalizeFullName(String fullName) {
+		if (fullName == null) {
+			throw validationError("Full name must not be null");
+		}
+		String normalized = normalizer.fullName(fullName);
+		if (normalized.length() < 2 || normalized.length() > 100) {
+			throw validationError("Full name must contain between 2 and 100 characters");
+		}
+		return normalized;
+	}
+
+	private String normalizeAvatarUrl(String avatarUrl) {
+		if (avatarUrl == null || avatarUrl.isBlank()) {
+			return null;
+		}
+		String normalized = avatarUrl.trim();
+		try {
+			URI uri = new URI(normalized);
+			String scheme = uri.getScheme();
+			if (uri.getHost() == null || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) {
+				throw validationError("Avatar URL must be an absolute HTTP or HTTPS URL");
+			}
+		}
+		catch (URISyntaxException exception) {
+			throw validationError("Avatar URL must be an absolute HTTP or HTTPS URL");
+		}
+		return normalized;
+	}
+
+	private void validateBcryptLength(String password) {
+		if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+			throw validationError("New password must not exceed 72 UTF-8 bytes");
+		}
+	}
+
+	private BusinessException validationError(String message) {
+		return new BusinessException("VALIDATION_ERROR", message, HttpStatus.BAD_REQUEST);
+	}
+
+	private BusinessException phoneAlreadyExists() {
+		return new BusinessException(
+				"PHONE_ALREADY_EXISTS",
+				"Phone is already registered",
+				HttpStatus.CONFLICT);
+	}
+}

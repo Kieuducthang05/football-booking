@@ -23,3 +23,11 @@ server:
     include-exception: false
     include-message: never
     include-stacktrace: never
+
+app:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:football-booking-api}
+    access-token-ttl: ${ACCESS_TOKEN_TTL:15m}
+    refresh-token-ttl: ${REFRESH_TOKEN_TTL:30d}
+    default-country-code: ${DEFAULT_COUNTRY_CODE:+84}

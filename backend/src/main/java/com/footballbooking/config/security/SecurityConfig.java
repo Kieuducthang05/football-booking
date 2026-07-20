@@ -1,0 +1,132 @@
+package com.footballbooking.config.security;
+
+import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
+import java.time.Clock;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableMethodSecurity
+@EnableConfigurationProperties(AuthProperties.class)
+public class SecurityConfig {
+
+	@Bean
+	SecurityFilterChain securityFilterChain(
+			HttpSecurity http,
+			DatabaseUserJwtAuthenticationConverter jwtAuthenticationConverter,
+			RestAuthenticationEntryPoint authenticationEntryPoint,
+			RestAccessDeniedHandler accessDeniedHandler) throws Exception {
+		return http
+				.csrf(AbstractHttpConfigurer::disable)
+				.formLogin(AbstractHttpConfigurer::disable)
+				.httpBasic(AbstractHttpConfigurer::disable)
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.authorizeHttpRequests(authorize -> authorize
+						.requestMatchers(
+								"/api/health",
+								"/api/auth/register",
+								"/api/auth/login",
+								"/api/auth/refresh-token",
+								"/api/auth/logout")
+						.permitAll()
+						.requestMatchers("/api/admin/**").hasRole("ADMIN")
+						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")
+						.anyRequest().authenticated())
+				.oauth2ResourceServer(resourceServer -> resourceServer
+						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+						.authenticationEntryPoint(authenticationEntryPoint))
+				.exceptionHandling(exceptions -> exceptions
+						.authenticationEntryPoint(authenticationEntryPoint)
+						.accessDeniedHandler(accessDeniedHandler))
+				.cors(Customizer.withDefaults())
+				.build();
+	}
+
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	Clock clock() {
+		return Clock.systemUTC();
+	}
+
+	@Bean
+	SecureRandom secureRandom() {
+		return new SecureRandom();
+	}
+
+	@Bean
+	SecretKey jwtSecretKey(AuthProperties properties) {
+		if (properties.jwtSecret() == null
+				|| properties.jwtSecret().getBytes(StandardCharsets.UTF_8).length < 32) {
+			throw new IllegalStateException("JWT_SECRET must contain at least 32 UTF-8 bytes");
+		}
+		if (properties.issuer() == null || properties.issuer().isBlank()) {
+			throw new IllegalStateException("JWT issuer must not be blank");
+		}
+		if (properties.accessTokenTtl() == null || properties.accessTokenTtl().isNegative()
+				|| properties.accessTokenTtl().isZero()) {
+			throw new IllegalStateException("Access token TTL must be positive");
+		}
+		if (properties.refreshTokenTtl() == null || properties.refreshTokenTtl().isNegative()
+				|| properties.refreshTokenTtl().isZero()) {
+			throw new IllegalStateException("Refresh token TTL must be positive");
+		}
+		if (properties.defaultCountryCode() == null || !properties.defaultCountryCode().matches("^\\+[1-9][0-9]{0,3}$")) {
+			throw new IllegalStateException("Default country code must use E.164 prefix format");
+		}
+		return new SecretKeySpec(properties.jwtSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+	}
+
+	@Bean
+	JwtEncoder jwtEncoder(SecretKey secretKey) {
+		return NimbusJwtEncoder.withSecretKey(secretKey).algorithm(MacAlgorithm.HS256).build();
+	}
+
+	@Bean
+	JwtDecoder jwtDecoder(SecretKey secretKey, AuthProperties properties) {
+		NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(secretKey)
+				.macAlgorithm(MacAlgorithm.HS256)
+				.build();
+		OAuth2TokenValidator<Jwt> accessTokenValidator = jwt -> {
+			if ("access".equals(jwt.getClaimAsString("type"))) {
+				return OAuth2TokenValidatorResult.success();
+			}
+			return OAuth2TokenValidatorResult.failure(new OAuth2Error(
+					"invalid_token",
+					"JWT type must be access",
+					null));
+		};
+		decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+				JwtValidators.createDefaultWithIssuer(properties.issuer()),
+				accessTokenValidator));
+		return decoder;
+	}
+}

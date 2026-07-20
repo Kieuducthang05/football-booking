@@ -39,13 +39,13 @@ Kiểm tra mật khẩu cũ
 
 ## Checklist
 
-- [ ] Xem được hồ sơ hiện tại.
-- [ ] Chỉ sửa được trường cho phép.
-- [ ] Phone trùng bị từ chối.
-- [ ] Không thể đổi role/status qua request.
-- [ ] Đổi mật khẩu bắt buộc mật khẩu cũ.
-- [ ] Password mới được mã hóa.
-- [ ] Response không chứa dữ liệu nhạy cảm.
-- [ ] Có chính sách soft-delete tài khoản.
-- [ ] Không xóa cứng user đã có booking.
-- [ ] Có test quyền sở hữu dữ liệu.
+- [x] Xem được hồ sơ hiện tại.
+- [x] Chỉ sửa được trường cho phép.
+- [x] Phone trùng bị từ chối.
+- [x] Không thể đổi role/status qua request.
+- [x] Đổi mật khẩu bắt buộc mật khẩu cũ.
+- [x] Password mới được mã hóa.
+- [x] Response không chứa dữ liệu nhạy cảm.
+- [x] Có chính sách soft-delete tài khoản.
+- [x] Không xóa cứng user đã có booking.
+- [x] Có test quyền sở hữu dữ liệu.
