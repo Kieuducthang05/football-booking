@@ -210,9 +210,11 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 
 		mockMvc.perform(get("/api/stadiums"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(1))
-				.andExpect(jsonPath("$[0].id").value(activeId))
-				.andExpect(jsonPath("$[0].status").value("ACTIVE"));
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.content[0].id").value(activeId))
+				.andExpect(jsonPath("$.content[0].status").doesNotExist())
+				.andExpect(jsonPath("$.content[0].ownerId").doesNotExist());
 
 		mockMvc.perform(get("/api/stadiums/{id}", activeId))
 				.andExpect(status().isOk());

@@ -18,5 +18,9 @@ public interface FieldPriceRepository extends JpaRepository<FieldPrice, Long> {
 			DayOfWeek dayOfWeek,
 			FieldPriceStatus status);
 
+	List<FieldPrice> findAllByFieldIdInAndStatusOrderByFieldIdAscPricePerHourAsc(
+			List<Long> fieldIds,
+			FieldPriceStatus status);
+
 	Optional<FieldPrice> findByIdAndFieldStadiumOwnerId(Long id, Long ownerId);
 }

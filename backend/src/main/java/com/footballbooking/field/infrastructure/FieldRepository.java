@@ -17,6 +17,8 @@ public interface FieldRepository extends JpaRepository<Field, Long> {
 
 	List<Field> findAllByStadiumIdOrderByCreatedAtDesc(Long stadiumId);
 
+	List<Field> findAllByStadiumIdAndStatusOrderByCreatedAtAsc(Long stadiumId, FieldStatus status);
+
 	Optional<Field> findByIdAndStadiumOwnerId(Long id, Long ownerId);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
