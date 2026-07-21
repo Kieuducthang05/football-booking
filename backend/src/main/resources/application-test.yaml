@@ -1,0 +1,13 @@
+app:
+  payment:
+    checkout-base-url: ${PAYMENT_CHECKOUT_BASE_URL:http://localhost:8080/payment-checkout}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173}
+  security:
+    login-rate-limit:
+      enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.footballbooking: INFO

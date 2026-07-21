@@ -1,0 +1,31 @@
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?BACKEND_IMAGE is required}:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: always
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+
+  postgres:
+    restart: always
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: always
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN is required}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - football-booking-caddy-data:/data
+      - football-booking-caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  football-booking-caddy-data:
+  football-booking-caddy-config:

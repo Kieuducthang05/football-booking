@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import com.footballbooking.common.exception.ErrorResponse;
+import com.footballbooking.common.logging.RequestIdFilter;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,6 +33,7 @@ public class SecurityErrorWriter {
 		response.setStatus(status.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setCharacterEncoding("UTF-8");
+		Object requestId = request.getAttribute(RequestIdFilter.REQUEST_ATTRIBUTE);
 		objectMapper.writeValue(response.getOutputStream(), new ErrorResponse(
 				Instant.now(),
 				status.value(),
@@ -39,6 +41,7 @@ public class SecurityErrorWriter {
 				code,
 				message,
 				request.getRequestURI(),
+				requestId == null ? null : requestId.toString(),
 				Map.of()));
 	}
 }

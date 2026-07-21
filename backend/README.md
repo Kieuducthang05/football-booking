@@ -1,55 +1,75 @@
 # Football Booking API
 
-Backend Spring Boot cho hệ thống đặt sân bóng đá, được tổ chức theo modular monolith.
+Backend Spring Boot cho hệ thống đặt sân bóng đá, tổ chức theo modular monolith.
 
 ## Yêu cầu
 
-- JDK 21 trở lên (Maven biên dịch target Java 21)
-- Docker Desktop và Docker Compose
+- JDK 21 trở lên khi chạy trực tiếp bằng Maven.
+- Docker Desktop và Docker Compose khi chạy bằng container.
 
-## Chạy local
+## Chạy toàn bộ stack local bằng Docker
 
-Khởi động PostgreSQL:
+Sao chép file môi trường và điền các giá trị secret đang để trống bằng giá trị local riêng:
 
 ```powershell
-docker compose up -d
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+Invoke-RestMethod http://localhost:8080/actuator/health/readiness
 ```
 
-Chạy test và ứng dụng:
+Backend chỉ bind vào `127.0.0.1:8080`, PostgreSQL bind vào `127.0.0.1:5433`.
+Không commit `.env`; repository chỉ chứa các file `.example` không có secret thật.
+
+Xem log hoặc dừng stack:
 
 ```powershell
-.\mvnw.cmd clean test
+docker compose logs -f backend
+docker compose down
+```
+
+Không dùng `docker compose down --volumes` trên môi trường có dữ liệu cần giữ.
+
+## Chạy backend trực tiếp bằng Maven
+
+Khởi động riêng PostgreSQL:
+
+```powershell
+docker compose up -d postgres
+$env:DB_PASSWORD = "same-random-password-as-in-.env"
 $env:JWT_SECRET = "replace-with-at-least-32-random-characters"
 $env:PAYMENT_CALLBACK_SECRET = "replace-with-a-different-32-byte-random-secret"
-.\mvnw.cmd spring-boot:run
-```
-
-Kiểm tra health endpoint:
-
-```powershell
-Invoke-RestMethod http://localhost:8080/api/health
-```
-
-Database mặc định là `football_booking`, dùng tài khoản development
-`football_booking_app` và được mở ở cổng host `5433` (PostgreSQL trong container
-vẫn dùng `5432`). Có thể sao chép `.env.example` thành `.env` để đổi cấu hình
-Docker Compose. Ứng dụng nhận các biến `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` và
-`JWT_SECRET`, `PAYMENT_CALLBACK_SECRET` và `PAYMENT_CHECKOUT_BASE_URL`. Hai secret
-phải có ít nhất 32 byte ngẫu nhiên và nên khác nhau. Không commit file `.env`.
-
-Khi chạy production, bật profile `prod` và bắt buộc truyền đủ cấu hình database
-cùng JWT secret:
-
-```powershell
-$env:SPRING_PROFILES_ACTIVE = "prod"
-$env:DB_URL = "jdbc:postgresql://db-host:5432/football_booking"
-$env:DB_USERNAME = "football_booking_app"
-$env:DB_PASSWORD = "<secret>"
-$env:JWT_SECRET = "<at-least-32-random-characters>"
-$env:PAYMENT_CALLBACK_SECRET = "<different-at-least-32-random-characters>"
 $env:PAYMENT_CHECKOUT_BASE_URL = "https://payment-gateway.example/checkout"
+$env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:5173"
+.\mvnw.cmd clean test
 .\mvnw.cmd spring-boot:run
 ```
 
-Hibernate chỉ kiểm tra schema với `ddl-auto: validate`; mọi thay đổi schema phải
-được tạo bằng Flyway trong `src/main/resources/db/migration`.
+Profile mặc định là `local`. Integration test sử dụng profile `test` và PostgreSQL thật qua
+Testcontainers. Production bắt buộc dùng profile `prod`; cấu hình database, JWT, payment và
+CORS đều phải truyền bằng biến môi trường.
+
+## Health, request ID và logging
+
+- Liveness: `GET /actuator/health/liveness`.
+- Readiness: `GET /actuator/health/readiness`.
+- Endpoint tương thích cũ: `GET /api/health`.
+- Mọi response có `X-Request-ID`. Request ID hợp lệ do client gửi sẽ được giữ lại và xuất hiện
+  trong log; giá trị không hợp lệ được thay bằng UUID an toàn.
+
+## Backup database
+
+Tạo backup dạng PostgreSQL custom format vào volume riêng:
+
+```powershell
+docker compose -f compose.yaml -f compose.backup.yaml --profile backup run --rm db-backup
+```
+
+Volume dữ liệu và volume backup là hai volume độc lập. Cần định kỳ sao chép backup sang kho
+off-host đã mã hóa. Hướng dẫn restore, staging, HTTPS và rollback nằm trong
+[`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md).
+
+## Schema
+
+Hibernate chỉ kiểm tra schema với `ddl-auto: validate`. Mọi thay đổi schema phải là migration
+Flyway mới trong `src/main/resources/db/migration`; không sửa migration đã phát hành.

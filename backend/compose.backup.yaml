@@ -1,0 +1,24 @@
+services:
+  db-backup:
+    image: postgres:17-alpine
+    profiles: ["backup"]
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: football_booking
+      PGUSER: ${DB_USERNAME:-football_booking_app}
+      PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+    volumes:
+      - football-booking-postgres-backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        backup_file="/backups/football_booking_$$(date -u +%Y%m%dT%H%M%SZ).dump"
+        pg_dump --format=custom --no-owner --no-privileges --file="$$backup_file"
+        echo "Database backup created: $$backup_file"
+
+volumes:
+  football-booking-postgres-backups:

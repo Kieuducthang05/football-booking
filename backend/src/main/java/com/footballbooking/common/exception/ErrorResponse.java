@@ -10,5 +10,6 @@ public record ErrorResponse(
 		String code,
 		String message,
 		String path,
+		String requestId,
 		Map<String, String> validationErrors) {
 }

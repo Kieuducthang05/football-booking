@@ -2,8 +2,10 @@ package com.footballbooking;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+@ActiveProfiles("test")
 public abstract class PostgresIntegrationTest {
 
 	private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")

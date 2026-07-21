@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import com.footballbooking.common.logging.RequestIdFilter;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -34,7 +36,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.NOT_FOUND,
 				"RESOURCE_NOT_FOUND",
 				exception.getMessage(),
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -46,7 +48,7 @@ public class GlobalExceptionHandler {
 				exception.getStatus(),
 				exception.getCode(),
 				exception.getMessage(),
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -63,7 +65,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.BAD_REQUEST,
 				"VALIDATION_ERROR",
 				"Request validation failed",
-				request.getRequestURI(),
+				request,
 				validationErrors);
 	}
 
@@ -75,7 +77,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.BAD_REQUEST,
 				"MALFORMED_REQUEST",
 				"Request body is missing or malformed",
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -87,7 +89,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.NOT_FOUND,
 				"RESOURCE_NOT_FOUND",
 				"Resource not found",
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -99,7 +101,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.METHOD_NOT_ALLOWED,
 				"METHOD_NOT_ALLOWED",
 				"HTTP method is not supported for this endpoint",
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -111,7 +113,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.UNSUPPORTED_MEDIA_TYPE,
 				"UNSUPPORTED_MEDIA_TYPE",
 				"Request media type is not supported",
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -126,7 +128,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.BAD_REQUEST,
 				"INVALID_REQUEST_PARAMETER",
 				"A request parameter is missing or invalid",
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -139,7 +141,7 @@ public class GlobalExceptionHandler {
 				HttpStatus.INTERNAL_SERVER_ERROR,
 				"INTERNAL_ERROR",
 				"An unexpected error occurred",
-				request.getRequestURI(),
+				request,
 				Map.of());
 	}
 
@@ -147,15 +149,17 @@ public class GlobalExceptionHandler {
 			HttpStatus status,
 			String code,
 			String message,
-			String path,
+			HttpServletRequest request,
 			Map<String, String> validationErrors) {
+		Object requestId = request.getAttribute(RequestIdFilter.REQUEST_ATTRIBUTE);
 		ErrorResponse response = new ErrorResponse(
 				Instant.now(),
 				status.value(),
 				status.getReasonPhrase(),
 				code,
 				message,
-				path,
+				request.getRequestURI(),
+				requestId == null ? null : requestId.toString(),
 				validationErrors);
 		return ResponseEntity.status(status).body(response);
 	}

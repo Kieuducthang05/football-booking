@@ -1,0 +1,8 @@
+.git
+.gitignore
+.idea
+.vscode
+.env
+*.log
+target
+HELP.md
