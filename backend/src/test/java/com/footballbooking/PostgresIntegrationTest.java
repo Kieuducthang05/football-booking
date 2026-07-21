@@ -21,6 +21,9 @@ public abstract class PostgresIntegrationTest {
 		registry.add("spring.datasource.username", POSTGRES::getUsername);
 		registry.add("spring.datasource.password", POSTGRES::getPassword);
 		registry.add("JWT_SECRET", () -> "test-only-jwt-secret-with-at-least-32-bytes");
+		registry.add(
+				"PAYMENT_CALLBACK_SECRET",
+				() -> "test-only-payment-callback-secret-at-least-32-bytes");
 		registry.add("app.auth.jwt-secret", () -> "test-only-jwt-secret-with-at-least-32-bytes");
 		registry.add("debug", () -> "false");
 		registry.add("logging.level.root", () -> "INFO");

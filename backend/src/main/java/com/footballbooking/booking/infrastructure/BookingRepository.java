@@ -84,4 +84,16 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 	Optional<Booking> findOwnedByIdForUpdate(
 			@Param("id") Long id,
 			@Param("customerId") Long customerId);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			select booking
+			from Booking booking
+			join fetch booking.customer
+			join fetch booking.field field
+			join fetch field.stadium stadium
+			join fetch stadium.owner
+			where booking.id = :id
+			""")
+	Optional<Booking> findByIdForUpdate(@Param("id") Long id);
 }

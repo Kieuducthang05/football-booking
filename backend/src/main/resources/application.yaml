@@ -33,3 +33,6 @@ app:
     access-token-ttl: ${ACCESS_TOKEN_TTL:15m}
     refresh-token-ttl: ${REFRESH_TOKEN_TTL:30d}
     default-country-code: ${DEFAULT_COUNTRY_CODE:+84}
+  payment:
+    callback-secret: ${PAYMENT_CALLBACK_SECRET}
+    checkout-base-url: ${PAYMENT_CHECKOUT_BASE_URL:http://localhost:8080/payment-checkout}

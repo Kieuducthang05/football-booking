@@ -168,6 +168,10 @@ public class BookingService {
 				BookingStatus.CANCELLED,
 				saved.getCustomer().getId(),
 				null));
+		eventPublisher.publishEvent(new PaidBookingRefundRequestedEvent(
+				saved.getId(),
+				saved.getCustomer().getId(),
+				"Cancelled by customer"));
 		return BookingResponse.from(saved);
 	}
 

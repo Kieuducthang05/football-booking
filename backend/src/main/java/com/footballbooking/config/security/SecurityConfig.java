@@ -51,6 +51,7 @@ public class SecurityConfig {
 								"/api/health",
 								"/api/fields/*/availability",
 								"/api/stadiums/**",
+								"/api/payments/callbacks/**",
 								"/api/auth/register",
 								"/api/auth/login",
 								"/api/auth/refresh-token",
@@ -61,8 +62,10 @@ public class SecurityConfig {
 						.requestMatchers("/api/owner/fields/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/field-prices/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/bookings", "/api/owner/bookings/**").hasRole("OWNER")
+						.requestMatchers("/api/owner/payments/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")
 						.requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
+						.requestMatchers("/api/payments", "/api/payments/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(resourceServer -> resourceServer
 						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
