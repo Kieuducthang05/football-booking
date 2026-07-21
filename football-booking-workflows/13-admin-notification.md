@@ -36,13 +36,13 @@ Thông báo khi owner request, booking, payment hoặc refund thay đổi.
 
 ## Checklist
 
-- [ ] Chỉ ADMIN truy cập admin API.
-- [ ] User/stadium list có filter và phân trang.
-- [ ] Không cho admin tự khóa chính mình.
-- [ ] Reject bắt buộc lý do.
-- [ ] Có audit log bất biến.
-- [ ] Booking confirmed/rejected tạo notification.
-- [ ] Payment paid tạo notification.
-- [ ] User chỉ xem notification của mình.
-- [ ] Có unread count và mark-read.
-- [ ] Lỗi gửi email không rollback booking.
+- [x] Chỉ ADMIN truy cập admin API.
+- [x] User/stadium list có filter và phân trang.
+- [x] Không cho admin tự khóa chính mình.
+- [x] Reject bắt buộc lý do.
+- [x] Có audit log bất biến.
+- [x] Booking confirmed/rejected tạo notification.
+- [x] Payment paid tạo notification.
+- [x] User chỉ xem notification của mình.
+- [x] Có unread count và mark-read.
+- [x] Lỗi gửi email không rollback booking.

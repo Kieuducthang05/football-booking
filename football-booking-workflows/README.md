@@ -48,5 +48,5 @@ Trong mỗi file, thực hiện lần lượt: database migration → entity →
 - [x] OWNER quản lý được trạng thái booking.
 - [x] Có phương án thanh toán.
 - [x] Chỉ booking hoàn thành mới được đánh giá.
-- [ ] ADMIN quản lý được dữ liệu quan trọng.
+- [x] ADMIN quản lý được dữ liệu quan trọng.
 - [ ] Có test, logging, Docker và cấu hình triển khai.

@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.footballbooking.admin.application.AdminAuditService;
 import com.footballbooking.auth.application.CredentialNormalizer;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
@@ -33,6 +34,7 @@ public class OwnerRequestService {
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
 	private final ApplicationEventPublisher eventPublisher;
+	private final AdminAuditService auditService;
 	private final Clock clock;
 
 	public OwnerRequestService(
@@ -41,12 +43,14 @@ public class OwnerRequestService {
 			CurrentUserProvider currentUserProvider,
 			CredentialNormalizer normalizer,
 			ApplicationEventPublisher eventPublisher,
+			AdminAuditService auditService,
 			Clock clock) {
 		this.ownerRequestRepository = ownerRequestRepository;
 		this.userRepository = userRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
 		this.eventPublisher = eventPublisher;
+		this.auditService = auditService;
 		this.clock = clock;
 	}
 
@@ -68,7 +72,12 @@ public class OwnerRequestService {
 		List<String> documents = normalizeDocuments(request.verificationDocuments());
 		OwnerRequest ownerRequest = OwnerRequest.create(user, businessName, contactPhone, documents);
 		try {
-			return OwnerRequestResponse.from(ownerRequestRepository.saveAndFlush(ownerRequest));
+			OwnerRequest saved = ownerRequestRepository.saveAndFlush(ownerRequest);
+			eventPublisher.publishEvent(new OwnerRequestSubmittedEvent(
+					saved.getId(),
+					user.getId(),
+					saved.getBusinessName()));
+			return OwnerRequestResponse.from(saved);
 		}
 		catch (DataIntegrityViolationException exception) {
 			String details = Optional.ofNullable(exception.getMostSpecificCause().getMessage())
@@ -122,6 +131,14 @@ public class OwnerRequestService {
 		userRepository.save(applicant);
 		OwnerRequestResponse response = OwnerRequestResponse.from(
 				ownerRequestRepository.saveAndFlush(ownerRequest));
+		auditService.record(
+				reviewer.getId(),
+				"OWNER_REQUEST_APPROVED",
+				"OWNER_REQUEST",
+				ownerRequest.getId(),
+				OwnerRequestStatus.PENDING.name(),
+				OwnerRequestStatus.APPROVED.name(),
+				null);
 		eventPublisher.publishEvent(new OwnerRequestDecisionEvent(
 				ownerRequest.getId(),
 				applicant.getId(),
@@ -138,6 +155,14 @@ public class OwnerRequestService {
 		ownerRequest.reject(reviewer, clock.instant(), reason);
 		OwnerRequestResponse response = OwnerRequestResponse.from(
 				ownerRequestRepository.saveAndFlush(ownerRequest));
+		auditService.record(
+				reviewer.getId(),
+				"OWNER_REQUEST_REJECTED",
+				"OWNER_REQUEST",
+				ownerRequest.getId(),
+				OwnerRequestStatus.PENDING.name(),
+				OwnerRequestStatus.REJECTED.name(),
+				reason);
 		eventPublisher.publishEvent(new OwnerRequestDecisionEvent(
 				ownerRequest.getId(),
 				ownerRequest.getUser().getId(),

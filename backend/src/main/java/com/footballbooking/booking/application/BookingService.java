@@ -116,7 +116,13 @@ public class BookingService {
 				normalizeRequired(request.contactName()),
 				request.contactPhone(),
 				normalizeOptional(request.notes()));
-		return BookingResponse.from(bookingRepository.saveAndFlush(booking));
+		Booking saved = bookingRepository.saveAndFlush(booking);
+		eventPublisher.publishEvent(new BookingCreatedEvent(
+				saved.getId(),
+				saved.getBookingCode(),
+				saved.getCustomer().getId(),
+				saved.getField().getStadium().getOwner().getId()));
+		return BookingResponse.from(saved);
 	}
 
 	@Transactional(readOnly = true)

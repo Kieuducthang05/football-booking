@@ -4,8 +4,10 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
@@ -173,8 +175,11 @@ public class PaymentService {
 			throw conflict("BOOKING_NOT_PAYABLE", "A cancelled booking cannot be paid");
 		}
 
+		PaymentStatus oldStatus = payment.getStatus();
 		payment.markPaid(null, Instant.now(clock));
-		return toResponse(paymentRepository.saveAndFlush(payment));
+		Payment saved = paymentRepository.saveAndFlush(payment);
+		publishStatusChanged(saved, oldStatus);
+		return toResponse(saved);
 	}
 
 	@Transactional
@@ -198,13 +203,18 @@ public class PaymentService {
 				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
 
 		validateCallback(provider, request, payment);
+		PaymentStatus oldStatus = payment.getStatus();
 		if (request.status() == PaymentCallbackStatus.PAID) {
 			applyPaidCallback(payment, booking, request.providerTransactionId());
 		}
 		else {
 			applyFailedCallback(payment, request);
 		}
-		return toResponse(paymentRepository.saveAndFlush(payment));
+		Payment saved = paymentRepository.saveAndFlush(payment);
+		if (saved.getStatus() != oldStatus) {
+			publishStatusChanged(saved, oldStatus);
+		}
+		return toResponse(saved);
 	}
 
 	@EventListener
@@ -218,10 +228,12 @@ public class PaymentService {
 		}
 
 		Instant now = Instant.now(clock);
+		Map<Long, PaymentStatus> oldStatuses = new HashMap<>();
 		String reason = normalizeReason(
 				event.reason(),
 				"Booking was cancelled or rejected");
 		for (Payment payment : payments) {
+			oldStatuses.put(payment.getId(), payment.getStatus());
 			if (payment.getStatus() == PaymentStatus.PENDING) {
 				payment.cancel();
 			}
@@ -233,6 +245,9 @@ public class PaymentService {
 			}
 		}
 		paymentRepository.saveAllAndFlush(payments);
+		for (Payment payment : payments) {
+			publishStatusChanged(payment, oldStatuses.get(payment.getId()));
+		}
 	}
 
 	private void validateCallback(
@@ -393,6 +408,17 @@ public class PaymentService {
 
 	private PaymentResponse toResponse(Payment payment) {
 		return PaymentResponse.from(payment, checkoutUrlFactory.create(payment));
+	}
+
+	private void publishStatusChanged(Payment payment, PaymentStatus oldStatus) {
+		Booking booking = payment.getBooking();
+		eventPublisher.publishEvent(new PaymentStatusChangedEvent(
+				payment.getId(),
+				booking.getId(),
+				booking.getCustomer().getId(),
+				booking.getField().getStadium().getOwner().getId(),
+				oldStatus,
+				payment.getStatus()));
 	}
 
 	private BusinessException paymentFinalized(Payment payment) {
