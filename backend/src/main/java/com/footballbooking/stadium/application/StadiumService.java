@@ -27,6 +27,7 @@ import com.footballbooking.pricing.domain.FieldPrice;
 import com.footballbooking.pricing.domain.FieldPriceStatus;
 import com.footballbooking.pricing.infrastructure.FieldPriceRepository;
 import com.footballbooking.pricing.infrastructure.StadiumOperatingHoursRepository;
+import com.footballbooking.review.application.ReviewService;
 import com.footballbooking.stadium.api.ChangeStadiumStatusRequest;
 import com.footballbooking.stadium.api.CreateStadiumRequest;
 import com.footballbooking.stadium.api.PublicFieldResponse;
@@ -55,6 +56,7 @@ public class StadiumService {
 	private final UserRepository userRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
+	private final ReviewService reviewService;
 
 	public StadiumService(
 			StadiumRepository stadiumRepository,
@@ -64,7 +66,8 @@ public class StadiumService {
 			StadiumOperatingHoursRepository operatingHoursRepository,
 			UserRepository userRepository,
 			CurrentUserProvider currentUserProvider,
-			CredentialNormalizer normalizer) {
+			CredentialNormalizer normalizer,
+			ReviewService reviewService) {
 		this.stadiumRepository = stadiumRepository;
 		this.publicSearchRepository = publicSearchRepository;
 		this.fieldRepository = fieldRepository;
@@ -73,6 +76,7 @@ public class StadiumService {
 		this.userRepository = userRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
+		this.reviewService = reviewService;
 	}
 
 	@Transactional
@@ -200,6 +204,7 @@ public class StadiumService {
 				.filter(price -> price != null)
 				.max(BigDecimal::compareTo)
 				.orElse(null);
+		ReviewService.RatingSummary ratingSummary = reviewService.getPublicRatingSummary(stadiumId);
 
 		return new PublicStadiumDetailResponse(
 				stadium.getId(),
@@ -217,8 +222,8 @@ public class StadiumService {
 				fields,
 				minPrice,
 				maxPrice,
-				null,
-				0);
+				ratingSummary.averageRating(),
+				ratingSummary.reviewCount());
 	}
 
 	@Transactional(readOnly = true)

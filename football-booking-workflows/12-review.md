@@ -27,12 +27,12 @@ Tìm booking
 
 ## Checklist
 
-- [ ] `booking_id` unique.
-- [ ] Rating constraint 1–5.
-- [ ] Chưa COMPLETED không review được.
-- [ ] Chỉ chủ booking được review.
-- [ ] Mỗi booking một review.
-- [ ] Chỉ sửa review của chính mình.
-- [ ] Public reviews có phân trang.
-- [ ] Rating trung bình tính đúng.
-- [ ] Có test review trùng và sai ownership.
+- [x] `booking_id` unique.
+- [x] Rating constraint 1–5.
+- [x] Chưa COMPLETED không review được.
+- [x] Chỉ chủ booking được review.
+- [x] Mỗi booking một review.
+- [x] Chỉ sửa review của chính mình.
+- [x] Public reviews có phân trang.
+- [x] Rating trung bình tính đúng.
+- [x] Có test review trùng và sai ownership.

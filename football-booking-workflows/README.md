@@ -47,6 +47,6 @@ Trong mỗi file, thực hiện lần lượt: database migration → entity →
 - [ ] Không thể đặt trùng lịch.
 - [x] OWNER quản lý được trạng thái booking.
 - [x] Có phương án thanh toán.
-- [ ] Chỉ booking hoàn thành mới được đánh giá.
+- [x] Chỉ booking hoàn thành mới được đánh giá.
 - [ ] ADMIN quản lý được dữ liệu quan trọng.
 - [ ] Có test, logging, Docker và cấu hình triển khai.
