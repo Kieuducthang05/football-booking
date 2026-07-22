@@ -9,6 +9,7 @@ import {
   useAuth,
   type UserRole,
 } from '../features/auth'
+import { StadiumDetailPage, StadiumListPage } from '../features/stadiums'
 import { HomePage } from '../pages/HomePage'
 import { ProtectedRoute } from './ProtectedRoute'
 import { RoleRoute } from './RoleRoute'
@@ -58,6 +59,8 @@ export function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/fields" element={<StadiumListPage />} />
+        <Route path="/fields/:id" element={<StadiumDetailPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>
