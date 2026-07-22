@@ -2,18 +2,9 @@ import axios from 'axios'
 
 import { normalizeApiError } from './apiError'
 
-const ACCESS_TOKEN_KEY = 'accessToken'
-
 type AccessTokenProvider = () => string | null
 type UnauthorizedHandler = () => void
-
-const readStoredAccessToken: AccessTokenProvider = () => {
-  if (typeof window === 'undefined') {
-    return null
-  }
-
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY)
-}
+type AccessTokenRefreshHandler = () => Promise<string | null>
 
 const dispatchUnauthorizedEvent: UnauthorizedHandler = () => {
   if (typeof window !== 'undefined') {
@@ -21,8 +12,10 @@ const dispatchUnauthorizedEvent: UnauthorizedHandler = () => {
   }
 }
 
-let getAccessToken: AccessTokenProvider = readStoredAccessToken
+let getAccessToken: AccessTokenProvider = () => null
 let handleUnauthorized: UnauthorizedHandler = dispatchUnauthorizedEvent
+let refreshAccessToken: AccessTokenRefreshHandler = async () => null
+let pendingRefresh: Promise<string | null> | null = null
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL?.trim() || undefined,
@@ -44,8 +37,36 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error: unknown) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
+  async (error: unknown) => {
+    if (!axios.isAxiosError(error)) {
+      return Promise.reject(normalizeApiError(error))
+    }
+
+    const request = error.config
+    const canRefresh = error.response?.status === 401
+      && request
+      && !request.skipAuthRefresh
+      && !request.authRetry
+
+    if (canRefresh) {
+      request.authRetry = true
+
+      try {
+        pendingRefresh ??= refreshAccessToken().finally(() => {
+          pendingRefresh = null
+        })
+        const accessToken = await pendingRefresh
+
+        if (accessToken) {
+          request.headers.Authorization = `Bearer ${accessToken}`
+          return apiClient(request)
+        }
+      } catch {
+        // The request below is rejected with its original normalized 401 error.
+      }
+
+      handleUnauthorized()
+    } else if (error.response?.status === 401 && !request?.skipAuthRefresh) {
       handleUnauthorized()
     }
 
@@ -59,4 +80,8 @@ export function setAccessTokenProvider(provider: AccessTokenProvider) {
 
 export function setUnauthorizedHandler(handler: UnauthorizedHandler) {
   handleUnauthorized = handler
+}
+
+export function setAccessTokenRefreshHandler(handler: AccessTokenRefreshHandler) {
+  refreshAccessToken = handler
 }

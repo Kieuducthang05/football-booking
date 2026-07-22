@@ -1,0 +1,14 @@
+import { createContext } from 'react'
+
+import type { LoginRequest, UserResponse } from './types'
+
+export interface AuthContextValue {
+  user: UserResponse | null
+  accessToken: string | null
+  isAuthenticated: boolean
+  isLoading: boolean
+  login: (request: LoginRequest) => Promise<UserResponse>
+  logout: () => Promise<void>
+}
+
+export const AuthContext = createContext<AuthContextValue | null>(null)
