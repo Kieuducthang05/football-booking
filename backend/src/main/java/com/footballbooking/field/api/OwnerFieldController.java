@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.footballbooking.field.application.FieldService;
@@ -29,6 +30,7 @@ public class OwnerFieldController {
 	}
 
 	@PostMapping("/stadiums/{stadiumId}/fields")
+	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<FieldResponse> create(
 			@PathVariable Long stadiumId,
 			@Valid @RequestBody UpsertFieldRequest request) {
@@ -55,6 +57,7 @@ public class OwnerFieldController {
 	}
 
 	@DeleteMapping("/fields/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public ResponseEntity<Void> deactivate(@PathVariable Long id) {
 		fieldService.deactivate(id);
 		return ResponseEntity.noContent().build();

@@ -1,11 +1,13 @@
 package com.footballbooking.user.api;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.footballbooking.user.application.UserProfileService;
@@ -33,12 +35,14 @@ public class UserProfileController {
 	}
 
 	@PatchMapping("/password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
 		userProfileService.changePassword(request);
 		return ResponseEntity.noContent().build();
 	}
 
 	@DeleteMapping
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public ResponseEntity<Void> deleteAccount() {
 		userProfileService.deleteAccount();
 		return ResponseEntity.noContent().build();

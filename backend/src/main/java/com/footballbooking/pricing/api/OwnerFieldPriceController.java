@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.footballbooking.pricing.application.FieldPriceService;
@@ -28,6 +29,7 @@ public class OwnerFieldPriceController {
 	}
 
 	@PostMapping("/fields/{id}/prices")
+	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<FieldPriceResponse> create(
 			@PathVariable Long id,
 			@Valid @RequestBody UpsertFieldPriceRequest request) {
@@ -47,6 +49,7 @@ public class OwnerFieldPriceController {
 	}
 
 	@DeleteMapping("/field-prices/{priceId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public ResponseEntity<Void> delete(@PathVariable Long priceId) {
 		fieldPriceService.delete(priceId);
 		return ResponseEntity.noContent().build();

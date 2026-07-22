@@ -1,12 +1,18 @@
 ### Environment and secrets ###
 .env
 **/.env
+**/.env.local
+**/.env.*.local
 !.env.example
 !**/.env.example
 
 ### Maven and Java ###
 **/target/
 *.class
+
+### Node and frontend ###
+**/node_modules/
+**/dist/
 
 ### IDEs ###
 .idea/

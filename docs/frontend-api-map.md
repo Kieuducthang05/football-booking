@@ -1,0 +1,120 @@
+# Frontend API map
+
+Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-07-22. Contract có 55 path, 66 operation và 51 schema.
+
+## Quy ước
+
+- `Public`: không cần JWT. `Protected`: gửi `Authorization: Bearer <accessToken>`.
+- `AUTH`: `INVALID_TOKEN` hoặc `TOKEN_EXPIRED` (401), `ACCESS_DENIED` (403).
+- `REQ`: `VALIDATION_ERROR`, `MALFORMED_REQUEST` hoặc `INVALID_REQUEST_PARAMETER` (400), `METHOD_NOT_ALLOWED` (405), `UNSUPPORTED_MEDIA_TYPE` (415), `INTERNAL_ERROR` (500), tùy loại request.
+- `NF`: `RESOURCE_NOT_FOUND` (404).
+- DTO dạng `PageResponse<T>` có `content`, `page`, `size`, `totalElements`, `totalPages`, `first`, `last`. `page` bắt đầu từ `0`; mặc định `page=0`, `size=20`.
+- Các status thành công dưới đây là status runtime đã được khai báo trong controller và xuất vào OpenAPI.
+
+## Endpoint
+
+| Module | Method | Endpoint | Quyền | Role | Request DTO / params | Response DTO | Success | Error code |
+|---|---|---|---|---|---|---|---:|---|
+| auth | POST | `/api/auth/register` | Public | - | `RegisterRequest` | `UserResponse` | 201 | REQ; `EMAIL_ALREADY_EXISTS`, `PHONE_ALREADY_EXISTS`, `ACCOUNT_ALREADY_EXISTS` (409) |
+| auth | POST | `/api/auth/login` | Public | - | `LoginRequest` | `AuthResponse` | 200 | REQ; `INVALID_CREDENTIALS` (401); `LOGIN_RATE_LIMITED` (429) |
+| auth | POST | `/api/auth/refresh-token` | Public | - | `RefreshTokenRequest` | `AuthResponse` | 200 | REQ; `REFRESH_TOKEN_INVALID` (401) |
+| auth | POST | `/api/auth/logout` | Public | - | `RefreshTokenRequest` | - | 204 | REQ; `REFRESH_TOKEN_INVALID` (401) |
+| auth | GET | `/api/auth/me` | Protected | mọi role đã đăng nhập | - | `UserResponse` | 200 | AUTH |
+| users | GET | `/api/users/me` | Protected | mọi role đã đăng nhập | - | `ProfileResponse` | 200 | AUTH |
+| users | PATCH | `/api/users/me` | Protected | mọi role đã đăng nhập | `UpdateProfileRequest` | `ProfileResponse` | 200 | AUTH; REQ; `PHONE_ALREADY_EXISTS` (409) |
+| users | PATCH | `/api/users/me/password` | Protected | mọi role đã đăng nhập | `ChangePasswordRequest` | - | 204 | AUTH; REQ; `CURRENT_PASSWORD_INVALID` (400) |
+| users | DELETE | `/api/users/me` | Protected | mọi role đã đăng nhập | - | - | 204 | AUTH |
+| stadiums | GET | `/api/stadiums` | Public | - | query `keyword,city,district,fieldType,minPrice,maxPrice,date,page,size,sort` | `PageResponse<PublicStadiumSummaryResponse>` | 200 | REQ |
+| stadiums | GET | `/api/stadiums/{id}` | Public | - | path `id` | `PublicStadiumDetailResponse` | 200 | REQ; NF |
+| fields | GET | `/api/stadiums/{id}/fields` | Public | - | path `id` | `List<PublicFieldResponse>` | 200 | REQ; NF |
+| owner | GET | `/api/stadiums/{id}/operating-hours` | Public | - | path `id` | `List<OperatingHoursResponse>` | 200 | REQ; NF |
+| reviews | GET | `/api/stadiums/{id}/reviews` | Public | - | path `id`; query `page,size` | `PageResponse<ReviewResponse>` | 200 | REQ; NF |
+| availability | GET | `/api/fields/{fieldId}/availability` | Public | - | path `fieldId`; query `date` bắt buộc | `List<AvailabilitySlotResponse>` | 200 | REQ; NF; `INVALID_AVAILABILITY_DATE` (400) |
+| bookings | POST | `/api/bookings` | Protected | `CUSTOMER` | `CreateBookingRequest` | `BookingResponse` | 201 | AUTH; REQ; NF; `INVALID_BOOKING_DATE`, `INVALID_BOOKING_TIME` (400); `FIELD_NOT_AVAILABLE`, `BOOKING_CONFLICT`, `PRICE_NOT_CONFIGURED`, `OUTSIDE_OPERATING_HOURS` (409) |
+| bookings | GET | `/api/bookings/me` | Protected | `CUSTOMER` | - | `List<BookingResponse>` | 200 | AUTH |
+| bookings | GET | `/api/bookings/{id}` | Protected | `CUSTOMER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
+| bookings | PATCH | `/api/bookings/{id}/cancel` | Protected | `CUSTOMER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_CANNOT_BE_CANCELLED` (409) |
+| owner | POST | `/api/owner-requests` | Protected | mọi role; nghiệp vụ chỉ nhận `CUSTOMER` | `CreateOwnerRequestRequest` | `OwnerRequestResponse` | 201 | AUTH; REQ; `OWNER_REQUEST_NOT_ALLOWED`, `OWNER_REQUEST_PENDING_EXISTS` (409) |
+| owner | GET | `/api/owner-requests/me` | Protected | mọi role đã đăng nhập | - | `OwnerRequestResponse` | 200 | AUTH; NF |
+| owner | PATCH | `/api/owner-requests/me/cancel` | Protected | mọi role đã đăng nhập | - | `OwnerRequestResponse` | 200 | AUTH; NF; `OWNER_REQUEST_NOT_PENDING` (409) |
+| owner | GET | `/api/owner/stadiums` | Protected | `OWNER` | - | `List<StadiumResponse>` | 200 | AUTH |
+| owner | POST | `/api/owner/stadiums` | Protected | `OWNER` | `CreateStadiumRequest` | `StadiumResponse` | 201 | AUTH; REQ |
+| owner | GET | `/api/owner/stadiums/{id}` | Protected | `OWNER` | path `id` | `StadiumResponse` | 200 | AUTH; REQ; NF |
+| owner | PUT | `/api/owner/stadiums/{id}` | Protected | `OWNER` | `UpsertStadiumRequest` | `StadiumResponse` | 200 | AUTH; REQ; NF |
+| owner | PATCH | `/api/owner/stadiums/{id}/status` | Protected | `OWNER` | `ChangeStadiumStatusRequest` | `StadiumResponse` | 200 | AUTH; REQ; NF; `STADIUM_STATUS_TRANSITION_NOT_ALLOWED` (409) |
+| owner | DELETE | `/api/owner/stadiums/{id}` | Protected | `OWNER` | path `id` | - | 204 | AUTH; REQ; NF |
+| owner | PUT | `/api/owner/stadiums/{id}/operating-hours` | Protected | `OWNER` | `UpdateOperatingHoursRequest` | `List<OperatingHoursResponse>` | 200 | AUTH; REQ; NF; `INVALID_OPERATING_HOURS` (400) |
+| owner | GET | `/api/owner/stadiums/{stadiumId}/fields` | Protected | `OWNER` | path `stadiumId` | `List<FieldResponse>` | 200 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/stadiums/{stadiumId}/fields` | Protected | `OWNER` | `UpsertFieldRequest` | `FieldResponse` | 201 | AUTH; REQ; NF; `FIELD_NAME_ALREADY_EXISTS` (409) |
+| owner | PUT | `/api/owner/fields/{id}` | Protected | `OWNER` | `UpsertFieldRequest` | `FieldResponse` | 200 | AUTH; REQ; NF; `FIELD_NAME_ALREADY_EXISTS` (409) |
+| owner | PATCH | `/api/owner/fields/{id}/status` | Protected | `OWNER` | `ChangeFieldStatusRequest` | `FieldResponse` | 200 | AUTH; REQ; NF |
+| owner | DELETE | `/api/owner/fields/{id}` | Protected | `OWNER` | path `id` | - | 204 | AUTH; REQ; NF |
+| owner | GET | `/api/owner/fields/{id}/prices` | Protected | `OWNER` | path `id` | `List<FieldPriceResponse>` | 200 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/fields/{id}/prices` | Protected | `OWNER` | `UpsertFieldPriceRequest` | `FieldPriceResponse` | 201 | AUTH; REQ; NF; `INVALID_PRICE_TIME_RANGE`, `INVALID_PRICE_EFFECTIVE_RANGE` (400); `FIELD_PRICE_OVERLAP` (409) |
+| owner | PUT | `/api/owner/field-prices/{priceId}` | Protected | `OWNER` | `UpsertFieldPriceRequest` | `FieldPriceResponse` | 200 | AUTH; REQ; NF; `INVALID_PRICE_TIME_RANGE`, `INVALID_PRICE_EFFECTIVE_RANGE` (400); `FIELD_PRICE_OVERLAP` (409) |
+| owner | DELETE | `/api/owner/field-prices/{priceId}` | Protected | `OWNER` | path `priceId` | - | 204 | AUTH; REQ; NF |
+| owner | GET | `/api/owner/bookings` | Protected | `OWNER` | query `stadiumId,fieldId,date,status,page,size` | `PageResponse<BookingResponse>` | 200 | AUTH; REQ |
+| owner | GET | `/api/owner/bookings/{id}` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
+| owner | PATCH | `/api/owner/bookings/{id}/confirm` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
+| owner | PATCH | `/api/owner/bookings/{id}/reject` | Protected | `OWNER` | `RejectBookingRequest` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
+| owner | PATCH | `/api/owner/bookings/{id}/complete` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
+| payments | POST | `/api/payments` | Protected | `CUSTOMER` | `CreatePaymentRequest` | `PaymentResponse` | 201 | AUTH; REQ; NF; `BOOKING_ALREADY_PAID`, `PAYMENT_ALREADY_IN_PROGRESS`, `BOOKING_NOT_PAYABLE` (409) |
+| payments | GET | `/api/payments?bookingId={id}` | Protected | `CUSTOMER` | query `bookingId` bắt buộc | `List<PaymentResponse>` | 200 | AUTH; REQ; NF |
+| payments | GET | `/api/payments/{id}` | Protected | `CUSTOMER` | path `id` | `PaymentResponse` | 200 | AUTH; REQ; NF |
+| payments | POST | `/api/payments/callbacks/{provider}` | Public | cổng thanh toán | path `provider`; header `X-Payment-Signature`; `PaymentCallbackRequest` | `PaymentResponse` | 200 | REQ; NF; `UNSUPPORTED_PAYMENT_PROVIDER` (400); `INVALID_PAYMENT_SIGNATURE` (401); `PAYMENT_PROVIDER_MISMATCH`, `PAYMENT_AMOUNT_MISMATCH`, `PROVIDER_TRANSACTION_ALREADY_USED`, `PAYMENT_CALLBACK_CONFLICT`, `PAYMENT_ALREADY_FINALIZED` (409) |
+| owner | GET | `/api/owner/bookings/{bookingId}/payments` | Protected | `OWNER` | path `bookingId` | `List<PaymentResponse>` | 200 | AUTH; REQ; NF |
+| owner | PATCH | `/api/owner/payments/{paymentId}/paid` | Protected | `OWNER` | path `paymentId` | `PaymentResponse` | 200 | AUTH; REQ; NF; `PAYMENT_METHOD_NOT_CASH`, `PAYMENT_ALREADY_FINALIZED`, `BOOKING_NOT_PAYABLE` (409) |
+| reviews | POST | `/api/bookings/{id}/review` | Protected | `CUSTOMER` | path `id`; `CreateReviewRequest` | `ReviewResponse` | 201 | AUTH; REQ; NF; `BOOKING_NOT_COMPLETED`, `REVIEW_ALREADY_EXISTS` (409) |
+| reviews | PUT | `/api/reviews/{id}` | Protected | `CUSTOMER` | path `id`; `UpdateReviewRequest` | `ReviewResponse` | 200 | AUTH; REQ; NF |
+| reviews | DELETE | `/api/reviews/{id}` | Protected | `CUSTOMER` | path `id` | - | 204 | AUTH; REQ; NF |
+| notifications | GET | `/api/notifications` | Protected | mọi role đã đăng nhập | query `unread,page,size` | `PageResponse<NotificationResponse>` | 200 | AUTH; REQ |
+| notifications | GET | `/api/notifications/unread-count` | Protected | mọi role đã đăng nhập | - | `UnreadCountResponse` | 200 | AUTH |
+| notifications | PATCH | `/api/notifications/{id}/read` | Protected | mọi role đã đăng nhập | path `id` | `NotificationResponse` | 200 | AUTH; REQ; NF |
+| notifications | PATCH | `/api/notifications/read-all` | Protected | mọi role đã đăng nhập | - | `MarkAllReadResponse` | 200 | AUTH |
+| admin | GET | `/api/admin/users` | Protected | `ADMIN` | query `keyword,role,status,page,size` | `PageResponse<AdminUserResponse>` | 200 | AUTH; REQ |
+| admin | PATCH | `/api/admin/users/{id}/status` | Protected | `ADMIN` | path `id`; `ChangeUserStatusRequest` | `AdminUserResponse` | 200 | AUTH; REQ; NF; `ADMIN_SELF_BLOCK_NOT_ALLOWED`, `USER_STATUS_CHANGE_NOT_ALLOWED` (409) |
+| admin | GET | `/api/admin/stadiums` | Protected | `ADMIN` | query `keyword,city,ownerId,status,page,size` | `PageResponse<StadiumResponse>` | 200 | AUTH; REQ |
+| admin | PATCH | `/api/admin/stadiums/{id}/approve` | Protected | `ADMIN` | path `id` | `StadiumResponse` | 200 | AUTH; REQ; NF; `STADIUM_MODERATION_NOT_ALLOWED` (409) |
+| admin | PATCH | `/api/admin/stadiums/{id}/reject` | Protected | `ADMIN` | path `id`; `RejectStadiumRequest` | `StadiumResponse` | 200 | AUTH; REQ; NF; `STADIUM_MODERATION_NOT_ALLOWED` (409) |
+| admin | GET | `/api/admin/bookings` | Protected | `ADMIN` | query `customerId,stadiumId,fieldId,date,status,page,size` | `PageResponse<AdminBookingResponse>` | 200 | AUTH; REQ |
+| admin | GET | `/api/admin/owner-requests` | Protected | `ADMIN` | query `status` | `List<OwnerRequestResponse>` | 200 | AUTH; REQ |
+| admin | PATCH | `/api/admin/owner-requests/{id}/approve` | Protected | `ADMIN` | path `id` | `OwnerRequestResponse` | 200 | AUTH; REQ; NF; `OWNER_REQUEST_NOT_PENDING` (409) |
+| admin | PATCH | `/api/admin/owner-requests/{id}/reject` | Protected | `ADMIN` | path `id`; `RejectOwnerRequestRequest` | `OwnerRequestResponse` | 200 | AUTH; REQ; NF; `OWNER_REQUEST_NOT_PENDING` (409) |
+| health | GET | `/api/health` | Public | - | - | `HealthResponse` | 200 | `INTERNAL_ERROR` (500) |
+
+## Date, time và enum
+
+- `LocalDate`: chuỗi ISO-8601 `YYYY-MM-DD`, OpenAPI format `date`.
+- `LocalTime`: chuỗi ISO-8601 local time; backend đọc/ghi các giá trị như `HH:mm:ss` (có thể có phần giây thập phân).
+- `Instant`: chuỗi UTC ISO-8601, OpenAPI format `date-time`, ví dụ `2026-07-22T16:48:42.079Z`.
+- `UserRole`: `CUSTOMER`, `OWNER`, `OWNER_STAFF`, `ADMIN`.
+- `UserStatus`: `ACTIVE`, `BLOCKED`, `DELETED`.
+- `StadiumStatus`: `DRAFT`, `PENDING_APPROVAL`, `ACTIVE`, `INACTIVE`, `REJECTED`.
+- `FieldType`: `FIVE_A_SIDE`, `SEVEN_A_SIDE`, `ELEVEN_A_SIDE`; `FieldStatus`: `ACTIVE`, `INACTIVE`.
+- `BookingStatus`: `PENDING_PAYMENT`, `PENDING_CONFIRMATION`, `CONFIRMED`, `COMPLETED`, `CANCELLED`, `REJECTED`, `EXPIRED`.
+- `PaymentMethod`: `CASH`, `BANK_TRANSFER`, `VNPAY`, `MOMO`; `PaymentStatus`: `PENDING`, `PAID`, `FAILED`, `CANCELLED`, `REFUNDED`.
+- `OwnerRequestStatus`: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`; `ReviewStatus`: `PUBLISHED`, `HIDDEN`, `DELETED`.
+- `DayOfWeek`: `MONDAY` đến `SUNDAY`.
+
+## Token và lỗi
+
+`AuthResponse` trả `accessToken`, `refreshToken`, `tokenType` và `expiresIn`. Access token đi trong Bearer header; refresh token chỉ đi trong body `RefreshTokenRequest` của refresh/logout.
+
+Mọi lỗi backend dùng cấu trúc:
+
+```json
+{
+  "timestamp": "2026-07-22T16:48:42.079Z",
+  "status": 400,
+  "error": "Bad Request",
+  "code": "VALIDATION_ERROR",
+  "message": "Request validation failed",
+  "path": "/api/example",
+  "requestId": "optional-request-id",
+  "validationErrors": {
+    "fieldName": "validation message"
+  }
+}
+```
+
+Frontend có thể gửi `X-Request-ID`; backend trả lại header này và trường `requestId` để truy vết.

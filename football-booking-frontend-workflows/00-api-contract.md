@@ -90,17 +90,19 @@ refresh token
 
 ## Checklist
 
-- [ ] Backend đang chạy.
-- [ ] Swagger mở được.
-- [ ] `/v3/api-docs` trả dữ liệu.
-- [ ] Đã lưu `openapi.json`.
-- [ ] Có danh sách đầy đủ endpoint.
-- [ ] Biết endpoint nào cần đăng nhập.
-- [ ] Biết role của từng endpoint.
-- [ ] Biết cấu trúc lỗi backend.
-- [ ] Biết format pagination.
-- [ ] Biết format date/time.
-- [ ] Không tự đoán endpoint.
+- [x] Backend đang chạy.
+- [x] Swagger mở được.
+- [x] `/v3/api-docs` trả dữ liệu.
+- [x] Đã lưu `openapi.json`.
+- [x] Có danh sách đầy đủ endpoint.
+- [x] Biết endpoint nào cần đăng nhập.
+- [x] Biết role của từng endpoint.
+- [x] Biết cấu trúc lỗi backend.
+- [x] Biết format pagination.
+- [x] Biết format date/time.
+- [x] Không tự đoán endpoint.
+
+Kết quả ngày 2026-07-22: backend và PostgreSQL healthy; Swagger UI và API docs trả HTTP 200. `frontend/openapi.json` chứa 55 path, 66 operation, 51 schema; toàn bộ 66 operation đã được đối chiếu với `docs/frontend-api-map.md` (không thiếu, không thừa).
 
 ## Prompt tiết kiệm token
 

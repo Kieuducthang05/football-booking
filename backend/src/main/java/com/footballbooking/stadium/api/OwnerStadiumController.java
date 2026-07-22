@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.footballbooking.stadium.application.StadiumService;
@@ -29,6 +30,7 @@ public class OwnerStadiumController {
 	}
 
 	@PostMapping
+	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<StadiumResponse> create(
 			@Valid @RequestBody CreateStadiumRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(stadiumService.create(request));
@@ -59,6 +61,7 @@ public class OwnerStadiumController {
 	}
 
 	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public ResponseEntity<Void> deactivate(@PathVariable Long id) {
 		stadiumService.deactivate(id);
 		return ResponseEntity.noContent().build();
