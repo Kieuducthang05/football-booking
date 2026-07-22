@@ -1,0 +1,70 @@
+* { box-sizing: border-box; }
+
+html { color-scheme: light; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+img { max-width: 100%; }
+
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: var(--space-4); font-size: var(--font-size-2xl); line-height: 1.08; }
+h2 { margin-bottom: var(--space-3); font-size: var(--font-size-xl); line-height: 1.2; }
+
+:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-primary-600);
+  border-radius: var(--radius-md);
+  padding: 0.55rem 1rem;
+  color: #fff;
+  background: var(--color-primary-600);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover { background: var(--color-primary-700); }
+.button:disabled { cursor: not-allowed; opacity: 0.55; }
+.button--ghost { color: var(--color-primary-700); background: transparent; border-color: transparent; }
+.button--ghost:hover { background: var(--color-primary-50); }
+.button--secondary { color: var(--color-text); background: var(--color-surface); border-color: var(--color-border); }
+.button--secondary:hover { background: var(--color-background); }
+.button--danger { background: var(--color-error); border-color: var(--color-error); }
+.button--danger:hover { background: #8f1c13; }
+.button--danger-outline { color: var(--color-error); background: transparent; border-color: var(--color-error); }
+.button--danger-outline:hover { background: var(--color-error-bg); }
+
+.icon-button {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  background: transparent;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.icon-button:hover { color: var(--color-text); background: var(--color-background); }

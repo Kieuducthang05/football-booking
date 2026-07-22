@@ -1,0 +1,23 @@
+import { navigationByRole } from '../../config/navigation'
+import { Brand } from './Brand'
+import { NavigationLinks } from './NavigationLinks'
+
+interface CustomerHeaderProps {
+  userName?: string
+  onLogout?: () => void
+}
+
+export function CustomerHeader({ userName = 'Khách hàng', onLogout }: CustomerHeaderProps) {
+  return (
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Brand />
+        <NavigationLinks className="header-nav" items={navigationByRole.customer} />
+        <div className="user-menu">
+          <span className="user-menu__name">{userName}</span>
+          <button className="button button--ghost" type="button" onClick={onLogout}>Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+  )
+}

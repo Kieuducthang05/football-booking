@@ -1,66 +1,36 @@
-import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 
-import { apiClient } from '../api/apiClient'
-import { ApiError } from '../api/apiError'
-
-interface HealthResponse {
-  status: string
-  service: string
-  timestamp: string
-}
-
-async function getHealth(): Promise<HealthResponse> {
-  const response = await apiClient.get<HealthResponse>('/api/health')
-  return response.data
-}
+import { PageContainer } from '../components/layout'
+import { StatusBadge } from '../components/ui'
 
 export function HomePage() {
-  const healthQuery = useQuery({
-    queryKey: ['health'],
-    queryFn: getHealth,
-  })
-
-  const isBackendUp = healthQuery.data?.status === 'UP'
-
   return (
-    <main className="page-shell">
-      <section className="health-card" aria-labelledby="health-title">
-        <p className="eyebrow">Football Booking</p>
-        <h1 id="health-title">Kiểm tra kết nối hệ thống</h1>
-
-        {healthQuery.isPending && (
-          <p className="status status--loading" role="status">
-            Đang kết nối tới backend…
+    <PageContainer>
+      <section className="hero" aria-labelledby="hero-title">
+        <div>
+          <p className="hero__eyebrow">Football Booking</p>
+          <h1 id="hero-title">Tìm sân phù hợp, đặt lịch trong vài phút</h1>
+          <p className="hero__lead">
+            Khám phá sân bóng gần bạn, chọn khung giờ trống và quản lý lịch đặt thuận tiện trên mọi thiết bị.
           </p>
-        )}
-
-        {healthQuery.isError && (
-          <div className="status status--error" role="alert">
-            <strong>Backend error</strong>
-            <span>
-              {healthQuery.error instanceof ApiError
-                ? healthQuery.error.message
-                : 'Không thể kiểm tra trạng thái backend.'}
-            </span>
-            <button type="button" onClick={() => healthQuery.refetch()}>
-              Thử lại
-            </button>
+          <div className="hero__actions">
+            <Link className="button" to="/fields">Tìm sân ngay</Link>
+            <Link className="button button--secondary" to="/register">Tạo tài khoản</Link>
           </div>
-        )}
+        </div>
 
-        {healthQuery.isSuccess && (
-          <div
-            className={`status ${isBackendUp ? 'status--success' : 'status--error'}`}
-            role="status"
-          >
-            <strong>{isBackendUp ? 'Backend UP' : 'Backend error'}</strong>
-            <span>Dịch vụ: {healthQuery.data.service}</span>
-            <span>
-              Cập nhật: {new Date(healthQuery.data.timestamp).toLocaleString('vi-VN')}
-            </span>
+        <aside className="hero__panel" aria-label="Tiện ích nổi bật">
+          <div className="hero__panel-title">
+            <h2>Đặt sân dễ dàng</h2>
+            <StatusBadge status="ACTIVE" label="Sẵn sàng" />
           </div>
-        )}
+          <ul className="hero__features">
+            <li>Tìm kiếm và xem lịch trống rõ ràng</li>
+            <li>Giao diện tối ưu cho điện thoại</li>
+            <li>Quản lý lịch đặt tại một nơi</li>
+          </ul>
+        </aside>
       </section>
-    </main>
+    </PageContainer>
   )
 }

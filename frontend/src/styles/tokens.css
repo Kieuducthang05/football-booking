@@ -1,0 +1,51 @@
+:root {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: clamp(2rem, 5vw, 3.5rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --space-10: 4rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-full: 999px;
+  --shadow-sm: 0 1px 3px rgb(15 23 42 / 8%);
+  --shadow-md: 0 12px 30px rgb(15 23 42 / 12%);
+
+  --color-primary-50: #ecfdf3;
+  --color-primary-100: #d1fae0;
+  --color-primary-500: #16834b;
+  --color-primary-600: #0f6b3c;
+  --color-primary-700: #0c552f;
+  --color-surface: #ffffff;
+  --color-background: #f5f8f6;
+  --color-text: #17211b;
+  --color-text-muted: #607067;
+  --color-border: #dbe5de;
+  --color-info: #2563eb;
+  --color-info-bg: #eff6ff;
+  --color-success: #167447;
+  --color-success-bg: #eaf8f0;
+  --color-warning: #9a5b05;
+  --color-warning-bg: #fff7df;
+  --color-error: #b42318;
+  --color-error-bg: #fff0ee;
+  --focus-ring: 0 0 0 3px rgb(22 131 75 / 25%);
+
+  --container-width: 75rem;
+  --sidebar-width: 16rem;
+  --header-height: 4.5rem;
+  --breakpoint-mobile: 40rem;
+  --breakpoint-tablet: 64rem;
+}
