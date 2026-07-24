@@ -5,10 +5,16 @@ import {
   ForbiddenPage,
   LoginPage,
   RegisterPage,
-  SessionPage,
   useAuth,
   type UserRole,
 } from '../features/auth'
+import {
+  AdminBookingsPage,
+  AdminDashboardPage,
+  AdminOwnerRequestsPage,
+  AdminStadiumsPage,
+  AdminUsersPage,
+} from '../features/admin'
 import {
   BookingDetailPage,
   BookingSuccessPage,
@@ -95,10 +101,11 @@ export function AppRoutes() {
           </Route>
 
           <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
-            <Route
-              path="/admin"
-              element={<SessionPage title="Khu vực quản trị" description="Tài khoản của bạn có quyền quản trị hệ thống." />}
-            />
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route path="/admin/owner-requests" element={<AdminOwnerRequestsPage />} />
+            <Route path="/admin/stadiums" element={<AdminStadiumsPage />} />
+            <Route path="/admin/bookings" element={<AdminBookingsPage />} />
           </Route>
         </Route>
 

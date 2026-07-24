@@ -39,18 +39,21 @@ ADMIN mở record
 
 ## Checklist
 
-- [ ] Chỉ ADMIN truy cập.
-- [ ] User list có pagination/filter.
-- [ ] Block/unblock có confirm.
-- [ ] Không cho admin tự block nếu backend cấm.
-- [ ] Owner request approve/reject hoạt động.
-- [ ] Reject có reason.
-- [ ] Stadium approval hoạt động.
+- [x] Chỉ ADMIN truy cập.
+- [x] User list có pagination/filter.
+- [x] Block/unblock có confirm.
+- [x] Không cho admin tự block nếu backend cấm.
+- [x] Owner request approve/reject hoạt động.
+- [x] Reject có reason.
+- [x] Stadium approval hoạt động.
 - [ ] Audit log chỉ đọc.
-- [ ] Action chống gửi lặp.
-- [ ] Không hiển thị secret hoặc password hash.
-- [ ] Không tự thêm quyền ở frontend.
-- [ ] Có test role guard và một admin action.
+- [x] Action chống gửi lặp.
+- [x] Không hiển thị secret hoặc password hash.
+- [x] Không tự thêm quyền ở frontend.
+- [x] Có test role guard và một admin action.
+
+> Audit log chưa được triển khai vì `frontend/openapi.json` không có endpoint
+> `/api/admin/audit-logs`. Frontend không tạo route hoặc màn hình giả cho API chưa tồn tại.
 
 ## Prompt tiết kiệm token
 

@@ -52,6 +52,7 @@ h2 { margin-bottom: var(--space-3); font-size: var(--font-size-xl); line-height:
 .button--danger:hover { background: #8f1c13; }
 .button--danger-outline { color: var(--color-error); background: transparent; border-color: var(--color-error); }
 .button--danger-outline:hover { background: var(--color-error-bg); }
+.button--small { min-height: 2.1rem; padding: 0.4rem 0.7rem; font-size: var(--font-size-sm); }
 
 .icon-button {
   display: inline-grid;

@@ -11,6 +11,11 @@ interface ModalProps extends PropsWithChildren {
 export function Modal({ isOpen, title, onClose, footer, children, closeLabel = 'Đóng' }: ModalProps) {
   const titleId = useId()
   const modalRef = useRef<HTMLElement>(null)
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     if (!isOpen) return
@@ -19,7 +24,7 @@ export function Modal({ isOpen, title, onClose, footer, children, closeLabel = '
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== 'Tab' || !modalRef.current) return
@@ -46,7 +51,7 @@ export function Modal({ isOpen, title, onClose, footer, children, closeLabel = '
       document.removeEventListener('keydown', handleKeyDown)
       previouslyFocused?.focus()
     }
-  }, [isOpen, onClose])
+  }, [isOpen])
 
   if (!isOpen) return null
 

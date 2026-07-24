@@ -1,4 +1,5 @@
 export * from './ConfirmDialog'
+export * from './DataTable'
 export * from './EmptyState'
 export * from './ErrorMessage'
 export * from './FormField'

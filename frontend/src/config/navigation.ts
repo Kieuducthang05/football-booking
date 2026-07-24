@@ -26,7 +26,8 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
   admin: [
     { label: 'Tổng quan', to: '/admin', end: true },
     { label: 'Người dùng', to: '/admin/users' },
-    { label: 'Chủ sân', to: '/admin/owners' },
-    { label: 'Sân bóng', to: '/admin/fields' },
+    { label: 'Yêu cầu chủ sân', to: '/admin/owner-requests' },
+    { label: 'Sân bóng', to: '/admin/stadiums' },
+    { label: 'Booking', to: '/admin/bookings' },
   ],
 }
