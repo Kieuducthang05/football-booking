@@ -29,6 +29,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/football_booking
       DB_USERNAME: ${DB_USERNAME:-football_booking_app}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@thang.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-02072005}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       JWT_ISSUER: ${JWT_ISSUER:-football-booking-api}
       PAYMENT_CALLBACK_SECRET: ${PAYMENT_CALLBACK_SECRET:?PAYMENT_CALLBACK_SECRET is required}

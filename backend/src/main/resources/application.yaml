@@ -45,6 +45,9 @@ logging:
     level: "%5p [requestId:%X{requestId:-}]"
 
 app:
+  admin:
+    email: ${ADMIN_EMAIL:admin@thang.com}
+    password: ${ADMIN_PASSWORD:02072005}
   auth:
     jwt-secret: ${JWT_SECRET}
     issuer: ${JWT_ISSUER:football-booking-api}

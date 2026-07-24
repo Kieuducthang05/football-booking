@@ -14,6 +14,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
   customer: [
     { label: 'Tìm sân', to: '/fields' },
     { label: 'Lịch đặt của tôi', to: '/bookings' },
+    { label: 'Đăng ký chủ sân', to: '/become-owner' },
     { label: 'Tài khoản', to: '/account' },
   ],
   owner: [

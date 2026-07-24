@@ -158,6 +158,11 @@ export function ProfilePage() {
           <Link className="button button--secondary" to="/account/password">
             Đổi mật khẩu
           </Link>
+          {profile.role === 'CUSTOMER' && (
+            <Link className="button" to="/become-owner" style={{ marginTop: '0.5rem' }}>
+              Đăng ký làm chủ sân
+            </Link>
+          )}
         </aside>
 
         <section className="profile-form-card" aria-labelledby="profile-form-title">

@@ -37,6 +37,8 @@ Khởi động riêng PostgreSQL:
 ```powershell
 docker compose up -d postgres
 $env:DB_PASSWORD = "same-random-password-as-in-.env"
+$env:ADMIN_EMAIL = "admin@thang.com"
+$env:ADMIN_PASSWORD = "replace-with-a-private-initial-admin-password"
 $env:JWT_SECRET = "replace-with-at-least-32-random-characters"
 $env:PAYMENT_CALLBACK_SECRET = "replace-with-a-different-32-byte-random-secret"
 $env:PAYMENT_CHECKOUT_BASE_URL = "https://payment-gateway.example/checkout"
@@ -45,9 +47,14 @@ $env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:5173"
 .\mvnw.cmd spring-boot:run
 ```
 
+Ở profile `local`, nếu không cấu hình hai biến môi trường trên, backend sẽ khởi tạo một lần tài khoản
+`admin@thang.com` với mật khẩu ban đầu `02072005`. Hãy thay mật khẩu mặc định bằng
+`ADMIN_PASSWORD` ở môi trường dùng chung hoặc production. Backend không tạo trùng và không đặt lại
+mật khẩu khi tài khoản đã tồn tại.
+
 Profile mặc định là `local`. Integration test sử dụng profile `test` và PostgreSQL thật qua
-Testcontainers. Production bắt buộc dùng profile `prod`; cấu hình database, JWT, payment và
-CORS đều phải truyền bằng biến môi trường.
+Testcontainers. Production bắt buộc dùng profile `prod`; cấu hình tài khoản admin, database, JWT,
+payment và CORS đều phải truyền bằng biến môi trường.
 
 ## Health, request ID và logging
 

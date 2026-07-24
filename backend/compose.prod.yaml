@@ -5,6 +5,8 @@ services:
     restart: always
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?ADMIN_EMAIL is required}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
 
   postgres:
     restart: always

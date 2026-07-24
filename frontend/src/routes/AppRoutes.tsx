@@ -23,6 +23,7 @@ import {
 } from '../features/bookings'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
 import { NotificationsPage } from '../features/notifications'
+import { BecomeOwnerPage } from '../features/owner-request'
 import {
   OwnerBookingDetailPage,
   OwnerBookingListPage,
@@ -98,6 +99,7 @@ export function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={['CUSTOMER']} />}>
             <Route path="/bookings" element={<MyBookingsPage />} />
             <Route path="/bookings/:id" element={<BookingDetailPage />} />
+            <Route path="/become-owner" element={<BecomeOwnerPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
