@@ -17,6 +17,7 @@ import {
   formatBookingPrice,
   formatBookingTime,
 } from '../components'
+import { BookingPaymentPanel } from '../../payments'
 import { useCancelMyBooking, useMyBooking } from '../hooks/useBooking'
 
 function readBookingId(value: string | undefined) {
@@ -167,6 +168,8 @@ export function BookingDetailPage() {
           )}
         </footer>
       </section>
+
+      <BookingPaymentPanel bookingId={booking.id} bookingStatus={booking.status} />
 
       <ConfirmDialog
         isOpen={isCancelOpen}
