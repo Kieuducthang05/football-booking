@@ -50,19 +50,19 @@ chọn field
 
 ## Checklist
 
-- [ ] Hiển thị đủ 7 ngày.
-- [ ] Có chế độ closed.
-- [ ] Validate open time < close time.
-- [ ] Không gửi giờ khi closed nếu backend không cần.
-- [ ] Pricing list đúng field.
-- [ ] Price >= 0.
-- [ ] Start time < end time.
-- [ ] Effective date hợp lệ.
-- [ ] Lỗi overlap backend hiển thị đúng.
-- [ ] Sau save dữ liệu được refresh.
-- [ ] Không tự quyết định rule nghiệp vụ thay backend.
-- [ ] Form responsive.
-- [ ] Có test validation thời gian.
+- [x] Hiển thị đủ 7 ngày.
+- [x] Có chế độ closed.
+- [x] Validate open time < close time.
+- [x] Không gửi giờ khi closed nếu backend không cần.
+- [x] Pricing list đúng field.
+- [x] Price >= 0.
+- [x] Start time < end time.
+- [x] Effective date hợp lệ.
+- [x] Lỗi overlap backend hiển thị đúng.
+- [x] Sau save dữ liệu được refresh.
+- [x] Không tự quyết định rule nghiệp vụ thay backend.
+- [x] Form responsive.
+- [x] Có test validation thời gian.
 
 ## Prompt tiết kiệm token
 

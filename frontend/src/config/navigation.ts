@@ -19,6 +19,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
   owner: [
     { label: 'Tổng quan', to: '/owner', end: true },
     { label: 'Quản lý sân', to: '/owner/stadiums' },
+    { label: 'Giờ & bảng giá', to: '/owner/pricing-hours' },
     { label: 'Lịch đặt sân', to: '/owner/bookings' },
     { label: 'Hồ sơ', to: '/owner/profile' },
   ],

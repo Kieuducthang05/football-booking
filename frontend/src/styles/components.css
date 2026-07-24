@@ -966,6 +966,374 @@
   }
 }
 
+.owner-pricing-page {
+  padding-block: var(--space-8) var(--space-10);
+}
+
+.owner-pricing-page > .loading-state,
+.owner-pricing-page > .state-message {
+  min-height: 50vh;
+}
+
+.owner-pricing-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.owner-pricing-header h1 {
+  margin-bottom: var(--space-3);
+}
+
+.owner-pricing-header > div > p:last-child {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.owner-context-select {
+  display: grid;
+  min-width: min(100%, 19rem);
+  gap: var(--space-2);
+}
+
+.owner-context-select > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.owner-context-select select {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.owner-context-select select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.owner-context-select--compact {
+  min-width: 13rem;
+}
+
+.owner-pricing-section__body,
+.operating-hours-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.owner-pricing-section__body {
+  padding: var(--space-5);
+}
+
+.owner-pricing-section__body > .loading-state {
+  min-height: 12rem;
+}
+
+.owner-form-note,
+.owner-selected-field {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.owner-save-success {
+  margin: 0;
+  border: 1px solid #b9dfc8;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  font-weight: 700;
+}
+
+.weekly-schedule {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.weekly-schedule__header,
+.weekly-schedule__row {
+  display: grid;
+  grid-template-columns: 8rem 9rem repeat(2, minmax(9rem, 1fr));
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.weekly-schedule__header {
+  color: var(--color-text-muted);
+  background: var(--color-background);
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.weekly-schedule__row {
+  border-top: 1px solid var(--color-border);
+}
+
+.owner-closed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-closed-toggle input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--color-primary-600);
+}
+
+.weekly-schedule__time {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.weekly-schedule__time > span {
+  display: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
+
+.weekly-schedule__time input {
+  width: 100%;
+  min-height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.weekly-schedule__time input:disabled {
+  color: var(--color-text-muted);
+  background: var(--color-background);
+}
+
+.weekly-schedule__time input[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.weekly-schedule__error {
+  grid-column: 3 / -1;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
+.owner-overlap-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid #e7bd6d;
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+
+.owner-overlap-warning > span {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--color-warning);
+  font-weight: 800;
+}
+
+.owner-overlap-warning p {
+  margin: var(--space-1) 0 0;
+}
+
+.owner-pricing-heading__actions {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.owner-selected-field {
+  padding: var(--space-4) var(--space-5) 0;
+}
+
+.price-rule-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.price-rule-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+}
+
+.price-rule-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.price-rule-card__heading p {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.price-rule-card__heading h3 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.price-rule-card__price {
+  margin: var(--space-5) 0;
+  color: var(--color-primary-700);
+  font-size: var(--font-size-xl);
+}
+
+.price-rule-card__price span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.price-rule-card dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+}
+
+.price-rule-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.price-rule-card dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.price-rule-card dd {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  text-align: right;
+}
+
+.price-rule-card > .owner-table-actions {
+  margin-top: auto;
+}
+
+@media (max-width: 74.99rem) {
+  .price-rule-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 55rem) {
+  .weekly-schedule__header {
+    display: none;
+  }
+
+  .weekly-schedule__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: var(--space-4);
+  }
+
+  .weekly-schedule__row:first-of-type {
+    border-top: 0;
+  }
+
+  .weekly-schedule__time {
+    grid-column: auto;
+  }
+
+  .weekly-schedule__time > span {
+    display: block;
+  }
+
+  .weekly-schedule__error {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .owner-pricing-header,
+  .owner-pricing-heading,
+  .owner-pricing-heading__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .owner-context-select,
+  .owner-context-select--compact {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .owner-pricing-heading__actions .button {
+    width: 100%;
+  }
+
+  .price-rule-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .owner-pricing-page {
+    padding-block: var(--space-6);
+  }
+
+  .owner-pricing-section__body,
+  .price-rule-list,
+  .price-rule-card {
+    padding: var(--space-4);
+  }
+
+  .weekly-schedule__row {
+    grid-template-columns: 1fr;
+  }
+
+  .weekly-schedule__time,
+  .weekly-schedule__error {
+    grid-column: 1;
+  }
+
+  .price-rule-card .owner-table-actions {
+    flex-direction: row;
+  }
+
+  .price-rule-card .owner-table-actions .button {
+    width: auto;
+    flex: 1;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .owner-entity-page-header,
   .owner-stadium-detail-header,

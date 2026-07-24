@@ -57,6 +57,12 @@ public class OperatingHoursService {
 	}
 
 	@Transactional(readOnly = true)
+	public List<OperatingHoursResponse> getOwner(Long stadiumId) {
+		requireOwnedStadium(stadiumId);
+		return sort(operatingHoursRepository.findAllByStadiumIdOrderByDayOfWeek(stadiumId));
+	}
+
+	@Transactional(readOnly = true)
 	public List<OperatingHoursResponse> getPublic(Long stadiumId) {
 		stadiumRepository.findByIdAndStatus(stadiumId, StadiumStatus.ACTIVE)
 				.orElseThrow(() -> new ResourceNotFoundException("Stadium not found"));

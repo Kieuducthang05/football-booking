@@ -1,4 +1,5 @@
 export * from './pages/OwnerDashboardPage'
+export * from './pages/OwnerPricingAndHoursPage'
 export * from './pages/OwnerRoutePlaceholderPage'
 export * from './pages/OwnerStadiumDetailPage'
 export * from './pages/OwnerStadiumFormPage'

@@ -18,6 +18,7 @@ import {
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
 import {
   OwnerDashboardPage,
+  OwnerPricingAndHoursPage,
   OwnerRoutePlaceholderPage,
   OwnerStadiumDetailPage,
   OwnerStadiumFormPage,
@@ -119,6 +120,10 @@ export function AppRoutes() {
                   description="Danh sách và thao tác booking sẽ được triển khai ở task quản lý booking."
                 />
               )}
+            />
+            <Route
+              path="/owner/pricing-hours"
+              element={<OwnerPricingAndHoursPage />}
             />
             <Route path="/owner/profile" element={<ProfilePage />} />
           </Route>

@@ -2,6 +2,7 @@ package com.footballbooking.pricing.api;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,6 +21,11 @@ public class OwnerOperatingHoursController {
 
 	public OwnerOperatingHoursController(OperatingHoursService operatingHoursService) {
 		this.operatingHoursService = operatingHoursService;
+	}
+
+	@GetMapping("/{id}/operating-hours")
+	public List<OperatingHoursResponse> get(@PathVariable Long id) {
+		return operatingHoursService.getOwner(id);
 	}
 
 	@PutMapping("/{id}/operating-hours")

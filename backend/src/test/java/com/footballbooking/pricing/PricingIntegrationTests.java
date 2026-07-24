@@ -103,7 +103,7 @@ class PricingIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void ownerCanReplaceWeeklyHoursAndAnyoneCanReadHoursOfActiveStadium() throws Exception {
+	void ownerCanReplaceAndReadWeeklyHoursWhileAnyoneCanReadHoursOfActiveStadium() throws Exception {
 		User owner = createUser("owner@example.com", UserRole.OWNER);
 		Stadium stadium = createStadium(owner, "Active Stadium", StadiumStatus.ACTIVE);
 		String token = tokenService.createAccessToken(owner);
@@ -123,6 +123,12 @@ class PricingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.length()").value(7))
 				.andExpect(jsonPath("$[0].stadiumId").value(stadium.getId()));
+
+		mockMvc.perform(get("/api/owner/stadiums/{id}/operating-hours", stadium.getId())
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(7))
+				.andExpect(jsonPath("$[6].closed").value(true));
 
 		mockMvc.perform(put("/api/owner/stadiums/{id}/operating-hours", stadium.getId())
 				.header("Authorization", bearer(token))
@@ -157,6 +163,10 @@ class PricingIntegrationTests extends PostgresIntegrationTest {
 				.content(weeklyHoursJson("06:00", "22:00")))
 				.andExpect(status().isNotFound());
 
+		mockMvc.perform(get("/api/owner/stadiums/{id}/operating-hours", stadium.getId())
+				.header("Authorization", bearer(tokenService.createAccessToken(anotherOwner))))
+				.andExpect(status().isNotFound());
+
 		mockMvc.perform(put("/api/owner/stadiums/{id}/operating-hours", stadium.getId())
 				.header("Authorization", bearer(tokenService.createAccessToken(customer)))
 				.contentType(MediaType.APPLICATION_JSON)
@@ -164,6 +174,21 @@ class PricingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isForbidden());
 
 		assertThat(operatingHoursRepository.count()).isZero();
+	}
+
+	@Test
+	void ownerCanReadEmptyHoursOfOwnedDraftStadium() throws Exception {
+		User owner = createUser("owner@example.com", UserRole.OWNER);
+		Stadium stadium = createStadium(owner, "Draft Stadium", StadiumStatus.DRAFT);
+		String token = tokenService.createAccessToken(owner);
+
+		mockMvc.perform(get("/api/owner/stadiums/{id}/operating-hours", stadium.getId())
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(0));
+
+		mockMvc.perform(get("/api/stadiums/{id}/operating-hours", stadium.getId()))
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
