@@ -57,7 +57,7 @@ function renderRoleRoute(role: UserRole, path: '/owner' | '/admin') {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/forbidden" element={<div>Forbidden page</div>} />
-        <Route element={<RoleRoute allowedRoles={['OWNER', 'OWNER_STAFF']} />}>
+        <Route element={<RoleRoute allowedRoles={['OWNER']} />}>
           <Route path="/owner" element={<div>Owner page</div>} />
         </Route>
         <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
@@ -94,10 +94,17 @@ describe('route guards', () => {
     expect(screen.queryByText('Owner page')).not.toBeInTheDocument()
   })
 
-  it('allows owner staff to open the owner route', () => {
-    renderRoleRoute('OWNER_STAFF', '/owner')
+  it('allows an owner to open the owner route', () => {
+    renderRoleRoute('OWNER', '/owner')
 
     expect(screen.getByText('Owner page')).toBeInTheDocument()
+  })
+
+  it('prevents owner staff from opening the owner route', () => {
+    renderRoleRoute('OWNER_STAFF', '/owner')
+
+    expect(screen.getByText('Forbidden page')).toBeInTheDocument()
+    expect(screen.queryByText('Owner page')).not.toBeInTheDocument()
   })
 
   it('prevents an owner from opening the admin route', () => {

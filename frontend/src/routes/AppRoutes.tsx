@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 
-import { AppLayout } from '../components/layout'
+import { AppLayout, OwnerLayout } from '../components/layout'
 import {
   ForbiddenPage,
   LoginPage,
@@ -16,6 +16,7 @@ import {
   MyBookingsPage,
 } from '../features/bookings'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
+import { OwnerDashboardPage, OwnerRoutePlaceholderPage } from '../features/owner'
 import { StadiumDetailPage, StadiumListPage } from '../features/stadiums'
 import { HomePage } from '../pages/HomePage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -83,18 +84,36 @@ export function AppRoutes() {
             <Route path="/bookings/:id" element={<BookingDetailPage />} />
           </Route>
 
-          <Route element={<RoleRoute allowedRoles={['OWNER', 'OWNER_STAFF']} />}>
-            <Route
-              path="/owner"
-              element={<SessionPage title="Khu vực chủ sân" description="Tài khoản của bạn có quyền quản lý sân bóng." />}
-            />
-          </Route>
-
           <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
             <Route
               path="/admin"
               element={<SessionPage title="Khu vực quản trị" description="Tài khoản của bạn có quyền quản trị hệ thống." />}
             />
+          </Route>
+        </Route>
+
+        <Route element={<RoleRoute allowedRoles={['OWNER']} />}>
+          <Route element={<OwnerLayout />}>
+            <Route path="/owner" element={<OwnerDashboardPage />} />
+            <Route
+              path="/owner/stadiums"
+              element={(
+                <OwnerRoutePlaceholderPage
+                  title="Quản lý sân"
+                  description="Task này chỉ thiết lập route, chưa triển khai CRUD stadium hoặc field."
+                />
+              )}
+            />
+            <Route
+              path="/owner/bookings"
+              element={(
+                <OwnerRoutePlaceholderPage
+                  title="Lịch đặt sân"
+                  description="Danh sách và thao tác booking sẽ được triển khai ở task quản lý booking."
+                />
+              )}
+            />
+            <Route path="/owner/profile" element={<ProfilePage />} />
           </Route>
         </Route>
       </Route>

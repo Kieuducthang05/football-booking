@@ -563,3 +563,162 @@
   .profile-summary { display: block; text-align: center; }
   .profile-avatar { margin: 0 auto var(--space-4); }
 }
+
+.owner-dashboard-page, .owner-placeholder-page {
+  padding-block: var(--space-8) var(--space-10);
+}
+
+.owner-dashboard-page > .loading-state,
+.owner-dashboard-page > .state-message {
+  min-height: 50vh;
+}
+
+.owner-dashboard-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.owner-dashboard-header h1 { margin-bottom: var(--space-3); }
+.owner-dashboard-header > div > p:last-child,
+.owner-section-heading p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.owner-dashboard-header__refreshing {
+  flex: 0 0 auto;
+  color: var(--color-primary-600);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.owner-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.owner-summary-card {
+  display: flex;
+  min-width: 0;
+  min-height: 10rem;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.owner-summary-card--pending {
+  border-color: #e7bd6d;
+  background: var(--color-warning-bg);
+}
+
+.owner-summary-card p {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 750;
+}
+
+.owner-summary-card strong {
+  overflow-wrap: anywhere;
+  margin-bottom: var(--space-2);
+  color: var(--color-primary-700);
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.owner-summary-card span {
+  margin-top: auto;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.owner-recent-bookings {
+  margin-top: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.owner-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-5);
+}
+
+.owner-section-heading h2 { margin-bottom: var(--space-1); }
+.owner-recent-bookings > .empty-state { margin: var(--space-5); }
+.owner-booking-table-wrap { overflow-x: auto; }
+
+.owner-booking-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.owner-booking-table th,
+.owner-booking-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-5);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.owner-booking-table th {
+  color: var(--color-text-muted);
+  background: var(--color-background);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.owner-booking-table tbody tr:last-child td { border-bottom: 0; }
+.owner-booking-table td > span:not(.status-badge) {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.owner-placeholder-card {
+  max-width: 45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.owner-placeholder-card__todo {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 74.99rem) {
+  .owner-summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 47.99rem) {
+  .owner-dashboard-header, .owner-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .owner-section-heading .button { align-self: flex-start; }
+  .owner-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 39.99rem) {
+  .owner-dashboard-page, .owner-placeholder-page { padding-block: var(--space-6); }
+  .owner-summary-grid { grid-template-columns: 1fr; }
+  .owner-summary-card { min-height: 8.5rem; padding: var(--space-4); }
+  .owner-section-heading, .owner-placeholder-card { padding: var(--space-4); }
+}

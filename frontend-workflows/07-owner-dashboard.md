@@ -38,15 +38,18 @@ RoleRoute OWNER
 
 ## Checklist
 
-- [ ] Chỉ OWNER vào được.
-- [ ] Owner layout responsive.
-- [ ] Sidebar điều hướng đúng.
-- [ ] Có loading/error.
-- [ ] Không dùng số liệu mock khi đã có API.
-- [ ] Nếu chưa có API thống kê, hiển thị chức năng hiện có thay vì tự đoán.
-- [ ] Không gọi từng endpoint quá nhiều lần.
-- [ ] Dashboard không lộ dữ liệu owner khác.
-- [ ] Build thành công.
+- [x] Chỉ OWNER vào được.
+- [x] Owner layout responsive.
+- [x] Sidebar điều hướng đúng.
+- [x] Có loading/error.
+- [x] Không dùng số liệu mock khi đã có API.
+- [x] Nếu chưa có API thống kê, hiển thị chức năng hiện có thay vì tự đoán.
+- [x] Không gọi từng endpoint quá nhiều lần.
+- [x] Dashboard không lộ dữ liệu owner khác.
+- [x] Build thành công.
+
+Ghi chú: backend chưa có API thống kê doanh thu nên dashboard hiển thị TODO ngắn,
+không tự tạo số liệu. CRUD stadium/field không nằm trong phạm vi task này.
 
 ## Prompt tiết kiệm token
 

@@ -5,7 +5,7 @@ export function getDefaultAuthenticatedPath(role: UserRole): string {
     return '/admin'
   }
 
-  if (role === 'OWNER' || role === 'OWNER_STAFF') {
+  if (role === 'OWNER') {
     return '/owner'
   }
 
