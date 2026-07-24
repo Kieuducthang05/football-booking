@@ -1670,6 +1670,103 @@
   padding-block: var(--space-8) var(--space-10);
 }
 
+.notifications-page {
+  padding-block: var(--space-8) var(--space-10);
+}
+
+.notification-page-header {
+  margin-bottom: var(--space-5);
+}
+
+.notification-filters {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  padding: var(--space-1);
+  background: var(--color-surface);
+}
+
+.notification-filters button {
+  border: 0;
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notification-filters .notification-filter--active {
+  color: #fff;
+  background: var(--color-primary-600);
+}
+
+.notification-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.notification-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.notification-card--unread {
+  border-left: 0.3rem solid var(--color-primary-500);
+  background: var(--color-primary-50);
+}
+
+.notification-card__content {
+  min-width: 0;
+}
+
+.notification-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.notification-card__meta > span {
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-primary-700);
+  background: var(--color-primary-100);
+  font-weight: 800;
+}
+
+.notification-card h2 {
+  margin-bottom: var(--space-1);
+  font-size: var(--font-size-lg);
+}
+
+.notification-card p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.notification-card__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
 .owner-booking-page > .loading-state,
 .owner-booking-page > .state-message {
   min-height: 50vh;
@@ -1796,10 +1893,24 @@
   .owner-booking-detail-actions .button {
     flex: 1;
   }
+
+  .notification-card {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .notification-card__actions .button {
+    flex: 1;
+    width: 100%;
+  }
 }
 
 @media (max-width: 39.99rem) {
   .owner-booking-page {
+    padding-block: var(--space-6);
+  }
+
+  .notifications-page {
     padding-block: var(--space-6);
   }
 

@@ -1,4 +1,5 @@
 import { navigationByRole } from '../../config/navigation'
+import { NotificationBell } from '../../features/notifications/components/NotificationBell'
 import { Brand } from './Brand'
 import { NavigationLinks } from './NavigationLinks'
 
@@ -14,6 +15,7 @@ export function CustomerHeader({ userName = 'Khách hàng', onLogout }: Customer
         <Brand />
         <NavigationLinks className="header-nav" items={navigationByRole.customer} />
         <div className="user-menu">
+          <NotificationBell />
           <span className="user-menu__name">{userName}</span>
           <button className="button button--ghost" type="button" onClick={onLogout}>Đăng xuất</button>
         </div>

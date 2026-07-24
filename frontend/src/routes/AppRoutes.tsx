@@ -16,6 +16,7 @@ import {
   MyBookingsPage,
 } from '../features/bookings'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
+import { NotificationsPage } from '../features/notifications'
 import {
   OwnerBookingDetailPage,
   OwnerBookingListPage,
@@ -85,6 +86,7 @@ export function AppRoutes() {
         <Route element={<AuthenticatedLayout />}>
           <Route path="/account" element={<ProfilePage />} />
           <Route path="/account/password" element={<ChangePasswordPage />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/forbidden" element={<ForbiddenPage />} />
 
           <Route element={<RoleRoute allowedRoles={['CUSTOMER']} />}>

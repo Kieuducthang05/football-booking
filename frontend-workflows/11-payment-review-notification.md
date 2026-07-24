@@ -40,28 +40,28 @@ link đến booking liên quan
 
 ## Checklist Payment
 
-- [ ] Amount lấy từ response backend.
-- [ ] Không gửi secret.
-- [ ] Redirect checkout đúng URL backend trả về.
-- [ ] Payment result xử lý success/failure/pending.
-- [ ] Không tự đánh dấu PAID phía frontend.
+- [x] Amount lấy từ response backend.
+- [x] Không gửi secret.
+- [x] Redirect checkout đúng URL backend trả về.
+- [x] Payment result xử lý success/failure/pending.
+- [x] Không tự đánh dấu PAID phía frontend.
 
 ## Checklist Review
 
-- [ ] Chỉ hiển thị review action khi hợp lệ.
-- [ ] Rating 1..5.
-- [ ] Một booking không tạo review lặp.
-- [ ] Review list có loading/error/empty.
-- [ ] Sau tạo review, rating được refresh.
+- [x] Chỉ hiển thị review action khi hợp lệ.
+- [x] Rating 1..5.
+- [x] Một booking không tạo review lặp.
+- [x] Review list có loading/error/empty.
+- [x] Sau tạo review, rating được refresh.
 
 ## Checklist Notification
 
-- [ ] Hiển thị notification của user hiện tại.
-- [ ] Unread count đúng.
-- [ ] Mark read hoạt động.
-- [ ] Mark all read hoạt động.
-- [ ] Click notification điều hướng đúng.
-- [ ] Không đọc notification của user khác.
+- [x] Hiển thị notification của user hiện tại.
+- [x] Unread count đúng.
+- [x] Mark read hoạt động.
+- [x] Mark all read hoạt động.
+- [x] Click notification điều hướng đúng.
+- [x] Không đọc notification của user khác.
 
 ## Prompt tiết kiệm token
 
