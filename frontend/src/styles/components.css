@@ -31,8 +31,9 @@
 
 .form-field { display: grid; gap: var(--space-2); }
 .form-field label { font-size: var(--font-size-sm); font-weight: 700; }
-.form-field input { width: 100%; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0 var(--space-3); color: var(--color-text); background: var(--color-surface); }
-.form-field input[aria-invalid='true'] { border-color: var(--color-error); }
+.form-field input, .form-field select, .form-field textarea { width: 100%; min-height: 2.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 0 var(--space-3); color: var(--color-text); background: var(--color-surface); }
+.form-field textarea { min-height: 7rem; padding-block: var(--space-3); resize: vertical; }
+.form-field input[aria-invalid='true'], .form-field select[aria-invalid='true'], .form-field textarea[aria-invalid='true'] { border-color: var(--color-error); }
 .form-field small { color: var(--color-text-muted); }
 .form-field__error { color: var(--color-error); font-size: var(--font-size-sm); }
 
@@ -721,4 +722,300 @@
   .owner-summary-grid { grid-template-columns: 1fr; }
   .owner-summary-card { min-height: 8.5rem; padding: var(--space-4); }
   .owner-section-heading, .owner-placeholder-card { padding: var(--space-4); }
+}
+
+.owner-stadium-page {
+  padding-block: var(--space-8) var(--space-10);
+}
+
+.owner-stadium-page > .loading-state,
+.owner-stadium-page > .state-message {
+  min-height: 50vh;
+}
+
+.owner-entity-page-header,
+.owner-stadium-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.owner-entity-page-header h1,
+.owner-stadium-detail-header h1,
+.owner-form-page-header h1 {
+  margin-bottom: var(--space-3);
+}
+
+.owner-entity-page-header > div > p:last-child,
+.owner-stadium-detail-header > div > p:last-child,
+.owner-form-page-header > p:last-child {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.owner-entity-page-header > .button,
+.owner-stadium-detail-header > .status-badge {
+  flex: 0 0 auto;
+}
+
+.owner-action-error {
+  margin-bottom: var(--space-5);
+}
+
+.owner-stadium-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.owner-stadium-card,
+.owner-entity-panel,
+.owner-form-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.owner-stadium-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: var(--space-5);
+}
+
+.owner-stadium-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.owner-stadium-card__heading > div {
+  min-width: 0;
+}
+
+.owner-stadium-card__heading p {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+.owner-stadium-card__heading h2 {
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.owner-stadium-card__details {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+}
+
+.owner-stadium-card__details div {
+  min-width: 0;
+}
+
+.owner-stadium-card__details dt,
+.owner-stadium-detail-grid dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.owner-stadium-card__details dd,
+.owner-stadium-detail-grid dd {
+  overflow-wrap: anywhere;
+  margin: var(--space-1) 0 0;
+  font-weight: 700;
+}
+
+.owner-entity-actions,
+.owner-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.owner-stadium-card > .owner-entity-actions {
+  margin-top: auto;
+}
+
+.owner-back-link {
+  display: inline-block;
+  margin-bottom: var(--space-5);
+  color: var(--color-primary-700);
+  font-weight: 700;
+}
+
+.owner-form-page-header {
+  max-width: 48rem;
+  margin-bottom: var(--space-6);
+}
+
+.owner-form-card {
+  max-width: 58rem;
+  padding: var(--space-6);
+}
+
+.owner-entity-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.owner-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.owner-form-grid .form-field:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.owner-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-5);
+}
+
+.owner-entity-panel {
+  overflow: hidden;
+  margin-bottom: var(--space-6);
+}
+
+.owner-stadium-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--space-5);
+}
+
+.owner-stadium-detail-grid__wide {
+  grid-column: 1 / -1;
+}
+
+.owner-field-section > .loading-state {
+  min-height: 14rem;
+}
+
+.owner-panel-state {
+  padding: var(--space-5);
+}
+
+.owner-field-table-wrap {
+  overflow-x: auto;
+}
+
+.owner-field-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.owner-field-table th,
+.owner-field-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-4) var(--space-5);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.owner-field-table th {
+  color: var(--color-text-muted);
+  background: var(--color-background);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.owner-field-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.owner-field-table td:first-child {
+  min-width: 13rem;
+  white-space: normal;
+}
+
+.owner-field-table td:first-child > span {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.modal .owner-form-grid {
+  grid-template-columns: 1fr;
+}
+
+.modal .owner-form-grid .form-field:has(textarea) {
+  grid-column: auto;
+}
+
+@media (max-width: 63.99rem) {
+  .owner-stadium-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .owner-entity-page-header,
+  .owner-stadium-detail-header,
+  .owner-section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .owner-entity-page-header > .button,
+  .owner-section-heading > .button {
+    align-self: flex-start;
+  }
+
+  .owner-form-grid,
+  .owner-stadium-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .owner-stadium-detail-grid__wide {
+    grid-column: auto;
+  }
+
+  .owner-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .owner-form-actions .button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .owner-stadium-page {
+    padding-block: var(--space-6);
+  }
+
+  .owner-stadium-card,
+  .owner-form-card,
+  .owner-stadium-detail-grid {
+    padding: var(--space-4);
+  }
+
+  .owner-entity-actions,
+  .owner-table-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .owner-entity-actions .button,
+  .owner-table-actions .button {
+    width: 100%;
+  }
 }

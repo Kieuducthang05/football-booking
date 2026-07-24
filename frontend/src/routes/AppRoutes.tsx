@@ -16,7 +16,13 @@ import {
   MyBookingsPage,
 } from '../features/bookings'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
-import { OwnerDashboardPage, OwnerRoutePlaceholderPage } from '../features/owner'
+import {
+  OwnerDashboardPage,
+  OwnerRoutePlaceholderPage,
+  OwnerStadiumDetailPage,
+  OwnerStadiumFormPage,
+  OwnerStadiumListPage,
+} from '../features/owner'
 import { StadiumDetailPage, StadiumListPage } from '../features/stadiums'
 import { HomePage } from '../pages/HomePage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -95,14 +101,15 @@ export function AppRoutes() {
         <Route element={<RoleRoute allowedRoles={['OWNER']} />}>
           <Route element={<OwnerLayout />}>
             <Route path="/owner" element={<OwnerDashboardPage />} />
+            <Route path="/owner/stadiums" element={<OwnerStadiumListPage />} />
+            <Route path="/owner/stadiums/new" element={<OwnerStadiumFormPage />} />
             <Route
-              path="/owner/stadiums"
-              element={(
-                <OwnerRoutePlaceholderPage
-                  title="Quản lý sân"
-                  description="Task này chỉ thiết lập route, chưa triển khai CRUD stadium hoặc field."
-                />
-              )}
+              path="/owner/stadiums/:stadiumId"
+              element={<OwnerStadiumDetailPage />}
+            />
+            <Route
+              path="/owner/stadiums/:stadiumId/edit"
+              element={<OwnerStadiumFormPage />}
             />
             <Route
               path="/owner/bookings"

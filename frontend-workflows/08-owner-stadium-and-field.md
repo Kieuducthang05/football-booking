@@ -47,20 +47,22 @@ load dữ liệu nếu edit
 
 ## Checklist
 
-- [ ] Owner xem được stadium của mình.
-- [ ] Create stadium hoạt động.
-- [ ] Edit stadium hoạt động.
-- [ ] Status action đúng backend.
-- [ ] Validation hiển thị rõ.
-- [ ] Field list theo stadium.
-- [ ] Create field hoạt động.
-- [ ] Edit field hoạt động.
-- [ ] Unique field name lỗi được hiển thị.
-- [ ] Không gửi ownerId từ UI.
-- [ ] Confirm trước delete/disable.
-- [ ] Invalidate cache đúng.
-- [ ] Không lặp form create/edit.
-- [ ] Có test form quan trọng.
+- [x] Owner xem được stadium của mình.
+- [x] Create stadium hoạt động.
+- [x] Edit stadium hoạt động.
+- [x] Status action đúng backend.
+- [x] Validation hiển thị rõ.
+- [x] Field list theo stadium.
+- [x] Create field hoạt động.
+- [x] Edit field hoạt động.
+- [x] Unique field name lỗi được hiển thị.
+- [x] Không gửi ownerId từ UI.
+- [x] Confirm trước delete/disable.
+- [x] Invalidate cache đúng.
+- [x] Không lặp form create/edit.
+- [x] Có test form quan trọng.
+
+Kết quả ngày 2026-07-24: đã triển khai các route owner cho danh sách, tạo, chi tiết và chỉnh sửa stadium; field được quản lý theo từng stadium. `StadiumForm` và `FieldForm` được tái sử dụng cho create/edit. Thao tác `DELETE` được hiển thị đúng là vô hiệu hóa vì backend chỉ chuyển status sang `INACTIVE`; các thay đổi trạng thái còn lại tuân theo transition của backend. DTO gửi từ UI không có `ownerId`. Production build thành công và toàn bộ 34 test frontend đều pass.
 
 ## Prompt tiết kiệm token
 

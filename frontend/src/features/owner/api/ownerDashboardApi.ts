@@ -1,11 +1,8 @@
 import { apiClient } from '../../../api/apiClient'
 import type { PageResponse } from '../../stadiums/types/stadium'
 import type { Booking, BookingStatus } from '../../bookings/types/booking'
-import type {
-  OwnerDashboardData,
-  OwnerField,
-  OwnerStadium,
-} from '../types/ownerDashboard'
+import type { OwnerDashboardData } from '../types/ownerDashboard'
+import { getOwnerFields, getOwnerStadiums } from './ownerStadiumApi'
 
 interface OwnerBookingFilters {
   date?: string
@@ -19,18 +16,6 @@ export function getLocalDateString(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0')
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
-}
-
-export async function getOwnerStadiums() {
-  const response = await apiClient.get<OwnerStadium[]>('/api/owner/stadiums')
-  return response.data
-}
-
-export async function getOwnerFields(stadiumId: number) {
-  const response = await apiClient.get<OwnerField[]>(
-    `/api/owner/stadiums/${stadiumId}/fields`,
-  )
-  return response.data
 }
 
 export async function getOwnerBookings(filters: OwnerBookingFilters) {
