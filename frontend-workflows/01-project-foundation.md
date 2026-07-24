@@ -105,16 +105,18 @@ src/routes/AppRoutes.tsx
 
 ## Checklist
 
-- [ ] `npm run dev` thành công.
-- [ ] TypeScript không lỗi.
-- [ ] Router hoạt động.
-- [ ] TanStack Query hoạt động.
-- [ ] API base URL lấy từ env.
-- [ ] Không chứa secret backend.
-- [ ] Health API trả `UP`.
-- [ ] Có loading state.
-- [ ] Có error state.
-- [ ] `npm run build` thành công.
+- [x] `npm run dev` thành công.
+- [x] TypeScript không lỗi.
+- [x] Router hoạt động.
+- [x] TanStack Query hoạt động.
+- [x] API base URL lấy từ env.
+- [x] Không chứa secret backend.
+- [x] Health API trả `UP`.
+- [x] Có loading state.
+- [x] Có error state.
+- [x] `npm run build` thành công.
+
+Kết quả xác minh ngày 2026-07-24: frontend dùng Vite + React + TypeScript, router và QueryClient được cấu hình trong `AppProviders`; Axios lấy `VITE_API_BASE_URL`, có timeout, interceptor Bearer/401 và chuẩn hóa lỗi. `HomePage` gọi `GET /api/health` với đủ loading/success/error; backend đã trả `UP` trong lần kiểm tra contract ngày 2026-07-22. `npm run dev`, `npm run test` (27/27) và `npm run build` đều thành công.
 
 ## Prompt tiết kiệm token
 

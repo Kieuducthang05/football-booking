@@ -82,19 +82,21 @@ aria-label khi cần
 
 ## Checklist
 
-- [ ] Có layout public.
-- [ ] Có layout authenticated.
-- [ ] Có owner sidebar.
-- [ ] Có admin sidebar.
-- [ ] Responsive ở màn hình nhỏ.
-- [ ] Loading component dùng chung.
-- [ ] Error component dùng chung.
-- [ ] Empty state dùng chung.
-- [ ] Pagination dùng chung.
-- [ ] Status badge nhận enum.
-- [ ] Không lặp CSS giữa nhiều trang.
-- [ ] Không hard-code role trong nhiều component.
-- [ ] Build thành công.
+- [x] Có layout public.
+- [x] Có layout authenticated.
+- [x] Có owner sidebar.
+- [x] Có admin sidebar.
+- [x] Responsive ở màn hình nhỏ.
+- [x] Loading component dùng chung.
+- [x] Error component dùng chung.
+- [x] Empty state dùng chung.
+- [x] Pagination dùng chung.
+- [x] Status badge nhận enum.
+- [x] Không lặp CSS giữa nhiều trang.
+- [x] Không hard-code role trong nhiều component.
+- [x] Build thành công.
+
+Kết quả xác minh ngày 2026-07-24: `AppLayout` hỗ trợ public/customer/owner/admin; navigation theo role được tập trung trong `config/navigation.ts`; owner/admin dùng sidebar riêng. Bộ UI dùng chung gồm loading, error, empty, pagination, status badge, form field, modal, confirm dialog và toast. Design tokens và responsive breakpoint được dùng tập trung trong `src/styles`; `npm run build` thành công.
 
 ## Prompt tiết kiệm token
 

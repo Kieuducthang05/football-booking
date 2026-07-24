@@ -68,21 +68,23 @@ server error
 
 ## Checklist
 
-- [ ] Chọn field được.
-- [ ] Chọn ngày được.
-- [ ] Không chọn ngày quá khứ.
-- [ ] Availability lấy từ backend.
-- [ ] Slot unavailable bị disable.
-- [ ] Giá hiển thị đúng backend.
-- [ ] Tổng tiền không tự quyết định phía frontend.
-- [ ] Tạo booking đúng DTO.
-- [ ] Nút submit chống gửi lặp.
-- [ ] HTTP 409 hiển thị thông báo rõ.
-- [ ] Sau conflict, availability được tải lại.
-- [ ] Success page hiển thị booking code.
-- [ ] Người chưa đăng nhập được chuyển login.
-- [ ] Sau login có thể quay lại luồng booking.
-- [ ] Có test booking success và conflict.
+- [x] Chọn field được.
+- [x] Chọn ngày được.
+- [x] Không chọn ngày quá khứ.
+- [x] Availability lấy từ backend.
+- [x] Slot unavailable bị disable.
+- [x] Giá hiển thị đúng backend.
+- [x] Tổng tiền không tự quyết định phía frontend.
+- [x] Tạo booking đúng DTO.
+- [x] Nút submit chống gửi lặp.
+- [x] HTTP 409 hiển thị thông báo rõ.
+- [x] Sau conflict, availability được tải lại.
+- [x] Success page hiển thị booking code.
+- [x] Người chưa đăng nhập được chuyển login.
+- [x] Sau login có thể quay lại luồng booking.
+- [x] Có test booking success và conflict.
+
+Kết quả xác minh ngày 2026-07-24: field/date/slot được đồng bộ trên URL, ngày quá khứ bị chặn, availability và giá lấy từ backend. Booking gửi đúng `CreateBookingRequest`, dùng giá backend, khóa submit chống gửi lặp; lỗi 409 xóa slot và invalidate lịch trống. Luồng login giữ nguyên URL booking và success page hiển thị booking code. Test booking success, conflict và quay lại sau login đều pass.
 
 ## Prompt tiết kiệm token
 

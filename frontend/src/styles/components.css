@@ -62,6 +62,12 @@
 .hero__features { display: grid; gap: var(--space-4); margin: var(--space-5) 0 0; padding: 0; list-style: none; }
 .hero__features li { display: flex; gap: var(--space-3); }
 .hero__features li::before { content: '✓'; color: var(--color-success); font-weight: 900; }
+.hero__health { display: grid; gap: var(--space-2); margin-top: var(--space-5); border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
+.hero__health-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.hero__health p { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.hero__health-error { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.hero__health-error button { border: 0; padding: 0; color: var(--color-primary-700); background: transparent; font: inherit; font-weight: 750; cursor: pointer; }
+.hero__health-error button:hover { text-decoration: underline; }
 
 .auth-page { display: grid; min-height: calc(100vh - var(--header-height) - 5rem); place-items: center; padding-block: var(--space-8); }
 .auth-card { display: grid; width: min(100%, 30rem); gap: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-6); background: var(--color-surface); box-shadow: var(--shadow-md); }

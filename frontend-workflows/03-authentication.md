@@ -97,20 +97,22 @@ register
 
 ## Checklist
 
-- [ ] Register gọi đúng API.
-- [ ] Login gọi đúng API.
-- [ ] Validation hiển thị đúng.
-- [ ] Lỗi email trùng hiển thị đúng.
-- [ ] Token được gửi ở request protected.
-- [ ] `/me` trả đúng user.
-- [ ] Reload trang xử lý đúng phiên đăng nhập.
-- [ ] Protected route hoạt động.
-- [ ] Role route hoạt động.
-- [ ] CUSTOMER không vào owner page.
-- [ ] OWNER không vào admin page.
-- [ ] Logout hoạt động.
-- [ ] Không lưu dữ liệu nhạy cảm.
-- [ ] Có test tối thiểu cho login form và route guard.
+- [x] Register gọi đúng API.
+- [x] Login gọi đúng API.
+- [x] Validation hiển thị đúng.
+- [x] Lỗi email trùng hiển thị đúng.
+- [x] Token được gửi ở request protected.
+- [x] `/me` trả đúng user.
+- [x] Reload trang xử lý đúng phiên đăng nhập.
+- [x] Protected route hoạt động.
+- [x] Role route hoạt động.
+- [x] CUSTOMER không vào owner page.
+- [x] OWNER không vào admin page.
+- [x] Logout hoạt động.
+- [x] Không lưu dữ liệu nhạy cảm.
+- [x] Có test tối thiểu cho login form và route guard.
+
+Kết quả xác minh ngày 2026-07-24: auth dùng đúng contract register/login/me/refresh/logout; React Hook Form + Zod hiển thị validation và ánh xạ `EMAIL_ALREADY_EXISTS`. Token được quản lý trong `AuthProvider`, gửi qua interceptor và khôi phục phiên bằng `/api/auth/me`; password không được lưu. `ProtectedRoute`/`RoleRoute` chặn sai role. Các test login, refresh phiên và route guard đều pass trong bộ 27 test.
 
 ## Prompt tiết kiệm token
 
