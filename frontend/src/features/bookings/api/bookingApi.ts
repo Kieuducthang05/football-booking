@@ -1,0 +1,24 @@
+import { apiClient } from '../../../api/apiClient'
+import type {
+  AvailabilitySlot,
+  Booking,
+  CreateBookingRequest,
+} from '../types/booking'
+
+export async function getFieldAvailability(fieldId: number, date: string) {
+  const response = await apiClient.get<AvailabilitySlot[]>(
+    `/api/fields/${fieldId}/availability`,
+    {
+      params: { date },
+      skipAuthRefresh: true,
+    },
+  )
+
+  return response.data
+}
+
+export async function createBooking(request: CreateBookingRequest) {
+  const response = await apiClient.post<Booking>('/api/bookings', request)
+
+  return response.data
+}

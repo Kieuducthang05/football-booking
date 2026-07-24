@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthContextValue } from './authContext'
@@ -34,6 +34,11 @@ function authValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue 
     logout: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   }
+}
+
+function BookingDestination() {
+  const location = useLocation()
+  return <div data-testid="booking-destination">{location.pathname}{location.search}</div>
 }
 
 describe('LoginPage', () => {
@@ -79,5 +84,36 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Email không đúng định dạng.')).toBeInTheDocument()
     expect(screen.getByText('Vui lòng nhập mật khẩu.')).toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()
+  })
+
+  it('returns to the complete booking URL after login', async () => {
+    const user = userEvent.setup()
+    const login = vi.fn().mockResolvedValue(customer)
+    mockedUseAuth.mockReturnValue(authValue({ login }))
+
+    render(
+      <MemoryRouter initialEntries={[{
+        pathname: '/login',
+        state: {
+          from: {
+            pathname: '/booking',
+            search: '?stadiumId=10&fieldId=21&date=2099-08-01',
+          },
+        },
+      }]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/booking" element={<BookingDestination />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.type(screen.getByLabelText('Email *'), 'customer@example.com')
+    await user.type(screen.getByLabelText('Mật khẩu *'), 'StrongPass123')
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
+
+    expect(await screen.findByTestId('booking-destination')).toHaveTextContent(
+      '/booking?stadiumId=10&fieldId=21&date=2099-08-01',
+    )
   })
 })

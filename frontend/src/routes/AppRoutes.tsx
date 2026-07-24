@@ -9,6 +9,7 @@ import {
   useAuth,
   type UserRole,
 } from '../features/auth'
+import { BookingSuccessPage, CreateBookingPage } from '../features/bookings'
 import { StadiumDetailPage, StadiumListPage } from '../features/stadiums'
 import { HomePage } from '../pages/HomePage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -61,6 +62,8 @@ export function AppRoutes() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/fields" element={<StadiumListPage />} />
         <Route path="/fields/:id" element={<StadiumDetailPage />} />
+        <Route path="/booking" element={<CreateBookingPage />} />
+        <Route path="/booking/success" element={<BookingSuccessPage />} />
       </Route>
 
       <Route element={<ProtectedRoute />}>

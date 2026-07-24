@@ -12,7 +12,11 @@ import { loginSchema, type LoginFormValues } from './authSchemas'
 import { useAuth } from './useAuth'
 
 interface LoginLocationState {
-  from?: { pathname?: string }
+  from?: {
+    pathname?: string
+    search?: string
+    hash?: string
+  }
   registered?: boolean
   email?: string
 }
@@ -41,7 +45,10 @@ export function LoginPage() {
   }
 
   if (isAuthenticated && user) {
-    return <Navigate to={getDefaultAuthenticatedPath(user.role)} replace />
+    const requestedPath = locationState?.from
+      ? `${locationState.from.pathname ?? ''}${locationState.from.search ?? ''}${locationState.from.hash ?? ''}`
+      : ''
+    return <Navigate to={requestedPath || getDefaultAuthenticatedPath(user.role)} replace />
   }
 
   const onSubmit = handleSubmit(async (values) => {
@@ -49,7 +56,9 @@ export function LoginPage() {
 
     try {
       const loggedInUser = await login(values)
-      const requestedPath = locationState?.from?.pathname
+      const requestedPath = locationState?.from
+        ? `${locationState.from.pathname ?? ''}${locationState.from.search ?? ''}${locationState.from.hash ?? ''}`
+        : ''
       navigate(requestedPath || getDefaultAuthenticatedPath(loggedInUser.role), { replace: true })
     } catch (error) {
       if (error instanceof ApiError) {
