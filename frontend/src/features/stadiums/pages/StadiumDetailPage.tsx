@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { PageContainer } from '../../../components/layout'
 import { EmptyState, ErrorMessage, LoadingSpinner } from '../../../components/ui'
+import { StadiumReviewList } from '../../reviews'
 import { useStadium } from '../hooks/useStadiums'
 import type { DayOfWeek } from '../types/stadium'
 import { fieldTypeLabels, formatAddress, formatPriceRange, formatTime } from '../components/stadiumFormatters'
@@ -113,6 +114,8 @@ export function StadiumDetailPage() {
               </div>
             )}
           </section>
+
+          <StadiumReviewList stadiumId={stadium.id} />
         </div>
 
         <aside className="stadium-detail-sidebar">

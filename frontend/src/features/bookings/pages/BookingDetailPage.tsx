@@ -18,6 +18,7 @@ import {
   formatBookingTime,
 } from '../components'
 import { BookingPaymentPanel } from '../../payments'
+import { BookingReviewPanel } from '../../reviews'
 import { useCancelMyBooking, useMyBooking } from '../hooks/useBooking'
 
 function readBookingId(value: string | undefined) {
@@ -170,6 +171,10 @@ export function BookingDetailPage() {
       </section>
 
       <BookingPaymentPanel bookingId={booking.id} bookingStatus={booking.status} />
+
+      {booking.status === 'COMPLETED' && (
+        <BookingReviewPanel bookingId={booking.id} />
+      )}
 
       <ConfirmDialog
         isOpen={isCancelOpen}

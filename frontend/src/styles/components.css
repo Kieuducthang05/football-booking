@@ -609,6 +609,193 @@
   color: var(--color-error);
 }
 
+.booking-review-card {
+  margin-top: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.booking-review-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.booking-review-card__heading h2,
+.booking-review-card__heading p {
+  margin: 0;
+}
+
+.booking-review-card__heading > span {
+  border-radius: var(--radius-full);
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-success);
+  background: var(--color-success-bg);
+  font-size: var(--font-size-xs);
+  font-weight: 800;
+}
+
+.booking-review-card__notice {
+  margin: 0;
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  color: var(--color-text-muted);
+  background: var(--color-background);
+}
+
+.review-form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.rating-input {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.rating-input legend,
+.review-form__comment > span {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+
+.rating-input > div {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.rating-input label {
+  cursor: pointer;
+}
+
+.rating-input input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rating-input label > span[aria-hidden] {
+  display: block;
+  color: var(--color-border);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.rating-input label:has(input:checked) > span[aria-hidden],
+.rating-input label:has(input:checked) ~ label > span[aria-hidden] {
+  color: var(--color-border);
+}
+
+.rating-input > div:has(input[value="5"]:checked) label > span[aria-hidden],
+.rating-input > div:has(input[value="4"]:checked) label:nth-child(-n + 4) > span[aria-hidden],
+.rating-input > div:has(input[value="3"]:checked) label:nth-child(-n + 3) > span[aria-hidden],
+.rating-input > div:has(input[value="2"]:checked) label:nth-child(-n + 2) > span[aria-hidden],
+.rating-input > div:has(input[value="1"]:checked) label:first-child > span[aria-hidden] {
+  color: #d98200;
+}
+
+.rating-input input:focus-visible + span {
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+.rating-input:disabled label {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.review-form__comment {
+  display: grid;
+}
+
+.review-form__comment textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.review-form__comment textarea:focus {
+  border-color: var(--color-primary-500);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.review-form__comment small {
+  justify-self: end;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+}
+
+.review-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.stadium-reviews .stadium-detail-section__heading > span {
+  color: var(--color-primary-600);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.stadium-review-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.stadium-review-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stadium-review-card header,
+.stadium-review-card header > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.stadium-review-card header {
+  justify-content: space-between;
+}
+
+.stadium-review-card time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.stadium-review-card > p {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+.review-stars {
+  display: inline-flex;
+  color: var(--color-border);
+  letter-spacing: 0.08em;
+}
+
+.review-stars__active {
+  color: #d98200;
+}
+
 .profile-layout {
   display: grid;
   align-items: start;
@@ -689,6 +876,8 @@
   .booking-detail-card__actions, .profile-form-actions { flex-direction: column-reverse; }
   .booking-detail-card__actions .button, .profile-form-actions .button { width: 100%; }
   .payment-result__heading { flex-direction: column; }
+  .review-form__actions { flex-direction: column-reverse; }
+  .review-form__actions .button { width: 100%; }
 }
 
 @media (max-width: 39.99rem) {
@@ -698,9 +887,11 @@
   .booking-list-filter { align-items: stretch; flex-direction: column; padding: var(--space-4); }
   .booking-list-filter select { width: 100%; min-width: 0; }
   .customer-booking-card, .booking-detail-card__header, .booking-detail-grid,
-  .booking-detail-card__actions, .booking-payment-card, .profile-summary, .profile-form-card {
+  .booking-detail-card__actions, .booking-payment-card, .booking-review-card,
+  .profile-summary, .profile-form-card {
     padding: var(--space-4);
   }
+  .stadium-review-card header { align-items: flex-start; flex-direction: column; }
   .customer-booking-card__details { grid-template-columns: 1fr; }
   .profile-summary { display: block; text-align: center; }
   .profile-avatar { margin: 0 auto var(--space-4); }
