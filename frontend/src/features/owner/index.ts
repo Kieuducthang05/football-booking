@@ -1,4 +1,6 @@
 export * from './pages/OwnerDashboardPage'
+export * from './pages/OwnerBookingDetailPage'
+export * from './pages/OwnerBookingListPage'
 export * from './pages/OwnerPricingAndHoursPage'
 export * from './pages/OwnerRoutePlaceholderPage'
 export * from './pages/OwnerStadiumDetailPage'

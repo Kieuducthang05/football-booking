@@ -17,9 +17,10 @@ import {
 } from '../features/bookings'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
 import {
+  OwnerBookingDetailPage,
+  OwnerBookingListPage,
   OwnerDashboardPage,
   OwnerPricingAndHoursPage,
-  OwnerRoutePlaceholderPage,
   OwnerStadiumDetailPage,
   OwnerStadiumFormPage,
   OwnerStadiumListPage,
@@ -112,14 +113,10 @@ export function AppRoutes() {
               path="/owner/stadiums/:stadiumId/edit"
               element={<OwnerStadiumFormPage />}
             />
+            <Route path="/owner/bookings" element={<OwnerBookingListPage />} />
             <Route
-              path="/owner/bookings"
-              element={(
-                <OwnerRoutePlaceholderPage
-                  title="Lịch đặt sân"
-                  description="Danh sách và thao tác booking sẽ được triển khai ở task quản lý booking."
-                />
-              )}
+              path="/owner/bookings/:id"
+              element={<OwnerBookingDetailPage />}
             />
             <Route
               path="/owner/pricing-hours"

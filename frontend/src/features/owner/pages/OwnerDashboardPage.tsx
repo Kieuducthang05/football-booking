@@ -115,7 +115,7 @@ export function OwnerDashboardPage() {
             <p>5 booking mới nhất do backend trả về.</p>
           </div>
           <Link className="button button--secondary" to="/owner/bookings">
-            Xem route booking
+            Xem tất cả booking
           </Link>
         </div>
 

@@ -1334,6 +1334,158 @@
   }
 }
 
+.owner-booking-page {
+  padding-block: var(--space-8) var(--space-10);
+}
+
+.owner-booking-page > .loading-state,
+.owner-booking-page > .state-message {
+  min-height: 50vh;
+}
+
+.owner-booking-refreshing {
+  flex: 0 0 auto;
+  color: var(--color-primary-600);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.owner-booking-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.owner-booking-filters label {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.owner-booking-filters label > span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.owner-booking-filters select,
+.owner-booking-filters input {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.owner-booking-filters select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.owner-booking-catalog-warning {
+  margin: var(--space-4) 0 0;
+  color: var(--color-warning);
+  font-size: var(--font-size-sm);
+}
+
+.owner-booking-results {
+  margin-top: var(--space-6);
+}
+
+.owner-booking-results > .empty-state {
+  margin: var(--space-5);
+}
+
+.owner-booking-results .owner-booking-table td:first-child {
+  min-width: 10rem;
+}
+
+.owner-booking-results .owner-booking-table td:nth-child(2),
+.owner-booking-results .owner-booking-table td:nth-child(3) {
+  min-width: 11rem;
+  white-space: normal;
+}
+
+.owner-booking-pagination {
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-5);
+}
+
+.owner-booking-detail-grid section:first-child {
+  grid-column: span 1;
+}
+
+.owner-booking-detail-actions {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.owner-booking-detail-actions > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.owner-booking-no-actions {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 74.99rem) {
+  .owner-booking-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .owner-booking-filters > .button {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .owner-booking-detail-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .owner-booking-detail-actions > div {
+    justify-content: stretch;
+  }
+
+  .owner-booking-detail-actions .button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .owner-booking-page {
+    padding-block: var(--space-6);
+  }
+
+  .owner-booking-filters {
+    grid-template-columns: 1fr;
+    padding: var(--space-4);
+  }
+
+  .owner-booking-filters > .button,
+  .owner-booking-detail-actions .button {
+    width: 100%;
+  }
+
+  .owner-booking-detail-actions > div {
+    flex-direction: column;
+  }
+}
+
 @media (max-width: 47.99rem) {
   .owner-entity-page-header,
   .owner-stadium-detail-header,
