@@ -117,6 +117,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, [clearSession])
 
+  const syncUser = useCallback((updatedUser: UserResponse) => {
+    setUser((currentUser) => (
+      currentUser?.id === updatedUser.id ? updatedUser : currentUser
+    ))
+  }, [])
+
   const contextValue = useMemo<AuthContextValue>(() => ({
     user,
     accessToken,
@@ -124,7 +130,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     isLoading,
     login,
     logout,
-  }), [accessToken, isLoading, login, logout, user])
+    syncUser,
+  }), [accessToken, isLoading, login, logout, syncUser, user])
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
 }

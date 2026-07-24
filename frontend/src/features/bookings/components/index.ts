@@ -1,5 +1,7 @@
 export * from './AvailabilityGrid'
+export * from './BookingStatusBadge'
 export * from './BookingSummary'
 export * from './DatePicker'
 export * from './FieldSelector'
+export * from './bookingActions'
 export * from './bookingFormatters'

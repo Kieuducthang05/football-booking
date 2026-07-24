@@ -9,7 +9,13 @@ import {
   useAuth,
   type UserRole,
 } from '../features/auth'
-import { BookingSuccessPage, CreateBookingPage } from '../features/bookings'
+import {
+  BookingDetailPage,
+  BookingSuccessPage,
+  CreateBookingPage,
+  MyBookingsPage,
+} from '../features/bookings'
+import { ChangePasswordPage, ProfilePage } from '../features/profile'
 import { StadiumDetailPage, StadiumListPage } from '../features/stadiums'
 import { HomePage } from '../pages/HomePage'
 import { ProtectedRoute } from './ProtectedRoute'
@@ -68,8 +74,14 @@ export function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AuthenticatedLayout />}>
-          <Route path="/account" element={<SessionPage />} />
+          <Route path="/account" element={<ProfilePage />} />
+          <Route path="/account/password" element={<ChangePasswordPage />} />
           <Route path="/forbidden" element={<ForbiddenPage />} />
+
+          <Route element={<RoleRoute allowedRoles={['CUSTOMER']} />}>
+            <Route path="/bookings" element={<MyBookingsPage />} />
+            <Route path="/bookings/:id" element={<BookingDetailPage />} />
+          </Route>
 
           <Route element={<RoleRoute allowedRoles={['OWNER', 'OWNER_STAFF']} />}>
             <Route

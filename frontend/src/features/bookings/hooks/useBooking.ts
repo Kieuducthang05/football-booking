@@ -1,6 +1,13 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { createBooking, getFieldAvailability } from '../api/bookingApi'
+import {
+  cancelMyBooking,
+  createBooking,
+  getFieldAvailability,
+  getMyBooking,
+  getMyBookings,
+} from '../api/bookingApi'
+import type { Booking } from '../types/booking'
 
 export const availabilityQueryKeys = {
   all: ['field-availability'] as const,
@@ -9,6 +16,12 @@ export const availabilityQueryKeys = {
     fieldId,
     date,
   ] as const,
+}
+
+export const bookingQueryKeys = {
+  all: ['bookings'] as const,
+  mine: () => [...bookingQueryKeys.all, 'mine'] as const,
+  detail: (bookingId: number) => [...bookingQueryKeys.all, 'detail', bookingId] as const,
 }
 
 export function useFieldAvailability(fieldId: number | undefined, date: string) {
@@ -22,5 +35,44 @@ export function useFieldAvailability(fieldId: number | undefined, date: string) 
 export function useCreateBooking() {
   return useMutation({
     mutationFn: createBooking,
+  })
+}
+
+export function useMyBookings() {
+  return useQuery({
+    queryKey: bookingQueryKeys.mine(),
+    queryFn: getMyBookings,
+  })
+}
+
+export function useMyBooking(bookingId: number | undefined) {
+  return useQuery({
+    queryKey: bookingQueryKeys.detail(bookingId ?? 0),
+    queryFn: () => getMyBooking(bookingId!),
+    enabled: bookingId !== undefined && Number.isSafeInteger(bookingId) && bookingId > 0,
+  })
+}
+
+export function useCancelMyBooking() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: cancelMyBooking,
+    onSuccess: (updatedBooking) => {
+      queryClient.setQueryData(
+        bookingQueryKeys.detail(updatedBooking.id),
+        updatedBooking,
+      )
+      queryClient.setQueryData<Booking[]>(
+        bookingQueryKeys.mine(),
+        (bookings) => bookings?.map((booking) => (
+          booking.id === updatedBooking.id ? updatedBooking : booking
+        )),
+      )
+    },
+    onSettled: (_data, _error, bookingId) => {
+      void queryClient.invalidateQueries({ queryKey: bookingQueryKeys.mine() })
+      void queryClient.invalidateQueries({ queryKey: bookingQueryKeys.detail(bookingId) })
+    },
   })
 }

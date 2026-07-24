@@ -49,20 +49,20 @@ mở chi tiết
 
 ## Checklist
 
-- [ ] Danh sách booking của đúng user.
-- [ ] Có filter status.
-- [ ] Có pagination.
-- [ ] Chi tiết booking hoạt động.
-- [ ] Không hiển thị action không hợp lệ.
-- [ ] Cancel có confirm.
-- [ ] Cancel cập nhật giao diện.
-- [ ] Booking COMPLETED không hủy được.
-- [ ] Profile lấy đúng user.
-- [ ] Update profile đúng DTO.
-- [ ] Phone trùng hiển thị lỗi.
-- [ ] Đổi password không lưu password.
-- [ ] Query cache được cập nhật.
-- [ ] Có loading/error/empty.
+- [x] Danh sách booking của đúng user.
+- [x] Có filter status.
+- [x] Có pagination.
+- [x] Chi tiết booking hoạt động.
+- [x] Không hiển thị action không hợp lệ.
+- [x] Cancel có confirm.
+- [x] Cancel cập nhật giao diện.
+- [x] Booking COMPLETED không hủy được.
+- [x] Profile lấy đúng user.
+- [x] Update profile đúng DTO.
+- [x] Phone trùng hiển thị lỗi.
+- [x] Đổi password không lưu password.
+- [x] Query cache được cập nhật.
+- [x] Có loading/error/empty.
 
 ## Prompt tiết kiệm token
 

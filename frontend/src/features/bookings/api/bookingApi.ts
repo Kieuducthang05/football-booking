@@ -22,3 +22,21 @@ export async function createBooking(request: CreateBookingRequest) {
 
   return response.data
 }
+
+export async function getMyBookings() {
+  const response = await apiClient.get<Booking[]>('/api/bookings/me')
+
+  return response.data
+}
+
+export async function getMyBooking(bookingId: number) {
+  const response = await apiClient.get<Booking>(`/api/bookings/${bookingId}`)
+
+  return response.data
+}
+
+export async function cancelMyBooking(bookingId: number) {
+  const response = await apiClient.patch<Booking>(`/api/bookings/${bookingId}/cancel`)
+
+  return response.data
+}
