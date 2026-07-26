@@ -20,6 +20,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -43,9 +44,39 @@ public class OwnerRequest {
 	@Column(name = "contact_phone", nullable = false, length = 20)
 	private String contactPhone;
 
+	@Column(name = "representative_name", length = 100)
+	private String representativeName;
+
+	@Column(name = "contact_email", length = 150)
+	private String contactEmail;
+
+	@Column(name = "address_line", length = 255)
+	private String addressLine;
+
+	@Column(length = 100)
+	private String ward;
+
+	@Column(length = 100)
+	private String district;
+
+	@Column(length = 100)
+	private String city;
+
+	@Column(name = "google_maps_url", length = 2048)
+	private String googleMapsUrl;
+
+	@Column(name = "location_note", length = 500)
+	private String locationNote;
+
+	@Column(name = "business_description", length = 1000)
+	private String businessDescription;
+
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(name = "verification_documents", nullable = false, columnDefinition = "jsonb")
 	private List<String> verificationDocuments = new ArrayList<>();
+
+	@OneToMany(mappedBy = "ownerRequest", fetch = FetchType.LAZY)
+	private List<OwnerRequestEvidence> evidences = new ArrayList<>();
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 20)
@@ -78,11 +109,29 @@ public class OwnerRequest {
 			User user,
 			String businessName,
 			String contactPhone,
-			List<String> verificationDocuments) {
+			List<String> verificationDocuments,
+			String representativeName,
+			String contactEmail,
+			String addressLine,
+			String ward,
+			String district,
+			String city,
+			String googleMapsUrl,
+			String locationNote,
+			String businessDescription) {
 		this.user = user;
 		this.businessName = businessName;
 		this.contactPhone = contactPhone;
 		this.verificationDocuments = new ArrayList<>(verificationDocuments);
+		this.representativeName = representativeName;
+		this.contactEmail = contactEmail;
+		this.addressLine = addressLine;
+		this.ward = ward;
+		this.district = district;
+		this.city = city;
+		this.googleMapsUrl = googleMapsUrl;
+		this.locationNote = locationNote;
+		this.businessDescription = businessDescription;
 		this.status = OwnerRequestStatus.PENDING;
 	}
 
@@ -90,8 +139,23 @@ public class OwnerRequest {
 			User user,
 			String businessName,
 			String contactPhone,
-			List<String> verificationDocuments) {
-		return new OwnerRequest(user, businessName, contactPhone, verificationDocuments);
+			List<String> verificationDocuments,
+			String representativeName,
+			String contactEmail,
+			String addressLine,
+			String ward,
+			String district,
+			String city,
+			String googleMapsUrl,
+			String locationNote,
+			String businessDescription) {
+		return new OwnerRequest(user, businessName, contactPhone, verificationDocuments,
+				representativeName, contactEmail, addressLine, ward, district, city,
+				googleMapsUrl, locationNote, businessDescription);
+	}
+
+	public void addEvidence(OwnerRequestEvidence evidence) {
+		evidences.add(evidence);
 	}
 
 	@PrePersist
@@ -148,8 +212,22 @@ public class OwnerRequest {
 		return contactPhone;
 	}
 
+	public String getRepresentativeName() { return representativeName; }
+	public String getContactEmail() { return contactEmail; }
+	public String getAddressLine() { return addressLine; }
+	public String getWard() { return ward; }
+	public String getDistrict() { return district; }
+	public String getCity() { return city; }
+	public String getGoogleMapsUrl() { return googleMapsUrl; }
+	public String getLocationNote() { return locationNote; }
+	public String getBusinessDescription() { return businessDescription; }
+
 	public List<String> getVerificationDocuments() {
 		return Collections.unmodifiableList(verificationDocuments);
+	}
+
+	public List<OwnerRequestEvidence> getEvidences() {
+		return Collections.unmodifiableList(evidences);
 	}
 
 	public OwnerRequestStatus getStatus() {

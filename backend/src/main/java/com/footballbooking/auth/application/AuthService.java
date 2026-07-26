@@ -15,7 +15,10 @@ import com.footballbooking.auth.api.LoginRequest;
 import com.footballbooking.auth.api.RegisterRequest;
 import com.footballbooking.auth.api.UserResponse;
 import com.footballbooking.auth.domain.RefreshToken;
+import com.footballbooking.auth.domain.IdentityProvider;
+import com.footballbooking.auth.domain.UserIdentity;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
+import com.footballbooking.auth.infrastructure.UserIdentityRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.user.domain.User;
@@ -26,6 +29,7 @@ public class AuthService {
 
 	private final UserRepository userRepository;
 	private final RefreshTokenRepository refreshTokenRepository;
+	private final UserIdentityRepository userIdentityRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final TokenService tokenService;
 	private final CredentialNormalizer normalizer;
@@ -35,12 +39,14 @@ public class AuthService {
 	public AuthService(
 			UserRepository userRepository,
 			RefreshTokenRepository refreshTokenRepository,
+			UserIdentityRepository userIdentityRepository,
 			PasswordEncoder passwordEncoder,
 			TokenService tokenService,
 			CredentialNormalizer normalizer,
 			CurrentUserProvider currentUserProvider) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
+		this.userIdentityRepository = userIdentityRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.tokenService = tokenService;
 		this.normalizer = normalizer;
@@ -89,6 +95,59 @@ public class AuthService {
 			throw invalidCredentials();
 		}
 
+		return createSession(user, UUID.randomUUID(), metadata);
+	}
+
+	@Transactional
+	public AuthResponse loginWithGoogle(GoogleUserProfile profile, ClientMetadata metadata) {
+		Optional<UserIdentity> existingIdentity =
+				userIdentityRepository.findWithUser(IdentityProvider.GOOGLE, profile.subject());
+		if (existingIdentity.isPresent()) {
+			User user = existingIdentity.get().getUser();
+			if (!user.isActive()) {
+				throw invalidGoogleCredential();
+			}
+			return createSession(user, UUID.randomUUID(), metadata);
+		}
+
+		String email = normalizer.email(profile.email());
+		User user = userRepository.findByEmailForUpdate(email).orElse(null);
+		if (user != null) {
+			if (!user.isActive()
+					|| userIdentityRepository.existsByUserIdAndProvider(
+							user.getId(), IdentityProvider.GOOGLE)) {
+				throw invalidGoogleCredential();
+			}
+		}
+		else {
+			String fullName = normalizeGoogleName(profile.fullName(), email);
+			user = User.createCustomer(
+					email,
+					null,
+					passwordEncoder.encode(UUID.randomUUID().toString()),
+					fullName);
+			if (profile.avatarUrl() != null) {
+				user.updateProfile(fullName, null, profile.avatarUrl());
+			}
+			try {
+				user = userRepository.saveAndFlush(user);
+			}
+			catch (DataIntegrityViolationException exception) {
+				throw conflict(
+						"GOOGLE_ACCOUNT_CONFLICT",
+						"Google account could not be linked; please try again");
+			}
+		}
+
+		try {
+			userIdentityRepository.saveAndFlush(
+					new UserIdentity(user, IdentityProvider.GOOGLE, profile.subject()));
+		}
+		catch (DataIntegrityViolationException exception) {
+			throw conflict(
+					"GOOGLE_ACCOUNT_CONFLICT",
+					"Google account could not be linked; please try again");
+		}
 		return createSession(user, UUID.randomUUID(), metadata);
 	}
 
@@ -195,6 +254,23 @@ public class AuthService {
 				"INVALID_CREDENTIALS",
 				"Email or password is invalid",
 				HttpStatus.UNAUTHORIZED);
+	}
+
+	private BusinessException invalidGoogleCredential() {
+		return new BusinessException(
+				"GOOGLE_CREDENTIAL_INVALID",
+				"Google credential is invalid",
+				HttpStatus.UNAUTHORIZED);
+	}
+
+	private String normalizeGoogleName(String fullName, String email) {
+		String candidate = fullName == null || fullName.isBlank()
+				? email.substring(0, email.indexOf('@'))
+				: normalizer.fullName(fullName);
+		if (candidate.length() < 2) {
+			candidate = "Google User";
+		}
+		return candidate.substring(0, Math.min(candidate.length(), 100));
 	}
 
 	private BusinessException conflict(String code, String message) {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { PageContainer } from '../../../components/layout'
 import {
@@ -100,7 +101,7 @@ export function AdminOwnerRequestsPage() {
       header: 'Hồ sơ',
       render: (item) => (
         <div className="admin-primary-cell">
-          <strong>{item.businessName}</strong>
+          <strong><Link to={`/admin/owner-requests/${item.id}`}>{item.businessName}</Link></strong>
           <span>User #{item.userId}</span>
           <span>{item.contactPhone}</span>
         </div>

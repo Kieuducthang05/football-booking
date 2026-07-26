@@ -103,6 +103,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return response.user
   }, [applyAuthResponse])
 
+  const loginWithGoogle = useCallback(async (credential: string) => {
+    const response = await authApi.loginWithGoogle({ credential })
+    applyAuthResponse(response)
+    return response.user
+  }, [applyAuthResponse])
+
   const logout = useCallback(async () => {
     const currentRefreshToken = refreshTokenRef.current
 
@@ -129,9 +135,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     isAuthenticated: Boolean(user && accessToken),
     isLoading,
     login,
+    loginWithGoogle,
     logout,
     syncUser,
-  }), [accessToken, isLoading, login, logout, syncUser, user])
+  }), [accessToken, isLoading, login, loginWithGoogle, logout, syncUser, user])
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
 }

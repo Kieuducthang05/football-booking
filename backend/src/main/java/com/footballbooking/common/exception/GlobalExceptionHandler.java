@@ -18,6 +18,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -115,6 +116,14 @@ public class GlobalExceptionHandler {
 				"Request media type is not supported",
 				request,
 				Map.of());
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ErrorResponse> handleMaxUploadSize(
+			MaxUploadSizeExceededException exception,
+			HttpServletRequest request) {
+		return buildResponse(HttpStatus.PAYLOAD_TOO_LARGE, "INVALID_EVIDENCE_FILE",
+				"Evidence file must not exceed 5 MB", request, Map.of());
 	}
 
 	@ExceptionHandler({

@@ -34,12 +34,17 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.footballbooking.storage.FileStorageProperties;
+import com.footballbooking.auth.application.MailProperties;
+
 @Configuration
 @EnableMethodSecurity
 @EnableConfigurationProperties({
 		AuthProperties.class,
 		CorsProperties.class,
-		LoginRateLimitProperties.class
+		LoginRateLimitProperties.class,
+		MailProperties.class,
+		FileStorageProperties.class
 })
 public class SecurityConfig {
 
@@ -67,6 +72,9 @@ public class SecurityConfig {
 								"/api/payments/callbacks/**",
 								"/api/auth/register",
 								"/api/auth/login",
+								"/api/auth/google",
+								"/api/auth/forgot-password",
+								"/api/auth/reset-password",
 								"/api/auth/refresh-token",
 								"/api/auth/logout")
 						.permitAll()
@@ -140,6 +148,18 @@ public class SecurityConfig {
 		}
 		if (properties.defaultCountryCode() == null || !properties.defaultCountryCode().matches("^\\+[1-9][0-9]{0,3}$")) {
 			throw new IllegalStateException("Default country code must use E.164 prefix format");
+		}
+		if (properties.passwordResetCodeTtl() == null
+				|| properties.passwordResetCodeTtl().isZero()
+				|| properties.passwordResetCodeTtl().isNegative()) {
+			throw new IllegalStateException("Password reset code TTL must be positive");
+		}
+		if (properties.passwordResetResendInterval() == null
+				|| properties.passwordResetResendInterval().isNegative()) {
+			throw new IllegalStateException("Password reset resend interval must not be negative");
+		}
+		if (properties.passwordResetMaxAttempts() < 1) {
+			throw new IllegalStateException("Password reset max attempts must be positive");
 		}
 		return new SecretKeySpec(properties.jwtSecret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
 	}

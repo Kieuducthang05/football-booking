@@ -42,13 +42,37 @@ export interface AdminOwnerRequest {
   userId: number
   businessName: string
   contactPhone: string
+  representativeName?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  addressLine?: string | null
+  ward?: string | null
+  district?: string | null
+  city?: string | null
+  googleMapsUrl?: string | null
+  locationNote?: string | null
   verificationDocuments: string[]
+  evidences?: AdminOwnerEvidence[]
   status: AdminOwnerRequestStatus
   reviewedBy?: number | null
   reviewedAt?: string | null
   rejectionReason?: string | null
   createdAt: string
   updatedAt: string
+}
+
+export interface AdminOwnerEvidence {
+  id: number
+  sourceType: 'FILE' | 'LINK'
+  category: string
+  title?: string | null
+  originalFileName?: string | null
+  contentType?: string | null
+  fileSize?: number | null
+  externalUrl?: string | null
+  status: string
+  createdAt: string
+  attachedAt?: string | null
 }
 
 export interface AdminStadium {

@@ -1,9 +1,13 @@
 import { apiClient } from '../../api/apiClient'
 import type {
   AuthResponse,
+  ForgotPasswordRequest,
+  GoogleLoginRequest,
   LoginRequest,
+  MessageResponse,
   RefreshTokenRequest,
   RegisterRequest,
+  ResetPasswordRequest,
   UserResponse,
 } from './types'
 
@@ -25,6 +29,32 @@ export async function login(request: LoginRequest): Promise<AuthResponse> {
     publicAuthRequest,
   )
   return response.data
+}
+
+export async function loginWithGoogle(request: GoogleLoginRequest): Promise<AuthResponse> {
+  const response = await apiClient.post<AuthResponse>(
+    '/api/auth/google',
+    request,
+    publicAuthRequest,
+  )
+  return response.data
+}
+
+export async function forgotPassword(request: ForgotPasswordRequest): Promise<MessageResponse> {
+  const response = await apiClient.post<MessageResponse>(
+    '/api/auth/forgot-password',
+    request,
+    publicAuthRequest,
+  )
+  return response.data
+}
+
+export async function resetPassword(request: ResetPasswordRequest): Promise<void> {
+  await apiClient.post(
+    '/api/auth/reset-password',
+    request,
+    publicAuthRequest,
+  )
 }
 
 export async function getCurrentUser(): Promise<UserResponse> {

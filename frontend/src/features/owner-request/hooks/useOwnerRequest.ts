@@ -4,8 +4,10 @@ import {
   cancelMyOwnerRequest,
   createOwnerRequest,
   getMyOwnerRequest,
+  uploadOwnerEvidence,
+  deleteOwnerEvidence,
 } from '../api/ownerRequestApi'
-import type { CreateOwnerRequestRequest } from '../types/ownerRequestTypes'
+import type { CreateOwnerRequestRequest, EvidenceCategory } from '../types/ownerRequestTypes'
 
 export const ownerRequestQueryKeys = {
   all: ['owner-request'] as const,
@@ -39,5 +41,22 @@ export function useCancelOwnerRequest() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ownerRequestQueryKeys.mine() })
     },
+  })
+}
+
+export function useUploadOwnerEvidence() {
+  return useMutation({
+    mutationFn: ({ file, category, title }: { file: File; category: EvidenceCategory; title?: string }) => {
+      if (typeof uploadOwnerEvidence !== 'function') return Promise.reject(new Error('Evidence upload is unavailable'))
+      return uploadOwnerEvidence(file, category, title)
+    },
+  })
+}
+
+export function useDeleteOwnerEvidence() {
+  return useMutation({
+    mutationFn: (evidenceId: number) => typeof deleteOwnerEvidence === 'function'
+      ? deleteOwnerEvidence(evidenceId)
+      : Promise.resolve(),
   })
 }

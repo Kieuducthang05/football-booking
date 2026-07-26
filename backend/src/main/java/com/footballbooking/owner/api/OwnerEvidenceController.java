@@ -1,0 +1,71 @@
+package com.footballbooking.owner.api;
+
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.footballbooking.owner.application.OwnerEvidenceService;
+import com.footballbooking.owner.domain.EvidenceCategory;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/owner-request-files")
+public class OwnerEvidenceController {
+
+	private final OwnerEvidenceService ownerEvidenceService;
+
+	public OwnerEvidenceController(OwnerEvidenceService ownerEvidenceService) {
+		this.ownerEvidenceService = ownerEvidenceService;
+	}
+
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public UploadOwnerEvidenceResponse upload(
+			@RequestPart("file") MultipartFile file,
+			@RequestParam EvidenceCategory category,
+			@RequestParam(required = false) String title) {
+		return ownerEvidenceService.upload(file, category, title);
+	}
+
+	@PostMapping("/links")
+	@ResponseStatus(HttpStatus.CREATED)
+	public UploadOwnerEvidenceResponse addLink(@Valid @RequestBody CreateOwnerEvidenceLinkRequest request) {
+		return ownerEvidenceService.addLink(request.category(), request.title(), request.externalUrl());
+	}
+
+	@DeleteMapping("/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id) {
+		ownerEvidenceService.delete(id);
+		return ResponseEntity.noContent().build();
+	}
+
+	@GetMapping("/{id}/content")
+	public ResponseEntity<InputStreamResource> content(@PathVariable Long id) {
+		var content = ownerEvidenceService.load(id);
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentDisposition(ContentDisposition.attachment().filename(content.fileName()).build());
+		MediaType mediaType;
+		try {
+			mediaType = MediaType.parseMediaType(content.contentType());
+		}
+		catch (IllegalArgumentException exception) {
+			mediaType = MediaType.APPLICATION_OCTET_STREAM;
+		}
+		return ResponseEntity.ok().headers(headers).contentType(mediaType)
+				.contentLength(content.size()).body(new InputStreamResource(content.inputStream()));
+	}
+}

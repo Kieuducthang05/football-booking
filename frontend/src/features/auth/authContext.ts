@@ -8,6 +8,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean
   isLoading: boolean
   login: (request: LoginRequest) => Promise<UserResponse>
+  loginWithGoogle?: (credential: string) => Promise<UserResponse>
   logout: () => Promise<void>
   syncUser?: (user: UserResponse) => void
 }

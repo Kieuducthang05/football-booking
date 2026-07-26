@@ -31,6 +31,7 @@ function authValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue 
     isAuthenticated: false,
     isLoading: false,
     login: vi.fn().mockResolvedValue(customer),
+    loginWithGoogle: vi.fn().mockResolvedValue(customer),
     logout: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   }
@@ -84,6 +85,22 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Email không đúng định dạng.')).toBeInTheDocument()
     expect(screen.getByText('Vui lòng nhập mật khẩu.')).toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()
+  })
+
+  it('always shows Google login and explains the missing client configuration', async () => {
+    const user = userEvent.setup()
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập bằng Google' }))
+
+    expect(screen.getByText(
+      'Đăng nhập Google chưa được cấu hình. Hãy thêm VITE_GOOGLE_CLIENT_ID vào frontend/.env.local rồi khởi động lại frontend.',
+    )).toBeInTheDocument()
   })
 
   it('returns to the complete booking URL after login', async () => {

@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AppLayout, OwnerLayout } from '../components/layout'
 import {
   ForbiddenPage,
+  ForgotPasswordPage,
   LoginPage,
   RegisterPage,
   useAuth,
@@ -12,6 +13,7 @@ import {
   AdminBookingsPage,
   AdminDashboardPage,
   AdminOwnerRequestsPage,
+  AdminOwnerRequestDetailPage,
   AdminStadiumsPage,
   AdminUsersPage,
 } from '../features/admin'
@@ -82,6 +84,7 @@ export function AppRoutes() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/fields" element={<StadiumListPage />} />
         <Route path="/fields/:id" element={<StadiumDetailPage />} />
@@ -106,6 +109,7 @@ export function AppRoutes() {
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/owner-requests" element={<AdminOwnerRequestsPage />} />
+            <Route path="/admin/owner-requests/:id" element={<AdminOwnerRequestDetailPage />} />
             <Route path="/admin/stadiums" element={<AdminStadiumsPage />} />
             <Route path="/admin/bookings" element={<AdminBookingsPage />} />
           </Route>

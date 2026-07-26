@@ -3,6 +3,8 @@ import { ApiError } from '../../../api/apiError'
 import type {
   CreateOwnerRequestRequest,
   OwnerRequestResponse,
+  EvidenceCategory,
+  UploadOwnerEvidenceResponse,
 } from '../types/ownerRequestTypes'
 
 export async function createOwnerRequest(
@@ -34,4 +36,28 @@ export async function cancelMyOwnerRequest(): Promise<OwnerRequestResponse> {
     '/api/owner-requests/me/cancel',
   )
   return response.data
+}
+
+export async function uploadOwnerEvidence(
+  file: File,
+  category: EvidenceCategory,
+  title?: string,
+): Promise<UploadOwnerEvidenceResponse> {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('category', category)
+  if (title?.trim()) formData.append('title', title.trim())
+  const response = await apiClient.post<UploadOwnerEvidenceResponse>(
+    '/api/owner-request-files',
+    formData,
+  )
+  return response.data
+}
+
+export async function deleteOwnerEvidence(evidenceId: number) {
+  await apiClient.delete(`/api/owner-request-files/${evidenceId}`)
+}
+
+export function ownerEvidenceContentUrl(evidenceId: number) {
+  return `/api/owner-request-files/${evidenceId}/content`
 }

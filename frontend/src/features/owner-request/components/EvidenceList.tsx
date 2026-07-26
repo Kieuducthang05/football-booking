@@ -1,0 +1,67 @@
+import { evidenceCategoryLabels } from './ownerEvidenceLabels'
+import type { OwnerEvidence } from '../types/ownerRequestTypes'
+
+interface EvidenceListProps {
+  items: OwnerEvidence[]
+  deletingId?: number
+  onRemove: (item: OwnerEvidence) => void
+}
+
+function formatFileSize(bytes?: number | null) {
+  if (!bytes) return null
+  if (bytes < 1024 * 1024) return `${Math.ceil(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+export function EvidenceList({ items, deletingId, onRemove }: EvidenceListProps) {
+  if (items.length === 0) {
+    return (
+      <div className="evidence-empty">
+        <span aria-hidden="true">◇</span>
+        <strong>Chưa có minh chứng</strong>
+        <p>Hãy tải tệp lên hoặc thêm một đường dẫn HTTPS.</p>
+      </div>
+    )
+  }
+
+  return (
+    <ul aria-label="Danh sách minh chứng" className="evidence-list">
+      {items.map((item, index) => {
+        const displayName = item.title
+          || item.originalFileName
+          || `Minh chứng ${index + 1}`
+        const fileSize = formatFileSize(item.fileSize)
+        const isDeleting = item.id !== undefined && deletingId === item.id
+
+        return (
+          <li key={`${item.id ?? item.externalUrl}-${item.category}`}>
+            <span className="evidence-list__type" aria-hidden="true">
+              {item.sourceType === 'FILE' ? 'TỆP' : 'LINK'}
+            </span>
+            <div className="evidence-list__content">
+              <strong>{displayName}</strong>
+              <span>
+                {evidenceCategoryLabels[item.category]}
+                {fileSize ? ` · ${fileSize}` : ''}
+              </span>
+              {item.sourceType === 'LINK' && item.externalUrl && (
+                <a href={item.externalUrl} target="_blank" rel="noopener noreferrer">
+                  Mở đường dẫn
+                </a>
+              )}
+            </div>
+            <button
+              type="button"
+              className="button button--secondary button--small"
+              disabled={isDeleting}
+              aria-label={`Xóa ${displayName}`}
+              onClick={() => onRemove(item)}
+            >
+              {isDeleting ? 'Đang xóa...' : 'Xóa'}
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

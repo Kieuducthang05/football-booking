@@ -56,6 +56,37 @@ Profile mặc định là `local`. Integration test sử dụng profile `test` v
 Testcontainers. Production bắt buộc dùng profile `prod`; cấu hình tài khoản admin, database, JWT,
 payment và CORS đều phải truyền bằng biến môi trường.
 
+## Cấu hình quên mật khẩu và đăng nhập Google
+
+Chức năng quên mật khẩu gửi mã OTP 6 số qua SMTP. Với Gmail, dùng địa chỉ Gmail ở
+`MAIL_USERNAME` và **App Password** ở `MAIL_PASSWORD` (không dùng mật khẩu đăng nhập Gmail).
+`MAIL_FROM` thường đặt bằng `MAIL_USERNAME`. Mặc định mã hết hạn sau 10 phút, chỉ được thử sai
+5 lần và cần chờ 1 phút trước khi yêu cầu gửi lại.
+
+```powershell
+$env:MAIL_HOST = "smtp.gmail.com"
+$env:MAIL_PORT = "587"
+$env:MAIL_USERNAME = "your-account@gmail.com"
+$env:MAIL_PASSWORD = "your-16-character-app-password"
+$env:MAIL_FROM = "your-account@gmail.com"
+```
+
+Đăng nhập Google dùng Google Identity Services. Tạo OAuth 2.0 Client ID loại **Web application**
+trong Google Cloud Console, thêm origin của frontend (ví dụ `http://localhost:5173`) vào
+**Authorized JavaScript origins**, rồi đặt cùng một Client ID ở cả hai phía:
+
+```powershell
+# Backend
+$env:GOOGLE_CLIENT_ID = "your-client-id.apps.googleusercontent.com"
+
+# Frontend, lưu trong frontend/.env.local
+VITE_GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
+```
+
+Khởi động lại backend và frontend sau khi đổi biến môi trường. Không cần và không được đưa Google
+Client Secret vào frontend; backend xác minh chữ ký, issuer, audience, thời hạn và trạng thái
+`email_verified` của Google ID token.
+
 ## Health, request ID và logging
 
 - Liveness: `GET /actuator/health/liveness`.

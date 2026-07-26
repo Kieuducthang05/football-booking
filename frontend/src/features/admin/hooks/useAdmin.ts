@@ -11,6 +11,7 @@ import {
   changeAdminUserStatus,
   getAdminBookings,
   getAdminOwnerRequests,
+  getAdminOwnerRequest,
   getAdminStadiums,
   getAdminUsers,
   rejectAdminOwnerRequest,
@@ -76,6 +77,14 @@ export function useAdminOwnerRequests(status?: AdminOwnerRequestStatus) {
   return useQuery({
     queryKey: adminQueryKeys.ownerRequests(status),
     queryFn: () => getAdminOwnerRequests(status),
+  })
+}
+
+export function useAdminOwnerRequest(requestId: number) {
+  return useQuery({
+    queryKey: [...adminQueryKeys.all, 'owner-request', requestId],
+    queryFn: () => getAdminOwnerRequest(requestId),
+    enabled: Number.isFinite(requestId),
   })
 }
 

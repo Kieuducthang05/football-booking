@@ -10,5 +10,9 @@ public record AuthProperties(
 		String issuer,
 		Duration accessTokenTtl,
 		Duration refreshTokenTtl,
-		String defaultCountryCode) {
+		String defaultCountryCode,
+		Duration passwordResetCodeTtl,
+		Duration passwordResetResendInterval,
+		int passwordResetMaxAttempts,
+		String googleClientId) {
 }

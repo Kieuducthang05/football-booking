@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.footballbooking.auth.api.LoginRequest;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
+import com.footballbooking.auth.infrastructure.UserIdentityRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.user.infrastructure.UserRepository;
@@ -28,6 +29,8 @@ class AuthServiceTests {
 	private UserRepository userRepository;
 	@Mock
 	private RefreshTokenRepository refreshTokenRepository;
+	@Mock
+	private UserIdentityRepository userIdentityRepository;
 	@Mock
 	private PasswordEncoder passwordEncoder;
 	@Mock
@@ -46,6 +49,7 @@ class AuthServiceTests {
 		authService = new AuthService(
 				userRepository,
 				refreshTokenRepository,
+				userIdentityRepository,
 				passwordEncoder,
 				tokenService,
 				normalizer,

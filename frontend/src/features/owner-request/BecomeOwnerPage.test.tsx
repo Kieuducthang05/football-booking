@@ -87,11 +87,11 @@ describe('BecomeOwnerPage', () => {
 
     renderPage()
 
-    expect(screen.getByText('Tài khoản của bạn hiện tại đã có quyền Quản lý sân bóng.')).toBeInTheDocument()
+    expect(screen.getByText('Tài khoản của bạn đã có quyền quản lý sân bóng.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Đến trang quản lý sân' })).toHaveAttribute('href', '/owner')
   })
 
-  it('renders form and submits new owner request when user has no existing request', async () => {
+  it('completes all four steps and submits the extended owner request', async () => {
     const user = userEvent.setup()
     mockedGetMyOwnerRequest.mockResolvedValue(null)
     const mockCreatedResponse: OwnerRequestResponse = {
@@ -108,21 +108,42 @@ describe('BecomeOwnerPage', () => {
 
     renderPage()
 
-    const businessNameInput = await screen.findByLabelText(/Tên cơ sở kinh doanh/i)
-    const phoneInput = screen.getByLabelText(/Số điện thoại liên hệ/i)
-    const docsInput = screen.getByLabelText(/Đường dẫn giấy tờ/i)
+    await user.type(await screen.findByLabelText(/^Tên cơ sở kinh doanh/), 'Sân bóng Hà Nội')
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục' }))
 
-    await user.type(businessNameInput, 'Sân bóng Hà Nội')
-    await user.clear(phoneInput)
-    await user.type(phoneInput, '0901234567')
-    await user.type(docsInput, 'https://example.com/doc1.pdf')
+    await user.type(screen.getByLabelText(/Số nhà, tên đường/i), '10 đường Trần Phú')
+    await user.type(screen.getByLabelText(/^Phường hoặc xã/), 'Phường Mộ Lao')
+    await user.type(screen.getByLabelText(/^Quận hoặc huyện/), 'Quận Hà Đông')
+    await user.type(screen.getByLabelText(/^Tỉnh hoặc thành phố/), 'Hà Nội')
+    await user.type(screen.getByLabelText(/Đường dẫn Google Maps/i), 'https://maps.google.com/?q=Ha+Noi')
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục' }))
 
-    await user.click(screen.getByRole('button', { name: 'Gửi yêu cầu đăng ký' }))
+    await user.click(screen.getByRole('tab', { name: 'Thêm bằng đường dẫn' }))
+    await user.type(screen.getByLabelText('Tên tài liệu'), 'Giấy phép kinh doanh')
+    await user.type(screen.getByLabelText('Đường dẫn HTTPS'), 'https://example.com/doc1.pdf')
+    await user.click(screen.getByRole('button', { name: 'Thêm đường dẫn' }))
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+
+    await user.click(screen.getByRole('checkbox', { name: /Tôi xác nhận thông tin/i }))
+    await user.click(screen.getByRole('button', { name: 'Gửi yêu cầu xét duyệt' }))
 
     expect(mockedCreateOwnerRequest).toHaveBeenCalledWith({
       businessName: 'Sân bóng Hà Nội',
+      representativeName: 'Nguyễn Văn Customer',
       contactPhone: '0901234567',
-      verificationDocuments: ['https://example.com/doc1.pdf'],
+      contactEmail: 'customer@example.com',
+      addressLine: '10 đường Trần Phú',
+      ward: 'Phường Mộ Lao',
+      district: 'Quận Hà Đông',
+      city: 'Hà Nội',
+      googleMapsUrl: 'https://maps.google.com/?q=Ha+Noi',
+      verificationDocuments: [],
+      evidences: [{
+        sourceType: 'LINK',
+        category: 'OTHER',
+        title: 'Giấy phép kinh doanh',
+        externalUrl: 'https://example.com/doc1.pdf',
+      }],
     })
   })
 
@@ -146,15 +167,15 @@ describe('BecomeOwnerPage', () => {
 
     renderPage()
 
-    expect(await screen.findByText('Yêu cầu của bạn đang chờ phê duyệt')).toBeInTheDocument()
+    expect(await screen.findByText('Hồ sơ đã được gửi thành công')).toBeInTheDocument()
     expect(screen.getByText('Sân bóng Bình Thạnh')).toBeInTheDocument()
 
-    const cancelButton = screen.getByRole('button', { name: 'Hủy yêu cầu đăng ký' })
+    const cancelButton = screen.getByRole('button', { name: 'Hủy hồ sơ đăng ký' })
     await user.click(cancelButton)
 
-    expect(screen.getByText('Xác nhận hủy yêu cầu')).toBeInTheDocument()
+    expect(screen.getByText('Xác nhận hủy hồ sơ')).toBeInTheDocument()
 
-    const confirmButton = screen.getByRole('button', { name: 'Hủy yêu cầu' })
+    const confirmButton = screen.getByRole('button', { name: 'Hủy hồ sơ' })
     await user.click(confirmButton)
 
     await waitFor(() => {
@@ -179,12 +200,28 @@ describe('BecomeOwnerPage', () => {
 
     renderPage()
 
-    expect(await screen.findByText('Yêu cầu đăng ký bị từ chối')).toBeInTheDocument()
+    expect(await screen.findByText('Hồ sơ cần được cập nhật')).toBeInTheDocument()
     expect(screen.getByText('Giấy tờ minh chứng chưa rõ nét')).toBeInTheDocument()
 
-    const resubmitButton = screen.getByRole('button', { name: 'Gửi lại yêu cầu đăng ký mới' })
+    const resubmitButton = screen.getByRole('button', { name: 'Cập nhật và gửi lại hồ sơ' })
     await user.click(resubmitButton)
 
-    expect(screen.getByLabelText(/Tên cơ sở kinh doanh/i)).toHaveValue('Sân bóng Cầu Giấy')
+    expect(screen.getByLabelText(/^Tên cơ sở kinh doanh/)).toHaveValue('Sân bóng Cầu Giấy')
+  })
+
+  it('does not render mojibake text and blocks moving on when required fields are missing', async () => {
+    const user = userEvent.setup()
+    mockedGetMyOwnerRequest.mockResolvedValue(null)
+
+    const { container } = renderPage()
+
+    await screen.findByText('Hồ sơ đăng ký chủ sân')
+    expect(container.textContent).not.toMatch(/Ã|Ä|Æ|áº|á»|â€/)
+
+    await user.clear(screen.getByLabelText(/^Tên người đại diện/))
+    await user.click(screen.getByRole('button', { name: 'Tiếp tục' }))
+
+    expect(await screen.findByText('Tên người đại diện phải có ít nhất 2 ký tự.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Thông tin cơ sở' })).toBeInTheDocument()
   })
 })

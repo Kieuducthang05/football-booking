@@ -17,6 +17,9 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 |---|---|---|---|---|---|---|---:|---|
 | auth | POST | `/api/auth/register` | Public | - | `RegisterRequest` | `UserResponse` | 201 | REQ; `EMAIL_ALREADY_EXISTS`, `PHONE_ALREADY_EXISTS`, `ACCOUNT_ALREADY_EXISTS` (409) |
 | auth | POST | `/api/auth/login` | Public | - | `LoginRequest` | `AuthResponse` | 200 | REQ; `INVALID_CREDENTIALS` (401); `LOGIN_RATE_LIMITED` (429) |
+| auth | POST | `/api/auth/google` | Public | - | `GoogleLoginRequest` | `AuthResponse` | 200 | REQ; `GOOGLE_CREDENTIAL_INVALID` (401), `GOOGLE_LOGIN_NOT_CONFIGURED` (503) |
+| auth | POST | `/api/auth/forgot-password` | Public | - | `ForgotPasswordRequest` | `MessageResponse` | 202 | REQ; luôn trả thông báo chung để tránh dò email; `EMAIL_DELIVERY_UNAVAILABLE` (503) |
+| auth | POST | `/api/auth/reset-password` | Public | - | `ResetPasswordRequest` | - | 204 | REQ; `PASSWORD_RESET_CODE_INVALID` (400) |
 | auth | POST | `/api/auth/refresh-token` | Public | - | `RefreshTokenRequest` | `AuthResponse` | 200 | REQ; `REFRESH_TOKEN_INVALID` (401) |
 | auth | POST | `/api/auth/logout` | Public | - | `RefreshTokenRequest` | - | 204 | REQ; `REFRESH_TOKEN_INVALID` (401) |
 | auth | GET | `/api/auth/me` | Protected | mọi role đã đăng nhập | - | `UserResponse` | 200 | AUTH |

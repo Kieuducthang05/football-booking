@@ -350,6 +350,53 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isOk());
 	}
 
+	@Test
+	void passwordResetEndpointsArePublicAndDoNotRevealUnknownEmails() throws Exception {
+		mockMvc.perform(post("/api/auth/forgot-password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\":\"missing@example.com\"}"))
+				.andExpect(status().isAccepted())
+				.andExpect(jsonPath("$.message").value(
+						"If an active account exists for this email, a reset code has been sent"));
+
+		mockMvc.perform(post("/api/auth/reset-password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "email":"missing@example.com",
+						  "code":"123456",
+						  "newPassword":"NewStrongPass123"
+						}
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("PASSWORD_RESET_CODE_INVALID"));
+	}
+
+	@Test
+	void passwordResetRejectsCodesThatAreNotExactlySixDigits() throws Exception {
+		mockMvc.perform(post("/api/auth/reset-password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "email":"customer@example.com",
+						  "code":"12345x",
+						  "newPassword":"NewStrongPass123"
+						}
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+				.andExpect(jsonPath("$.validationErrors.code").exists());
+	}
+
+	@Test
+	void googleLoginEndpointIsPublicAndReportsMissingConfiguration() throws Exception {
+		mockMvc.perform(post("/api/auth/google")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"credential\":\"header.payload.signature\"}"))
+				.andExpect(status().isServiceUnavailable())
+				.andExpect(jsonPath("$.code").value("GOOGLE_LOGIN_NOT_CONFIGURED"));
+	}
+
 	private User createUser(String email, UserRole role) {
 		User user = User.createCustomer(email, null, passwordEncoder.encode(PASSWORD), "Test User");
 		user.changeRole(role);

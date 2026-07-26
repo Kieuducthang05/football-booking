@@ -1,5 +1,6 @@
 export * from './authApi'
 export * from './AuthProvider'
+export * from './ForgotPasswordPage'
 export * from './LoginPage'
 export * from './RegisterPage'
 export * from './SessionPage'

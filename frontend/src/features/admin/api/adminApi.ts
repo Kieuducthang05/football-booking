@@ -40,6 +40,11 @@ export async function getAdminOwnerRequests(status?: AdminOwnerRequestStatus) {
   return response.data
 }
 
+export async function getAdminOwnerRequest(requestId: number) {
+  const response = await apiClient.get<AdminOwnerRequest>(`/api/admin/owner-requests/${requestId}`)
+  return response.data
+}
+
 export async function approveAdminOwnerRequest(requestId: number) {
   const response = await apiClient.patch<AdminOwnerRequest>(
     `/api/admin/owner-requests/${requestId}/approve`,

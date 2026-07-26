@@ -31,6 +31,11 @@ public class AdminOwnerRequestController {
 		return ownerRequestService.list(status);
 	}
 
+	@GetMapping("/{id}")
+	public OwnerRequestResponse get(@PathVariable Long id) {
+		return ownerRequestService.get(id);
+	}
+
 	@PatchMapping("/{id}/approve")
 	public OwnerRequestResponse approve(@PathVariable Long id) {
 		return ownerRequestService.approve(id);

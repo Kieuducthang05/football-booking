@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.footballbooking.auth.application.AuthService;
 import com.footballbooking.auth.application.ClientMetadata;
+import com.footballbooking.auth.application.GoogleAuthService;
+import com.footballbooking.auth.application.PasswordResetService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -20,9 +22,16 @@ import jakarta.validation.Valid;
 public class AuthController {
 
 	private final AuthService authService;
+	private final GoogleAuthService googleAuthService;
+	private final PasswordResetService passwordResetService;
 
-	public AuthController(AuthService authService) {
+	public AuthController(
+			AuthService authService,
+			GoogleAuthService googleAuthService,
+			PasswordResetService passwordResetService) {
 		this.authService = authService;
+		this.googleAuthService = googleAuthService;
+		this.passwordResetService = passwordResetService;
 	}
 
 	@PostMapping("/register")
@@ -34,6 +43,26 @@ public class AuthController {
 	@PostMapping("/login")
 	public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest servletRequest) {
 		return authService.login(request, metadata(servletRequest));
+	}
+
+	@PostMapping("/google")
+	public AuthResponse googleLogin(
+			@Valid @RequestBody GoogleLoginRequest request,
+			HttpServletRequest servletRequest) {
+		return googleAuthService.login(request, metadata(servletRequest));
+	}
+
+	@PostMapping("/forgot-password")
+	@ResponseStatus(HttpStatus.ACCEPTED)
+	public MessageResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+		return new MessageResponse(passwordResetService.requestCode(request));
+	}
+
+	@PostMapping("/reset-password")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+		passwordResetService.resetPassword(request);
+		return ResponseEntity.noContent().build();
 	}
 
 	@PostMapping("/refresh-token")

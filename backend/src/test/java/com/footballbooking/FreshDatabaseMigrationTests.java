@@ -31,7 +31,7 @@ class FreshDatabaseMigrationTests {
 							"select count(*) from flyway_schema_history where success")) {
 				try (var result = statement.executeQuery()) {
 					assertThat(result.next()).isTrue();
-					assertThat(result.getInt(1)).isEqualTo(12);
+					assertThat(result.getInt(1)).isEqualTo(14);
 				}
 			}
 		}

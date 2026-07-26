@@ -1,0 +1,79 @@
+package com.footballbooking.storage;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+public class LocalFileStorageService implements FileStorageService {
+
+	private final Path root;
+
+	public LocalFileStorageService(FileStorageProperties properties) {
+		this.root = Path.of(properties.localDirectory()).toAbsolutePath().normalize();
+		try {
+			Files.createDirectories(root);
+		}
+		catch (IOException exception) {
+			throw new IllegalStateException("Unable to initialize file storage", exception);
+		}
+	}
+
+	@Override
+	public StoredFile store(MultipartFile file) throws IOException {
+		String extension = extensionOf(file.getOriginalFilename());
+		String key = UUID.randomUUID() + extension;
+		Path target = resolve(key);
+		try (InputStream inputStream = file.getInputStream()) {
+			Files.copy(inputStream, target, StandardCopyOption.REPLACE_EXISTING);
+		}
+		return new StoredFile(key, file.getContentType(), file.getSize());
+	}
+
+	@Override
+	public StoredFileContent load(String storageKey) throws IOException {
+		Path path = resolve(storageKey);
+		return new StoredFileContent(
+				path.getFileName().toString(),
+				contentType(path),
+				Files.size(path),
+				Files.newInputStream(path));
+	}
+
+	@Override
+	public void delete(String storageKey) throws IOException {
+		Files.deleteIfExists(resolve(storageKey));
+	}
+
+	private Path resolve(String storageKey) {
+		if (storageKey == null || storageKey.isBlank()) {
+			throw new IllegalArgumentException("Invalid storage key");
+		}
+		Path resolved = root.resolve(storageKey).normalize();
+		if (!resolved.startsWith(root)) {
+			throw new IllegalArgumentException("Invalid storage key");
+		}
+		return resolved;
+	}
+
+	private String extensionOf(String name) {
+		if (name == null || !name.contains(".")) return "";
+		String extension = name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT);
+		return switch (extension) {
+			case ".pdf", ".jpg", ".jpeg", ".png" -> extension;
+			default -> "";
+		};
+	}
+
+	private String contentType(Path path) throws IOException {
+		String detected = Files.probeContentType(path);
+		return detected == null ? "application/octet-stream" : detected;
+	}
+}
