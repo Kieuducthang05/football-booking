@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthContextValue } from './authContext'
 import { LoginPage } from './LoginPage'
@@ -44,7 +44,12 @@ function BookingDestination() {
 
 describe('LoginPage', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
     mockedUseAuth.mockReturnValue(authValue())
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
   })
 
   it('submits the backend login DTO after client validation', async () => {
