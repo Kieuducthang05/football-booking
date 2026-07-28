@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.footballbooking.PostgresIntegrationTest;
@@ -86,6 +87,14 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void searchRequiresAuthentication() throws Exception {
+		mockMvc.perform(get("/api/stadiums"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.code").value("INVALID_TOKEN"));
+	}
+
+	@Test
+	@WithMockUser(username = "customer", roles = "CUSTOMER")
 	void searchFiltersByTextLocationFieldTypePriceAndDate() throws Exception {
 		User owner = createOwner();
 		Stadium matching = createStadium(
@@ -129,6 +138,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	@WithMockUser(username = "customer", roles = "CUSTOMER")
 	void searchPaginatesAndSortsWithStableMetadata() throws Exception {
 		User owner = createOwner();
 		createStadium(owner, "Alpha Stadium", "District 1", "Da Nang", StadiumStatus.ACTIVE);
@@ -199,6 +209,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	@WithMockUser(username = "customer", roles = "CUSTOMER")
 	void invalidSearchParametersAreRejected() throws Exception {
 		mockMvc.perform(get("/api/stadiums").param("minPrice", "200").param("maxPrice", "100"))
 				.andExpect(status().isBadRequest())
@@ -212,6 +223,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	@WithMockUser(username = "customer", roles = "CUSTOMER")
 	void searchUsesAConstantNumberOfQueriesForMultipleResults() throws Exception {
 		User owner = createOwner();
 		for (int index = 0; index < 5; index++) {

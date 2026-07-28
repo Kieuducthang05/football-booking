@@ -138,4 +138,40 @@ describe('LoginPage', () => {
       '/booking?stadiumId=10&fieldId=21&date=2099-08-01',
     )
   })
+
+  it('explains that login is required for stadium search and returns there after login', async () => {
+    const user = userEvent.setup()
+    const login = vi.fn().mockResolvedValue(customer)
+    mockedUseAuth.mockReturnValue(authValue({ login }))
+
+    render(
+      <MemoryRouter initialEntries={[{
+        pathname: '/login',
+        state: {
+          from: {
+            pathname: '/fields',
+            search: '?city=Da%20Nang',
+          },
+          loginReason: 'stadium-search',
+        },
+      }]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/fields" element={<BookingDestination />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Vui lòng đăng nhập để có thể tìm sân.',
+    )
+
+    await user.type(screen.getByLabelText('Email *'), 'customer@example.com')
+    await user.type(screen.getByLabelText('Mật khẩu *'), 'StrongPass123')
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }))
+
+    expect(await screen.findByTestId('booking-destination')).toHaveTextContent(
+      '/fields?city=Da%20Nang',
+    )
+  })
 })

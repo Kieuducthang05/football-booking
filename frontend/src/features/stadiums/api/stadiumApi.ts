@@ -9,7 +9,6 @@ import type {
 export async function getPublicStadiums(filters: StadiumSearchFilters) {
   const response = await apiClient.get<PageResponse<PublicStadiumSummary>>('/api/stadiums', {
     params: filters,
-    skipAuthRefresh: true,
   })
 
   return response.data

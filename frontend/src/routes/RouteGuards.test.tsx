@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthContextValue } from '../features/auth/authContext'
@@ -38,13 +38,29 @@ function authValue(role?: UserRole): AuthContextValue {
   }
 }
 
-function renderProtectedRoute(path = '/private') {
+function LoginDestination() {
+  const location = useLocation()
+  const state = location.state as { loginReason?: string } | null
+
+  return (
+    <div>
+      <span>Login page</span>
+      {state?.loginReason && <span>{state.loginReason}</span>}
+    </div>
+  )
+}
+
+function renderProtectedRoute(
+  path = '/private',
+  loginReason?: 'stadium-search',
+) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/login" element={<div>Login page</div>} />
-        <Route element={<ProtectedRoute />}>
+        <Route path="/login" element={<LoginDestination />} />
+        <Route element={<ProtectedRoute loginReason={loginReason} />}>
           <Route path="/private" element={<div>Private page</div>} />
+          <Route path="/fields" element={<div>Stadium search page</div>} />
         </Route>
       </Routes>
     </MemoryRouter>,
@@ -78,6 +94,14 @@ describe('route guards', () => {
 
     expect(screen.getByText('Login page')).toBeInTheDocument()
     expect(screen.queryByText('Private page')).not.toBeInTheDocument()
+  })
+
+  it('preserves the stadium-search reason when login is required', () => {
+    renderProtectedRoute('/fields', 'stadium-search')
+
+    expect(screen.getByText('Login page')).toBeInTheDocument()
+    expect(screen.getByText('stadium-search')).toBeInTheDocument()
+    expect(screen.queryByText('Stadium search page')).not.toBeInTheDocument()
   })
 
   it('allows an authenticated visitor through a protected route', () => {

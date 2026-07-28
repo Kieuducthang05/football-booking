@@ -18,6 +18,7 @@ interface LoginLocationState {
     search?: string
     hash?: string
   }
+  loginReason?: 'stadium-search'
   registered?: boolean
   passwordReset?: boolean
   email?: string
@@ -120,6 +121,12 @@ export function LoginPage() {
             <h1 id="login-title">Đăng nhập</h1>
             <p>Đăng nhập để đặt sân và quản lý lịch của bạn.</p>
           </div>
+
+          {locationState?.loginReason === 'stadium-search' && (
+            <div className="auth-notice" role="status">
+              Vui lòng đăng nhập để có thể tìm sân.
+            </div>
+          )}
 
           {locationState?.registered && (
             <div className="auth-success" role="status">

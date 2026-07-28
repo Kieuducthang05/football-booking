@@ -191,7 +191,7 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void publicApiReturnsOnlyActiveStadiumsWithoutAuthentication() throws Exception {
+	void authenticatedSearchReturnsOnlyActiveStadiumsAndDetailRemainsPublic() throws Exception {
 		User owner = createUser("owner@example.com", UserRole.OWNER);
 		String token = tokenService.createAccessToken(owner);
 		long activeId = createStadium(token, null);
@@ -208,7 +208,8 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		approved.changeStatus(StadiumStatus.ACTIVE);
 		stadiumRepository.saveAndFlush(approved);
 
-		mockMvc.perform(get("/api/stadiums"))
+		mockMvc.perform(get("/api/stadiums")
+				.header("Authorization", bearer(token)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(1))
 				.andExpect(jsonPath("$.content.length()").value(1))

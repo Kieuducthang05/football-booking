@@ -27,7 +27,7 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | users | PATCH | `/api/users/me` | Protected | mọi role đã đăng nhập | `UpdateProfileRequest` | `ProfileResponse` | 200 | AUTH; REQ; `PHONE_ALREADY_EXISTS` (409) |
 | users | PATCH | `/api/users/me/password` | Protected | mọi role đã đăng nhập | `ChangePasswordRequest` | - | 204 | AUTH; REQ; `CURRENT_PASSWORD_INVALID` (400) |
 | users | DELETE | `/api/users/me` | Protected | mọi role đã đăng nhập | - | - | 204 | AUTH |
-| stadiums | GET | `/api/stadiums` | Public | - | query `keyword,city,district,fieldType,minPrice,maxPrice,date,page,size,sort` | `PageResponse<PublicStadiumSummaryResponse>` | 200 | REQ |
+| stadiums | GET | `/api/stadiums` | Protected | mọi role đã đăng nhập | query `keyword,city,district,fieldType,minPrice,maxPrice,date,page,size,sort` | `PageResponse<PublicStadiumSummaryResponse>` | 200 | AUTH; REQ |
 | stadiums | GET | `/api/stadiums/{id}` | Public | - | path `id` | `PublicStadiumDetailResponse` | 200 | REQ; NF |
 | fields | GET | `/api/stadiums/{id}/fields` | Public | - | path `id` | `List<PublicFieldResponse>` | 200 | REQ; NF |
 | owner | GET | `/api/stadiums/{id}/operating-hours` | Public | - | path `id` | `List<OperatingHoursResponse>` | 200 | REQ; NF |

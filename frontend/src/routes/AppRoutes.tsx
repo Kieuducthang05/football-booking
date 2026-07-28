@@ -86,10 +86,15 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route path="/fields" element={<StadiumListPage />} />
         <Route path="/fields/:id" element={<StadiumDetailPage />} />
         <Route path="/booking" element={<CreateBookingPage />} />
         <Route path="/booking/success" element={<BookingSuccessPage />} />
+      </Route>
+
+      <Route element={<ProtectedRoute loginReason="stadium-search" />}>
+        <Route element={<AuthenticatedLayout />}>
+          <Route path="/fields" element={<StadiumListPage />} />
+        </Route>
       </Route>
 
       <Route element={<ProtectedRoute />}>

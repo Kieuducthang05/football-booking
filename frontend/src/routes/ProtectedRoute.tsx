@@ -6,9 +6,10 @@ import { useAuth } from '../features/auth'
 
 interface ProtectedRouteProps {
   children?: ReactNode
+  loginReason?: 'stadium-search'
 }
 
-export function ProtectedRoute({ children }: ProtectedRouteProps) {
+export function ProtectedRoute({ children, loginReason }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
 
@@ -17,7 +18,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace state={{ from: location }} />
+    return <Navigate to="/login" replace state={{ from: location, loginReason }} />
   }
 
   return children ?? <Outlet />
