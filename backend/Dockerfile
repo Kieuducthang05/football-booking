@@ -15,7 +15,9 @@ RUN ./mvnw -B -DskipTests package \
 FROM eclipse-temurin:21-jre-alpine AS runtime
 RUN apk add --no-cache curl \
     && addgroup -S football \
-    && adduser -S -G football -h /app football
+    && adduser -S -G football -h /app football \
+    && mkdir -p /app/storage \
+    && chown football:football /app/storage
 
 WORKDIR /app
 COPY --from=build --chown=football:football /workspace/app.jar /app/app.jar

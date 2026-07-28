@@ -23,6 +23,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.footballbooking.common.logging.RequestIdFilter;
+import com.footballbooking.common.ratelimit.ActivityRateLimitExceededException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -118,12 +119,34 @@ public class GlobalExceptionHandler {
 				Map.of());
 	}
 
+	@ExceptionHandler(ActivityRateLimitExceededException.class)
+	public ResponseEntity<ErrorResponse> handleActivityRateLimit(
+			ActivityRateLimitExceededException exception,
+			HttpServletRequest request) {
+		return ResponseEntity.status(exception.getStatus())
+				.header("Retry-After", Long.toString(exception.getRetryAfterSeconds()))
+				.body(buildErrorResponse(
+						exception.getStatus(),
+						exception.getCode(),
+						exception.getMessage(),
+						request,
+						Map.of()));
+	}
+
 	@ExceptionHandler(MaxUploadSizeExceededException.class)
 	public ResponseEntity<ErrorResponse> handleMaxUploadSize(
 			MaxUploadSizeExceededException exception,
 			HttpServletRequest request) {
-		return buildResponse(HttpStatus.PAYLOAD_TOO_LARGE, "INVALID_EVIDENCE_FILE",
-				"Evidence file must not exceed 5 MB", request, Map.of());
+		boolean sharedFileUpload = request.getRequestURI().equals("/api/files")
+				|| request.getRequestURI().equals("/api/files/");
+		return buildResponse(
+				HttpStatus.PAYLOAD_TOO_LARGE,
+				sharedFileUpload ? "INVALID_STORED_FILE" : "INVALID_EVIDENCE_FILE",
+				sharedFileUpload
+						? "Uploaded file must not exceed 5 MB"
+						: "Evidence file must not exceed 5 MB",
+				request,
+				Map.of());
 	}
 
 	@ExceptionHandler({
@@ -160,8 +183,18 @@ public class GlobalExceptionHandler {
 			String message,
 			HttpServletRequest request,
 			Map<String, String> validationErrors) {
+		return ResponseEntity.status(status).body(buildErrorResponse(
+				status, code, message, request, validationErrors));
+	}
+
+	private ErrorResponse buildErrorResponse(
+			HttpStatus status,
+			String code,
+			String message,
+			HttpServletRequest request,
+			Map<String, String> validationErrors) {
 		Object requestId = request.getAttribute(RequestIdFilter.REQUEST_ATTRIBUTE);
-		ErrorResponse response = new ErrorResponse(
+		return new ErrorResponse(
 				Instant.now(),
 				status.value(),
 				status.getReasonPhrase(),
@@ -170,6 +203,5 @@ public class GlobalExceptionHandler {
 				request.getRequestURI(),
 				requestId == null ? null : requestId.toString(),
 				validationErrors);
-		return ResponseEntity.status(status).body(response);
 	}
 }

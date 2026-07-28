@@ -2,6 +2,7 @@ import { useState, type PropsWithChildren } from 'react'
 
 import type { UserRole } from '../../config/navigation'
 import { NotificationBell } from '../../features/notifications/components/NotificationBell'
+import { ChatUnreadLink } from '../../features/chat/components/ChatUnreadLink'
 import { AdminSidebar } from './AdminSidebar'
 import { CustomerHeader } from './CustomerHeader'
 import { Footer } from './Footer'
@@ -54,6 +55,7 @@ export function AppLayout({ children, role = 'public', userName, onLogout }: App
             <strong>{role === 'owner' ? 'Khu vực chủ sân' : 'Khu vực quản trị'}</strong>
             {userName && <span>{userName}</span>}
           </div>
+          <ChatUnreadLink />
           <NotificationBell />
           <button className="button button--ghost" type="button" onClick={onLogout}>Đăng xuất</button>
         </header>

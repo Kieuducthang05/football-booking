@@ -34,6 +34,13 @@ const notificationTypeLabels: Record<Notification['type'], string> = {
   PAYMENT_FAILED: 'Thanh toán thất bại',
   PAYMENT_CANCELLED: 'Thanh toán đã hủy',
   PAYMENT_REFUNDED: 'Đã hoàn tiền',
+  POST_COMMENTED: 'Bình luận mới',
+  COMMENT_REPLIED: 'Trả lời bình luận',
+  POST_SHARED: 'Bài viết được chia sẻ',
+  POST_REACTED: 'Cảm xúc mới',
+  COMMUNITY_CONTENT_MODERATED: 'Cập nhật kiểm duyệt',
+  CONTENT_REPORT_RESOLVED: 'Kết quả báo cáo',
+  CHAT_MESSAGE_RECEIVED: 'Tin nhắn mới',
 }
 
 function formatNotificationTime(value: string) {
@@ -49,7 +56,7 @@ function getBookingPath(role: UserRole, bookingId: number) {
   return undefined
 }
 
-function getDirectDestination(notification: Notification, role: UserRole) {
+export function getDirectDestination(notification: Notification, role: UserRole) {
   if (!notification.referenceId) return undefined
 
   if (notification.referenceType === 'BOOKING') {
@@ -60,7 +67,21 @@ function getDirectDestination(notification: Notification, role: UserRole) {
     return `/owner/stadiums/${notification.referenceId}`
   }
 
+  if (notification.referenceType === 'COMMUNITY_POST') {
+    return `/community/posts/${notification.referenceId}`
+  }
+
+  if (notification.referenceType === 'CHAT_CONVERSATION') {
+    return `/messages/${notification.referenceId}`
+  }
+
   return undefined
+}
+
+function getOpenLabel(notification: Notification) {
+  if (notification.referenceType === 'COMMUNITY_POST') return 'Xem bài viết'
+  if (notification.referenceType === 'CHAT_CONVERSATION') return 'Mở trò chuyện'
+  return 'Xem booking'
 }
 
 function canResolvePaymentDestination(notification: Notification, role: UserRole) {
@@ -245,7 +266,9 @@ export function NotificationsPage() {
                         disabled={openingId !== undefined}
                         onClick={() => void openNotification(notification)}
                       >
-                        {openingId === notification.id ? 'Đang mở...' : 'Xem booking'}
+                        {openingId === notification.id
+                          ? 'Đang mở...'
+                          : getOpenLabel(notification)}
                       </button>
                     )}
                   </div>

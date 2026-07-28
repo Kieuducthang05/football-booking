@@ -11,16 +11,23 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.footballbooking.admin.application.StadiumModeratedEvent;
 import com.footballbooking.booking.application.BookingCreatedEvent;
 import com.footballbooking.booking.application.BookingStatusChangedEvent;
 import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.chat.application.event.ChatNotificationRequestedEvent;
 import com.footballbooking.common.api.PageResponse;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
+import com.footballbooking.community.application.event.CommentRepliedEvent;
+import com.footballbooking.community.application.event.CommunityContentModeratedEvent;
+import com.footballbooking.community.application.event.PostCommentedEvent;
+import com.footballbooking.community.application.event.PostSharedEvent;
+import com.footballbooking.community.domain.CommunityContentStatus;
 import com.footballbooking.notification.api.MarkAllReadResponse;
 import com.footballbooking.notification.api.NotificationResponse;
 import com.footballbooking.notification.api.UnreadCountResponse;
@@ -195,6 +202,79 @@ public class NotificationService {
 		}
 	}
 
+	@EventListener
+	@Transactional
+	public void onPostCommented(PostCommentedEvent event) {
+		if (event.actorId().equals(event.recipientId())) {
+			return;
+		}
+		createInApp(
+				requireUser(event.recipientId()),
+				NotificationType.POST_COMMENTED,
+				"New comment",
+				event.actorName() + " commented on your community post.",
+				"COMMUNITY_POST",
+				event.postId());
+	}
+
+	@EventListener
+	@Transactional
+	public void onCommentReplied(CommentRepliedEvent event) {
+		if (event.actorId().equals(event.recipientId())) {
+			return;
+		}
+		createInApp(
+				requireUser(event.recipientId()),
+				NotificationType.COMMENT_REPLIED,
+				"New reply",
+				event.actorName() + " replied to your community comment.",
+				"COMMUNITY_POST",
+				event.postId());
+	}
+
+	@EventListener
+	@Transactional
+	public void onPostShared(PostSharedEvent event) {
+		if (event.actorId().equals(event.recipientId())) {
+			return;
+		}
+		createInApp(
+				requireUser(event.recipientId()),
+				NotificationType.POST_SHARED,
+				"Post shared",
+				event.actorName() + " shared your community post.",
+				"COMMUNITY_POST",
+				event.postId());
+	}
+
+	@EventListener
+	@Transactional
+	public void onCommunityContentModerated(CommunityContentModeratedEvent event) {
+		if (event.status() != CommunityContentStatus.HIDDEN) {
+			return;
+		}
+		createInApp(
+				requireUser(event.recipientId()),
+				NotificationType.COMMUNITY_CONTENT_MODERATED,
+				"Community content hidden",
+				"Your community " + event.targetType().toLowerCase()
+						+ " was hidden by a moderator.",
+				"COMMUNITY_POST",
+				event.postId());
+	}
+
+	@EventListener
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void onChatMessageReceived(ChatNotificationRequestedEvent event) {
+		createInApp(
+				requireUser(event.recipientId()),
+				NotificationType.CHAT_MESSAGE_RECEIVED,
+				"Tin nhắn mới",
+				event.senderName() + ": " + event.preview(),
+				"CHAT_CONVERSATION",
+				event.conversationId());
+	}
+
 	private void create(
 			User user,
 			NotificationType type,
@@ -202,6 +282,27 @@ public class NotificationService {
 			String message,
 			String referenceType,
 			Long referenceId) {
+		create(user, type, title, message, referenceType, referenceId, true);
+	}
+
+	private void createInApp(
+			User user,
+			NotificationType type,
+			String title,
+			String message,
+			String referenceType,
+			Long referenceId) {
+		create(user, type, title, message, referenceType, referenceId, false);
+	}
+
+	private void create(
+			User user,
+			NotificationType type,
+			String title,
+			String message,
+			String referenceType,
+			Long referenceId,
+			boolean deliverEmail) {
 		Notification saved = notificationRepository.saveAndFlush(Notification.create(
 				user,
 				type,
@@ -209,11 +310,13 @@ public class NotificationService {
 				message,
 				referenceType,
 				referenceId));
-		eventPublisher.publishEvent(new NotificationCreatedEvent(
-				saved.getId(),
-				user.getEmail(),
-				title,
-				message));
+		if (deliverEmail) {
+			eventPublisher.publishEvent(new NotificationCreatedEvent(
+					saved.getId(),
+					user.getEmail(),
+					title,
+					message));
+		}
 	}
 
 	private User requireUser(Long userId) {

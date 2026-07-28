@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { PageContainer } from '../../../components/layout'
 import { EmptyState, ErrorMessage, LoadingSpinner } from '../../../components/ui'
 import { StadiumReviewList } from '../../reviews'
+import { ChatLauncher } from '../../chat'
 import { useStadium } from '../hooks/useStadiums'
 import type { DayOfWeek } from '../types/stadium'
 import { fieldTypeLabels, formatAddress, formatPriceRange, formatTime } from '../components/stadiumFormatters'
@@ -119,6 +120,19 @@ export function StadiumDetailPage() {
         </div>
 
         <aside className="stadium-detail-sidebar">
+          <section className="stadium-info-card stadium-owner-card">
+            <div>
+              <p className="page-eyebrow">Chủ sân</p>
+              <h2>{stadium.owner.fullName}</h2>
+            </div>
+            <ChatLauncher
+              otherUserId={stadium.owner.id}
+              context={{ type: 'STADIUM', id: stadium.id }}
+              label="Chat với chủ sân"
+              className="button"
+            />
+          </section>
+
           <section className="stadium-info-card">
             <h2>Thông tin sân</h2>
             <dl>

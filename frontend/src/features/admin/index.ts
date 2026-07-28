@@ -1,4 +1,5 @@
 export * from './pages/AdminBookingsPage'
+export * from './pages/AdminContentReportsPage'
 export * from './pages/AdminDashboardPage'
 export * from './pages/AdminOwnerRequestsPage'
 export * from './pages/AdminOwnerRequestDetailPage'

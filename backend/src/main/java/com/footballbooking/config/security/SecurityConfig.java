@@ -37,6 +37,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.footballbooking.storage.FileStorageProperties;
 import com.footballbooking.auth.application.MailProperties;
+import com.footballbooking.common.ratelimit.ActivityRateLimitProperties;
 
 @Configuration
 @EnableMethodSecurity
@@ -44,6 +45,7 @@ import com.footballbooking.auth.application.MailProperties;
 		AuthProperties.class,
 		CorsProperties.class,
 		LoginRateLimitProperties.class,
+		ActivityRateLimitProperties.class,
 		MailProperties.class,
 		FileStorageProperties.class
 })
@@ -70,6 +72,8 @@ public class SecurityConfig {
 								"/api/health",
 								"/actuator/health",
 								"/actuator/health/**",
+								"/ws",
+								"/ws/**",
 								"/api/fields/*/availability",
 								"/api/stadiums/**",
 								"/api/payments/callbacks/**",
@@ -81,6 +85,7 @@ public class SecurityConfig {
 								"/api/auth/refresh-token",
 								"/api/auth/logout")
 						.permitAll()
+						.requestMatchers("/actuator/prometheus").hasRole("ADMIN")
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers("/api/owner/stadiums/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/fields/**").hasRole("OWNER")

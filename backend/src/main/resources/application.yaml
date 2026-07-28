@@ -45,7 +45,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
   endpoint:
     health:
       probes:
@@ -55,6 +55,10 @@ management:
 logging:
   pattern:
     level: "%5p [requestId:%X{requestId:-}]"
+  level:
+    # STOMP debug/trace output includes native headers and frame payloads.
+    org.springframework.messaging: INFO
+    org.springframework.web.socket: INFO
 
 app:
   admin:
@@ -79,8 +83,58 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
   storage:
     local-directory: ${FILE_STORAGE_DIRECTORY:./storage/owner-evidence}
+  files:
+    maximum-size: ${STORED_FILE_MAXIMUM_SIZE:5MB}
+    temporary-ttl: ${STORED_FILE_TEMPORARY_TTL:24h}
+    chat-allowed-extensions: ${CHAT_ALLOWED_FILE_EXTENSIONS:jpg,jpeg,png,webp,pdf,txt}
+  chat:
+    message-max-length: ${CHAT_MESSAGE_MAX_LENGTH:4000}
+    max-attachments: ${CHAT_MAX_ATTACHMENTS:5}
+    edit-window: ${CHAT_EDIT_WINDOW:15m}
+    typing-expiry: ${CHAT_TYPING_EXPIRY:5s}
+    presence-enabled: ${CHAT_PRESENCE_ENABLED:true}
+    websocket:
+      allowed-origins: ${CHAT_WS_ALLOWED_ORIGINS:${CORS_ALLOWED_ORIGINS}}
+      heartbeat-send: ${CHAT_WS_HEARTBEAT_SEND:10s}
+      heartbeat-receive: ${CHAT_WS_HEARTBEAT_RECEIVE:10s}
+      message-size-limit: ${CHAT_WS_MESSAGE_SIZE_LIMIT:16384}
+      send-buffer-size-limit: ${CHAT_WS_SEND_BUFFER_SIZE_LIMIT:524288}
+      send-time-limit: ${CHAT_WS_SEND_TIME_LIMIT:10s}
   security:
     login-rate-limit:
       enabled: ${LOGIN_RATE_LIMIT_ENABLED:true}
       max-requests: ${LOGIN_RATE_LIMIT_MAX_REQUESTS:20}
       window: ${LOGIN_RATE_LIMIT_WINDOW:1m}
+    activity-rate-limit:
+      enabled: ${ACTIVITY_RATE_LIMIT_ENABLED:true}
+      max-tracked-keys: ${ACTIVITY_RATE_LIMIT_MAX_TRACKED_KEYS:50000}
+      create-post:
+        max-requests: ${CREATE_POST_RATE_LIMIT_MAX_REQUESTS:10}
+        window: ${CREATE_POST_RATE_LIMIT_WINDOW:1h}
+      update-post:
+        max-requests: ${UPDATE_POST_RATE_LIMIT_MAX_REQUESTS:30}
+        window: ${UPDATE_POST_RATE_LIMIT_WINDOW:1h}
+      comment:
+        max-requests: ${COMMENT_RATE_LIMIT_MAX_REQUESTS:60}
+        window: ${COMMENT_RATE_LIMIT_WINDOW:1h}
+      reaction:
+        max-requests: ${REACTION_RATE_LIMIT_MAX_REQUESTS:120}
+        window: ${REACTION_RATE_LIMIT_WINDOW:1m}
+      report:
+        max-requests: ${REPORT_RATE_LIMIT_MAX_REQUESTS:10}
+        window: ${REPORT_RATE_LIMIT_WINDOW:1d}
+      post-upload:
+        max-requests: ${POST_UPLOAD_RATE_LIMIT_MAX_REQUESTS:50}
+        window: ${POST_UPLOAD_RATE_LIMIT_WINDOW:1h}
+      create-conversation:
+        max-requests: ${CREATE_CONVERSATION_RATE_LIMIT_MAX_REQUESTS:30}
+        window: ${CREATE_CONVERSATION_RATE_LIMIT_WINDOW:1h}
+      send-message:
+        max-requests: ${SEND_MESSAGE_RATE_LIMIT_MAX_REQUESTS:60}
+        window: ${SEND_MESSAGE_RATE_LIMIT_WINDOW:1m}
+      chat-upload:
+        max-requests: ${CHAT_UPLOAD_RATE_LIMIT_MAX_REQUESTS:30}
+        window: ${CHAT_UPLOAD_RATE_LIMIT_WINDOW:1h}
+      user-search:
+        max-requests: ${USER_SEARCH_RATE_LIMIT_MAX_REQUESTS:30}
+        window: ${USER_SEARCH_RATE_LIMIT_WINDOW:1m}

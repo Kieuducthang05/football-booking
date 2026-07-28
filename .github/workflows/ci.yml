@@ -1,0 +1,55 @@
+name: Community and chat CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test backend and migrations
+        run: ./mvnw -B clean test
+      - name: Build runtime image
+        run: docker build --tag football-booking-api:ci .
+      - name: Validate deployment compose
+        env:
+          DB_PASSWORD: ci-database-password
+          JWT_SECRET: ci-only-jwt-secret-with-at-least-32-bytes
+          PAYMENT_CALLBACK_SECRET: ci-only-callback-secret-at-least-32-bytes
+          PAYMENT_CHECKOUT_BASE_URL: https://payment.example/checkout
+          CORS_ALLOWED_ORIGINS: https://web.example
+          CHAT_WS_ALLOWED_ORIGINS: https://web.example
+          RESTORE_ARCHIVE: stored_files_20260728T000000Z.tar.gz
+        run: |
+          docker compose --profile backup -f compose.yaml -f compose.backup.yaml config --quiet
+          docker compose --profile restore -f compose.yaml -f compose.backup.yaml config --quiet
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

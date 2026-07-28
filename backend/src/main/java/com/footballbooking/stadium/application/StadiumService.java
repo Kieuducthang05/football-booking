@@ -32,6 +32,7 @@ import com.footballbooking.stadium.api.ChangeStadiumStatusRequest;
 import com.footballbooking.stadium.api.CreateStadiumRequest;
 import com.footballbooking.stadium.api.PublicFieldResponse;
 import com.footballbooking.stadium.api.PublicStadiumDetailResponse;
+import com.footballbooking.stadium.api.PublicStadiumOwnerResponse;
 import com.footballbooking.stadium.api.PublicStadiumSummaryResponse;
 import com.footballbooking.stadium.api.StadiumResponse;
 import com.footballbooking.stadium.api.UpsertStadiumRequest;
@@ -209,6 +210,7 @@ public class StadiumService {
 		return new PublicStadiumDetailResponse(
 				stadium.getId(),
 				stadium.getName(),
+				PublicStadiumOwnerResponse.from(stadium.getOwner()),
 				stadium.getDescription(),
 				stadium.getAddress(),
 				stadium.getWard(),

@@ -50,6 +50,7 @@ describe('LoginPage', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    delete window.google
   })
 
   it('submits the backend login DTO after client validation', async () => {
@@ -106,6 +107,50 @@ describe('LoginPage', () => {
     expect(screen.getByText(
       'Đăng nhập Google chưa được cấu hình. Hãy thêm VITE_GOOGLE_CLIENT_ID vào frontend/.env.local rồi khởi động lại frontend.',
     )).toBeInTheDocument()
+  })
+
+  it('submits the Google credential when the client ID is configured', async () => {
+    vi.stubEnv(
+      'VITE_GOOGLE_CLIENT_ID',
+      '498197332139-s5rnpdmbqna0l4g9a50m7duf1hmt0uir.apps.googleusercontent.com',
+    )
+    const user = userEvent.setup()
+    const loginWithGoogle = vi.fn().mockResolvedValue(customer)
+    let googleCallback: ((response: { credential: string }) => void) | undefined
+
+    window.google = {
+      accounts: {
+        id: {
+          initialize: vi.fn((options) => {
+            googleCallback = options.callback
+          }),
+          renderButton: vi.fn((parent) => {
+            const button = document.createElement('button')
+            button.type = 'button'
+            button.textContent = 'Tiếp tục với Google'
+            button.addEventListener('click', () => {
+              googleCallback?.({ credential: 'google-id-token' })
+            })
+            parent.append(button)
+          }),
+        },
+      },
+    }
+    mockedUseAuth.mockReturnValue(authValue({ loginWithGoogle }))
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/account" element={<BookingDestination />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Tiếp tục với Google' }))
+
+    expect(loginWithGoogle).toHaveBeenCalledWith('google-id-token')
+    expect(await screen.findByTestId('booking-destination')).toHaveTextContent('/account')
   })
 
   it('returns to the complete booking URL after login', async () => {

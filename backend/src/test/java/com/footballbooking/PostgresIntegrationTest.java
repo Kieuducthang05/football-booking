@@ -27,6 +27,13 @@ public abstract class PostgresIntegrationTest {
 				"PAYMENT_CALLBACK_SECRET",
 				() -> "test-only-payment-callback-secret-at-least-32-bytes");
 		registry.add("app.auth.jwt-secret", () -> "test-only-jwt-secret-with-at-least-32-bytes");
+		registry.add(
+				"app.cors.allowed-origins",
+				() -> "http://localhost:3000,http://localhost:5173");
+		registry.add(
+				"app.chat.websocket.allowed-origins",
+				() -> "http://localhost:3000,http://localhost:5173");
+		registry.add("app.security.activity-rate-limit.enabled", () -> "false");
 		registry.add("debug", () -> "false");
 		registry.add("logging.level.root", () -> "INFO");
 	}

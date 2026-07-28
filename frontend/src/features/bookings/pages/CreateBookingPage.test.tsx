@@ -46,6 +46,11 @@ const customer: UserResponse = {
 const stadium: PublicStadiumDetail = {
   id: 10,
   name: 'Sân bóng Trung Tâm',
+  owner: {
+    id: 8,
+    fullName: 'Chủ sân Trung Tâm',
+    avatarUrl: null,
+  },
   imageUrls: [],
   operatingHours: [],
   fields: [

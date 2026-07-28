@@ -67,7 +67,7 @@ public class LocalFileStorageService implements FileStorageService {
 		if (name == null || !name.contains(".")) return "";
 		String extension = name.substring(name.lastIndexOf('.')).toLowerCase(Locale.ROOT);
 		return switch (extension) {
-			case ".pdf", ".jpg", ".jpeg", ".png" -> extension;
+			case ".pdf", ".txt", ".jpg", ".jpeg", ".png", ".webp" -> extension;
 			default -> "";
 		};
 	}

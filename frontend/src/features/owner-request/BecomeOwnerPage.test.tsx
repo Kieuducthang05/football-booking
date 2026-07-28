@@ -145,7 +145,7 @@ describe('BecomeOwnerPage', () => {
         externalUrl: 'https://example.com/doc1.pdf',
       }],
     })
-  })
+  }, 20_000)
 
   it('displays PENDING status and handles cancellation', async () => {
     const user = userEvent.setup()

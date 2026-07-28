@@ -14,6 +14,13 @@ export type NotificationType =
   | 'PAYMENT_FAILED'
   | 'PAYMENT_CANCELLED'
   | 'PAYMENT_REFUNDED'
+  | 'POST_COMMENTED'
+  | 'COMMENT_REPLIED'
+  | 'POST_SHARED'
+  | 'POST_REACTED'
+  | 'COMMUNITY_CONTENT_MODERATED'
+  | 'CONTENT_REPORT_RESOLVED'
+  | 'CHAT_MESSAGE_RECEIVED'
 
 export interface Notification {
   id: number

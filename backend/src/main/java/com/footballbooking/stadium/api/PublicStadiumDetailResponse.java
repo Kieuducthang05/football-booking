@@ -8,6 +8,7 @@ import com.footballbooking.pricing.api.OperatingHoursResponse;
 public record PublicStadiumDetailResponse(
 		Long id,
 		String name,
+		PublicStadiumOwnerResponse owner,
 		String description,
 		String address,
 		String ward,

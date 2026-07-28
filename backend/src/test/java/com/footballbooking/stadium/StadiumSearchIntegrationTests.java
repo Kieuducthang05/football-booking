@@ -184,6 +184,10 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.operatingHours.length()").value(2))
 				.andExpect(jsonPath("$.imageUrls.length()").value(0))
 				.andExpect(jsonPath("$.averageRating").isEmpty())
+				.andExpect(jsonPath("$.owner.id").value(owner.getId()))
+				.andExpect(jsonPath("$.owner.fullName").value(owner.getFullName()))
+				.andExpect(jsonPath("$.owner.email").doesNotExist())
+				.andExpect(jsonPath("$.owner.phone").doesNotExist())
 				.andExpect(jsonPath("$.ownerId").doesNotExist())
 				.andExpect(jsonPath("$.status").doesNotExist());
 

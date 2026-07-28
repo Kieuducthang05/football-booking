@@ -1,0 +1,71 @@
+package com.footballbooking.common.ratelimit;
+
+import java.time.Duration;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties("app.security.activity-rate-limit")
+public record ActivityRateLimitProperties(
+		boolean enabled,
+		int maxTrackedKeys,
+		Limit createPost,
+		Limit updatePost,
+		Limit comment,
+		Limit reaction,
+		Limit report,
+		Limit postUpload,
+		Limit createConversation,
+		Limit sendMessage,
+		Limit chatUpload,
+		Limit userSearch) {
+
+	public ActivityRateLimitProperties {
+		if (maxTrackedKeys < 1) {
+			throw new IllegalStateException("Activity rate limit max tracked keys must be positive");
+		}
+		requireLimit(createPost, "create-post");
+		requireLimit(updatePost, "update-post");
+		requireLimit(comment, "comment");
+		requireLimit(reaction, "reaction");
+		requireLimit(report, "report");
+		requireLimit(postUpload, "post-upload");
+		requireLimit(createConversation, "create-conversation");
+		requireLimit(sendMessage, "send-message");
+		requireLimit(chatUpload, "chat-upload");
+		requireLimit(userSearch, "user-search");
+	}
+
+	public Limit limitFor(ActivityRateLimitAction action) {
+		return switch (action) {
+			case CREATE_POST -> createPost;
+			case UPDATE_POST -> updatePost;
+			case COMMENT -> comment;
+			case REACTION -> reaction;
+			case REPORT -> report;
+			case POST_UPLOAD -> postUpload;
+			case CREATE_CONVERSATION -> createConversation;
+			case SEND_MESSAGE -> sendMessage;
+			case CHAT_UPLOAD -> chatUpload;
+			case USER_SEARCH -> userSearch;
+		};
+	}
+
+	private static void requireLimit(Limit limit, String name) {
+		if (limit == null) {
+			throw new IllegalStateException("Activity rate limit " + name + " must be configured");
+		}
+	}
+
+	public record Limit(int maxRequests, Duration window) {
+
+		public Limit {
+			if (maxRequests < 1) {
+				throw new IllegalStateException("Activity rate limit max requests must be positive");
+			}
+			if (window == null || window.toMillis() < 1000) {
+				throw new IllegalStateException(
+						"Activity rate limit window must be at least one second");
+			}
+		}
+	}
+}

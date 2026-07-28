@@ -3,6 +3,7 @@ import type { PropsWithChildren } from 'react'
 import { BrowserRouter } from 'react-router-dom'
 
 import { AuthProvider } from '../features/auth'
+import { ChatProvider } from '../features/chat'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,7 +19,9 @@ export function AppProviders({ children }: PropsWithChildren) {
   return (
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <ChatProvider>{children}</ChatProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </BrowserRouter>
   )

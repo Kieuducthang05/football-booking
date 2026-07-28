@@ -11,6 +11,7 @@ import {
 } from '../features/auth'
 import {
   AdminBookingsPage,
+  AdminContentReportsPage,
   AdminDashboardPage,
   AdminOwnerRequestsPage,
   AdminOwnerRequestDetailPage,
@@ -23,6 +24,11 @@ import {
   CreateBookingPage,
   MyBookingsPage,
 } from '../features/bookings'
+import {
+  CommunityFeedPage,
+  CommunityPostDetailPage,
+} from '../features/community'
+import { ConversationPage, MessagesPage } from '../features/chat'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
 import { NotificationsPage } from '../features/notifications'
 import { BecomeOwnerPage } from '../features/owner-request'
@@ -102,6 +108,16 @@ export function AppRoutes() {
           <Route path="/account" element={<ProfilePage />} />
           <Route path="/account/password" element={<ChangePasswordPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/messages" element={<MessagesPage />} />
+          <Route
+            path="/messages/:conversationId"
+            element={<ConversationPage />}
+          />
+          <Route path="/community" element={<CommunityFeedPage />} />
+          <Route
+            path="/community/posts/:postId"
+            element={<CommunityPostDetailPage />}
+          />
           <Route path="/forbidden" element={<ForbiddenPage />} />
 
           <Route element={<RoleRoute allowedRoles={['CUSTOMER']} />}>
@@ -117,6 +133,10 @@ export function AppRoutes() {
             <Route path="/admin/owner-requests/:id" element={<AdminOwnerRequestDetailPage />} />
             <Route path="/admin/stadiums" element={<AdminStadiumsPage />} />
             <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+            <Route
+              path="/admin/content-reports"
+              element={<AdminContentReportsPage />}
+            />
           </Route>
         </Route>
 

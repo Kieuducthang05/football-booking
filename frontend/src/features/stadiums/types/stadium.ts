@@ -67,6 +67,11 @@ export interface PublicField {
 export interface PublicStadiumDetail {
   id: number
   name: string
+  owner: {
+    id: number
+    fullName: string
+    avatarUrl?: string | null
+  }
   description?: string | null
   address?: string | null
   ward?: string | null

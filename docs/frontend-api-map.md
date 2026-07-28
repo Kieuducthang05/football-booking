@@ -1,6 +1,6 @@
 # Frontend API map
 
-Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-07-22. Contract có 55 path, 66 operation và 51 schema.
+Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-07-28. Snapshot hiện có 96 path, 119 operation và 105 schema.
 
 ## Quy ước
 
@@ -84,6 +84,73 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | admin | PATCH | `/api/admin/owner-requests/{id}/approve` | Protected | `ADMIN` | path `id` | `OwnerRequestResponse` | 200 | AUTH; REQ; NF; `OWNER_REQUEST_NOT_PENDING` (409) |
 | admin | PATCH | `/api/admin/owner-requests/{id}/reject` | Protected | `ADMIN` | path `id`; `RejectOwnerRequestRequest` | `OwnerRequestResponse` | 200 | AUTH; REQ; NF; `OWNER_REQUEST_NOT_PENDING` (409) |
 | health | GET | `/api/health` | Public | - | - | `HealthResponse` | 200 | `INTERNAL_ERROR` (500) |
+
+## File, safety và community
+
+Các endpoint dưới đây đều là `Protected`; chỉ nhóm `/api/admin/**` yêu cầu role `ADMIN`.
+Feed, comment, reply và danh sách chat dùng `CursorPageResponse<T>` gồm `content`,
+`nextCursor`, `hasNext`. Cursor là opaque string; frontend không tự phân tích hoặc tự tạo.
+
+| Module | Method | Endpoint | Role | Request DTO / params | Response DTO | Success |
+|---|---|---|---|---|---|---:|
+| safety | PUT | `/api/users/{userId}/block` | mọi role active | path `userId` | `BlockedUserResponse` | 200 |
+| safety | DELETE | `/api/users/{userId}/block` | mọi role active | path `userId` | - | 204 |
+| safety | GET | `/api/users/me/blocks` | mọi role active | query `page,size` | `PageResponse<BlockedUserResponse>` | 200 |
+| files | POST | `/api/files` | mọi role active | multipart `file`; query `purpose=POST_MEDIA\|CHAT_ATTACHMENT` | `StoredFileResponse` | 201 |
+| files | GET | `/api/files/{id}` | user có quyền | path `id` | `StoredFileResponse` | 200 |
+| files | GET | `/api/files/{id}/content` | user có quyền | path `id` | binary; inline ảnh, attachment với file khác | 200 |
+| files | DELETE | `/api/files/{id}` | uploader, file còn temporary | path `id` | - | 204 |
+| safety | POST | `/api/content-reports` | mọi role active | `CreateContentReportRequest` | `ContentReportResponse` | 201 |
+| community | GET | `/api/community/posts` | mọi role active | query `cursor,size` | `CursorPageResponse<PostResponse>` | 200 |
+| community | POST | `/api/community/posts` | mọi role active | `CreatePostRequest` | `PostResponse` | 201 |
+| community | GET | `/api/community/posts/{postId}` | mọi role active | path `postId` | `PostResponse` | 200 |
+| community | PATCH | `/api/community/posts/{postId}` | tác giả | `UpdatePostRequest` | `PostResponse` | 200 |
+| community | DELETE | `/api/community/posts/{postId}` | tác giả | path `postId` | - | 204 |
+| community | GET | `/api/community/users/{userId}/posts` | mọi role active | query `cursor,size` | `CursorPageResponse<PostResponse>` | 200 |
+| community | POST | `/api/community/posts/{postId}/shares` | mọi role active | `CreateShareRequest` | `PostResponse` | 201 |
+| community | PUT | `/api/community/posts/{postId}/reaction` | mọi role active | `SetReactionRequest` | `ReactionResponse` | 200 |
+| community | DELETE | `/api/community/posts/{postId}/reaction` | mọi role active | path `postId` | `ReactionResponse` | 200 |
+| community | GET | `/api/community/posts/{postId}/comments` | mọi role active | query `cursor,size` | `CursorPageResponse<CommentResponse>` | 200 |
+| community | POST | `/api/community/posts/{postId}/comments` | mọi role active | `CreateCommentRequest` | `CommentResponse` | 201 |
+| community | GET | `/api/community/comments/{commentId}/replies` | mọi role active | query `cursor,size` | `CursorPageResponse<CommentResponse>` | 200 |
+| community | POST | `/api/community/comments/{commentId}/replies` | mọi role active | `CreateCommentRequest` | `CommentResponse` | 201 |
+| community | PATCH | `/api/community/comments/{commentId}` | tác giả | `UpdateCommentRequest` | `CommentResponse` | 200 |
+| community | DELETE | `/api/community/comments/{commentId}` | tác giả | path `commentId` | - | 204 |
+| admin safety | GET | `/api/admin/content-reports` | `ADMIN` | query `status,page,size` | `PageResponse<ContentReportResponse>` | 200 |
+| admin safety | GET | `/api/admin/content-reports/{id}` | `ADMIN` | path `id` | `ContentReportResponse` | 200 |
+| admin safety | GET | `/api/admin/content-reports/{id}/message-context` | `ADMIN` | query `auditReason` 10–500 ký tự | `AdminChatReportContextResponse` | 200 |
+| admin safety | PATCH | `/api/admin/content-reports/{id}/resolve` | `ADMIN` | `ResolveContentReportRequest` | `ContentReportResponse` | 200 |
+| admin community | PATCH | `/api/admin/community/posts/{id}/hide` | `ADMIN` | `ModerateCommunityContentRequest` | `CommunityModerationResponse` | 200 |
+| admin community | PATCH | `/api/admin/community/posts/{id}/restore` | `ADMIN` | `ModerateCommunityContentRequest` | `CommunityModerationResponse` | 200 |
+| admin community | PATCH | `/api/admin/community/comments/{id}/hide` | `ADMIN` | `ModerateCommunityContentRequest` | `CommunityModerationResponse` | 200 |
+| admin community | PATCH | `/api/admin/community/comments/{id}/restore` | `ADMIN` | `ModerateCommunityContentRequest` | `CommunityModerationResponse` | 200 |
+| admin community | POST | `/api/admin/community/counters/rebuild` | `ADMIN` | - | `CounterRebuildResponse` | 200 |
+
+File private trả `RESOURCE_NOT_FOUND` cho người không có quyền để không làm lộ việc ID có tồn
+tại. Upload sai magic byte/extension/size bị từ chối. Report trùng đang pending trả conflict;
+moderation và mọi lần xem context chat đều ghi `admin_audit_logs`.
+
+## Chat REST
+
+| Method | Endpoint | Request DTO / params | Response DTO | Success |
+|---|---|---|---|---:|
+| GET | `/api/chat/users` | query `query,page,size` | `PageResponse<ChatUserSearchResponse>` | 200 |
+| POST | `/api/chat/conversations/direct` | `CreateDirectConversationRequest` | `ConversationResponse` | 200 |
+| GET | `/api/chat/conversations` | query `cursor,size` | `CursorPageResponse<ConversationResponse>` | 200 |
+| GET | `/api/chat/conversations/{conversationId}` | path `conversationId` | `ConversationResponse` | 200 |
+| PATCH | `/api/chat/conversations/{conversationId}/read` | `MarkConversationReadRequest`, body có thể rỗng | `ReadStateResponse` | 200 |
+| PATCH | `/api/chat/conversations/{conversationId}/mute` | `ConversationPreferenceRequest` | `ConversationResponse` | 200 |
+| PATCH | `/api/chat/conversations/{conversationId}/archive` | `ConversationPreferenceRequest` | `ConversationResponse` | 200 |
+| GET | `/api/chat/unread-count` | - | `ChatUnreadCountResponse` | 200 |
+| GET | `/api/chat/conversations/{conversationId}/messages` | query `before,size` | `CursorPageResponse<MessageResponse>` | 200 |
+| POST | `/api/chat/conversations/{conversationId}/messages` | `SendMessageRequest` | `MessageResponse` | 201 |
+| PATCH | `/api/chat/messages/{messageId}` | `UpdateMessageRequest` | `MessageResponse` | 200 |
+| DELETE | `/api/chat/messages/{messageId}` | path `messageId` | `MessageResponse` | 200 |
+
+Mọi conversation/message query kiểm tra current user là member và dùng not-found khi không có
+quyền. `clientMessageId` là UUID bắt buộc, idempotent theo sender. `MessageResponse.type` là
+`TEXT`, `IMAGE`, `FILE`, `MIXED` hoặc `SYSTEM`. Contract realtime nằm tại
+[`chat-websocket-contract.md`](chat-websocket-contract.md).
 
 ## Date, time và enum
 

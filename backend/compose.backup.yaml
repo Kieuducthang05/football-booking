@@ -8,6 +8,7 @@ services:
       PGDATABASE: football_booking
       PGUSER: ${DB_USERNAME:-football_booking_app}
       PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
     volumes:
       - football-booking-postgres-backups:/backups
     depends_on:
@@ -19,6 +20,47 @@ services:
         backup_file="/backups/football_booking_$$(date -u +%Y%m%dT%H%M%SZ).dump"
         pg_dump --format=custom --no-owner --no-privileges --file="$$backup_file"
         echo "Database backup created: $$backup_file"
+        find /backups -type f -name 'football_booking_*.dump' \
+          -mtime "+$${BACKUP_RETENTION_DAYS:-14}" -delete
+
+  file-backup:
+    image: alpine:3.22
+    profiles: ["backup"]
+    environment:
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - football-booking-stored-files:/data:ro
+      - football-booking-file-backups:/backups
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        backup_file="/backups/stored_files_$$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
+        tar -czf "$$backup_file" -C /data .
+        echo "Stored-file backup created: $$backup_file"
+        find /backups -type f -name 'stored_files_*.tar.gz' \
+          -mtime "+$${BACKUP_RETENTION_DAYS}" -delete
+
+  file-restore:
+    image: alpine:3.22
+    profiles: ["restore"]
+    environment:
+      RESTORE_ARCHIVE: ${RESTORE_ARCHIVE:?RESTORE_ARCHIVE is required}
+    volumes:
+      - football-booking-stored-files:/data
+      - football-booking-file-backups:/backups:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        case "$$RESTORE_ARCHIVE" in
+          stored_files_*.tar.gz) ;;
+          *) echo "RESTORE_ARCHIVE must be a stored_files_*.tar.gz basename" >&2; exit 2 ;;
+        esac
+        test -f "/backups/$$RESTORE_ARCHIVE"
+        find /data -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
+        tar -xzf "/backups/$$RESTORE_ARCHIVE" -C /data
+        echo "Stored files restored from: $$RESTORE_ARCHIVE"
 
 volumes:
   football-booking-postgres-backups:
+  football-booking-stored-files:
+  football-booking-file-backups:
