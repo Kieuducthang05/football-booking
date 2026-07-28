@@ -47,7 +47,6 @@ export interface AdminOwnerRequest {
   businessDescription?: string | null
   addressLine?: string | null
   ward?: string | null
-  district?: string | null
   city?: string | null
   googleMapsUrl?: string | null
   locationNote?: string | null
@@ -82,7 +81,6 @@ export interface AdminStadium {
   description?: string | null
   address: string
   ward?: string | null
-  district: string
   city: string
   latitude: number
   longitude: number

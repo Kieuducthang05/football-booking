@@ -46,7 +46,7 @@ import com.footballbooking.user.infrastructure.UserRepository;
 public class StadiumService {
 
 	private static final Set<String> PUBLIC_SORT_PROPERTIES = Set.of(
-			"name", "city", "district", "createdAt", "minPrice");
+			"name", "city", "createdAt", "minPrice");
 
 	private final StadiumRepository stadiumRepository;
 	private final PublicStadiumSearchRepository publicSearchRepository;
@@ -96,7 +96,6 @@ public class StadiumService {
 				normalizeOptional(request.description()),
 				normalizeRequired(request.address()),
 				normalizeOptional(request.ward()),
-				normalizeRequired(request.district()),
 				normalizeRequired(request.city()),
 				request.latitude(),
 				request.longitude(),
@@ -126,7 +125,6 @@ public class StadiumService {
 				normalizeOptional(request.description()),
 				normalizeRequired(request.address()),
 				normalizeOptional(request.ward()),
-				normalizeRequired(request.district()),
 				normalizeRequired(request.city()),
 				request.latitude(),
 				request.longitude(),
@@ -158,7 +156,6 @@ public class StadiumService {
 	public PageResponse<PublicStadiumSummaryResponse> searchPublic(
 			String keyword,
 			String city,
-			String district,
 			FieldType fieldType,
 			BigDecimal minPrice,
 			BigDecimal maxPrice,
@@ -171,7 +168,6 @@ public class StadiumService {
 		PublicStadiumSearchCriteria criteria = new PublicStadiumSearchCriteria(
 				normalizeFilter(keyword, 200, "keyword"),
 				normalizeFilter(city, 100, "city"),
-				normalizeFilter(district, 100, "district"),
 				fieldType,
 				minPrice,
 				maxPrice,
@@ -212,7 +208,6 @@ public class StadiumService {
 				stadium.getDescription(),
 				stadium.getAddress(),
 				stadium.getWard(),
-				stadium.getDistrict(),
 				stadium.getCity(),
 				stadium.getLatitude(),
 				stadium.getLongitude(),

@@ -8,7 +8,6 @@ import com.footballbooking.field.domain.FieldType;
 public record PublicStadiumSearchCriteria(
 		String keyword,
 		String city,
-		String district,
 		FieldType fieldType,
 		BigDecimal minPrice,
 		BigDecimal maxPrice,

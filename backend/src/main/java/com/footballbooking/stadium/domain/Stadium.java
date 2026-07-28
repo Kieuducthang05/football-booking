@@ -45,9 +45,6 @@ public class Stadium {
 	private String ward;
 
 	@Column(nullable = false, length = 100)
-	private String district;
-
-	@Column(nullable = false, length = 100)
 	private String city;
 
 	@Column(nullable = false, precision = 9, scale = 6)
@@ -82,7 +79,6 @@ public class Stadium {
 			String description,
 			String address,
 			String ward,
-			String district,
 			String city,
 			BigDecimal latitude,
 			BigDecimal longitude,
@@ -93,7 +89,6 @@ public class Stadium {
 		this.description = description;
 		this.address = address;
 		this.ward = ward;
-		this.district = district;
 		this.city = city;
 		this.latitude = latitude;
 		this.longitude = longitude;
@@ -107,14 +102,13 @@ public class Stadium {
 			String description,
 			String address,
 			String ward,
-			String district,
 			String city,
 			BigDecimal latitude,
 			BigDecimal longitude,
 			String phone,
 			StadiumStatus status) {
 		return new Stadium(
-				owner, name, description, address, ward, district, city,
+				owner, name, description, address, ward, city,
 				latitude, longitude, phone, status);
 	}
 
@@ -135,7 +129,6 @@ public class Stadium {
 			String description,
 			String address,
 			String ward,
-			String district,
 			String city,
 			BigDecimal latitude,
 			BigDecimal longitude,
@@ -144,7 +137,6 @@ public class Stadium {
 		this.description = description;
 		this.address = address;
 		this.ward = ward;
-		this.district = district;
 		this.city = city;
 		this.latitude = latitude;
 		this.longitude = longitude;
@@ -181,10 +173,6 @@ public class Stadium {
 
 	public String getWard() {
 		return ward;
-	}
-
-	public String getDistrict() {
-		return district;
 	}
 
 	public String getCity() {

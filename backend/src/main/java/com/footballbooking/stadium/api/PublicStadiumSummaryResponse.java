@@ -10,7 +10,6 @@ public record PublicStadiumSummaryResponse(
 		String name,
 		String address,
 		String ward,
-		String district,
 		String city,
 		BigDecimal latitude,
 		BigDecimal longitude,

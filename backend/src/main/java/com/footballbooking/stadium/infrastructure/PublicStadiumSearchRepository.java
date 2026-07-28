@@ -23,7 +23,6 @@ public class PublicStadiumSearchRepository {
 	private static final Map<String, String> SORT_COLUMNS = Map.of(
 			"name", "LOWER(s.name)",
 			"city", "LOWER(s.city)",
-			"district", "LOWER(s.district)",
 			"createdAt", "s.created_at",
 			"minPrice", "min_price");
 
@@ -58,7 +57,6 @@ public class PublicStadiumSearchRepository {
 				       s.name,
 				       s.address,
 				       s.ward,
-				       s.district,
 				       s.city,
 				       s.latitude,
 				       s.longitude,
@@ -100,7 +98,6 @@ public class PublicStadiumSearchRepository {
 					 AND (LOWER(s.name) LIKE :keyword
 					      OR LOWER(s.address) LIKE :keyword
 					      OR LOWER(s.ward) LIKE :keyword
-					      OR LOWER(s.district) LIKE :keyword
 					      OR LOWER(s.city) LIKE :keyword)
 					""");
 			parameters.put("keyword", "%" + criteria.keyword().toLowerCase(Locale.ROOT) + "%");
@@ -108,10 +105,6 @@ public class PublicStadiumSearchRepository {
 		if (criteria.city() != null) {
 			where.append(" AND LOWER(s.city) = :city");
 			parameters.put("city", criteria.city().toLowerCase(Locale.ROOT));
-		}
-		if (criteria.district() != null) {
-			where.append(" AND LOWER(s.district) = :district");
-			parameters.put("district", criteria.district().toLowerCase(Locale.ROOT));
 		}
 
 		boolean hasPriceCriteria = criteria.minPrice() != null
@@ -187,12 +180,11 @@ public class PublicStadiumSearchRepository {
 				(String) row[2],
 				(String) row[3],
 				(String) row[4],
-				(String) row[5],
+				(BigDecimal) row[5],
 				(BigDecimal) row[6],
-				(BigDecimal) row[7],
-				(String) row[8],
+				(String) row[7],
 				fieldTypes,
-				(BigDecimal) row[10]);
+				(BigDecimal) row[9]);
 	}
 
 	private void setParameters(Query query, Map<String, Object> parameters) {

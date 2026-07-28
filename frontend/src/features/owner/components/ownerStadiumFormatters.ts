@@ -20,13 +20,11 @@ export const fieldTypeLabels: Record<OwnerFieldType, string> = {
 export function formatStadiumAddress({
   address,
   ward,
-  district,
   city,
 }: {
   address: string
   ward?: string | null
-  district: string
   city: string
 }) {
-  return [address, ward, district, city].filter(Boolean).join(', ')
+  return [address, ward, city].filter(Boolean).join(', ')
 }

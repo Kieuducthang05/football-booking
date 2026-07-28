@@ -47,7 +47,7 @@ const registrationSteps: Array<{ id: RegistrationStep; label: string; shortLabel
 
 const stepFields: Record<1 | 2, FieldPath<CreateOwnerRequestFormValues>[]> = {
   1: ['businessName', 'representativeName', 'contactPhone', 'contactEmail', 'businessDescription'],
-  2: ['addressLine', 'ward', 'district', 'city', 'googleMapsUrl', 'locationNote'],
+  2: ['addressLine', 'ward', 'city', 'googleMapsUrl', 'locationNote'],
 }
 
 const statusLabels: Record<OwnerRequestStatus, string> = {
@@ -92,7 +92,6 @@ function OwnerRequestDetails({ request }: { request: OwnerRequestResponse }) {
   const fullAddress = [
     request.addressLine,
     request.ward,
-    request.district,
     request.city,
   ].filter(Boolean).join(', ')
   const evidences: OwnerEvidence[] = request.evidences?.length
@@ -182,7 +181,6 @@ export function BecomeOwnerPage() {
       businessDescription: '',
       addressLine: '',
       ward: '',
-      district: '',
       city: '',
       googleMapsUrl: '',
       locationNote: '',
@@ -194,13 +192,11 @@ export function BecomeOwnerPage() {
     () => [
       watchedValues.addressLine,
       watchedValues.ward,
-      watchedValues.district,
       watchedValues.city,
     ].map((value) => value?.trim()).filter(Boolean).join(', '),
     [
       watchedValues.addressLine,
       watchedValues.ward,
-      watchedValues.district,
       watchedValues.city,
     ],
   )
@@ -215,7 +211,6 @@ export function BecomeOwnerPage() {
       businessDescription: request?.businessDescription ?? '',
       addressLine: request?.addressLine ?? '',
       ward: request?.ward ?? '',
-      district: request?.district ?? '',
       city: request?.city ?? '',
       googleMapsUrl: request?.googleMapsUrl ?? '',
       locationNote: request?.locationNote ?? '',
@@ -377,7 +372,6 @@ export function BecomeOwnerPage() {
           'businessDescription',
           'addressLine',
           'ward',
-          'district',
           'city',
           'googleMapsUrl',
           'locationNote',

@@ -15,7 +15,6 @@ const stadiumSummary = {
   name: 'Sân bóng Trung Tâm',
   address: '123 Nguyễn Huệ',
   ward: 'Bến Nghé',
-  district: 'Quận 1',
   city: 'TP. Hồ Chí Minh',
   fieldTypes: ['FIVE_A_SIDE'],
   minPrice: 200000,

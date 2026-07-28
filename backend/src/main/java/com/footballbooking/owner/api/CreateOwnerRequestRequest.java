@@ -14,7 +14,6 @@ public record CreateOwnerRequestRequest(
 		@Size(max = 1000) String businessDescription,
 		@Size(max = 255) String addressLine,
 		@Size(max = 100) String ward,
-		@Size(max = 100) String district,
 		@Size(max = 100) String city,
 		@Size(max = 2048) String googleMapsUrl,
 		@Size(max = 500) String locationNote,

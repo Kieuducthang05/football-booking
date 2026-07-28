@@ -31,7 +31,6 @@ export const createOwnerRequestSchema = z.object({
     .max(1000, 'Mô tả cơ sở không được vượt quá 1.000 ký tự.'),
   addressLine: requiredText('Địa chỉ cụ thể', 5, 255),
   ward: requiredText('Phường hoặc xã', 2, 100),
-  district: requiredText('Quận hoặc huyện', 2, 100),
   city: requiredText('Tỉnh hoặc thành phố', 2, 100),
   googleMapsUrl: z.string()
     .trim()
@@ -62,7 +61,6 @@ export function toCreateOwnerRequestPayload(
     contactEmail: values.contactEmail.trim(),
     addressLine: values.addressLine.trim(),
     ward: values.ward.trim(),
-    district: values.district.trim(),
     city: values.city.trim(),
     googleMapsUrl: values.googleMapsUrl.trim(),
     verificationDocuments: [],

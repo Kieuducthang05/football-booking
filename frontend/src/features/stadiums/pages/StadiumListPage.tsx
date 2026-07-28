@@ -31,12 +31,10 @@ function readFilters(searchParams: URLSearchParams): StadiumSearchFilters {
   const page = readPositiveInteger(searchParams.get('page'), 1)
   const keyword = searchParams.get('keyword')?.trim() || undefined
   const city = searchParams.get('city')?.trim() || undefined
-  const district = searchParams.get('district')?.trim() || undefined
 
   return {
     keyword,
     city,
-    district,
     fieldType: readFieldType(searchParams.get('fieldType')),
     minPrice: readPrice(searchParams.get('minPrice')),
     maxPrice: readPrice(searchParams.get('maxPrice')),
@@ -61,7 +59,6 @@ export function StadiumListPage() {
     const nextParams = new URLSearchParams()
     setOptionalParam(nextParams, 'keyword', values.keyword)
     setOptionalParam(nextParams, 'city', values.city)
-    setOptionalParam(nextParams, 'district', values.district)
     setOptionalParam(nextParams, 'fieldType', values.fieldType)
     setOptionalParam(nextParams, 'minPrice', values.minPrice)
     setOptionalParam(nextParams, 'maxPrice', values.maxPrice)

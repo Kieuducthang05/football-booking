@@ -17,7 +17,6 @@ const stadium = {
   description: null,
   address: '123 Nguyễn Huệ',
   ward: 'Bến Nghé',
-  district: 'Quận 1',
   city: 'TP. Hồ Chí Minh',
   latitude: 10.776889,
   longitude: 106.700806,

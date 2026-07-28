@@ -89,19 +89,19 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	void searchFiltersByTextLocationFieldTypePriceAndDate() throws Exception {
 		User owner = createOwner();
 		Stadium matching = createStadium(
-				owner, "Saigon Arena", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
+				owner, "Saigon Arena", "Ho Chi Minh City", StadiumStatus.ACTIVE);
 		Field matchingField = createField(matching, "Five-a-side A", FieldType.FIVE_A_SIDE, true);
 		createPrice(matchingField, MONDAY.getDayOfWeek(), "100000.00", FieldPriceStatus.ACTIVE);
 		createHours(matching, MONDAY.getDayOfWeek(), false);
 
 		Stadium wrongType = createStadium(
-				owner, "Saigon Eleven", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
+				owner, "Saigon Eleven", "Ho Chi Minh City", StadiumStatus.ACTIVE);
 		Field elevenAside = createField(wrongType, "Eleven-a-side A", FieldType.ELEVEN_A_SIDE, true);
 		createPrice(elevenAside, MONDAY.getDayOfWeek(), "100000.00", FieldPriceStatus.ACTIVE);
 		createHours(wrongType, MONDAY.getDayOfWeek(), false);
 
 		Stadium inactive = createStadium(
-				owner, "Saigon Hidden", "District 1", "Ho Chi Minh City", StadiumStatus.INACTIVE);
+				owner, "Saigon Hidden", "Ho Chi Minh City", StadiumStatus.INACTIVE);
 		Field hiddenField = createField(inactive, "Five-a-side hidden", FieldType.FIVE_A_SIDE, true);
 		createPrice(hiddenField, MONDAY.getDayOfWeek(), "100000.00", FieldPriceStatus.ACTIVE);
 		createHours(inactive, MONDAY.getDayOfWeek(), false);
@@ -109,7 +109,6 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(get("/api/stadiums")
 				.param("keyword", "saigon")
 				.param("city", "Ho Chi Minh City")
-				.param("district", "District 1")
 				.param("fieldType", "FIVE_A_SIDE")
 				.param("minPrice", "90000")
 				.param("maxPrice", "120000")
@@ -131,9 +130,9 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	@Test
 	void searchPaginatesAndSortsWithStableMetadata() throws Exception {
 		User owner = createOwner();
-		createStadium(owner, "Alpha Stadium", "District 1", "Da Nang", StadiumStatus.ACTIVE);
-		createStadium(owner, "Charlie Stadium", "District 3", "Da Nang", StadiumStatus.ACTIVE);
-		createStadium(owner, "Bravo Stadium", "District 2", "Da Nang", StadiumStatus.ACTIVE);
+		createStadium(owner, "Alpha Stadium", "Da Nang", StadiumStatus.ACTIVE);
+		createStadium(owner, "Charlie Stadium", "Da Nang", StadiumStatus.ACTIVE);
+		createStadium(owner, "Bravo Stadium", "Da Nang", StadiumStatus.ACTIVE);
 
 		mockMvc.perform(get("/api/stadiums")
 				.param("page", "0")
@@ -152,7 +151,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	void detailAndFieldsReturnOnlyActiveDataAndReferencePrices() throws Exception {
 		User owner = createOwner();
 		Stadium stadium = createStadium(
-				owner, "Public Stadium", "District 1", "Hue", StadiumStatus.ACTIVE);
+				owner, "Public Stadium", "Hue", StadiumStatus.ACTIVE);
 		Field activeField = createField(stadium, "Active Field", FieldType.SEVEN_A_SIDE, true);
 		Field inactiveField = createField(stadium, "Inactive Field", FieldType.FIVE_A_SIDE, false);
 		createPrice(activeField, DayOfWeek.MONDAY, "100000.00", FieldPriceStatus.ACTIVE);
@@ -188,7 +187,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	void publicDetailReturnsNotFoundForMissingOrInactiveStadium() throws Exception {
 		User owner = createOwner();
 		Stadium inactive = createStadium(
-				owner, "Hidden Stadium", "District 1", "Can Tho", StadiumStatus.INACTIVE);
+				owner, "Hidden Stadium", "Can Tho", StadiumStatus.INACTIVE);
 
 		mockMvc.perform(get("/api/stadiums/{id}", inactive.getId()))
 				.andExpect(status().isNotFound())
@@ -216,7 +215,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 		User owner = createOwner();
 		for (int index = 0; index < 5; index++) {
 			Stadium stadium = createStadium(
-					owner, "Stadium " + index, "District 1", "Hanoi", StadiumStatus.ACTIVE);
+					owner, "Stadium " + index, "Hanoi", StadiumStatus.ACTIVE);
 			Field field = createField(stadium, "Field " + index, FieldType.FIVE_A_SIDE, true);
 			createPrice(field, DayOfWeek.MONDAY, "100000.00", FieldPriceStatus.ACTIVE);
 		}
@@ -243,7 +242,6 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	private Stadium createStadium(
 			User owner,
 			String name,
-			String district,
 			String city,
 			StadiumStatus status) {
 		return stadiumRepository.saveAndFlush(Stadium.create(
@@ -252,7 +250,6 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 				"Public description",
 				"123 Main Street",
 				"Central Ward",
-				district,
 				city,
 				new BigDecimal("10.776889"),
 				new BigDecimal("106.7008060"),

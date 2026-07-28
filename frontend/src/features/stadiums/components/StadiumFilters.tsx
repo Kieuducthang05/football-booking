@@ -6,7 +6,6 @@ import { fieldTypeLabels } from './stadiumFormatters'
 export interface StadiumFilterValues {
   keyword: string
   city: string
-  district: string
   fieldType: FieldType | ''
   minPrice: string
   maxPrice: string
@@ -23,7 +22,6 @@ function toFormValues(values: StadiumSearchFilters): StadiumFilterValues {
   return {
     keyword: values.keyword ?? '',
     city: values.city ?? '',
-    district: values.district ?? '',
     fieldType: values.fieldType ?? '',
     minPrice: values.minPrice?.toString() ?? '',
     maxPrice: values.maxPrice?.toString() ?? '',
@@ -78,10 +76,6 @@ export function StadiumFilters({ values, onApply, onReset }: StadiumFiltersProps
         <label>
           <span>Tỉnh / thành phố</span>
           <input value={formValues.city} placeholder="TP. Hồ Chí Minh" onChange={(event) => updateValue('city', event.target.value)} />
-        </label>
-        <label>
-          <span>Quận / huyện</span>
-          <input value={formValues.district} placeholder="Quận 1" onChange={(event) => updateValue('district', event.target.value)} />
         </label>
         <label>
           <span>Loại sân</span>

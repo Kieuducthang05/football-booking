@@ -26,7 +26,7 @@ export function AdminOwnerRequestDetailPage() {
         <dl>
           <dt>Representative</dt><dd>{request.representativeName || '-'}</dd>
           <dt>Contact</dt><dd>{request.contactPhone} · {request.contactEmail || '-'}</dd>
-          <dt>Address</dt><dd>{[request.addressLine, request.ward, request.district, request.city].filter(Boolean).join(', ') || '-'}</dd>
+          <dt>Address</dt><dd>{[request.addressLine, request.ward, request.city].filter(Boolean).join(', ') || '-'}</dd>
           <dt>Location note</dt><dd>{request.locationNote || '-'}</dd>
         </dl>
         {request.googleMapsUrl && <p><a href={request.googleMapsUrl} target="_blank" rel="noopener noreferrer">Open Google Maps</a></p>}

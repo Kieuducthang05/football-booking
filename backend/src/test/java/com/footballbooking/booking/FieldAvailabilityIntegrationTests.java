@@ -286,7 +286,6 @@ class FieldAvailabilityIntegrationTests extends PostgresIntegrationTest {
 				null,
 				"123 Nguyen Hue",
 				"Ben Nghe",
-				"District 1",
 				"Ho Chi Minh City",
 				new BigDecimal("10.776889"),
 				new BigDecimal("106.7008060"),

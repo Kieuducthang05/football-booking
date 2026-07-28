@@ -46,7 +46,7 @@ export function StadiumDetailPage() {
   }
 
   const stadium = stadiumQuery.data
-  const address = formatAddress([stadium.address, stadium.ward, stadium.district, stadium.city])
+  const address = formatAddress([stadium.address, stadium.ward, stadium.city])
 
   return (
     <PageContainer className="stadium-detail-page">

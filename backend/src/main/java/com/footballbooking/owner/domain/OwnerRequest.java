@@ -57,9 +57,6 @@ public class OwnerRequest {
 	private String ward;
 
 	@Column(length = 100)
-	private String district;
-
-	@Column(length = 100)
 	private String city;
 
 	@Column(name = "google_maps_url", length = 2048)
@@ -114,7 +111,6 @@ public class OwnerRequest {
 			String contactEmail,
 			String addressLine,
 			String ward,
-			String district,
 			String city,
 			String googleMapsUrl,
 			String locationNote,
@@ -127,7 +123,6 @@ public class OwnerRequest {
 		this.contactEmail = contactEmail;
 		this.addressLine = addressLine;
 		this.ward = ward;
-		this.district = district;
 		this.city = city;
 		this.googleMapsUrl = googleMapsUrl;
 		this.locationNote = locationNote;
@@ -144,13 +139,12 @@ public class OwnerRequest {
 			String contactEmail,
 			String addressLine,
 			String ward,
-			String district,
 			String city,
 			String googleMapsUrl,
 			String locationNote,
 			String businessDescription) {
 		return new OwnerRequest(user, businessName, contactPhone, verificationDocuments,
-				representativeName, contactEmail, addressLine, ward, district, city,
+				representativeName, contactEmail, addressLine, ward, city,
 				googleMapsUrl, locationNote, businessDescription);
 	}
 
@@ -216,7 +210,6 @@ public class OwnerRequest {
 	public String getContactEmail() { return contactEmail; }
 	public String getAddressLine() { return addressLine; }
 	public String getWard() { return ward; }
-	public String getDistrict() { return district; }
 	public String getCity() { return city; }
 	public String getGoogleMapsUrl() { return googleMapsUrl; }
 	public String getLocationNote() { return locationNote; }

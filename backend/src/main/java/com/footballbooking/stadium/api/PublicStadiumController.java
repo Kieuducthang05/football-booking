@@ -29,7 +29,6 @@ public class PublicStadiumController {
 	public PageResponse<PublicStadiumSummaryResponse> list(
 			@RequestParam(required = false) String keyword,
 			@RequestParam(required = false) String city,
-			@RequestParam(required = false) String district,
 			@RequestParam(required = false) FieldType fieldType,
 			@RequestParam(required = false) BigDecimal minPrice,
 			@RequestParam(required = false) BigDecimal maxPrice,
@@ -38,7 +37,7 @@ public class PublicStadiumController {
 			@RequestParam(defaultValue = "20") int size,
 			@RequestParam(defaultValue = "createdAt,desc") String sort) {
 		return stadiumService.searchPublic(
-				keyword, city, district, fieldType, minPrice, maxPrice, date, page, size, sort);
+				keyword, city, fieldType, minPrice, maxPrice, date, page, size, sort);
 	}
 
 	@GetMapping("/{id}")

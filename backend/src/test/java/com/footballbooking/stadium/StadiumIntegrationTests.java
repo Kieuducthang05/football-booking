@@ -242,7 +242,7 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		assertThat(indexes).extracting(row -> row.get("indexname"))
 				.contains(
 						"idx_stadiums_owner_id",
-						"idx_stadiums_city_district_status",
+						"idx_stadiums_city_status",
 						"idx_stadiums_status");
 	}
 
@@ -277,7 +277,6 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				  "description":"  Open every day  ",
 				  "address":"123 Nguyen Hue",
 				  "ward":"Ben Nghe",
-				  "district":"District 1",
 				  "city":"Ho Chi Minh City",
 				  "latitude":10.776889,
 				  "longitude":106.7008060,
@@ -293,7 +292,6 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				  "description":"New description",
 				  "address":"456 Le Loi",
 				  "ward":"Ben Thanh",
-				  "district":"District 1",
 				  "city":"Ho Chi Minh City",
 				  "latitude":10.773000,
 				  "longitude":106.6980000,

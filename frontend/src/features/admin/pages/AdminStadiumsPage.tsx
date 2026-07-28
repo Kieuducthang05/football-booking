@@ -136,7 +136,7 @@ export function AdminStadiumsPage() {
       render: (item) => (
         <div className="admin-primary-cell">
           <strong>{item.city}</strong>
-          <span>{[item.address, item.ward, item.district].filter(Boolean).join(', ')}</span>
+          <span>{[item.address, item.ward].filter(Boolean).join(', ')}</span>
         </div>
       ),
     },

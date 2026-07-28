@@ -8,7 +8,7 @@ interface StadiumCardProps {
 }
 
 export function StadiumCard({ stadium }: StadiumCardProps) {
-  const address = formatAddress([stadium.address, stadium.ward, stadium.district, stadium.city])
+  const address = formatAddress([stadium.address, stadium.ward, stadium.city])
 
   return (
     <article className="stadium-card">

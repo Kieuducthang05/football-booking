@@ -53,13 +53,6 @@ export function OwnerAddressStep({
           error={errors.ward?.message}
           {...register('ward')}
         />
-        <FormField
-          label="Quận hoặc huyện"
-          placeholder="Ví dụ: Quận 1"
-          required
-          error={errors.district?.message}
-          {...register('district')}
-        />
         <div className="owner-registration-grid__full">
           <FormField
             label="Tỉnh hoặc thành phố"

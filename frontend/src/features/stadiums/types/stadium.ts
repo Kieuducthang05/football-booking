@@ -12,7 +12,6 @@ export type DayOfWeek =
 export interface StadiumSearchFilters {
   keyword?: string
   city?: string
-  district?: string
   fieldType?: FieldType
   minPrice?: number
   maxPrice?: number
@@ -26,7 +25,6 @@ export interface PublicStadiumSummary {
   name: string
   address?: string | null
   ward?: string | null
-  district?: string | null
   city?: string | null
   latitude?: number | null
   longitude?: number | null
@@ -70,7 +68,6 @@ export interface PublicStadiumDetail {
   description?: string | null
   address?: string | null
   ward?: string | null
-  district?: string | null
   city?: string | null
   latitude?: number | null
   longitude?: number | null
