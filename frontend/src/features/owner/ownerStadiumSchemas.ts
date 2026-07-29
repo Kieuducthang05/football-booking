@@ -39,10 +39,6 @@ export const stadiumFormSchema = z.object({
   ward: z.string()
     .trim()
     .max(100, 'Phường/xã không được vượt quá 100 ký tự.'),
-  district: z.string()
-    .trim()
-    .min(1, 'Vui lòng nhập quận/huyện.')
-    .max(100, 'Quận/huyện không được vượt quá 100 ký tự.'),
   city: z.string()
     .trim()
     .min(1, 'Vui lòng nhập tỉnh/thành phố.')
@@ -71,7 +67,6 @@ function stadiumDetailsFromForm(
     description: optionalText(values.description),
     address: values.address.trim(),
     ward: optionalText(values.ward),
-    district: values.district.trim(),
     city: values.city.trim(),
     latitude: Number(values.latitude),
     longitude: Number(values.longitude),
@@ -100,7 +95,6 @@ export function toStadiumFormValues(stadium: OwnerStadium): StadiumFormValues {
     description: stadium.description ?? '',
     address: stadium.address,
     ward: stadium.ward ?? '',
-    district: stadium.district,
     city: stadium.city,
     latitude: String(stadium.latitude),
     longitude: String(stadium.longitude),

@@ -17,7 +17,7 @@ export function OwnerRequestReviewStep({
   onConfirmed,
   onEditStep,
 }: OwnerRequestReviewStepProps) {
-  const fullAddress = [values.addressLine, values.ward, values.district, values.city]
+  const fullAddress = [values.addressLine, values.ward, values.city]
     .filter(Boolean)
     .join(', ')
 

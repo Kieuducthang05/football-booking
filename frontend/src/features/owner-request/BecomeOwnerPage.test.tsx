@@ -111,9 +111,9 @@ describe('BecomeOwnerPage', () => {
     await user.type(await screen.findByLabelText(/^Tên cơ sở kinh doanh/), 'Sân bóng Hà Nội')
     await user.click(screen.getByRole('button', { name: 'Tiếp tục' }))
 
+    expect(screen.queryByLabelText(/^Quận hoặc huyện/)).not.toBeInTheDocument()
     await user.type(screen.getByLabelText(/Số nhà, tên đường/i), '10 đường Trần Phú')
     await user.type(screen.getByLabelText(/^Phường hoặc xã/), 'Phường Mộ Lao')
-    await user.type(screen.getByLabelText(/^Quận hoặc huyện/), 'Quận Hà Đông')
     await user.type(screen.getByLabelText(/^Tỉnh hoặc thành phố/), 'Hà Nội')
     await user.type(screen.getByLabelText(/Đường dẫn Google Maps/i), 'https://maps.google.com/?q=Ha+Noi')
     await user.click(screen.getByRole('button', { name: 'Tiếp tục' }))
@@ -134,7 +134,6 @@ describe('BecomeOwnerPage', () => {
       contactEmail: 'customer@example.com',
       addressLine: '10 đường Trần Phú',
       ward: 'Phường Mộ Lao',
-      district: 'Quận Hà Đông',
       city: 'Hà Nội',
       googleMapsUrl: 'https://maps.google.com/?q=Ha+Noi',
       verificationDocuments: [],

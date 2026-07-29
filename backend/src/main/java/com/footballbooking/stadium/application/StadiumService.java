@@ -97,7 +97,7 @@ public class StadiumService {
 				normalizeOptional(request.description()),
 				normalizeRequired(request.address()),
 				normalizeOptional(request.ward()),
-				normalizeRequired(request.district()),
+				normalizeOptional(request.district()),
 				normalizeRequired(request.city()),
 				request.latitude(),
 				request.longitude(),
@@ -127,7 +127,9 @@ public class StadiumService {
 				normalizeOptional(request.description()),
 				normalizeRequired(request.address()),
 				normalizeOptional(request.ward()),
-				normalizeRequired(request.district()),
+				request.district() == null
+						? stadium.getDistrict()
+						: normalizeOptional(request.district()),
 				normalizeRequired(request.city()),
 				request.latitude(),
 				request.longitude(),

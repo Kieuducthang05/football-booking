@@ -30,7 +30,7 @@ class FreshDatabaseMigrationTests {
 					.locations("classpath:db/migration")
 					.load()
 					.migrate();
-			assertSuccessfulMigrationCount(postgres, 17);
+			assertSuccessfulMigrationCount(postgres, 18);
 			assertThat(tableExists(postgres, "stored_files")).isTrue();
 			assertThat(tableExists(postgres, "community_posts")).isTrue();
 			assertThat(tableExists(postgres, "chat_messages")).isTrue();

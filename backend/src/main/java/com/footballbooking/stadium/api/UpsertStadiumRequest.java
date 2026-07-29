@@ -14,7 +14,7 @@ public record UpsertStadiumRequest(
 		@Size(max = 2000) String description,
 		@NotBlank @Size(max = 255) String address,
 		@Size(max = 100) String ward,
-		@NotBlank @Size(max = 100) String district,
+		@Size(max = 100) String district,
 		@NotBlank @Size(max = 100) String city,
 		@NotNull @DecimalMin("-90") @DecimalMax("90") @Digits(integer = 2, fraction = 6) BigDecimal latitude,
 		@NotNull @DecimalMin("-180") @DecimalMax("180") @Digits(integer = 3, fraction = 7) BigDecimal longitude,

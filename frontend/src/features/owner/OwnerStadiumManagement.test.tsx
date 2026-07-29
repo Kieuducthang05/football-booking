@@ -108,7 +108,6 @@ describe('owner stadium and field forms', () => {
     await user.type(screen.getByLabelText('Tên địa điểm *'), 'Sân Quận 1')
     await user.type(screen.getByLabelText('Số điện thoại *'), '+84901234567')
     await user.type(screen.getByLabelText('Địa chỉ *'), '123 Nguyễn Huệ')
-    await user.type(screen.getByLabelText('Quận/huyện *'), 'Quận 1')
     await user.type(screen.getByLabelText('Tỉnh/thành phố *'), 'TP. Hồ Chí Minh')
     await user.type(screen.getByLabelText('Vĩ độ *'), '10.776889')
     await user.type(screen.getByLabelText('Kinh độ *'), '106.700806')
@@ -122,13 +121,14 @@ describe('owner stadium and field forms', () => {
     expect(payload).toMatchObject({
       name: 'Sân Quận 1',
       address: '123 Nguyễn Huệ',
-      district: 'Quận 1',
       city: 'TP. Hồ Chí Minh',
       latitude: 10.776889,
       longitude: 106.700806,
       phone: '+84901234567',
       status: 'PENDING_APPROVAL',
     })
+    expect(screen.queryByLabelText(/Quận\/huyện/)).not.toBeInTheDocument()
+    expect(payload).not.toHaveProperty('district')
     expect(payload).not.toHaveProperty('ownerId')
   })
 
@@ -140,7 +140,6 @@ describe('owner stadium and field forms', () => {
       description: stadium.description ?? '',
       address: stadium.address,
       ward: stadium.ward ?? '',
-      district: stadium.district,
       city: stadium.city,
       latitude: String(stadium.latitude),
       longitude: String(stadium.longitude),

@@ -57,7 +57,6 @@ export interface CreateOwnerRequestRequest {
   businessDescription?: string
   addressLine?: string
   ward?: string
-  district?: string
   city?: string
   googleMapsUrl?: string
   locationNote?: string

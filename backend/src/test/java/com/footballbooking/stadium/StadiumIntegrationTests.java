@@ -83,6 +83,7 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		Stadium created = stadiumRepository.findById(stadiumId).orElseThrow();
 		assertThat(created.getOwner().getId()).isEqualTo(owner.getId());
 		assertThat(created.getName()).isEqualTo("Central Football Stadium");
+		assertThat(created.getDistrict()).isNull();
 		assertThat(created.getPhone()).isEqualTo("+84901234567");
 		assertThat(created.getStatus()).isEqualTo(StadiumStatus.DRAFT);
 
@@ -278,7 +279,6 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				  "description":"  Open every day  ",
 				  "address":"123 Nguyen Hue",
 				  "ward":"Ben Nghe",
-				  "district":"District 1",
 				  "city":"Ho Chi Minh City",
 				  "latitude":10.776889,
 				  "longitude":106.7008060,
@@ -294,7 +294,6 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				  "description":"New description",
 				  "address":"456 Le Loi",
 				  "ward":"Ben Thanh",
-				  "district":"District 1",
 				  "city":"Ho Chi Minh City",
 				  "latitude":10.773000,
 				  "longitude":106.6980000,

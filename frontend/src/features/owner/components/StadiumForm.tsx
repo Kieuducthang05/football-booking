@@ -15,7 +15,6 @@ const emptyValues: StadiumFormValues = {
   description: '',
   address: '',
   ward: '',
-  district: '',
   city: '',
   latitude: '',
   longitude: '',
@@ -28,7 +27,6 @@ const stadiumFields = new Set<keyof StadiumFormValues>([
   'description',
   'address',
   'ward',
-  'district',
   'city',
   'latitude',
   'longitude',
@@ -123,12 +121,6 @@ export function StadiumForm({
           label="Phường/xã"
           error={errors.ward?.message}
           {...register('ward')}
-        />
-        <FormField
-          label="Quận/huyện"
-          required
-          error={errors.district?.message}
-          {...register('district')}
         />
         <FormField
           label="Tỉnh/thành phố"

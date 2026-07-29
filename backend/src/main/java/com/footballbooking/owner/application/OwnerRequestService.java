@@ -86,7 +86,7 @@ public class OwnerRequestService {
 		String businessDescription = normalizeOptional(request.businessDescription(), 1000);
 		String addressLine = normalizeRequiredIfExtended(request.addressLine(), "Address is required", 5, 255, extended);
 		String ward = normalizeRequiredIfExtended(request.ward(), "Ward is required", 2, 100, extended);
-		String district = normalizeRequiredIfExtended(request.district(), "District is required", 2, 100, extended);
+		String district = normalizeRequiredIfExtended(request.district(), "District is invalid", 2, 100, false);
 		String city = normalizeRequiredIfExtended(request.city(), "City is required", 2, 100, extended);
 		String googleMapsUrl = request.googleMapsUrl() == null || request.googleMapsUrl().isBlank()
 				? null : normalizeMapsUrl(request.googleMapsUrl());
@@ -104,8 +104,8 @@ public class OwnerRequestService {
 		}
 		List<String> documents = legacyDocumentValues(evidenceRequests);
 		OwnerRequest ownerRequest = OwnerRequest.create(user, businessName, contactPhone, documents,
-				representativeName, contactEmail, businessDescription, addressLine, ward, district, city,
-				googleMapsUrl, locationNote);
+				representativeName, contactEmail, addressLine, ward, district, city,
+				googleMapsUrl, locationNote, businessDescription);
 		try {
 			OwnerRequest saved = ownerRequestRepository.saveAndFlush(ownerRequest);
 			attachEvidences(saved, user, evidenceRequests);

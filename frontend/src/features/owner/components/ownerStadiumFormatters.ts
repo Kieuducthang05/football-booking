@@ -25,7 +25,7 @@ export function formatStadiumAddress({
 }: {
   address: string
   ward?: string | null
-  district: string
+  district?: string | null
   city: string
 }) {
   return [address, ward, district, city].filter(Boolean).join(', ')

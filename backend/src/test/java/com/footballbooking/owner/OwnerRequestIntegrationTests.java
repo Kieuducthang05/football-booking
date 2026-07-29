@@ -108,6 +108,39 @@ class OwnerRequestIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void extendedOwnerRequestDoesNotRequireDistrict() throws Exception {
+		User customer = createUser("extended-customer@example.com", UserRole.CUSTOMER);
+		String token = tokenService.createAccessToken(customer);
+
+		mockMvc.perform(post("/api/owner-requests")
+				.header("Authorization", bearer(token))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "businessName":"Football Center",
+						  "contactPhone":"0901234567",
+						  "representativeName":"Test Customer",
+						  "contactEmail":"customer@example.com",
+						  "addressLine":"123 Nguyen Hue",
+						  "ward":"Ben Nghe",
+						  "city":"Ho Chi Minh City",
+						  "googleMapsUrl":"https://maps.google.com/?q=football",
+						  "verificationDocuments":[],
+						  "evidences":[{
+						    "sourceType":"LINK",
+						    "category":"BUSINESS_LICENSE",
+						    "externalUrl":"https://files.example.com/business-license.pdf"
+						  }]
+						}
+						"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.city").value("Ho Chi Minh City"));
+
+		OwnerRequest saved = ownerRequestRepository.findAll().getFirst();
+		assertThat(saved.getDistrict()).isNull();
+	}
+
+	@Test
 	void invalidOrIncompleteVerificationProfileIsRejected() throws Exception {
 		User customer = createUser("customer@example.com", UserRole.CUSTOMER);
 		String token = tokenService.createAccessToken(customer);

@@ -42,6 +42,10 @@ describe('StadiumListPage states', () => {
     expect(screen.getByRole('heading', { name: /Không tìm thấy sân/ })).toBeInTheDocument()
     expect(screen.getByText(/Thử thay đổi từ khóa/)).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: /Xóa bộ lọc/ })).toHaveLength(2)
+    expect(screen.queryByText('Quận / huyện')).not.toBeInTheDocument()
+    expect(mockedUseStadiums).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ district: expect.anything() }),
+    )
   })
 
   it('shows the API error and retries the stadium query', async () => {
