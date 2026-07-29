@@ -1,0 +1,43 @@
+package com.footballbooking.file.api;
+
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.footballbooking.file.application.AuthorizedStoredFileContent;
+import com.footballbooking.file.application.FileAccessService;
+
+@RestController
+@RequestMapping("/api/public/avatars")
+public class PublicAvatarController {
+
+	private final FileAccessService fileAccessService;
+
+	public PublicAvatarController(FileAccessService fileAccessService) {
+		this.fileAccessService = fileAccessService;
+	}
+
+	@GetMapping("/{id}")
+	public ResponseEntity<InputStreamResource> content(@PathVariable Long id) {
+		AuthorizedStoredFileContent authorized = fileAccessService.loadPublicAvatar(id);
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentDisposition(ContentDisposition.inline()
+				.filename(authorized.metadata().originalFileName())
+				.build());
+		headers.setCacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)).cachePublic());
+		headers.set("X-Content-Type-Options", "nosniff");
+		headers.setETag('"' + authorized.metadata().checksumSha256() + '"');
+		return ResponseEntity.ok()
+				.headers(headers)
+				.contentType(MediaType.parseMediaType(authorized.metadata().contentType()))
+				.contentLength(authorized.content().size())
+				.body(new InputStreamResource(authorized.content().inputStream()));
+	}
+}

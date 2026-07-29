@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router-dom'
 
 import { ApiError } from '../../api/apiError'
+import { resolveApiAssetUrl } from '../../api/assetUrl'
 import { PageContainer } from '../../components/layout'
 import {
   ErrorMessage,
@@ -13,6 +14,7 @@ import {
 } from '../../components/ui'
 import { useAuth, type UserRole } from '../auth'
 import { profileSchema, type ProfileFormValues } from './profileSchemas'
+import { deleteTemporaryAvatar, uploadAvatar } from './profileApi'
 import { useProfile, useUpdateProfile } from './useProfile'
 
 const roleLabels: Record<UserRole, string> = {
@@ -21,6 +23,9 @@ const roleLabels: Record<UserRole, string> = {
   OWNER_STAFF: 'Nhân viên sân',
   ADMIN: 'Quản trị viên',
 }
+
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024
+const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
 
 function getInitials(fullName: string) {
   return fullName
@@ -37,6 +42,9 @@ export function ProfilePage() {
   const { syncUser } = useAuth()
   const [submissionError, setSubmissionError] = useState<string | null>(null)
   const [isSaved, setIsSaved] = useState(false)
+  const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null)
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null)
+  const [avatarFileError, setAvatarFileError] = useState<string | null>(null)
   const {
     formState: { errors, isDirty, isSubmitting },
     handleSubmit,
@@ -62,6 +70,16 @@ export function ProfilePage() {
     })
   }, [profileQuery.data, reset])
 
+  useEffect(() => {
+    if (!selectedAvatar) {
+      setAvatarPreviewUrl(null)
+      return
+    }
+    const objectUrl = URL.createObjectURL(selectedAvatar)
+    setAvatarPreviewUrl(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [selectedAvatar])
+
   if (profileQuery.isPending) {
     return (
       <PageContainer className="profile-page">
@@ -83,25 +101,54 @@ export function ProfilePage() {
 
   const profile = profileQuery.data
   const avatarUrl = watch('avatarUrl')
+  const displayedAvatarUrl = avatarPreviewUrl
+    || (avatarUrl ? resolveApiAssetUrl(avatarUrl) : null)
+
+  const handleAvatarSelection = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null
+    event.target.value = ''
+    setAvatarFileError(null)
+    setIsSaved(false)
+
+    if (!file) return
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      setAvatarFileError('Chỉ hỗ trợ ảnh JPG, PNG hoặc WEBP.')
+      return
+    }
+    if (file.size > MAX_AVATAR_SIZE) {
+      setAvatarFileError('Ảnh đại diện không được vượt quá 5 MB.')
+      return
+    }
+    setSelectedAvatar(file)
+  }
 
   const onSubmit = handleSubmit(async (values) => {
     setSubmissionError(null)
     setIsSaved(false)
 
+    let uploadedAvatarId: number | undefined
     try {
+      if (selectedAvatar) {
+        uploadedAvatarId = (await uploadAvatar(selectedAvatar)).id
+      }
       const updatedProfile = await updateMutation.mutateAsync({
         fullName: values.fullName.trim(),
         phone: values.phone.trim() || null,
         avatarUrl: values.avatarUrl.trim() || null,
+        ...(uploadedAvatarId ? { avatarFileId: uploadedAvatarId } : {}),
       })
       reset({
         fullName: updatedProfile.fullName,
         phone: updatedProfile.phone ?? '',
         avatarUrl: updatedProfile.avatarUrl ?? '',
       })
+      setSelectedAvatar(null)
       syncUser?.(updatedProfile)
       setIsSaved(true)
     } catch (error) {
+      if (uploadedAvatarId) {
+        void deleteTemporaryAvatar(uploadedAvatarId).catch(() => undefined)
+      }
       if (error instanceof ApiError) {
         for (const [field, message] of Object.entries(error.validationErrors ?? {})) {
           if (field === 'fullName' || field === 'phone' || field === 'avatarUrl') {
@@ -142,8 +189,8 @@ export function ProfilePage() {
       <div className="profile-layout">
         <aside className="profile-summary" aria-label="Thông tin tài khoản">
           <div className="profile-avatar">
-            {avatarUrl
-              ? <img src={avatarUrl} alt={`Ảnh đại diện của ${profile.fullName}`} />
+            {displayedAvatarUrl
+              ? <img src={displayedAvatarUrl} alt={`Ảnh đại diện của ${profile.fullName}`} />
               : <span aria-hidden="true">{getInitials(profile.fullName)}</span>}
           </div>
           <h2>{profile.fullName}</h2>
@@ -204,20 +251,56 @@ export function ProfilePage() {
               error={errors.avatarUrl?.message}
               {...register('avatarUrl')}
             />
+            <div className="profile-avatar-upload">
+              <span className="profile-avatar-upload__label">Hoặc tải ảnh từ thiết bị</span>
+              <label className="button button--secondary profile-avatar-upload__button">
+                Chọn ảnh
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Chọn ảnh đại diện từ thiết bị"
+                  onChange={handleAvatarSelection}
+                />
+              </label>
+              <small>JPG, PNG hoặc WEBP, tối đa 5 MB.</small>
+              {selectedAvatar && (
+                <div className="profile-avatar-upload__selection">
+                  <span title={selectedAvatar.name}>{selectedAvatar.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAvatar(null)}
+                    aria-label="Bỏ ảnh đại diện đã chọn"
+                  >
+                    Bỏ chọn
+                  </button>
+                </div>
+              )}
+              {avatarFileError && (
+                <span className="form-field__error" role="alert">{avatarFileError}</span>
+              )}
+            </div>
             <div className="profile-form-actions">
               <button
                 className="button button--secondary"
                 type="button"
-                disabled={!isDirty || isSubmitting}
-                onClick={() => reset({
-                  fullName: profile.fullName,
-                  phone: profile.phone ?? '',
-                  avatarUrl: profile.avatarUrl ?? '',
-                })}
+                disabled={(!isDirty && !selectedAvatar) || isSubmitting}
+                onClick={() => {
+                  reset({
+                    fullName: profile.fullName,
+                    phone: profile.phone ?? '',
+                    avatarUrl: profile.avatarUrl ?? '',
+                  })
+                  setSelectedAvatar(null)
+                  setAvatarFileError(null)
+                }}
               >
                 Hoàn tác
               </button>
-              <button className="button" type="submit" disabled={!isDirty || isSubmitting}>
+              <button
+                className="button"
+                type="submit"
+                disabled={(!isDirty && !selectedAvatar) || isSubmitting}
+              >
                 {isSubmitting ? 'Đang lưu...' : 'Lưu thay đổi'}
               </button>
             </div>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { ChatLauncher } from '../../chat'
 import type { CommunityPost } from '../types/community'
 import { formatCommunityTime, roleLabels } from './communityFormatters'
@@ -28,7 +29,7 @@ export function PostHeader({
     <header className="post-header">
       <div className="community-avatar" aria-hidden="true">
         {post.author.avatarUrl
-          ? <img src={post.author.avatarUrl} alt="" />
+          ? <img src={resolveApiAssetUrl(post.author.avatarUrl)} alt="" />
           : <span>{initial}</span>}
       </div>
       <div className="post-header__identity">

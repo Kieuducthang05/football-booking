@@ -13,9 +13,12 @@ public final class UpdateProfileRequest {
 	@Size(max = 2048)
 	private String avatarUrl;
 
+	private Long avatarFileId;
+
 	private boolean fullNameProvided;
 	private boolean phoneProvided;
 	private boolean avatarUrlProvided;
+	private boolean avatarFileIdProvided;
 
 	public void setFullName(String fullName) {
 		this.fullName = fullName;
@@ -32,6 +35,11 @@ public final class UpdateProfileRequest {
 		this.avatarUrlProvided = true;
 	}
 
+	public void setAvatarFileId(Long avatarFileId) {
+		this.avatarFileId = avatarFileId;
+		this.avatarFileIdProvided = true;
+	}
+
 	public String fullName() {
 		return fullName;
 	}
@@ -44,6 +52,10 @@ public final class UpdateProfileRequest {
 		return avatarUrl;
 	}
 
+	public Long avatarFileId() {
+		return avatarFileId;
+	}
+
 	public boolean hasFullName() {
 		return fullNameProvided;
 	}
@@ -54,5 +66,9 @@ public final class UpdateProfileRequest {
 
 	public boolean hasAvatarUrl() {
 		return avatarUrlProvided;
+	}
+
+	public boolean hasAvatarFileId() {
+		return avatarFileIdProvided;
 	}
 }

@@ -5,6 +5,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -17,6 +18,9 @@ import com.footballbooking.auth.application.CredentialNormalizer;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
+import com.footballbooking.file.application.StoredFileDescriptor;
+import com.footballbooking.file.application.StoredFileService;
+import com.footballbooking.file.domain.StoredFilePurpose;
 import com.footballbooking.user.api.ChangePasswordRequest;
 import com.footballbooking.user.api.ProfileResponse;
 import com.footballbooking.user.api.UpdateProfileRequest;
@@ -31,6 +35,7 @@ public class UserProfileService {
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
 	private final PasswordEncoder passwordEncoder;
+	private final StoredFileService storedFileService;
 	private final Clock clock;
 
 	public UserProfileService(
@@ -39,12 +44,14 @@ public class UserProfileService {
 			CurrentUserProvider currentUserProvider,
 			CredentialNormalizer normalizer,
 			PasswordEncoder passwordEncoder,
+			StoredFileService storedFileService,
 			Clock clock) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
 		this.passwordEncoder = passwordEncoder;
+		this.storedFileService = storedFileService;
 		this.clock = clock;
 	}
 
@@ -71,6 +78,16 @@ public class UserProfileService {
 		}
 		if (request.hasAvatarUrl()) {
 			avatarUrl = normalizeAvatarUrl(request.avatarUrl());
+		}
+		if (request.hasAvatarFileId()) {
+			if (request.avatarFileId() == null || request.avatarFileId() < 1) {
+				throw validationError("Avatar file ID must be positive");
+			}
+			List<StoredFileDescriptor> attached = storedFileService.attachOwnedTemporaryFiles(
+					user.getId(),
+					StoredFilePurpose.AVATAR,
+					List.of(request.avatarFileId()));
+			avatarUrl = "/api/public/avatars/" + attached.getFirst().id();
 		}
 
 		user.updateProfile(fullName, phone, avatarUrl);

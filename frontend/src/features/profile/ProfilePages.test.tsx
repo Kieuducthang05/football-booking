@@ -11,8 +11,10 @@ import { ChangePasswordPage } from './ChangePasswordPage'
 import { ProfilePage } from './ProfilePage'
 import {
   changePassword,
+  deleteTemporaryAvatar,
   getProfile,
   updateProfile,
+  uploadAvatar,
 } from './profileApi'
 import type { Profile } from './types'
 
@@ -22,14 +24,18 @@ vi.mock('../auth', () => ({
 
 vi.mock('./profileApi', () => ({
   changePassword: vi.fn(),
+  deleteTemporaryAvatar: vi.fn(),
   getProfile: vi.fn(),
   updateProfile: vi.fn(),
+  uploadAvatar: vi.fn(),
 }))
 
 const mockedUseAuth = vi.mocked(useAuth)
 const mockedChangePassword = vi.mocked(changePassword)
+const mockedDeleteTemporaryAvatar = vi.mocked(deleteTemporaryAvatar)
 const mockedGetProfile = vi.mocked(getProfile)
 const mockedUpdateProfile = vi.mocked(updateProfile)
+const mockedUploadAvatar = vi.mocked(uploadAvatar)
 const syncUser = vi.fn()
 
 const profile: Profile = {
@@ -74,6 +80,15 @@ describe('profile pages', () => {
       syncUser,
     } satisfies AuthContextValue)
     mockedGetProfile.mockResolvedValue(profile)
+    mockedDeleteTemporaryAvatar.mockResolvedValue(undefined)
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:avatar-preview'),
+    })
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: vi.fn(),
+    })
   })
 
   it('submits the exact update profile DTO and refreshes cached identity', async () => {
@@ -127,6 +142,47 @@ describe('profile pages', () => {
     expect(await screen.findByText(
       'Số điện thoại này đã được sử dụng bởi tài khoản khác.',
     )).toBeInTheDocument()
+  })
+
+  it('uploads an image selected from the device and attaches it to the profile', async () => {
+    const user = userEvent.setup()
+    const avatar = new File(
+      [new Uint8Array([0xff, 0xd8, 0xff])],
+      'avatar.jpg',
+      { type: 'image/jpeg' },
+    )
+    mockedUploadAvatar.mockResolvedValue({
+      id: 42,
+      purpose: 'AVATAR',
+      status: 'TEMPORARY',
+      originalFileName: 'avatar.jpg',
+      contentType: 'image/jpeg',
+      fileSize: avatar.size,
+      contentUrl: '/api/files/42/content',
+    })
+    mockedUpdateProfile.mockResolvedValue({
+      ...profile,
+      avatarUrl: '/api/public/avatars/42',
+    })
+    renderPage('profile')
+
+    await screen.findByLabelText('Họ và tên *', {}, { timeout: 3_000 })
+    await user.upload(screen.getByLabelText('Chọn ảnh đại diện từ thiết bị'), avatar)
+
+    expect(screen.getByAltText(`Ảnh đại diện của ${profile.fullName}`))
+      .toHaveAttribute('src', 'blob:avatar-preview')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    expect(mockedUploadAvatar).toHaveBeenCalledWith(avatar)
+    expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
+      fullName: profile.fullName,
+      phone: profile.phone,
+      avatarUrl: null,
+      avatarFileId: 42,
+    })
+    expect(syncUser).toHaveBeenCalledWith(expect.objectContaining({
+      avatarUrl: '/api/public/avatars/42',
+    }))
   })
 
   it('sends only the password DTO and clears password fields after success', async () => {

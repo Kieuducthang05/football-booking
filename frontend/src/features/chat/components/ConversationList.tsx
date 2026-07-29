@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { EmptyState, ErrorMessage, LoadingSpinner } from '../../../components/ui'
 import { useChatUsers } from '../hooks/useChatUsers'
 import {
@@ -97,7 +98,7 @@ export function ConversationList({
               >
                 <span className="chat-avatar" aria-hidden="true">
                   {chatUser.avatarUrl
-                    ? <img src={chatUser.avatarUrl} alt="" />
+                    ? <img src={resolveApiAssetUrl(chatUser.avatarUrl)} alt="" />
                     : chatUser.fullName.charAt(0).toLocaleUpperCase('vi-VN')}
                 </span>
                 <span>

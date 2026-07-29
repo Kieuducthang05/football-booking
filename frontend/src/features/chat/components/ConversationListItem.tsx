@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import type { ChatConversation } from '../types/chat'
 import { PresenceBadge } from './PresenceBadge'
 
@@ -33,7 +34,7 @@ export function ConversationListItem({
     >
       <span className="chat-avatar" aria-hidden="true">
         {participant.avatarUrl
-          ? <img src={participant.avatarUrl} alt="" />
+          ? <img src={resolveApiAssetUrl(participant.avatarUrl)} alt="" />
           : initial || '?'}
         <PresenceBadge online={participant.online} showLabel={false} />
       </span>

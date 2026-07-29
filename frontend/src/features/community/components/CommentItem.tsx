@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { ConfirmDialog, ErrorMessage, LoadingSpinner } from '../../../components/ui'
 import {
   useCommentReplies,
@@ -70,7 +71,7 @@ export function CommentItem({
     <article className={`community-comment ${isReply ? 'community-comment--reply' : ''}`}>
       <div className="community-avatar community-avatar--small" aria-hidden="true">
         {comment.author.avatarUrl
-          ? <img src={comment.author.avatarUrl} alt="" />
+          ? <img src={resolveApiAssetUrl(comment.author.avatarUrl)} alt="" />
           : <span>{initial}</span>}
       </div>
       <div className="community-comment__content">

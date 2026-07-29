@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { ConfirmDialog } from '../../../components/ui'
 import {
   useChatBlock,
@@ -75,7 +76,7 @@ export function ChatHeader({ conversation }: ChatHeaderProps) {
       </Link>
       <span className="chat-avatar" aria-hidden="true">
         {conversation.otherParticipant.avatarUrl
-          ? <img src={conversation.otherParticipant.avatarUrl} alt="" />
+          ? <img src={resolveApiAssetUrl(conversation.otherParticipant.avatarUrl)} alt="" />
           : conversation.otherParticipant.fullName.charAt(0).toLocaleUpperCase('vi-VN')}
       </span>
       <span className="chat-header__identity">

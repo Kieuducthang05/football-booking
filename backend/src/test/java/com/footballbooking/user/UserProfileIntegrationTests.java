@@ -3,6 +3,7 @@ package com.footballbooking.user;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -17,12 +18,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
+import com.footballbooking.file.domain.StoredFileStatus;
+import com.footballbooking.file.infrastructure.StoredFileRepository;
 import com.footballbooking.user.domain.User;
 import com.footballbooking.user.domain.UserStatus;
 import com.footballbooking.user.infrastructure.UserRepository;
@@ -50,11 +54,15 @@ class UserProfileIntegrationTests extends PostgresIntegrationTest {
 	private RefreshTokenRepository refreshTokenRepository;
 
 	@Autowired
+	private StoredFileRepository storedFileRepository;
+
+	@Autowired
 	private PasswordEncoder passwordEncoder;
 
 	@BeforeEach
 	void cleanDatabase() {
 		refreshTokenRepository.deleteAllInBatch();
+		storedFileRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
 	}
 
@@ -152,6 +160,44 @@ class UserProfileIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.phone").doesNotExist())
 				.andExpect(jsonPath("$.avatarUrl").doesNotExist())
 				.andExpect(jsonPath("$.fullName").value("Customer One"));
+	}
+
+	@Test
+	void uploadedAvatarCanBeAttachedToTheProfileAndReadPublicly() throws Exception {
+		register("customer@example.com", null, "Customer One");
+		String accessToken = login("customer@example.com", PASSWORD).get("accessToken").asText();
+		MockMultipartFile avatar = new MockMultipartFile(
+				"file",
+				"avatar.jpg",
+				"image/jpeg",
+				new byte[] {(byte) 0xff, (byte) 0xd8, (byte) 0xff, 0x01});
+
+		MvcResult uploadResult = mockMvc.perform(multipart("/api/files")
+				.file(avatar)
+				.param("purpose", "AVATAR")
+				.header("Authorization", bearer(accessToken)))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("TEMPORARY"))
+				.andReturn();
+		long avatarFileId = objectMapper.readTree(
+				uploadResult.getResponse().getContentAsString(StandardCharsets.UTF_8))
+				.get("id")
+				.asLong();
+
+		mockMvc.perform(patch("/api/users/me")
+				.header("Authorization", bearer(accessToken))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"avatarFileId\":%d}".formatted(avatarFileId)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.avatarUrl")
+						.value("/api/public/avatars/" + avatarFileId));
+
+		assertThat(storedFileRepository.findById(avatarFileId).orElseThrow().getStatus())
+				.isEqualTo(StoredFileStatus.ATTACHED);
+		mockMvc.perform(get("/api/public/avatars/{id}", avatarFileId))
+				.andExpect(status().isOk())
+				.andExpect(content().contentType("image/jpeg"))
+				.andExpect(content().bytes(avatar.getBytes()));
 	}
 
 	@Test

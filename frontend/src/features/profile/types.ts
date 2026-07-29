@@ -16,6 +16,17 @@ export interface UpdateProfileRequest {
   fullName: string
   phone: string | null
   avatarUrl: string | null
+  avatarFileId?: number
+}
+
+export interface UploadedAvatar {
+  id: number
+  purpose: 'AVATAR'
+  status: 'TEMPORARY'
+  originalFileName: string
+  contentType: string
+  fileSize: number
+  contentUrl: string
 }
 
 export interface ChangePasswordRequest {

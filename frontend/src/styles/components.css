@@ -865,6 +865,49 @@
   background: var(--color-background);
   cursor: not-allowed;
 }
+.profile-avatar-upload {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.profile-avatar-upload__label { font-weight: 750; }
+.profile-avatar-upload__button {
+  position: relative;
+  width: auto;
+  cursor: pointer;
+}
+.profile-avatar-upload__button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.profile-avatar-upload small { color: var(--color-text-muted); }
+.profile-avatar-upload__selection {
+  display: flex;
+  width: min(100%, 32rem);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-primary-50);
+}
+.profile-avatar-upload__selection span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.profile-avatar-upload__selection button {
+  flex: 0 0 auto;
+  border: 0;
+  color: var(--color-primary-700);
+  background: transparent;
+  font-weight: 750;
+  cursor: pointer;
+}
 .profile-form-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
 .change-password-page > .booking-detail-page__back { margin: 0 0 var(--space-4); }
 .change-password-card { width: min(100%, 36rem); margin-inline: auto; }

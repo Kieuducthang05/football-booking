@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.file.domain.StoredFile;
+import com.footballbooking.file.domain.StoredFilePurpose;
 import com.footballbooking.file.domain.StoredFileStatus;
 import com.footballbooking.file.infrastructure.StoredFileRepository;
 import com.footballbooking.storage.FileStorageService;
@@ -64,6 +65,22 @@ public class FileAccessService {
 		try {
 			return new AuthorizedStoredFileContent(
 					descriptor,
+					fileStorageService.load(file.getStorageKey()));
+		}
+		catch (IOException exception) {
+			throw fileNotFound();
+		}
+	}
+
+	@Transactional(readOnly = true)
+	public AuthorizedStoredFileContent loadPublicAvatar(Long fileId) {
+		StoredFile file = storedFileRepository.findById(fileId)
+				.filter(candidate -> candidate.getPurpose() == StoredFilePurpose.AVATAR)
+				.filter(candidate -> candidate.getStatus() == StoredFileStatus.ATTACHED)
+				.orElseThrow(this::fileNotFound);
+		try {
+			return new AuthorizedStoredFileContent(
+					StoredFileDescriptor.from(file),
 					fileStorageService.load(file.getStorageKey()));
 		}
 		catch (IOException exception) {
