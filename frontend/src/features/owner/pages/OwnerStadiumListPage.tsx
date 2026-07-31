@@ -57,7 +57,7 @@ export function OwnerStadiumListPage() {
         <div>
           <p className="page-eyebrow">Quản lý địa điểm</p>
           <h1>Địa điểm của tôi</h1>
-          <p>Tạo địa điểm, cập nhật thông tin và quản lý các sân trực thuộc.</p>
+		  <p>Gửi địa điểm để xét duyệt và quản lý các sân trực thuộc.</p>
         </div>
         <Link className="button" to="/owner/stadiums/new">
           Thêm địa điểm
@@ -77,10 +77,10 @@ export function OwnerStadiumListPage() {
         <section className="owner-entity-panel">
           <EmptyState
             title="Bạn chưa có địa điểm nào"
-            description="Tạo địa điểm đầu tiên để bắt đầu thêm sân."
+			description="Gửi hồ sơ địa điểm đầu tiên để quản trị viên xét duyệt."
             action={(
               <Link className="button" to="/owner/stadiums/new">
-                Tạo địa điểm
+				Gửi hồ sơ địa điểm
               </Link>
             )}
           />
@@ -109,6 +109,12 @@ export function OwnerStadiumListPage() {
                   <dt>Điện thoại</dt>
                   <dd>{stadium.phone}</dd>
                 </div>
+				{stadium.rejectionReason && (
+				  <div>
+					<dt>Lý do từ chối</dt>
+					<dd>{stadium.rejectionReason}</dd>
+				  </div>
+				)}
               </dl>
               <div className="owner-entity-actions">
                 <Link

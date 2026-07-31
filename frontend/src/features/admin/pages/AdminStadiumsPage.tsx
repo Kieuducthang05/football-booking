@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
+import { apiClient } from '../../../api/apiClient'
 import { PageContainer } from '../../../components/layout'
 import {
   DataTable,
@@ -61,6 +62,16 @@ export function AdminStadiumsPage() {
   const rejectMutation = useRejectAdminStadium()
   const isActionPending = approveMutation.isPending || rejectMutation.isPending
 
+	const openEvidence = async (evidenceId: number) => {
+		const response = await apiClient.get(
+			`/api/owner-request-files/${evidenceId}/content`,
+			{ responseType: 'blob' },
+		)
+		const url = URL.createObjectURL(response.data)
+		window.open(url, '_blank', 'noopener,noreferrer')
+		window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+	}
+
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFilters({
@@ -121,7 +132,7 @@ export function AdminStadiumsPage() {
   const columns: DataTableColumn<AdminStadium>[] = [
     {
       key: 'stadium',
-      header: 'Sân bóng',
+	  header: 'Địa điểm',
       render: (item) => (
         <div className="admin-primary-cell">
           <strong>{item.name}</strong>
@@ -130,6 +141,40 @@ export function AdminStadiumsPage() {
         </div>
       ),
     },
+	{
+	  key: 'verification',
+	  header: 'Hồ sơ xác minh',
+	  render: (item) => (
+		<div className="admin-primary-cell">
+		  <strong>{item.representativeName || 'Chưa có người đại diện'}</strong>
+		  <span>{item.contactEmail || item.phone}</span>
+		  {item.googleMapsUrl && (
+			<a href={item.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+			  Mở Google Maps
+			</a>
+		  )}
+		  {(item.evidences ?? []).map((evidence) => evidence.sourceType === 'FILE' ? (
+			<button
+			  key={evidence.id}
+			  className="button button--secondary button--small"
+			  type="button"
+			  onClick={() => void openEvidence(evidence.id)}
+			>
+			  {evidence.title || evidence.originalFileName || `Minh chứng #${evidence.id}`}
+			</button>
+		  ) : (
+			<a
+			  key={evidence.id}
+			  href={evidence.externalUrl ?? '#'}
+			  target="_blank"
+			  rel="noopener noreferrer"
+			>
+			  {evidence.title || `Minh chứng #${evidence.id}`}
+			</a>
+		  ))}
+		</div>
+	  ),
+	},
     {
       key: 'address',
       header: 'Địa chỉ',
@@ -191,8 +236,8 @@ export function AdminStadiumsPage() {
     <PageContainer className="admin-page">
       <AdminPageHeader
         eyebrow="Admin / Stadiums"
-        title="Kiểm duyệt sân bóng"
-        description="Chỉ sân ở trạng thái chờ duyệt mới có thao tác phê duyệt hoặc từ chối."
+		title="Kiểm duyệt địa điểm"
+		description="Kiểm tra thông tin, vị trí và minh chứng trước khi phê duyệt địa điểm."
       />
 
       <form className="admin-filter-card admin-filter-card--stadiums" onSubmit={applyFilters}>

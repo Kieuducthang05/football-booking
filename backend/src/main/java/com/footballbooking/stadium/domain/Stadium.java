@@ -2,8 +2,16 @@ package com.footballbooking.stadium.domain;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import com.footballbooking.user.domain.User;
+import com.footballbooking.owner.domain.OwnerRequest;
+import com.footballbooking.owner.domain.OwnerRequestEvidence;
+
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -15,6 +23,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -50,14 +59,46 @@ public class Stadium {
 	@Column(nullable = false, length = 100)
 	private String city;
 
-	@Column(nullable = false, precision = 9, scale = 6)
+	@Column(precision = 9, scale = 6)
 	private BigDecimal latitude;
 
-	@Column(nullable = false, precision = 10, scale = 7)
+	@Column(precision = 10, scale = 7)
 	private BigDecimal longitude;
 
 	@Column(nullable = false, length = 20)
 	private String phone;
+
+	@Column(name = "representative_name", length = 100)
+	private String representativeName;
+
+	@Column(name = "contact_email", length = 150)
+	private String contactEmail;
+
+	@Column(name = "google_maps_url", length = 2048)
+	private String googleMapsUrl;
+
+	@Column(name = "location_note", length = 500)
+	private String locationNote;
+
+	@JdbcTypeCode(SqlTypes.JSON)
+	@Column(name = "verification_documents", nullable = false, columnDefinition = "jsonb")
+	private List<String> verificationDocuments = new ArrayList<>();
+
+	@OneToMany(mappedBy = "stadium", fetch = FetchType.LAZY)
+	private List<OwnerRequestEvidence> evidences = new ArrayList<>();
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "reviewed_by")
+	private User reviewedBy;
+
+	@Column(name = "reviewed_at")
+	private Instant reviewedAt;
+
+	@Column(name = "rejection_reason", length = 1000)
+	private String rejectionReason;
+
+	@Column(name = "source_owner_request_id")
+	private Long sourceOwnerRequestId;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 30)
@@ -101,6 +142,43 @@ public class Stadium {
 		this.status = status;
 	}
 
+	private Stadium(
+			User owner,
+			String name,
+			String description,
+			String address,
+			String ward,
+			String district,
+			String city,
+			String phone,
+			String representativeName,
+			String contactEmail,
+			String googleMapsUrl,
+			String locationNote,
+			List<String> verificationDocuments,
+			StadiumStatus status,
+			User reviewedBy,
+			Instant reviewedAt,
+			Long sourceOwnerRequestId) {
+		this.owner = owner;
+		this.name = name;
+		this.description = description;
+		this.address = address;
+		this.ward = ward;
+		this.district = district;
+		this.city = city;
+		this.phone = phone;
+		this.representativeName = representativeName;
+		this.contactEmail = contactEmail;
+		this.googleMapsUrl = googleMapsUrl;
+		this.locationNote = locationNote;
+		this.verificationDocuments = new ArrayList<>(verificationDocuments);
+		this.status = status;
+		this.reviewedBy = reviewedBy;
+		this.reviewedAt = reviewedAt;
+		this.sourceOwnerRequestId = sourceOwnerRequestId;
+	}
+
 	public static Stadium create(
 			User owner,
 			String name,
@@ -116,6 +194,56 @@ public class Stadium {
 		return new Stadium(
 				owner, name, description, address, ward, district, city,
 				latitude, longitude, phone, status);
+	}
+
+	public static Stadium submitForApproval(
+			User owner,
+			String name,
+			String description,
+			String address,
+			String ward,
+			String district,
+			String city,
+			String phone,
+			String representativeName,
+			String contactEmail,
+			String googleMapsUrl,
+			String locationNote,
+			List<String> verificationDocuments) {
+		return new Stadium(owner, name, description, address, ward, district, city, phone,
+				representativeName, contactEmail, googleMapsUrl, locationNote,
+				verificationDocuments, StadiumStatus.PENDING_APPROVAL, null, null, null);
+	}
+
+	public static Stadium fromApprovedOwnerRequest(
+			OwnerRequest request,
+			User reviewer,
+			Instant reviewedAt) {
+		String address = request.getAddressLine() == null
+				? request.getBusinessName() : request.getAddressLine();
+		String city = request.getCity() == null ? "Chưa cập nhật" : request.getCity();
+		return new Stadium(
+				request.getUser(),
+				request.getBusinessName(),
+				request.getBusinessDescription(),
+				address,
+				request.getWard(),
+				request.getDistrict(),
+				city,
+				request.getContactPhone(),
+				request.getRepresentativeName(),
+				request.getContactEmail(),
+				request.getGoogleMapsUrl(),
+				request.getLocationNote(),
+				request.getVerificationDocuments(),
+				StadiumStatus.ACTIVE,
+				reviewer,
+				reviewedAt,
+				request.getId());
+	}
+
+	public void addEvidence(OwnerRequestEvidence evidence) {
+		evidences.add(evidence);
 	}
 
 	@PrePersist
@@ -153,6 +281,20 @@ public class Stadium {
 
 	public void changeStatus(StadiumStatus status) {
 		this.status = status;
+	}
+
+	public void approve(User reviewer, Instant reviewedAt) {
+		status = StadiumStatus.ACTIVE;
+		this.reviewedBy = reviewer;
+		this.reviewedAt = reviewedAt;
+		this.rejectionReason = null;
+	}
+
+	public void reject(User reviewer, Instant reviewedAt, String reason) {
+		status = StadiumStatus.REJECTED;
+		this.reviewedBy = reviewer;
+		this.reviewedAt = reviewedAt;
+		this.rejectionReason = reason;
 	}
 
 	public void deactivate() {
@@ -202,6 +344,21 @@ public class Stadium {
 	public String getPhone() {
 		return phone;
 	}
+
+	public String getRepresentativeName() { return representativeName; }
+	public String getContactEmail() { return contactEmail; }
+	public String getGoogleMapsUrl() { return googleMapsUrl; }
+	public String getLocationNote() { return locationNote; }
+	public List<String> getVerificationDocuments() {
+		return Collections.unmodifiableList(verificationDocuments);
+	}
+	public List<OwnerRequestEvidence> getEvidences() {
+		return Collections.unmodifiableList(evidences);
+	}
+	public User getReviewedBy() { return reviewedBy; }
+	public Instant getReviewedAt() { return reviewedAt; }
+	public String getRejectionReason() { return rejectionReason; }
+	public Long getSourceOwnerRequestId() { return sourceOwnerRequestId; }
 
 	public StadiumStatus getStatus() {
 		return status;

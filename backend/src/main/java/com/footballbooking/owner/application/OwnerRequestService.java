@@ -29,6 +29,8 @@ import com.footballbooking.owner.domain.OwnerRequestEvidence;
 import com.footballbooking.owner.domain.OwnerRequestStatus;
 import com.footballbooking.owner.infrastructure.OwnerRequestRepository;
 import com.footballbooking.owner.infrastructure.OwnerRequestEvidenceRepository;
+import com.footballbooking.stadium.domain.Stadium;
+import com.footballbooking.stadium.infrastructure.StadiumRepository;
 import com.footballbooking.user.domain.User;
 import com.footballbooking.user.domain.UserRole;
 import com.footballbooking.user.infrastructure.UserRepository;
@@ -39,6 +41,7 @@ public class OwnerRequestService {
 	private final OwnerRequestRepository ownerRequestRepository;
 	private final OwnerRequestEvidenceRepository evidenceRepository;
 	private final UserRepository userRepository;
+	private final StadiumRepository stadiumRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
 	private final ApplicationEventPublisher eventPublisher;
@@ -49,6 +52,7 @@ public class OwnerRequestService {
 			OwnerRequestRepository ownerRequestRepository,
 			OwnerRequestEvidenceRepository evidenceRepository,
 			UserRepository userRepository,
+			StadiumRepository stadiumRepository,
 			CurrentUserProvider currentUserProvider,
 			CredentialNormalizer normalizer,
 			ApplicationEventPublisher eventPublisher,
@@ -57,6 +61,7 @@ public class OwnerRequestService {
 		this.ownerRequestRepository = ownerRequestRepository;
 		this.evidenceRepository = evidenceRepository;
 		this.userRepository = userRepository;
+		this.stadiumRepository = stadiumRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
 		this.eventPublisher = eventPublisher;
@@ -196,9 +201,17 @@ public class OwnerRequestService {
 		User reviewer = requireCurrentUser();
 		OwnerRequest ownerRequest = requirePendingRequestForUpdate(requestId);
 		User applicant = ownerRequest.getUser();
-		ownerRequest.approve(reviewer, clock.instant());
+		var reviewedAt = clock.instant();
+		ownerRequest.approve(reviewer, reviewedAt);
 		applicant.changeRole(UserRole.OWNER);
 		userRepository.save(applicant);
+		Stadium stadium = stadiumRepository.saveAndFlush(
+				Stadium.fromApprovedOwnerRequest(ownerRequest, reviewer, reviewedAt));
+		for (OwnerRequestEvidence evidence : ownerRequest.getEvidences()) {
+			evidence.linkTo(stadium);
+			stadium.addEvidence(evidenceRepository.save(evidence));
+		}
+		stadiumRepository.saveAndFlush(stadium);
 		OwnerRequestResponse response = OwnerRequestResponse.from(
 				ownerRequestRepository.saveAndFlush(ownerRequest));
 		auditService.record(

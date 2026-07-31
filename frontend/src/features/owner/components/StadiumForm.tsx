@@ -8,7 +8,7 @@ import {
   stadiumFormSchema,
   type StadiumFormValues,
 } from '../ownerStadiumSchemas'
-import { SelectField, TextareaField } from './OwnerFormControls'
+import { TextareaField } from './OwnerFormControls'
 
 const emptyValues: StadiumFormValues = {
   name: '',
@@ -19,7 +19,6 @@ const emptyValues: StadiumFormValues = {
   latitude: '',
   longitude: '',
   phone: '',
-  status: 'DRAFT',
 }
 
 const stadiumFields = new Set<keyof StadiumFormValues>([
@@ -31,7 +30,6 @@ const stadiumFields = new Set<keyof StadiumFormValues>([
   'latitude',
   'longitude',
   'phone',
-  'status',
 ])
 
 function isStadiumField(field: string): field is keyof StadiumFormValues {
@@ -135,7 +133,6 @@ export function StadiumForm({
           step="any"
           min={-90}
           max={90}
-          required
           error={errors.latitude?.message}
           {...register('latitude')}
         />
@@ -146,22 +143,9 @@ export function StadiumForm({
           step="any"
           min={-180}
           max={180}
-          required
           error={errors.longitude?.message}
           {...register('longitude')}
         />
-        {mode === 'create' && (
-          <SelectField
-            label="Trạng thái ban đầu"
-            options={[
-              { value: 'DRAFT', label: 'Bản nháp' },
-              { value: 'PENDING_APPROVAL', label: 'Gửi duyệt ngay' },
-            ]}
-            description="Bạn có thể lưu nháp rồi gửi duyệt sau."
-            error={errors.status?.message}
-            {...register('status')}
-          />
-        )}
         <TextareaField
           className="owner-form-grid__wide"
           label="Mô tả"
@@ -184,7 +168,7 @@ export function StadiumForm({
           {isSubmitting
             ? 'Đang lưu...'
             : mode === 'create'
-              ? 'Tạo địa điểm'
+              ? 'Gửi địa điểm để duyệt'
               : 'Lưu thay đổi'}
         </button>
       </div>

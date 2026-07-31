@@ -33,6 +33,8 @@ import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
 import com.footballbooking.owner.domain.OwnerRequest;
 import com.footballbooking.owner.domain.OwnerRequestStatus;
 import com.footballbooking.owner.infrastructure.OwnerRequestRepository;
+import com.footballbooking.stadium.domain.StadiumStatus;
+import com.footballbooking.stadium.infrastructure.StadiumRepository;
 import com.footballbooking.user.domain.User;
 import com.footballbooking.user.domain.UserRole;
 import com.footballbooking.user.infrastructure.UserRepository;
@@ -54,6 +56,9 @@ class OwnerRequestIntegrationTests extends PostgresIntegrationTest {
 	private OwnerRequestRepository ownerRequestRepository;
 
 	@Autowired
+	private StadiumRepository stadiumRepository;
+
+	@Autowired
 	private UserRepository userRepository;
 
 	@Autowired
@@ -69,6 +74,7 @@ class OwnerRequestIntegrationTests extends PostgresIntegrationTest {
 
 	@BeforeEach
 	void cleanDatabase() {
+		stadiumRepository.deleteAllInBatch();
 		ownerRequestRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
@@ -78,6 +84,7 @@ class OwnerRequestIntegrationTests extends PostgresIntegrationTest {
 	@AfterEach
 	void cleanUp() {
 		executor.shutdownNow();
+		stadiumRepository.deleteAllInBatch();
 		ownerRequestRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
@@ -251,6 +258,13 @@ class OwnerRequestIntegrationTests extends PostgresIntegrationTest {
 
 		assertThat(userRepository.findById(customer.getId()).orElseThrow().getRole())
 				.isEqualTo(UserRole.OWNER);
+		assertThat(stadiumRepository.findAllByOwnerIdOrderByCreatedAtDesc(customer.getId()))
+				.singleElement()
+				.satisfies(stadium -> {
+					assertThat(stadium.getName()).isEqualTo("Football Center");
+					assertThat(stadium.getStatus()).isEqualTo(StadiumStatus.ACTIVE);
+					assertThat(stadium.getSourceOwnerRequestId()).isEqualTo(requestId);
+				});
 
 		mockMvc.perform(patch("/api/admin/owner-requests/{id}/approve", requestId)
 				.header("Authorization", bearer(adminToken)))
@@ -409,6 +423,12 @@ class OwnerRequestIntegrationTests extends PostgresIntegrationTest {
 				{
 				  "businessName":"  Football   Center  ",
 				  "contactPhone":"0901 234 567",
+				  "representativeName":"Test Owner",
+				  "contactEmail":"owner@example.com",
+				  "addressLine":"123 Nguyen Hue",
+				  "ward":"Ben Nghe",
+				  "city":"Ho Chi Minh City",
+				  "googleMapsUrl":"https://maps.google.com/?q=football",
 				  "verificationDocuments":["https://files.example.com/business-license.pdf"]
 				}
 				""";

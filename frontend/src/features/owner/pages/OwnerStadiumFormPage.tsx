@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 
 import { PageContainer } from '../../../components/layout'
 import { ErrorMessage, LoadingSpinner } from '../../../components/ui'
+import { StadiumApplicationForm } from '../components/StadiumApplicationForm'
 import { StadiumForm } from '../components/StadiumForm'
 import {
   useCreateOwnerStadium,
@@ -9,11 +10,11 @@ import {
   useUpdateOwnerStadium,
 } from '../hooks/useOwnerStadiums'
 import {
-  toCreateOwnerStadiumRequest,
   toStadiumFormValues,
   toUpdateOwnerStadiumRequest,
   type StadiumFormValues,
 } from '../ownerStadiumSchemas'
+import type { CreateOwnerStadiumRequest } from '../types/ownerStadium'
 
 function parseStadiumId(value: string | undefined) {
   if (value === undefined) return undefined
@@ -46,6 +47,35 @@ export function OwnerStadiumFormPage() {
     )
   }
 
+  if (!isEditing) {
+    const submitApplication = async (payload: CreateOwnerStadiumRequest) => {
+      const created = await createMutation.mutateAsync(payload)
+      navigate(`/owner/stadiums/${created.id}`, { replace: true })
+    }
+
+    return (
+      <PageContainer className="owner-stadium-page">
+        <Link className="owner-back-link" to="/owner/stadiums">
+          ← Về danh sách địa điểm
+        </Link>
+        <header className="owner-form-page-header">
+          <p className="page-eyebrow">Hồ sơ địa điểm</p>
+          <h1>Thêm địa điểm</h1>
+          <p>
+            Cung cấp thông tin và tài liệu xác minh. Địa điểm sẽ ở trạng thái
+            chờ duyệt cho đến khi quản trị viên phê duyệt.
+          </p>
+        </header>
+        <section className="owner-form-card">
+          <StadiumApplicationForm
+            onCancel={() => navigate('/owner/stadiums')}
+            onSubmit={submitApplication}
+          />
+        </section>
+      </PageContainer>
+    )
+  }
+
   if (isEditing && stadiumQuery.isPending) {
     return (
       <PageContainer className="owner-stadium-page">
@@ -72,18 +102,10 @@ export function OwnerStadiumFormPage() {
   }
 
   const submit = async (values: StadiumFormValues) => {
-    if (stadiumId !== undefined) {
-      const updated = await updateMutation.mutateAsync(
-        toUpdateOwnerStadiumRequest(values),
-      )
-      navigate(`/owner/stadiums/${updated.id}`, { replace: true })
-      return
-    }
-
-    const created = await createMutation.mutateAsync(
-      toCreateOwnerStadiumRequest(values),
+    const updated = await updateMutation.mutateAsync(
+      toUpdateOwnerStadiumRequest(values),
     )
-    navigate(`/owner/stadiums/${created.id}`, { replace: true })
+    navigate(`/owner/stadiums/${updated.id}`, { replace: true })
   }
 
   const cancelPath = stadiumId === undefined
@@ -99,14 +121,12 @@ export function OwnerStadiumFormPage() {
         <p className="page-eyebrow">Quản lý địa điểm</p>
         <h1>{stadiumId === undefined ? 'Tạo địa điểm' : 'Chỉnh sửa địa điểm'}</h1>
         <p>
-          {stadiumId === undefined
-            ? 'Nhập thông tin địa điểm. Quyền sở hữu được xác định từ tài khoản đăng nhập.'
-            : 'Cập nhật thông tin vận hành của địa điểm.'}
+		  Cập nhật thông tin vận hành của địa điểm.
         </p>
       </header>
       <section className="owner-form-card">
         <StadiumForm
-          mode={stadiumId === undefined ? 'create' : 'edit'}
+          mode="edit"
           initialValues={stadiumQuery.data
             ? toStadiumFormValues(stadiumQuery.data)
             : undefined}

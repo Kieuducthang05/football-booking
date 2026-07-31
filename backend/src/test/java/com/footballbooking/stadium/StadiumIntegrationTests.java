@@ -85,7 +85,8 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		assertThat(created.getName()).isEqualTo("Central Football Stadium");
 		assertThat(created.getDistrict()).isNull();
 		assertThat(created.getPhone()).isEqualTo("+84901234567");
-		assertThat(created.getStatus()).isEqualTo(StadiumStatus.DRAFT);
+		assertThat(created.getStatus()).isEqualTo(StadiumStatus.PENDING_APPROVAL);
+		assertThat(created.getGoogleMapsUrl()).isEqualTo("https://maps.google.com/?q=central-stadium");
 
 		mockMvc.perform(get("/api/owner/stadiums")
 				.header("Authorization", bearer(token)))
@@ -147,7 +148,7 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isNotFound());
 
 		assertThat(stadiumRepository.findById(stadiumId).orElseThrow().getStatus())
-				.isEqualTo(StadiumStatus.DRAFT);
+				.isEqualTo(StadiumStatus.PENDING_APPROVAL);
 	}
 
 	@Test
@@ -172,13 +173,13 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void invalidCoordinatesAndPhoneAreRejected() throws Exception {
+	void incompleteVerificationProfileAndInvalidPhoneAreRejected() throws Exception {
 		User owner = createUser("owner@example.com", UserRole.OWNER);
 		String token = tokenService.createAccessToken(owner);
 		List<String> invalidPayloads = List.of(
-				validCreateJson(null).replace("10.776889", "90.000001"),
-				validCreateJson(null).replace("106.7008060", "-180.0000001"),
-				validCreateJson(null).replace("0901 234 567", "invalid-phone"));
+				validCreateJson(null).replace("https://maps.google.com/?q=central-stadium", "http://invalid.example.com"),
+				validCreateJson(null).replace("0901 234 567", "invalid-phone"),
+				validCreateJson(null).replace("\"verificationDocuments\":[\"https://files.example.com/license.pdf\"]", "\"verificationDocuments\":[]"));
 
 		for (String payload : invalidPayloads) {
 			mockMvc.perform(post("/api/owner/stadiums")
@@ -275,14 +276,16 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		return """
 				{
 				  %s
-				  "name":"  Central   Football Stadium  ",
-				  "description":"  Open every day  ",
-				  "address":"123 Nguyen Hue",
+				  "businessName":"  Central   Football Stadium  ",
+				  "businessDescription":"  Open every day  ",
+				  "representativeName":"Test Owner",
+				  "contactEmail":"owner@example.com",
+				  "addressLine":"123 Nguyen Hue",
 				  "ward":"Ben Nghe",
 				  "city":"Ho Chi Minh City",
-				  "latitude":10.776889,
-				  "longitude":106.7008060,
-				  "phone":"0901 234 567"
+				  "googleMapsUrl":"https://maps.google.com/?q=central-stadium",
+				  "contactPhone":"0901 234 567",
+				  "verificationDocuments":["https://files.example.com/license.pdf"]
 				}
 				""".formatted(ownerProperty);
 	}

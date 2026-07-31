@@ -84,10 +84,20 @@ export interface AdminStadium {
   ward?: string | null
   district: string
   city: string
-  latitude: number
-  longitude: number
+	latitude?: number | null
+	longitude?: number | null
   phone: string
+	representativeName?: string | null
+	contactEmail?: string | null
+	googleMapsUrl?: string | null
+	locationNote?: string | null
+	verificationDocuments?: string[]
+	evidences?: AdminOwnerEvidence[]
   status: AdminStadiumStatus
+	reviewedBy?: number | null
+	reviewedAt?: string | null
+	rejectionReason?: string | null
+	sourceOwnerRequestId?: number | null
   createdAt: string
   updatedAt: string
 }

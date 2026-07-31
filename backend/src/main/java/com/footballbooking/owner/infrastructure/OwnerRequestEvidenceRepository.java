@@ -23,11 +23,13 @@ public interface OwnerRequestEvidenceRepository extends JpaRepository<OwnerReque
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select e from OwnerRequestEvidence e where e.id = :id and e.uploadedBy.id = :userId "
 			+ "and e.status = com.footballbooking.owner.domain.EvidenceStatus.TEMPORARY "
-			+ "and e.ownerRequest is null")
+			+ "and e.ownerRequest is null and e.stadium is null")
 	Optional<OwnerRequestEvidence> findTemporaryByIdAndOwnerForUpdate(
 			@Param("id") Long id, @Param("userId") Long userId);
 
 	List<OwnerRequestEvidence> findAllByOwnerRequestIdOrderById(Long ownerRequestId);
+
+	List<OwnerRequestEvidence> findAllByStadiumIdOrderById(Long stadiumId);
 
 	List<OwnerRequestEvidence> findAllByStatusAndCreatedAtBefore(EvidenceStatus status, Instant before);
 }

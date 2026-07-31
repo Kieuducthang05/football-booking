@@ -3,6 +3,7 @@ package com.footballbooking.owner.domain;
 import java.time.Instant;
 
 import com.footballbooking.user.domain.User;
+import com.footballbooking.stadium.domain.Stadium;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -27,6 +28,10 @@ public class OwnerRequestEvidence {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "owner_request_id")
 	private OwnerRequest ownerRequest;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "stadium_id")
+	private Stadium stadium;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "uploaded_by", nullable = false)
@@ -106,7 +111,7 @@ public class OwnerRequestEvidence {
 	}
 
 	public void attachTo(OwnerRequest ownerRequest, Instant attachedAt) {
-		if (status != EvidenceStatus.TEMPORARY || this.ownerRequest != null) {
+		if (status != EvidenceStatus.TEMPORARY || this.ownerRequest != null || stadium != null) {
 			throw new IllegalStateException("Evidence is no longer available");
 		}
 		this.ownerRequest = ownerRequest;
@@ -114,8 +119,24 @@ public class OwnerRequestEvidence {
 		this.attachedAt = attachedAt;
 	}
 
+	public void attachTo(Stadium stadium, Instant attachedAt) {
+		if (status != EvidenceStatus.TEMPORARY || ownerRequest != null || this.stadium != null) {
+			throw new IllegalStateException("Evidence is no longer available");
+		}
+		this.stadium = stadium;
+		this.status = EvidenceStatus.ATTACHED;
+		this.attachedAt = attachedAt;
+	}
+
+	public void linkTo(Stadium stadium) {
+		if (status != EvidenceStatus.ATTACHED || this.stadium != null) {
+			throw new IllegalStateException("Evidence cannot be linked to a stadium");
+		}
+		this.stadium = stadium;
+	}
+
 	public void markDeleted() {
-		if (ownerRequest != null || status != EvidenceStatus.TEMPORARY) {
+		if (ownerRequest != null || stadium != null || status != EvidenceStatus.TEMPORARY) {
 			throw new IllegalStateException("Only temporary evidence can be deleted");
 		}
 		status = EvidenceStatus.DELETED;
@@ -123,6 +144,7 @@ public class OwnerRequestEvidence {
 
 	public Long getId() { return id; }
 	public OwnerRequest getOwnerRequest() { return ownerRequest; }
+	public Stadium getStadium() { return stadium; }
 	public User getUploadedBy() { return uploadedBy; }
 	public EvidenceSourceType getSourceType() { return sourceType; }
 	public EvidenceCategory getCategory() { return category; }

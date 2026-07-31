@@ -1,6 +1,7 @@
 package com.footballbooking.admin.application;
 
 import java.time.LocalDate;
+import java.time.Clock;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -43,6 +44,7 @@ public class AdminService {
 	private final CurrentUserProvider currentUserProvider;
 	private final AdminAuditService auditService;
 	private final ApplicationEventPublisher eventPublisher;
+	private final Clock clock;
 
 	public AdminService(
 			UserRepository userRepository,
@@ -50,13 +52,15 @@ public class AdminService {
 			BookingRepository bookingRepository,
 			CurrentUserProvider currentUserProvider,
 			AdminAuditService auditService,
-			ApplicationEventPublisher eventPublisher) {
+			ApplicationEventPublisher eventPublisher,
+			Clock clock) {
 		this.userRepository = userRepository;
 		this.stadiumRepository = stadiumRepository;
 		this.bookingRepository = bookingRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.auditService = auditService;
 		this.eventPublisher = eventPublisher;
+		this.clock = clock;
 	}
 
 	@Transactional(readOnly = true)
@@ -220,7 +224,14 @@ public class AdminService {
 					HttpStatus.CONFLICT);
 		}
 		StadiumStatus oldStatus = stadium.getStatus();
-		stadium.changeStatus(targetStatus);
+		User reviewer = userRepository.findById(adminId)
+				.orElseThrow(() -> new ResourceNotFoundException("Admin not found"));
+		if (targetStatus == StadiumStatus.ACTIVE) {
+			stadium.approve(reviewer, clock.instant());
+		}
+		else {
+			stadium.reject(reviewer, clock.instant(), reason);
+		}
 		Stadium saved = stadiumRepository.saveAndFlush(stadium);
 		auditService.record(
 				adminId,

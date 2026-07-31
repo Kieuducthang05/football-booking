@@ -21,12 +21,12 @@ import { FieldForm } from './components/FieldForm'
 import { StadiumForm } from './components/StadiumForm'
 import { StadiumStatusActionButton } from './components/StadiumStatusActionButton'
 import {
-  toCreateOwnerStadiumRequest,
   toUpdateOwnerStadiumRequest,
   toUpsertOwnerFieldRequest,
   type FieldFormValues,
   type StadiumFormValues,
 } from './ownerStadiumSchemas'
+import { toCreateOwnerRequestPayload } from '../owner-request/ownerRequestSchemas'
 import type { OwnerStadium } from './types/ownerStadium'
 
 vi.mock('./api/ownerStadiumApi', () => ({
@@ -90,46 +90,34 @@ function renderWithQueryClient(ui: React.ReactNode) {
 }
 
 describe('owner stadium and field forms', () => {
-  it('maps the create stadium form to the OpenAPI DTO without ownerId', async () => {
-    const user = userEvent.setup()
-    let payload: ReturnType<typeof toCreateOwnerStadiumRequest> | undefined
-    const onSubmit = vi.fn(async (values: StadiumFormValues) => {
-      payload = toCreateOwnerStadiumRequest(values)
-    })
+	it('maps the location application with the same fields as the owner request', () => {
+	  const payload = toCreateOwnerRequestPayload({
+		businessName: 'Sân Quận 1',
+		representativeName: 'Nguyễn Văn An',
+		contactPhone: '+84901234567',
+		contactEmail: 'owner@example.com',
+		businessDescription: 'Địa điểm mới',
+		addressLine: '123 Nguyễn Huệ',
+		ward: 'Bến Nghé',
+		city: 'TP. Hồ Chí Minh',
+		googleMapsUrl: 'https://maps.google.com/?q=stadium',
+		locationNote: '',
+	  }, [{
+		sourceType: 'LINK',
+		category: 'BUSINESS_LICENSE',
+		externalUrl: 'https://files.example.com/license.pdf',
+		uploadState: 'UPLOADED',
+	  }])
 
-    render(
-      <StadiumForm
-        mode="create"
-        onCancel={vi.fn()}
-        onSubmit={onSubmit}
-      />,
-    )
-
-    await user.type(screen.getByLabelText('Tên địa điểm *'), 'Sân Quận 1')
-    await user.type(screen.getByLabelText('Số điện thoại *'), '+84901234567')
-    await user.type(screen.getByLabelText('Địa chỉ *'), '123 Nguyễn Huệ')
-    await user.type(screen.getByLabelText('Tỉnh/thành phố *'), 'TP. Hồ Chí Minh')
-    await user.type(screen.getByLabelText('Vĩ độ *'), '10.776889')
-    await user.type(screen.getByLabelText('Kinh độ *'), '106.700806')
-    await user.selectOptions(
-      screen.getByLabelText('Trạng thái ban đầu'),
-      'PENDING_APPROVAL',
-    )
-    await user.click(screen.getByRole('button', { name: 'Tạo địa điểm' }))
-
-    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
-    expect(payload).toMatchObject({
-      name: 'Sân Quận 1',
-      address: '123 Nguyễn Huệ',
-      city: 'TP. Hồ Chí Minh',
-      latitude: 10.776889,
-      longitude: 106.700806,
-      phone: '+84901234567',
-      status: 'PENDING_APPROVAL',
-    })
-    expect(screen.queryByLabelText(/Quận\/huyện/)).not.toBeInTheDocument()
-    expect(payload).not.toHaveProperty('district')
-    expect(payload).not.toHaveProperty('ownerId')
+	  expect(payload).toMatchObject({
+		businessName: 'Sân Quận 1',
+		addressLine: '123 Nguyễn Huệ',
+		city: 'TP. Hồ Chí Minh',
+		googleMapsUrl: 'https://maps.google.com/?q=stadium',
+	  })
+	  expect(payload).not.toHaveProperty('status')
+	  expect(payload).not.toHaveProperty('latitude')
+	  expect(payload).not.toHaveProperty('ownerId')
   })
 
   it('reuses the stadium form for edit and omits status from update DTO', async () => {
@@ -144,7 +132,6 @@ describe('owner stadium and field forms', () => {
       latitude: String(stadium.latitude),
       longitude: String(stadium.longitude),
       phone: stadium.phone,
-      status: 'DRAFT',
     }
     const onSubmit = vi.fn(async (values: StadiumFormValues) => {
       payload = toUpdateOwnerStadiumRequest(values)

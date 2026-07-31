@@ -1,7 +1,6 @@
 import { z } from 'zod'
 
 import type {
-  CreateOwnerStadiumRequest,
   OwnerField,
   OwnerStadium,
   UpdateOwnerStadiumRequest,
@@ -11,10 +10,10 @@ import type {
 function coordinateSchema(label: string, minimum: number, maximum: number) {
   return z.string()
     .trim()
-    .min(1, `Vui lòng nhập ${label.toLowerCase()}.`)
-    .refine((value) => Number.isFinite(Number(value)), `${label} phải là một số hợp lệ.`)
+	.refine((value) => value === '' || Number.isFinite(Number(value)), `${label} phải là một số hợp lệ.`)
     .refine(
       (value) => {
+		if (value === '') return true
         const coordinate = Number(value)
         return Number.isFinite(coordinate)
           && coordinate >= minimum
@@ -49,7 +48,6 @@ export const stadiumFormSchema = z.object({
     .trim()
     .min(1, 'Vui lòng nhập số điện thoại.')
     .max(30, 'Số điện thoại không được vượt quá 30 ký tự.'),
-  status: z.enum(['DRAFT', 'PENDING_APPROVAL']),
 })
 
 export type StadiumFormValues = z.infer<typeof stadiumFormSchema>
@@ -68,18 +66,9 @@ function stadiumDetailsFromForm(
     address: values.address.trim(),
     ward: optionalText(values.ward),
     city: values.city.trim(),
-    latitude: Number(values.latitude),
-    longitude: Number(values.longitude),
+	...(values.latitude ? { latitude: Number(values.latitude) } : {}),
+	...(values.longitude ? { longitude: Number(values.longitude) } : {}),
     phone: values.phone.trim(),
-  }
-}
-
-export function toCreateOwnerStadiumRequest(
-  values: StadiumFormValues,
-): CreateOwnerStadiumRequest {
-  return {
-    ...stadiumDetailsFromForm(values),
-    status: values.status,
   }
 }
 
@@ -96,10 +85,9 @@ export function toStadiumFormValues(stadium: OwnerStadium): StadiumFormValues {
     address: stadium.address,
     ward: stadium.ward ?? '',
     city: stadium.city,
-    latitude: String(stadium.latitude),
-    longitude: String(stadium.longitude),
+	latitude: stadium.latitude == null ? '' : String(stadium.latitude),
+	longitude: stadium.longitude == null ? '' : String(stadium.longitude),
     phone: stadium.phone,
-    status: stadium.status === 'PENDING_APPROVAL' ? 'PENDING_APPROVAL' : 'DRAFT',
   }
 }
 

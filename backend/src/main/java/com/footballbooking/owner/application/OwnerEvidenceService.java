@@ -54,7 +54,7 @@ public class OwnerEvidenceService {
 
 	@Transactional
 	public UploadOwnerEvidenceResponse upload(MultipartFile file, EvidenceCategory category, String title) {
-		User user = requireCustomer();
+		User user = requireApplicant();
 		validateFile(file);
 		try {
 			FileStorageService.StoredFile stored = fileStorageService.store(file);
@@ -70,7 +70,7 @@ public class OwnerEvidenceService {
 
 	@Transactional
 	public UploadOwnerEvidenceResponse addLink(EvidenceCategory category, String title, String externalUrl) {
-		User user = requireCustomer();
+		User user = requireApplicant();
 		String url = normalizeHttpsUrl(externalUrl, false);
 		OwnerRequestEvidence evidence = OwnerRequestEvidence.link(user, category, normalizeTitle(title), url);
 		return UploadOwnerEvidenceResponse.from(evidenceRepository.saveAndFlush(evidence));
@@ -148,12 +148,12 @@ public class OwnerEvidenceService {
 		}
 	}
 
-	private User requireCustomer() {
+	private User requireApplicant() {
 		return userRepository.findById(currentUserProvider.requireUserId())
 				.filter(User::isActive)
-				.filter(user -> user.getRole() == UserRole.CUSTOMER)
+				.filter(user -> user.getRole() == UserRole.CUSTOMER || user.getRole() == UserRole.OWNER)
 				.orElseThrow(() -> new BusinessException("OWNER_REQUEST_NOT_ALLOWED",
-						"Only customers can manage owner request evidences", HttpStatus.CONFLICT));
+						"Only customers and owners can manage verification evidences", HttpStatus.CONFLICT));
 	}
 
 	private void validateFile(MultipartFile file) {

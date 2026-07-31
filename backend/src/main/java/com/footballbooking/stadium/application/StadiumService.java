@@ -1,10 +1,14 @@
 package com.footballbooking.stadium.application;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.LocalDate;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -23,6 +27,11 @@ import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
+import com.footballbooking.owner.api.CreateOwnerEvidenceRequest;
+import com.footballbooking.owner.domain.EvidenceCategory;
+import com.footballbooking.owner.domain.EvidenceSourceType;
+import com.footballbooking.owner.domain.OwnerRequestEvidence;
+import com.footballbooking.owner.infrastructure.OwnerRequestEvidenceRepository;
 import com.footballbooking.pricing.api.OperatingHoursResponse;
 import com.footballbooking.pricing.infrastructure.FieldSlotPriceRangeProjection;
 import com.footballbooking.pricing.infrastructure.FieldSlotTemplateRepository;
@@ -55,6 +64,7 @@ public class StadiumService {
 	private final FieldSlotTemplateRepository slotTemplateRepository;
 	private final StadiumOperatingHoursRepository operatingHoursRepository;
 	private final UserRepository userRepository;
+	private final OwnerRequestEvidenceRepository evidenceRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
 	private final ReviewService reviewService;
@@ -67,6 +77,7 @@ public class StadiumService {
 			FieldSlotTemplateRepository slotTemplateRepository,
 			StadiumOperatingHoursRepository operatingHoursRepository,
 			UserRepository userRepository,
+			OwnerRequestEvidenceRepository evidenceRepository,
 			CurrentUserProvider currentUserProvider,
 			CredentialNormalizer normalizer,
 			ReviewService reviewService,
@@ -77,6 +88,7 @@ public class StadiumService {
 		this.slotTemplateRepository = slotTemplateRepository;
 		this.operatingHoursRepository = operatingHoursRepository;
 		this.userRepository = userRepository;
+		this.evidenceRepository = evidenceRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
 		this.reviewService = reviewService;
@@ -89,24 +101,102 @@ public class StadiumService {
 				.filter(User::isActive)
 				.orElseThrow(() -> new BusinessException(
 						"INVALID_TOKEN", "Access token is invalid", HttpStatus.UNAUTHORIZED));
-		StadiumStatus initialStatus = request.status() == null ? StadiumStatus.DRAFT : request.status();
-		if (initialStatus != StadiumStatus.DRAFT && initialStatus != StadiumStatus.PENDING_APPROVAL) {
-			throw validationError("A new stadium must be DRAFT or PENDING_APPROVAL");
+		String businessName = normalizeRequired(request.businessName());
+		String contactPhone = requirePhone(request.contactPhone());
+		String representativeName = normalizeRequired(request.representativeName());
+		String contactEmail = normalizer.email(request.contactEmail());
+		String googleMapsUrl = normalizeMapsUrl(request.googleMapsUrl());
+		List<CreateOwnerEvidenceRequest> evidenceRequests = new ArrayList<>();
+		if (request.evidences() != null) evidenceRequests.addAll(request.evidences());
+		for (String document : request.verificationDocuments()) {
+			evidenceRequests.add(new CreateOwnerEvidenceRequest(
+					EvidenceSourceType.LINK, EvidenceCategory.OTHER, null, null, document));
+		}
+		if (evidenceRequests.isEmpty() || evidenceRequests.size() > 10) {
+			throw validationError("Between 1 and 10 evidences are required");
 		}
 
-		Stadium stadium = Stadium.create(
+		Stadium stadium = Stadium.submitForApproval(
 				owner,
-				normalizeRequired(request.name()),
-				normalizeOptional(request.description()),
-				normalizeRequired(request.address()),
+				businessName,
+				normalizeOptional(request.businessDescription()),
+				normalizeRequired(request.addressLine()),
 				normalizeOptional(request.ward()),
 				normalizeOptional(request.district()),
 				normalizeRequired(request.city()),
-				request.latitude(),
-				request.longitude(),
-				requirePhone(request.phone()),
-				initialStatus);
-		return StadiumResponse.from(stadiumRepository.saveAndFlush(stadium));
+				contactPhone,
+				representativeName,
+				contactEmail,
+				googleMapsUrl,
+				normalizeOptional(request.locationNote()),
+				legacyDocumentValues(evidenceRequests));
+		Stadium saved = stadiumRepository.saveAndFlush(stadium);
+		attachEvidences(saved, owner, evidenceRequests);
+		return StadiumResponse.from(stadiumRepository.saveAndFlush(saved));
+	}
+
+	private void attachEvidences(
+			Stadium stadium,
+			User owner,
+			List<CreateOwnerEvidenceRequest> evidenceRequests) {
+		HashSet<String> unique = new HashSet<>();
+		for (CreateOwnerEvidenceRequest item : evidenceRequests) {
+			if (item == null || item.sourceType() == null || item.category() == null) {
+				throw validationError("Evidence source type and category are required");
+			}
+			OwnerRequestEvidence evidence;
+			if (item.sourceType() == EvidenceSourceType.FILE) {
+				if (item.fileId() == null) throw validationError("fileId is required for file evidence");
+				evidence = evidenceRepository
+						.findTemporaryByIdAndOwnerForUpdate(item.fileId(), owner.getId())
+						.orElseThrow(() -> validationError("Evidence file is invalid or already attached"));
+				if (!unique.add("file:" + evidence.getId())) {
+					throw validationError("Duplicate evidence is not allowed");
+				}
+			}
+			else {
+				String url = normalizeExternalUrl(item.externalUrl());
+				if (!unique.add("url:" + url)) throw validationError("Duplicate evidence is not allowed");
+				evidence = OwnerRequestEvidence.link(
+						owner, item.category(), normalizeOptional(item.title()), url);
+			}
+			evidence.attachTo(stadium, clock.instant());
+			stadium.addEvidence(evidenceRepository.save(evidence));
+		}
+	}
+
+	private List<String> legacyDocumentValues(List<CreateOwnerEvidenceRequest> evidences) {
+		return evidences.stream().map(item -> item.sourceType() == EvidenceSourceType.LINK
+				? item.externalUrl().trim() : "uploaded-file:" + item.fileId()).distinct().toList();
+	}
+
+	private String normalizeMapsUrl(String value) {
+		try {
+			URI uri = new URI(value.trim());
+			String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
+			if (!"https".equalsIgnoreCase(uri.getScheme())
+					|| !(host.equals("maps.app.goo.gl") || host.equals("maps.google.com") || host.equals("www.google.com"))
+					|| uri.getUserInfo() != null) {
+				throw validationError("Google Maps URL is invalid");
+			}
+			return uri.toString();
+		}
+		catch (URISyntaxException exception) {
+			throw validationError("Google Maps URL is invalid");
+		}
+	}
+
+	private String normalizeExternalUrl(String value) {
+		try {
+			URI uri = new URI(value == null ? "" : value.trim());
+			if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
+				throw validationError("Evidence URL must be an absolute HTTPS URL");
+			}
+			return uri.toString();
+		}
+		catch (URISyntaxException exception) {
+			throw validationError("Evidence URL must be an absolute HTTPS URL");
+		}
 	}
 
 	@Transactional(readOnly = true)

@@ -194,8 +194,21 @@ export function OwnerStadiumDetailPage() {
         </div>
         <dl className="owner-stadium-detail-grid">
           <div><dt>Điện thoại</dt><dd>{stadium.phone}</dd></div>
-          <div><dt>Vĩ độ</dt><dd>{stadium.latitude}</dd></div>
-          <div><dt>Kinh độ</dt><dd>{stadium.longitude}</dd></div>
+		  <div><dt>Người đại diện</dt><dd>{stadium.representativeName || 'Chưa cập nhật'}</dd></div>
+		  <div><dt>Email liên hệ</dt><dd>{stadium.contactEmail || 'Chưa cập nhật'}</dd></div>
+		  <div><dt>Vĩ độ</dt><dd>{stadium.latitude ?? 'Chưa cập nhật'}</dd></div>
+		  <div><dt>Kinh độ</dt><dd>{stadium.longitude ?? 'Chưa cập nhật'}</dd></div>
+		  {stadium.googleMapsUrl && (
+			<div className="owner-stadium-detail-grid__wide">
+			  <dt>Vị trí</dt>
+			  <dd><a href={stadium.googleMapsUrl} target="_blank" rel="noopener noreferrer">Mở Google Maps</a></dd>
+			</div>
+		  )}
+		  {stadium.rejectionReason && (
+			<div className="owner-stadium-detail-grid__wide">
+			  <dt>Lý do từ chối</dt><dd>{stadium.rejectionReason}</dd>
+			</div>
+		  )}
           <div className="owner-stadium-detail-grid__wide">
             <dt>Mô tả</dt>
             <dd>{stadium.description || 'Chưa có mô tả.'}</dd>

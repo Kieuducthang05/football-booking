@@ -1,3 +1,8 @@
+import type {
+  CreateOwnerRequestRequest,
+  OwnerEvidence,
+} from '../../owner-request/types/ownerRequestTypes'
+
 export type OwnerStadiumStatus =
   | 'DRAFT'
   | 'PENDING_APPROVAL'
@@ -21,10 +26,20 @@ export interface OwnerStadium {
   ward?: string | null
   district?: string | null
   city: string
-  latitude: number
-  longitude: number
+  latitude?: number | null
+  longitude?: number | null
   phone: string
+  representativeName?: string | null
+  contactEmail?: string | null
+  googleMapsUrl?: string | null
+  locationNote?: string | null
+  verificationDocuments?: string[]
+  evidences?: OwnerEvidence[]
   status: OwnerStadiumStatus
+  reviewedBy?: number | null
+  reviewedAt?: string | null
+  rejectionReason?: string | null
+  sourceOwnerRequestId?: number | null
   createdAt: string
   updatedAt: string
 }
@@ -42,22 +57,18 @@ export interface OwnerField {
   updatedAt: string
 }
 
-export interface CreateOwnerStadiumRequest {
+export type CreateOwnerStadiumRequest = CreateOwnerRequestRequest
+
+export interface UpdateOwnerStadiumRequest {
   name: string
   description?: string
   address: string
   ward?: string
   city: string
-  latitude: number
-  longitude: number
+  latitude?: number
+  longitude?: number
   phone: string
-  status: Extract<OwnerStadiumStatus, 'DRAFT' | 'PENDING_APPROVAL'>
 }
-
-export type UpdateOwnerStadiumRequest = Omit<
-  CreateOwnerStadiumRequest,
-  'status'
->
 
 export interface UpsertOwnerFieldRequest {
   name: string
