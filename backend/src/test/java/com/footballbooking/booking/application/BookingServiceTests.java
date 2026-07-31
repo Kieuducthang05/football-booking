@@ -9,7 +9,6 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.ZoneOffset;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +20,7 @@ import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.field.infrastructure.FieldRepository;
-import com.footballbooking.pricing.application.BookingPricingService;
+import com.footballbooking.pricing.application.FixedSlotBookingResolver;
 import com.footballbooking.user.infrastructure.UserRepository;
 
 class BookingServiceTests {
@@ -32,7 +31,7 @@ class BookingServiceTests {
 		BookingStatusHistoryRepository historyRepository = mock(BookingStatusHistoryRepository.class);
 		FieldRepository fieldRepository = mock(FieldRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
-		BookingPricingService pricingService = mock(BookingPricingService.class);
+		FixedSlotBookingResolver slotResolver = mock(FixedSlotBookingResolver.class);
 		BookingConflictService conflictService = mock(BookingConflictService.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
 		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
@@ -42,7 +41,7 @@ class BookingServiceTests {
 				historyRepository,
 				fieldRepository,
 				userRepository,
-				pricingService,
+				slotResolver,
 				conflictService,
 				currentUserProvider,
 				eventPublisher,
@@ -51,8 +50,7 @@ class BookingServiceTests {
 		CreateBookingRequest request = new CreateBookingRequest(
 				1L,
 				LocalDate.of(2026, 7, 20),
-				LocalTime.of(9, 0),
-				LocalTime.of(10, 0),
+				10L,
 				"Customer",
 				"+84901234567",
 				null);
@@ -67,7 +65,7 @@ class BookingServiceTests {
 				historyRepository,
 				fieldRepository,
 				userRepository,
-				pricingService,
+				slotResolver,
 				conflictService,
 				currentUserProvider,
 				eventPublisher);

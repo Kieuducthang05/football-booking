@@ -431,7 +431,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private Booking createBooking(User customer, Field field, LocalTime startTime) {
-		Booking booking = Booking.create(
+		Booking booking = Booking.createLegacySnapshot(
 				"BK-PAY-%04d".formatted(++bookingSequence),
 				customer,
 				field,

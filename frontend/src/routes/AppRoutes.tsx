@@ -36,7 +36,7 @@ import {
   OwnerBookingDetailPage,
   OwnerBookingListPage,
   OwnerDashboardPage,
-  OwnerPricingAndHoursPage,
+  OwnerSchedulesPage,
   OwnerStadiumDetailPage,
   OwnerStadiumFormPage,
   OwnerStadiumListPage,
@@ -159,8 +159,8 @@ export function AppRoutes() {
               element={<OwnerBookingDetailPage />}
             />
             <Route
-              path="/owner/pricing-hours"
-              element={<OwnerPricingAndHoursPage />}
+              path="/owner/schedules"
+              element={<OwnerSchedulesPage />}
             />
             <Route path="/owner/profile" element={<ProfilePage />} />
           </Route>

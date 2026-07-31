@@ -1,13 +1,8 @@
 package com.footballbooking.booking.application;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -21,34 +16,27 @@ import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.infrastructure.FieldRepository;
-import com.footballbooking.pricing.domain.FieldPrice;
-import com.footballbooking.pricing.domain.FieldPriceStatus;
-import com.footballbooking.pricing.domain.StadiumOperatingHours;
-import com.footballbooking.pricing.infrastructure.FieldPriceRepository;
-import com.footballbooking.pricing.infrastructure.StadiumOperatingHoursRepository;
+import com.footballbooking.pricing.domain.SlotAvailabilityStatus;
+import com.footballbooking.pricing.application.FieldSlotResolutionService;
+import com.footballbooking.pricing.application.ResolvedFieldSlot;
+import com.footballbooking.pricing.application.ResolvedFieldSlotSchedule;
 import com.footballbooking.stadium.domain.StadiumStatus;
 
 @Service
 public class FieldAvailabilityService {
 
-	private static final Duration SLOT_DURATION = Duration.ofHours(1);
-	private static final BigDecimal MINUTES_PER_HOUR = BigDecimal.valueOf(60);
-
 	private final FieldRepository fieldRepository;
-	private final StadiumOperatingHoursRepository operatingHoursRepository;
-	private final FieldPriceRepository fieldPriceRepository;
+	private final FieldSlotResolutionService slotResolutionService;
 	private final BookingConflictService bookingConflictService;
 	private final Clock clock;
 
 	public FieldAvailabilityService(
 			FieldRepository fieldRepository,
-			StadiumOperatingHoursRepository operatingHoursRepository,
-			FieldPriceRepository fieldPriceRepository,
+			FieldSlotResolutionService slotResolutionService,
 			BookingConflictService bookingConflictService,
 			Clock clock) {
 		this.fieldRepository = fieldRepository;
-		this.operatingHoursRepository = operatingHoursRepository;
-		this.fieldPriceRepository = fieldPriceRepository;
+		this.slotResolutionService = slotResolutionService;
 		this.bookingConflictService = bookingConflictService;
 		this.clock = clock;
 	}
@@ -63,35 +51,11 @@ public class FieldAvailabilityService {
 			return List.of();
 		}
 
-		StadiumOperatingHours operatingHours = operatingHoursRepository
-				.findByStadiumIdAndDayOfWeek(field.getStadium().getId(), date.getDayOfWeek())
-				.orElse(null);
-		if (operatingHours == null || operatingHours.isClosed()) {
+		ResolvedFieldSlotSchedule fixedSchedule = slotResolutionService.resolve(fieldId, date);
+		if (fixedSchedule == null) {
 			return List.of();
 		}
-
-		List<FieldPrice> prices = fieldPriceRepository.findAllByFieldIdAndDayOfWeekAndStatus(
-				fieldId,
-				date.getDayOfWeek(),
-				FieldPriceStatus.ACTIVE)
-				.stream()
-				.filter(price -> price.isEffectiveOn(date))
-				.sorted(Comparator.comparing(FieldPrice::getStartTime))
-				.toList();
-		if (prices.isEmpty()) {
-			return List.of();
-		}
-
-		List<OccupiedBookingInterval> occupiedIntervals = bookingConflictService.findOccupyingIntervals(
-				fieldId,
-				date,
-				operatingHours.getOpenTime(),
-				operatingHours.getCloseTime());
-		List<AvailabilitySlotResponse> slots = new ArrayList<>();
-		for (FieldPrice price : prices) {
-			appendSlots(slots, price, operatingHours, occupiedIntervals);
-		}
-		return List.copyOf(slots);
+		return fixedAvailability(fieldId, date, fixedSchedule);
 	}
 
 	private void validateDate(LocalDate date) {
@@ -100,28 +64,6 @@ public class FieldAvailabilityService {
 					"INVALID_AVAILABILITY_DATE",
 					"Availability date must be today or in the future",
 					HttpStatus.BAD_REQUEST);
-		}
-	}
-
-	private void appendSlots(
-			List<AvailabilitySlotResponse> slots,
-			FieldPrice price,
-			StadiumOperatingHours operatingHours,
-			List<OccupiedBookingInterval> occupiedIntervals) {
-		LocalTime rangeStart = latest(price.getStartTime(), operatingHours.getOpenTime());
-		LocalTime rangeEnd = earliest(price.getEndTime(), operatingHours.getCloseTime());
-		if (!rangeStart.isBefore(rangeEnd)) {
-			return;
-		}
-
-		LocalTime slotStart = rangeStart;
-		while (slotStart.isBefore(rangeEnd)) {
-			LocalTime candidateEnd = slotStart.plus(SLOT_DURATION);
-			LocalTime slotEnd = candidateEnd.isAfter(rangeEnd) ? rangeEnd : candidateEnd;
-			if (!isOccupied(slotStart, slotEnd, occupiedIntervals)) {
-				slots.add(toResponse(slotStart, slotEnd, price.getPricePerHour()));
-			}
-			slotStart = slotEnd;
 		}
 	}
 
@@ -136,23 +78,49 @@ public class FieldAvailabilityService {
 				slotEnd));
 	}
 
-	private AvailabilitySlotResponse toResponse(
-			LocalTime startTime,
-			LocalTime endTime,
-			BigDecimal pricePerHour) {
-		long durationMinutes = Duration.between(startTime, endTime).toMinutes();
-		BigDecimal unitPrice = pricePerHour.setScale(2, RoundingMode.HALF_UP);
-		BigDecimal totalPrice = unitPrice
-				.multiply(BigDecimal.valueOf(durationMinutes))
-				.divide(MINUTES_PER_HOUR, 2, RoundingMode.HALF_UP);
-		return new AvailabilitySlotResponse(startTime, endTime, unitPrice, totalPrice);
-	}
-
-	private LocalTime latest(LocalTime first, LocalTime second) {
-		return first.isAfter(second) ? first : second;
-	}
-
-	private LocalTime earliest(LocalTime first, LocalTime second) {
-		return first.isBefore(second) ? first : second;
+	private List<AvailabilitySlotResponse> fixedAvailability(
+			Long fieldId,
+			LocalDate date,
+			ResolvedFieldSlotSchedule schedule) {
+		if (schedule.slots().isEmpty()) {
+			return List.of();
+		}
+		LocalTime earliest = schedule.slots().stream()
+				.map(ResolvedFieldSlot::startTime)
+				.min(LocalTime::compareTo)
+				.orElseThrow();
+		LocalTime latest = schedule.slots().stream()
+				.map(ResolvedFieldSlot::endTime)
+				.max(LocalTime::compareTo)
+				.orElseThrow();
+		List<OccupiedBookingInterval> occupied = bookingConflictService.findOccupyingIntervals(
+				fieldId,
+				date,
+				earliest,
+				latest);
+		LocalDate today = LocalDate.now(clock);
+		LocalTime now = LocalTime.now(clock);
+		return schedule.slots().stream()
+				.map(slot -> {
+					SlotAvailabilityStatus status = slot.businessStatus();
+					if (status == SlotAvailabilityStatus.AVAILABLE
+							&& date.equals(today)
+							&& !slot.startTime().isAfter(now)) {
+						status = SlotAvailabilityStatus.UNAVAILABLE;
+					}
+					else if (status == SlotAvailabilityStatus.AVAILABLE
+							&& isOccupied(slot.startTime(), slot.endTime(), occupied)) {
+						status = SlotAvailabilityStatus.BOOKED;
+					}
+					return new AvailabilitySlotResponse(
+							slot.slotTemplateId(),
+							date,
+							slot.startTime(),
+							slot.endTime(),
+							slot.durationMinutes(),
+							slot.priceAmount(),
+							status);
+				})
+				.toList();
 	}
 }

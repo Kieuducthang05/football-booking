@@ -23,6 +23,8 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpec
 
 	Optional<Booking> findByIdAndCustomerId(Long id, Long customerId);
 
+	boolean existsBySlotTemplatePlanId(Long planId);
+
 	@Query(
 			value = """
 					select booking

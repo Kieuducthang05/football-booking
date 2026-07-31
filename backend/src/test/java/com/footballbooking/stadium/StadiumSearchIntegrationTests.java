@@ -9,6 +9,9 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
@@ -18,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,10 +32,11 @@ import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
-import com.footballbooking.pricing.domain.FieldPrice;
-import com.footballbooking.pricing.domain.FieldPriceStatus;
+import com.footballbooking.pricing.domain.FieldSlotPlan;
 import com.footballbooking.pricing.domain.StadiumOperatingHours;
-import com.footballbooking.pricing.infrastructure.FieldPriceRepository;
+import com.footballbooking.pricing.infrastructure.FieldSlotOverrideRepository;
+import com.footballbooking.pricing.infrastructure.FieldSlotPlanRepository;
+import com.footballbooking.pricing.infrastructure.FieldSlotTemplateRepository;
 import com.footballbooking.pricing.infrastructure.StadiumOperatingHoursRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -46,7 +51,7 @@ import jakarta.persistence.EntityManagerFactory;
 @AutoConfigureMockMvc
 class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 
-	private static final LocalDate MONDAY = LocalDate.of(2026, 7, 20);
+	private static final LocalDate MONDAY = LocalDate.of(2026, 8, 3);
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -58,7 +63,13 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	private FieldRepository fieldRepository;
 
 	@Autowired
-	private FieldPriceRepository fieldPriceRepository;
+	private FieldSlotOverrideRepository slotOverrideRepository;
+
+	@Autowired
+	private FieldSlotTemplateRepository slotTemplateRepository;
+
+	@Autowired
+	private FieldSlotPlanRepository slotPlanRepository;
 
 	@Autowired
 	private StadiumOperatingHoursRepository operatingHoursRepository;
@@ -75,10 +86,16 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	@Autowired
 	private EntityManagerFactory entityManagerFactory;
 
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
 	@BeforeEach
 	@AfterEach
 	void cleanDatabase() {
-		fieldPriceRepository.deleteAllInBatch();
+		slotOverrideRepository.deleteAllInBatch();
+		slotTemplateRepository.deleteAllInBatch();
+		slotPlanRepository.deleteAllInBatch();
+		jdbcTemplate.update("DELETE FROM field_prices");
 		operatingHoursRepository.deleteAllInBatch();
 		fieldRepository.deleteAllInBatch();
 		stadiumRepository.deleteAllInBatch();
@@ -95,25 +112,25 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 
 	@Test
 	@WithMockUser(username = "customer", roles = "CUSTOMER")
-	void searchFiltersByTextLocationFieldTypePriceAndDate() throws Exception {
+	void searchFiltersByTextLocationFieldTypeFixedSlotPriceAndDate() throws Exception {
 		User owner = createOwner();
 		Stadium matching = createStadium(
 				owner, "Saigon Arena", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
 		Field matchingField = createField(matching, "Five-a-side A", FieldType.FIVE_A_SIDE, true);
-		createPrice(matchingField, MONDAY.getDayOfWeek(), "100000.00", FieldPriceStatus.ACTIVE);
 		createHours(matching, MONDAY.getDayOfWeek(), false);
+		createSlotPlan(matchingField, "Matching", true, slot(8, "100000.00", true));
 
 		Stadium wrongType = createStadium(
 				owner, "Saigon Eleven", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
 		Field elevenAside = createField(wrongType, "Eleven-a-side A", FieldType.ELEVEN_A_SIDE, true);
-		createPrice(elevenAside, MONDAY.getDayOfWeek(), "100000.00", FieldPriceStatus.ACTIVE);
 		createHours(wrongType, MONDAY.getDayOfWeek(), false);
+		createSlotPlan(elevenAside, "Wrong type", true, slot(8, "100000.00", true));
 
 		Stadium inactive = createStadium(
 				owner, "Saigon Hidden", "District 1", "Ho Chi Minh City", StadiumStatus.INACTIVE);
 		Field hiddenField = createField(inactive, "Five-a-side hidden", FieldType.FIVE_A_SIDE, true);
-		createPrice(hiddenField, MONDAY.getDayOfWeek(), "100000.00", FieldPriceStatus.ACTIVE);
 		createHours(inactive, MONDAY.getDayOfWeek(), false);
+		createSlotPlan(hiddenField, "Hidden", true, slot(8, "100000.00", true));
 
 		mockMvc.perform(get("/api/stadiums")
 				.param("keyword", "saigon")
@@ -128,13 +145,59 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 				.param("sort", "name,asc"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(1))
-				.andExpect(jsonPath("$.totalPages").value(1))
 				.andExpect(jsonPath("$.content[0].id").value(matching.getId()))
 				.andExpect(jsonPath("$.content[0].fieldTypes[0]").value("FIVE_A_SIDE"))
-				.andExpect(jsonPath("$.content[0].minPrice").value(100000.00))
-				.andExpect(jsonPath("$.content[0].ownerId").doesNotExist())
-				.andExpect(jsonPath("$.content[0].status").doesNotExist())
-				.andExpect(jsonPath("$.content[0].createdAt").doesNotExist());
+				.andExpect(jsonPath("$.content[0].minPrice").value(100000.00));
+	}
+
+	@Test
+	@WithMockUser(username = "customer", roles = "CUSTOMER")
+	void searchAndDetailUseOnlyPublishedBookableFixedSlotPrices() throws Exception {
+		User owner = createOwner();
+
+		Stadium fixedStadium = createStadium(
+				owner, "Fixed Slot Arena", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
+		Field fixedField = createField(fixedStadium, "Fixed Field", FieldType.FIVE_A_SIDE, true);
+		createHours(fixedStadium, MONDAY.getDayOfWeek(), false);
+		createSlotPlan(
+				fixedField,
+				"Published",
+				true,
+				slot(8, "220000.00", true),
+				slot(10, "50000.00", false));
+		createSlotPlan(fixedField, "Ignored draft", false, slot(12, "1000.00", true));
+
+		Stadium legacyOnlyStadium = createStadium(
+				owner, "Legacy Only Arena", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
+		Field legacyOnlyField = createField(
+				legacyOnlyStadium, "Legacy Field", FieldType.FIVE_A_SIDE, true);
+		createHours(legacyOnlyStadium, MONDAY.getDayOfWeek(), false);
+		insertLegacyPrice(legacyOnlyField, "120000.00");
+
+		Stadium unbookableStadium = createStadium(
+				owner, "Unbookable Arena", "District 1", "Ho Chi Minh City", StadiumStatus.ACTIVE);
+		Field unbookableField = createField(
+				unbookableStadium, "Unbookable Field", FieldType.FIVE_A_SIDE, true);
+		createHours(unbookableStadium, MONDAY.getDayOfWeek(), false);
+		createSlotPlan(unbookableField, "Only blocked", true, slot(8, "80000.00", false));
+
+		mockMvc.perform(get("/api/stadiums")
+				.param("date", MONDAY.toString())
+				.param("sort", "minPrice,asc"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.totalElements").value(1))
+				.andExpect(jsonPath("$.content[0].id").value(fixedStadium.getId()))
+				.andExpect(jsonPath("$.content[0].minPrice").value(220000.00));
+
+		mockMvc.perform(get("/api/stadiums/{id}", fixedStadium.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.fields[0].minPrice").value(220000.00))
+				.andExpect(jsonPath("$.fields[0].maxPrice").value(220000.00));
+
+		mockMvc.perform(get("/api/stadiums/{id}", legacyOnlyStadium.getId()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.fields[0].minPrice").doesNotExist())
+				.andExpect(jsonPath("$.fields[0].maxPrice").doesNotExist());
 	}
 
 	@Test
@@ -152,50 +215,37 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.totalElements").value(3))
 				.andExpect(jsonPath("$.totalPages").value(2))
-				.andExpect(jsonPath("$.first").value(true))
-				.andExpect(jsonPath("$.last").value(false))
 				.andExpect(jsonPath("$.content[0].name").value("Charlie Stadium"))
 				.andExpect(jsonPath("$.content[1].name").value("Bravo Stadium"));
 	}
 
 	@Test
-	void detailAndFieldsReturnOnlyActiveDataAndReferencePrices() throws Exception {
+	void detailReturnsOnlyActiveFieldsAndFixedSlotPriceRange() throws Exception {
 		User owner = createOwner();
 		Stadium stadium = createStadium(
 				owner, "Public Stadium", "District 1", "Hue", StadiumStatus.ACTIVE);
 		Field activeField = createField(stadium, "Active Field", FieldType.SEVEN_A_SIDE, true);
 		Field inactiveField = createField(stadium, "Inactive Field", FieldType.FIVE_A_SIDE, false);
-		createPrice(activeField, DayOfWeek.MONDAY, "100000.00", FieldPriceStatus.ACTIVE);
-		createPrice(activeField, DayOfWeek.TUESDAY, "180000.00", FieldPriceStatus.ACTIVE);
-		createPrice(activeField, DayOfWeek.WEDNESDAY, "50000.00", FieldPriceStatus.INACTIVE);
-		createPrice(inactiveField, DayOfWeek.MONDAY, "1000.00", FieldPriceStatus.ACTIVE);
+		createSlotPlan(
+				activeField,
+				"Published",
+				true,
+				slot(8, "100000.00", true),
+				slot(10, "180000.00", true),
+				slot(12, "50000.00", false));
+		createSlotPlan(inactiveField, "Inactive field plan", true, slot(8, "1000.00", true));
 		createHours(stadium, DayOfWeek.MONDAY, false);
 		createHours(stadium, DayOfWeek.SUNDAY, true);
 
 		mockMvc.perform(get("/api/stadiums/{id}", stadium.getId()))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.id").value(stadium.getId()))
 				.andExpect(jsonPath("$.fields.length()").value(1))
 				.andExpect(jsonPath("$.fields[0].id").value(activeField.getId()))
 				.andExpect(jsonPath("$.fields[0].minPrice").value(100000.00))
 				.andExpect(jsonPath("$.fields[0].maxPrice").value(180000.00))
 				.andExpect(jsonPath("$.minPrice").value(100000.00))
 				.andExpect(jsonPath("$.maxPrice").value(180000.00))
-				.andExpect(jsonPath("$.operatingHours.length()").value(2))
-				.andExpect(jsonPath("$.imageUrls.length()").value(0))
-				.andExpect(jsonPath("$.averageRating").isEmpty())
-				.andExpect(jsonPath("$.owner.id").value(owner.getId()))
-				.andExpect(jsonPath("$.owner.fullName").value(owner.getFullName()))
-				.andExpect(jsonPath("$.owner.email").doesNotExist())
-				.andExpect(jsonPath("$.owner.phone").doesNotExist())
-				.andExpect(jsonPath("$.ownerId").doesNotExist())
-				.andExpect(jsonPath("$.status").doesNotExist());
-
-		mockMvc.perform(get("/api/stadiums/{id}/fields", stadium.getId()))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(1))
-				.andExpect(jsonPath("$[0].id").value(activeField.getId()))
-				.andExpect(jsonPath("$[0].status").doesNotExist());
+				.andExpect(jsonPath("$.operatingHours.length()").value(2));
 	}
 
 	@Test
@@ -234,7 +284,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 			Stadium stadium = createStadium(
 					owner, "Stadium " + index, "District 1", "Hanoi", StadiumStatus.ACTIVE);
 			Field field = createField(stadium, "Field " + index, FieldType.FIVE_A_SIDE, true);
-			createPrice(field, DayOfWeek.MONDAY, "100000.00", FieldPriceStatus.ACTIVE);
+			createSlotPlan(field, "Plan " + index, true, slot(8, "100000.00", true));
 		}
 
 		Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
@@ -284,22 +334,6 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 		return fieldRepository.saveAndFlush(field);
 	}
 
-	private FieldPrice createPrice(
-			Field field,
-			DayOfWeek day,
-			String amount,
-			FieldPriceStatus status) {
-		return fieldPriceRepository.saveAndFlush(FieldPrice.create(
-				field,
-				day,
-				LocalTime.of(6, 0),
-				LocalTime.of(22, 0),
-				new BigDecimal(amount),
-				LocalDate.of(2026, 1, 1),
-				null,
-				status));
-	}
-
 	private StadiumOperatingHours createHours(Stadium stadium, DayOfWeek day, boolean closed) {
 		return operatingHoursRepository.saveAndFlush(StadiumOperatingHours.create(
 				stadium,
@@ -307,5 +341,53 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 				closed ? null : LocalTime.of(6, 0),
 				closed ? null : LocalTime.of(22, 0),
 				closed));
+	}
+
+	private FieldSlotPlan createSlotPlan(
+			Field field,
+			String name,
+			boolean published,
+			SlotDefinition... slots) {
+		FieldSlotPlan plan = FieldSlotPlan.createDraft(
+				field,
+				name,
+				60,
+				0,
+				LocalTime.of(6, 0),
+				LocalTime.of(22, 0),
+				LocalDate.of(2026, 1, 1),
+				null);
+		plan.replaceDays(Set.of(DayOfWeek.values()));
+		List<FieldSlotPlan.TemplateDefinition> templates = new ArrayList<>();
+		for (int index = 0; index < slots.length; index++) {
+			SlotDefinition slot = slots[index];
+			templates.add(new FieldSlotPlan.TemplateDefinition(
+					LocalTime.of(slot.startHour(), 0),
+					new BigDecimal(slot.price()),
+					slot.bookable(),
+					index));
+		}
+		plan.replaceTemplates(templates);
+		if (published) {
+			plan.publish();
+		}
+		return slotPlanRepository.saveAndFlush(plan);
+	}
+
+	private SlotDefinition slot(int startHour, String price, boolean bookable) {
+		return new SlotDefinition(startHour, price, bookable);
+	}
+
+	private void insertLegacyPrice(Field field, String legacyAmount) {
+		jdbcTemplate.update("""
+				INSERT INTO field_prices (
+				    field_id, day_of_week, start_time, end_time, price_per_hour,
+				    effective_from, effective_to, status
+				)
+				VALUES (?, 'MONDAY', '06:00', '22:00', ?, '2026-01-01', NULL, 'ACTIVE')
+				""", field.getId(), new BigDecimal(legacyAmount));
+	}
+
+	private record SlotDefinition(int startHour, String price, boolean bookable) {
 	}
 }

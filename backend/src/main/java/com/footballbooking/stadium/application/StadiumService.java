@@ -2,6 +2,7 @@ package com.footballbooking.stadium.application;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.Clock;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -23,9 +24,8 @@ import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
 import com.footballbooking.pricing.api.OperatingHoursResponse;
-import com.footballbooking.pricing.domain.FieldPrice;
-import com.footballbooking.pricing.domain.FieldPriceStatus;
-import com.footballbooking.pricing.infrastructure.FieldPriceRepository;
+import com.footballbooking.pricing.infrastructure.FieldSlotPriceRangeProjection;
+import com.footballbooking.pricing.infrastructure.FieldSlotTemplateRepository;
 import com.footballbooking.pricing.infrastructure.StadiumOperatingHoursRepository;
 import com.footballbooking.review.application.ReviewService;
 import com.footballbooking.stadium.api.ChangeStadiumStatusRequest;
@@ -52,32 +52,35 @@ public class StadiumService {
 	private final StadiumRepository stadiumRepository;
 	private final PublicStadiumSearchRepository publicSearchRepository;
 	private final FieldRepository fieldRepository;
-	private final FieldPriceRepository fieldPriceRepository;
+	private final FieldSlotTemplateRepository slotTemplateRepository;
 	private final StadiumOperatingHoursRepository operatingHoursRepository;
 	private final UserRepository userRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
 	private final ReviewService reviewService;
+	private final Clock clock;
 
 	public StadiumService(
 			StadiumRepository stadiumRepository,
 			PublicStadiumSearchRepository publicSearchRepository,
 			FieldRepository fieldRepository,
-			FieldPriceRepository fieldPriceRepository,
+			FieldSlotTemplateRepository slotTemplateRepository,
 			StadiumOperatingHoursRepository operatingHoursRepository,
 			UserRepository userRepository,
 			CurrentUserProvider currentUserProvider,
 			CredentialNormalizer normalizer,
-			ReviewService reviewService) {
+			ReviewService reviewService,
+			Clock clock) {
 		this.stadiumRepository = stadiumRepository;
 		this.publicSearchRepository = publicSearchRepository;
 		this.fieldRepository = fieldRepository;
-		this.fieldPriceRepository = fieldPriceRepository;
+		this.slotTemplateRepository = slotTemplateRepository;
 		this.operatingHoursRepository = operatingHoursRepository;
 		this.userRepository = userRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
 		this.reviewService = reviewService;
+		this.clock = clock;
 	}
 
 	@Transactional
@@ -253,14 +256,13 @@ public class StadiumService {
 			return List.of();
 		}
 		List<Long> fieldIds = fields.stream().map(Field::getId).toList();
-		List<FieldPrice> prices = fieldPriceRepository
-				.findAllByFieldIdInAndStatusOrderByFieldIdAscPricePerHourAsc(
-						fieldIds, FieldPriceStatus.ACTIVE);
+		LocalDate today = LocalDate.now(clock);
 		Map<Long, PriceRange> priceRanges = new HashMap<>();
-		for (FieldPrice price : prices) {
-			priceRanges.compute(price.getField().getId(), (fieldId, current) -> current == null
-					? new PriceRange(price.getPricePerHour(), price.getPricePerHour())
-					: current.include(price.getPricePerHour()));
+		for (FieldSlotPriceRangeProjection fixedRange
+				: slotTemplateRepository.findPublishedPriceRanges(fieldIds, today)) {
+			priceRanges.put(
+					fixedRange.getFieldId(),
+					new PriceRange(fixedRange.getMinPrice(), fixedRange.getMaxPrice()));
 		}
 		return fields.stream()
 				.map(field -> {

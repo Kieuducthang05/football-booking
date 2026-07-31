@@ -135,7 +135,15 @@ export function BookingDetailPage() {
                 <dt>Khung giờ</dt>
                 <dd>{formatBookingTime(booking.startTime)} – {formatBookingTime(booking.endTime)}</dd>
               </div>
-              <div><dt>Đơn giá</dt><dd>{formatBookingPrice(booking.unitPrice)}</dd></div>
+              <div>
+                <dt>{booking.pricingMode === 'FIXED_SLOT' ? 'Giá ca đã chốt' : 'Đơn giá'}</dt>
+                <dd>{formatBookingPrice(
+                  booking.fixedSlotPrice ?? booking.unitPrice,
+                )}</dd>
+              </div>
+              {booking.durationMinutes != null && (
+                <div><dt>Thời lượng ca</dt><dd>{booking.durationMinutes} phút</dd></div>
+              )}
               <div className="booking-detail-grid__total">
                 <dt>Tổng tiền</dt>
                 <dd>{formatBookingPrice(booking.totalPrice)}</dd>

@@ -1,9 +1,9 @@
 import type {
   OperatingHoursErrors,
   OperatingHoursFormRow,
-} from '../ownerPricingValidation'
-import { weekDayLabels } from '../ownerPricingValidation'
-import type { WeekDay } from '../types/ownerPricing'
+} from '../ownerOperatingHoursValidation'
+import { weekDayLabels } from '../ownerOperatingHoursValidation'
+import type { WeekDay } from '../types/ownerOperatingHours'
 
 interface WeeklyScheduleTableProps {
   rows: OperatingHoursFormRow[]

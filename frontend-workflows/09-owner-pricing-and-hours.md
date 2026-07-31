@@ -1,8 +1,8 @@
-# 09 – Owner quản lý giờ hoạt động và bảng giá
+# 09 – Owner quản lý giờ hoạt động và lịch ca
 
 ## Mục tiêu
 
-Cho OWNER cấu hình thời gian mở cửa và giá thuê sân.
+Cho OWNER cấu hình thời gian mở cửa, lịch ca cố định và giá trọn từng ca.
 
 ## Chức năng
 
@@ -10,66 +10,45 @@ Cho OWNER cấu hình thời gian mở cửa và giá thuê sân.
 lịch hoạt động 7 ngày
 đóng cửa theo ngày
 giờ mở/đóng
-danh sách pricing rule
-tạo/sửa/xóa pricing rule
-effective date
+draft/publish/version lịch ca
+chọn thời lượng và sinh ca
+đặt giá trọn từng ca
+override theo ngày hoặc ca
 ```
 
-## UI đề xuất
+## UI
 
 ```text
 OperatingHoursForm
 WeeklyScheduleTable
-PriceRuleList
-PriceRuleForm
-OverlapWarning
+SlotPlanList
+SlotPlanWizard
+SlotOverrideManager
 ```
 
 ## Workflow
 
-### Operating hours
-
 ```text
-load lịch hiện tại
-→ sửa 7 ngày
-→ validate open < close
-→ submit batch
-→ hiển thị success/error
+chọn stadium và field
+→ cập nhật giờ hoạt động
+→ tạo hoặc chỉnh draft
+→ sinh và xem trước danh sách ca
+→ chỉnh giá trọn ca
+→ lưu draft hoặc publish
+→ cấu hình override khi cần
 ```
 
-### Pricing
-
-```text
-chọn field
-→ load rules
-→ create/edit rule
-→ validate time và price
-→ gửi backend
-→ hiển thị conflict nếu overlap
-```
+Route hiện tại: `/owner/schedules`.
 
 ## Checklist
 
-- [x] Hiển thị đủ 7 ngày.
-- [x] Có chế độ closed.
-- [x] Validate open time < close time.
-- [x] Không gửi giờ khi closed nếu backend không cần.
-- [x] Pricing list đúng field.
-- [x] Price >= 0.
-- [x] Start time < end time.
-- [x] Effective date hợp lệ.
-- [x] Lỗi overlap backend hiển thị đúng.
-- [x] Sau save dữ liệu được refresh.
-- [x] Không tự quyết định rule nghiệp vụ thay backend.
-- [x] Form responsive.
-- [x] Có test validation thời gian.
-
-## Prompt tiết kiệm token
-
-```text
-Thực hiện file 09-owner-pricing-and-hours.md.
-Chỉ làm operating hours và field pricing.
-Dùng backend làm nguồn xác nhận overlap.
-Frontend chỉ validate lỗi cơ bản.
-Không sửa booking flow.
-```
+- [x] Hiển thị đủ 7 ngày và chế độ đóng cửa.
+- [x] Validate giờ mở cửa trước giờ đóng cửa.
+- [x] Không gửi giờ cho ngày đóng cửa.
+- [x] Quản lý plan theo đúng field.
+- [x] Chọn duration/break và sinh ca.
+- [x] Chỉnh giá trọn từng ca.
+- [x] Hỗ trợ draft, publish, version và override.
+- [x] Refresh cache sau mutation.
+- [x] Không còn route, API, hook, type hoặc form giá theo giờ.
+- [x] Responsive và có test validation/plan wizard.

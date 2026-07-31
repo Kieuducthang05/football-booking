@@ -288,7 +288,7 @@ class ReviewIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private Booking createBooking(User customer, Field field, BookingStatus status) {
-		Booking booking = Booking.create(
+		Booking booking = Booking.createLegacySnapshot(
 				"BK-R12-%04d".formatted(++bookingSequence),
 				customer,
 				field,

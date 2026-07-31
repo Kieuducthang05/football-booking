@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import com.footballbooking.booking.domain.Booking;
+import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.BookingStatus;
 
 public record BookingResponse(
@@ -17,6 +18,10 @@ public record BookingResponse(
 		LocalTime endTime,
 		BigDecimal unitPrice,
 		BigDecimal totalPrice,
+		BookingPricingMode pricingMode,
+		Long slotTemplateId,
+		Integer durationMinutes,
+		BigDecimal fixedSlotPrice,
 		BookingStatus status,
 		String contactName,
 		String contactPhone,
@@ -34,6 +39,10 @@ public record BookingResponse(
 				booking.getEndTime(),
 				booking.getUnitPrice(),
 				booking.getTotalPrice(),
+				booking.getPricingMode(),
+				booking.getSlotTemplate() == null ? null : booking.getSlotTemplate().getId(),
+				booking.getSlotDurationMinutes(),
+				booking.getFixedSlotPrice(),
 				booking.getStatus(),
 				booking.getContactName(),
 				booking.getContactPhone(),

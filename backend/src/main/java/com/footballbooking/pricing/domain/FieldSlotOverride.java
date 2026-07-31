@@ -1,0 +1,170 @@
+package com.footballbooking.pricing.domain;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+
+import com.footballbooking.field.domain.Field;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
+@Entity
+@Table(name = "field_slot_overrides")
+public class FieldSlotOverride {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "field_id", nullable = false)
+	private Field field;
+
+	@Column(name = "specific_date", nullable = false)
+	private LocalDate specificDate;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "override_scope", nullable = false, length = 20)
+	private SlotOverrideScope scope;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "slot_template_id")
+	private FieldSlotTemplate slotTemplate;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "availability_status", nullable = false, length = 20)
+	private SlotAvailabilityStatus availabilityStatus;
+
+	@Column(name = "override_price", precision = 14, scale = 2)
+	private BigDecimal overridePrice;
+
+	@Column(length = 500)
+	private String reason;
+
+	@Column(name = "created_at", nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@Column(name = "updated_at", nullable = false)
+	private Instant updatedAt;
+
+	@Version
+	@Column(nullable = false)
+	private long version;
+
+	protected FieldSlotOverride() {
+	}
+
+	private FieldSlotOverride(
+			Field field,
+			LocalDate specificDate,
+			SlotOverrideScope scope,
+			FieldSlotTemplate slotTemplate,
+			SlotAvailabilityStatus availabilityStatus,
+			BigDecimal overridePrice,
+			String reason) {
+		this.field = field;
+		update(specificDate, scope, slotTemplate, availabilityStatus, overridePrice, reason);
+	}
+
+	public static FieldSlotOverride create(
+			Field field,
+			LocalDate specificDate,
+			SlotOverrideScope scope,
+			FieldSlotTemplate slotTemplate,
+			SlotAvailabilityStatus availabilityStatus,
+			BigDecimal overridePrice,
+			String reason) {
+		return new FieldSlotOverride(
+				field,
+				specificDate,
+				scope,
+				slotTemplate,
+				availabilityStatus,
+				overridePrice,
+				reason);
+	}
+
+	public void update(
+			LocalDate specificDate,
+			SlotOverrideScope scope,
+			FieldSlotTemplate slotTemplate,
+			SlotAvailabilityStatus availabilityStatus,
+			BigDecimal overridePrice,
+			String reason) {
+		this.specificDate = specificDate;
+		this.scope = scope;
+		this.slotTemplate = slotTemplate;
+		this.availabilityStatus = availabilityStatus;
+		this.overridePrice = overridePrice;
+		this.reason = reason;
+	}
+
+	@PrePersist
+	void prePersist() {
+		Instant now = Instant.now();
+		createdAt = now;
+		updatedAt = now;
+	}
+
+	@PreUpdate
+	void preUpdate() {
+		updatedAt = Instant.now();
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public Field getField() {
+		return field;
+	}
+
+	public LocalDate getSpecificDate() {
+		return specificDate;
+	}
+
+	public SlotOverrideScope getScope() {
+		return scope;
+	}
+
+	public FieldSlotTemplate getSlotTemplate() {
+		return slotTemplate;
+	}
+
+	public SlotAvailabilityStatus getAvailabilityStatus() {
+		return availabilityStatus;
+	}
+
+	public BigDecimal getOverridePrice() {
+		return overridePrice;
+	}
+
+	public String getReason() {
+		return reason;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
+	public Instant getUpdatedAt() {
+		return updatedAt;
+	}
+
+	public long getVersion() {
+		return version;
+	}
+}

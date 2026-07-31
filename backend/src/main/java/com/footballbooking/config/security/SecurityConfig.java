@@ -90,7 +90,6 @@ public class SecurityConfig {
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.requestMatchers("/api/owner/stadiums/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/fields/**").hasRole("OWNER")
-						.requestMatchers("/api/owner/field-prices/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/bookings", "/api/owner/bookings/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/payments/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")

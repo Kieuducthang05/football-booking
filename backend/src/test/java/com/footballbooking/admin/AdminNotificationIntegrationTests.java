@@ -417,7 +417,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private Booking createBooking(User customer, Field field, BookingStatus status, int startHour) {
-		Booking booking = Booking.create(
+		Booking booking = Booking.createLegacySnapshot(
 				"BK-T13-" + Long.toUnsignedString(System.nanoTime()),
 				customer,
 				field,

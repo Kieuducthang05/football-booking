@@ -18,9 +18,9 @@ export function formatPrice(price?: number | null) {
 
 export function formatPriceRange(minPrice?: number | null, maxPrice?: number | null) {
   if (minPrice == null && maxPrice == null) return 'Liên hệ'
-  if (minPrice == null) return `Tối đa ${formatPrice(maxPrice)}/giờ`
-  if (maxPrice == null || minPrice === maxPrice) return `${formatPrice(minPrice)}/giờ`
-  return `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}/giờ`
+  if (minPrice == null) return `Tối đa ${formatPrice(maxPrice)}`
+  if (maxPrice == null || minPrice === maxPrice) return formatPrice(minPrice)
+  return `${formatPrice(minPrice)} – ${formatPrice(maxPrice)}`
 }
 
 export function formatAddress(parts: Array<string | null | undefined>) {

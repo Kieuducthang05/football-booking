@@ -325,7 +325,7 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 			LocalTime start,
 			LocalTime end,
 			BookingStatus status) {
-		Booking booking = Booking.create(
+		Booking booking = Booking.createLegacySnapshot(
 				"BK-T10-%04d".formatted(++bookingSequence),
 				customer,
 				field,
@@ -357,4 +357,3 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 			Field foreignField) {
 	}
 }
-

@@ -23,6 +23,11 @@ const stadiumSummary = {
 
 const stadiumDetail = {
   ...stadiumSummary,
+  owner: {
+    id: 8,
+    fullName: 'Chủ sân Trung Tâm',
+    avatarUrl: null,
+  },
   description: 'Cụm sân trung tâm',
   imageUrls: [],
   operatingHours: [],
@@ -50,6 +55,10 @@ const booking = {
   endTime: '19:00:00',
   unitPrice: 200000,
   totalPrice: 200000,
+  pricingMode: 'FIXED_SLOT',
+  slotTemplateId: 501,
+  durationMinutes: 60,
+  fixedSlotPrice: 200000,
   status: 'PENDING_PAYMENT',
   contactName: customer.fullName,
   contactPhone: customer.phone,
@@ -96,11 +105,26 @@ test('customer can register, log in, find a stadium, create a booking, and view 
     if (url.pathname === '/api/fields/21/availability' && request.method() === 'GET') {
       await route.fulfill({
         status: 200,
-        json: [{ startTime: '18:00:00', endTime: '19:00:00', unitPrice: 200000, totalPrice: 200000 }],
+        json: [{
+          slotTemplateId: 501,
+          bookingDate: '2099-08-01',
+          startTime: '18:00:00',
+          endTime: '19:00:00',
+          durationMinutes: 60,
+          priceAmount: 200000,
+          status: 'AVAILABLE',
+        }],
       })
       return
     }
     if (url.pathname === '/api/bookings' && request.method() === 'POST') {
+      expect(request.postDataJSON()).toEqual({
+        fieldId: 21,
+        bookingDate: '2099-08-01',
+        slotTemplateId: 501,
+        contactName: customer.fullName,
+        contactPhone: customer.phone,
+      })
       await route.fulfill({ status: 201, json: booking })
       return
     }
@@ -133,7 +157,8 @@ test('customer can register, log in, find a stadium, create a booking, and view 
   await expect(page.getByRole('heading', { name: 'Sân A' })).toBeVisible()
 
   await page.getByRole('link', { name: 'Chọn sân' }).click()
-  await expect(page).toHaveURL(/\/booking\?/) 
+  await expect(page).toHaveURL(/\/booking\?/)
+  await page.getByLabel('Ngày đặt sân').fill('2099-08-01')
   await expect(page.getByRole('button', { name: /18:00.*19:00/ })).toBeVisible()
   await page.getByRole('button', { name: /18:00.*19:00/ }).click()
   await page.getByRole('button', { name: 'Xác nhận đặt sân' }).click()

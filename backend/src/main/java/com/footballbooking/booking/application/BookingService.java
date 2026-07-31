@@ -7,6 +7,7 @@ import java.util.Base64;
 import java.util.List;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,8 +25,8 @@ import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.infrastructure.FieldRepository;
-import com.footballbooking.pricing.application.BookingPriceSnapshot;
-import com.footballbooking.pricing.application.BookingPricingService;
+import com.footballbooking.pricing.application.FixedSlotBookingResolver;
+import com.footballbooking.pricing.application.FixedSlotBookingSnapshot;
 import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.user.domain.User;
 import com.footballbooking.user.infrastructure.UserRepository;
@@ -39,7 +40,7 @@ public class BookingService {
 	private final BookingStatusHistoryRepository statusHistoryRepository;
 	private final FieldRepository fieldRepository;
 	private final UserRepository userRepository;
-	private final BookingPricingService bookingPricingService;
+	private final FixedSlotBookingResolver fixedSlotBookingResolver;
 	private final BookingConflictService bookingConflictService;
 	private final CurrentUserProvider currentUserProvider;
 	private final ApplicationEventPublisher eventPublisher;
@@ -51,7 +52,7 @@ public class BookingService {
 			BookingStatusHistoryRepository statusHistoryRepository,
 			FieldRepository fieldRepository,
 			UserRepository userRepository,
-			BookingPricingService bookingPricingService,
+			FixedSlotBookingResolver fixedSlotBookingResolver,
 			BookingConflictService bookingConflictService,
 			CurrentUserProvider currentUserProvider,
 			ApplicationEventPublisher eventPublisher,
@@ -61,7 +62,7 @@ public class BookingService {
 		this.statusHistoryRepository = statusHistoryRepository;
 		this.fieldRepository = fieldRepository;
 		this.userRepository = userRepository;
-		this.bookingPricingService = bookingPricingService;
+		this.fixedSlotBookingResolver = fixedSlotBookingResolver;
 		this.bookingConflictService = bookingConflictService;
 		this.currentUserProvider = currentUserProvider;
 		this.eventPublisher = eventPublisher;
@@ -71,7 +72,7 @@ public class BookingService {
 
 	@Transactional
 	public BookingResponse create(CreateBookingRequest request) {
-		validateBookingTime(request);
+		validateBookingDate(request);
 		Long customerId = currentUserProvider.requireUserId();
 		User customer = userRepository.findById(customerId)
 				.orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
@@ -88,35 +89,47 @@ public class BookingService {
 					HttpStatus.CONFLICT);
 		}
 
-		BookingPriceSnapshot price = bookingPricingService.createSnapshot(
+		FixedSlotBookingSnapshot slot = fixedSlotBookingResolver.resolve(
 				field.getId(),
 				request.bookingDate(),
-				request.startTime(),
-				request.endTime());
+				request.slotTemplateId());
 		if (!bookingConflictService.findOccupyingIntervals(
 				field.getId(),
 				request.bookingDate(),
-				request.startTime(),
-				request.endTime()).isEmpty()) {
+				slot.startTime(),
+				slot.endTime()).isEmpty()) {
 			throw new BusinessException(
-					"BOOKING_CONFLICT",
+					"SLOT_ALREADY_BOOKED",
 					"The requested booking time is no longer available",
 					HttpStatus.CONFLICT);
 		}
 
-		Booking booking = Booking.create(
+		Booking booking = Booking.createFixedSlot(
 				generateBookingCode(),
 				customer,
 				field,
 				request.bookingDate(),
-				request.startTime(),
-				request.endTime(),
-				price.unitPrice(),
-				price.totalPrice(),
+				slot.slotTemplate(),
+				slot.startTime(),
+				slot.endTime(),
+				slot.durationMinutes(),
+				slot.priceAmount(),
 				normalizeRequired(request.contactName()),
 				request.contactPhone(),
 				normalizeOptional(request.notes()));
-		Booking saved = bookingRepository.saveAndFlush(booking);
+		Booking saved;
+		try {
+			saved = bookingRepository.saveAndFlush(booking);
+		}
+		catch (DataIntegrityViolationException exception) {
+			if (isFixedSlotUniqueViolation(exception)) {
+				throw new BusinessException(
+						"SLOT_ALREADY_BOOKED",
+						"The requested slot was just booked by another customer",
+						HttpStatus.CONFLICT);
+			}
+			throw exception;
+		}
 		eventPublisher.publishEvent(new BookingCreatedEvent(
 				saved.getId(),
 				saved.getBookingCode(),
@@ -181,19 +194,20 @@ public class BookingService {
 		return BookingResponse.from(saved);
 	}
 
-	private void validateBookingTime(CreateBookingRequest request) {
+	private void validateBookingDate(CreateBookingRequest request) {
 		if (request.bookingDate().isBefore(LocalDate.now(clock))) {
 			throw new BusinessException(
 					"INVALID_BOOKING_DATE",
 					"Booking date must be today or in the future",
 					HttpStatus.BAD_REQUEST);
 		}
-		if (!request.startTime().isBefore(request.endTime())) {
-			throw new BusinessException(
-					"INVALID_BOOKING_TIME",
-					"Booking start time must be before end time",
-					HttpStatus.BAD_REQUEST);
-		}
+	}
+
+	private boolean isFixedSlotUniqueViolation(DataIntegrityViolationException exception) {
+		Throwable cause = exception.getMostSpecificCause();
+		return cause != null
+				&& cause.getMessage() != null
+				&& cause.getMessage().contains("ux_bookings_active_fixed_slot");
 	}
 
 	private String generateBookingCode() {

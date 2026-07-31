@@ -33,8 +33,12 @@ export function useFieldAvailability(fieldId: number | undefined, date: string) 
 }
 
 export function useCreateBooking() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createBooking,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: bookingQueryKeys.mine() })
+    },
   })
 }
 
@@ -69,6 +73,12 @@ export function useCancelMyBooking() {
           booking.id === updatedBooking.id ? updatedBooking : booking
         )),
       )
+      void queryClient.invalidateQueries({
+        queryKey: availabilityQueryKeys.detail(
+          updatedBooking.fieldId,
+          updatedBooking.bookingDate,
+        ),
+      })
     },
     onSettled: (_data, _error, bookingId) => {
       void queryClient.invalidateQueries({ queryKey: bookingQueryKeys.mine() })

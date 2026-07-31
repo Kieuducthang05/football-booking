@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import com.footballbooking.field.domain.Field;
+import com.footballbooking.pricing.domain.FieldSlotTemplate;
 import com.footballbooking.user.domain.User;
 
 import jakarta.persistence.Column;
@@ -58,6 +59,20 @@ public class Booking {
 	private BigDecimal totalPrice;
 
 	@Enumerated(EnumType.STRING)
+	@Column(name = "pricing_mode", nullable = false, length = 20)
+	private BookingPricingMode pricingMode;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "slot_template_id")
+	private FieldSlotTemplate slotTemplate;
+
+	@Column(name = "slot_duration_minutes")
+	private Integer slotDurationMinutes;
+
+	@Column(name = "fixed_slot_price", precision = 14, scale = 2)
+	private BigDecimal fixedSlotPrice;
+
+	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 30)
 	private BookingStatus status;
 
@@ -103,13 +118,50 @@ public class Booking {
 		this.endTime = endTime;
 		this.unitPrice = unitPrice;
 		this.totalPrice = totalPrice;
+		this.pricingMode = BookingPricingMode.HOURLY_LEGACY;
 		this.status = BookingStatus.PENDING_CONFIRMATION;
 		this.contactName = contactName;
 		this.contactPhone = contactPhone;
 		this.notes = notes;
 	}
 
-	public static Booking create(
+	public static Booking createFixedSlot(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			FieldSlotTemplate slotTemplate,
+			LocalTime startTime,
+			LocalTime endTime,
+			int durationMinutes,
+			BigDecimal fixedSlotPrice,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		Booking booking = new Booking(
+				bookingCode,
+				customer,
+				field,
+				bookingDate,
+				startTime,
+				endTime,
+				fixedSlotPrice,
+				fixedSlotPrice,
+				contactName,
+				contactPhone,
+				notes);
+		booking.pricingMode = BookingPricingMode.FIXED_SLOT;
+		booking.slotTemplate = slotTemplate;
+		booking.slotDurationMinutes = durationMinutes;
+		booking.fixedSlotPrice = fixedSlotPrice;
+		return booking;
+	}
+
+	/**
+	 * Builds historical booking fixtures with the snapshots used before fixed
+	 * slots. New booking requests must use {@link #createFixedSlot}.
+	 */
+	public static Booking createLegacySnapshot(
 			String bookingCode,
 			User customer,
 			Field field,
@@ -195,6 +247,22 @@ public class Booking {
 
 	public BigDecimal getTotalPrice() {
 		return totalPrice;
+	}
+
+	public BookingPricingMode getPricingMode() {
+		return pricingMode;
+	}
+
+	public FieldSlotTemplate getSlotTemplate() {
+		return slotTemplate;
+	}
+
+	public Integer getSlotDurationMinutes() {
+		return slotDurationMinutes;
+	}
+
+	public BigDecimal getFixedSlotPrice() {
+		return fixedSlotPrice;
 	}
 
 	public BookingStatus getStatus() {

@@ -220,6 +220,15 @@
 .availability-slot:disabled { cursor: not-allowed; opacity: 0.55; }
 .availability-slot strong { font-size: var(--font-size-sm); }
 .availability-slot span { color: var(--color-primary-700); font-size: var(--font-size-sm); font-weight: 800; }
+.availability-slot small { color: var(--color-text-muted); font-size: var(--font-size-xs); font-weight: 700; }
+.availability-slot--booked,
+.availability-slot--blocked,
+.availability-slot--maintenance,
+.availability-slot--closed,
+.availability-slot--unavailable { background: var(--color-background); }
+.availability-slot--booked small { color: var(--color-error); }
+.availability-slot--blocked small,
+.availability-slot--maintenance small { color: var(--color-warning); }
 .availability-slot--selected { border-color: var(--color-primary-600); background: var(--color-primary-50); box-shadow: var(--focus-ring); }
 .booking-refreshing { margin: 0 0 var(--space-3); color: var(--color-primary-600); font-size: var(--font-size-sm); font-weight: 700; }
 .booking-contact-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
@@ -3792,16 +3801,16 @@
   }
 }
 
-.owner-pricing-page {
+.owner-schedules-page {
   padding-block: var(--space-8) var(--space-10);
 }
 
-.owner-pricing-page > .loading-state,
-.owner-pricing-page > .state-message {
+.owner-schedules-page > .loading-state,
+.owner-schedules-page > .state-message {
   min-height: 50vh;
 }
 
-.owner-pricing-header {
+.owner-schedules-header {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -3809,11 +3818,11 @@
   margin-bottom: var(--space-6);
 }
 
-.owner-pricing-header h1 {
+.owner-schedules-header h1 {
   margin-bottom: var(--space-3);
 }
 
-.owner-pricing-header > div > p:last-child {
+.owner-schedules-header > div > p:last-child {
   margin: 0;
   color: var(--color-text-muted);
 }
@@ -3849,17 +3858,17 @@
   min-width: 13rem;
 }
 
-.owner-pricing-section__body,
+.owner-schedules-section__body,
 .operating-hours-form {
   display: grid;
   gap: var(--space-5);
 }
 
-.owner-pricing-section__body {
+.owner-schedules-section__body {
   padding: var(--space-5);
 }
 
-.owner-pricing-section__body > .loading-state {
+.owner-schedules-section__body > .loading-state {
   min-height: 12rem;
 }
 
@@ -3961,34 +3970,7 @@
   font-size: var(--font-size-sm);
 }
 
-.owner-overlap-warning {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  border: 1px solid #e7bd6d;
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  color: var(--color-warning);
-  background: var(--color-warning-bg);
-}
-
-.owner-overlap-warning > span {
-  display: grid;
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--color-warning);
-  font-weight: 800;
-}
-
-.owner-overlap-warning p {
-  margin: var(--space-1) 0 0;
-}
-
-.owner-pricing-heading__actions {
+.owner-schedules-heading__actions {
   display: flex;
   align-items: flex-end;
   gap: var(--space-3);
@@ -3998,86 +3980,316 @@
   padding: var(--space-4) var(--space-5) 0;
 }
 
-.price-rule-list {
+.slot-plan-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
   padding: var(--space-5);
 }
 
-.price-rule-card {
+.slot-plan-card {
   display: flex;
   min-width: 0;
   flex-direction: column;
+  gap: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
   background: var(--color-surface);
 }
 
-.price-rule-card__heading {
+.slot-plan-card__heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
-.price-rule-card__heading p {
-  margin-bottom: var(--space-1);
+.slot-plan-card__heading h3,
+.slot-plan-card__heading p {
+  margin: 0;
+}
+
+.slot-plan-card__heading p {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.slot-plan-card dl,
+.slot-plan-review dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.slot-plan-card dl > div,
+.slot-plan-review dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.slot-plan-card dt,
+.slot-plan-review dt {
+  color: var(--color-text-muted);
+}
+
+.slot-plan-card dd,
+.slot-plan-review dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.slot-plan-card > .owner-table-actions {
+  margin-top: auto;
+}
+
+.modal:has(.slot-plan-wizard) {
+  width: min(68rem, calc(100vw - 2rem));
+}
+
+.slot-plan-wizard {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.slot-plan-wizard__steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot-plan-wizard__steps li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}
+
+.slot-plan-wizard__steps span {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-background);
+  font-weight: 800;
+}
+
+.slot-plan-wizard__steps .is-active,
+.slot-plan-wizard__steps .is-done {
+  color: var(--color-primary-700);
+  font-weight: 750;
+}
+
+.slot-plan-wizard__steps .is-active span,
+.slot-plan-wizard__steps .is-done span {
+  border-color: var(--color-primary-600);
+  color: #fff;
+  background: var(--color-primary-600);
+}
+
+.slot-plan-wizard__notice {
+  border: 1px solid #e7bd6d;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+
+.slot-plan-wizard__notice p {
+  margin: 0;
+}
+
+.slot-plan-form-grid,
+.slot-override-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.slot-plan-form-grid label,
+.slot-override-form label,
+.slot-price-editor__bulk label {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.slot-plan-form-grid input,
+.slot-override-form input,
+.slot-override-form select,
+.slot-price-editor input,
+.slot-override-range input {
+  width: 100%;
+  min-height: 2.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.slot-plan-day-picker {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.slot-plan-day-picker legend {
+  padding-inline: var(--space-2);
+  font-weight: 750;
+}
+
+.slot-plan-quick-actions,
+.slot-plan-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.slot-plan-quick-actions button,
+.slot-plan-days label {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+
+.slot-plan-days input {
+  margin-right: var(--space-2);
+  accent-color: var(--color-primary-600);
+}
+
+.slot-plan-generator,
+.slot-price-editor,
+.slot-override-manager {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.slot-price-editor__bulk {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.slot-price-editor__rows {
+  max-height: 23rem;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.slot-price-editor__header,
+.slot-price-editor__row {
+  display: grid;
+  grid-template-columns: 3rem 7rem 6rem 4rem minmax(8rem, 1fr) 7rem auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.slot-price-editor__header {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
   font-weight: 750;
   text-transform: uppercase;
 }
 
-.price-rule-card__heading h3 {
-  margin: 0;
-  font-size: var(--font-size-lg);
+.slot-price-editor__row > input[type='checkbox'] {
+  width: 1.1rem;
+  min-height: auto;
+  accent-color: var(--color-primary-600);
 }
 
-.price-rule-card__price {
-  margin: var(--space-5) 0;
-  color: var(--color-primary-700);
-  font-size: var(--font-size-xl);
+.slot-price-editor__row + .slot-price-editor__row {
+  border-top: 1px solid var(--color-border);
 }
 
-.price-rule-card__price span {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.price-rule-card dl {
+.slot-plan-review {
   display: grid;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-5);
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
 }
 
-.price-rule-card dl > div {
+.slot-plan-review h3,
+.slot-plan-review p {
+  margin: 0;
+}
+
+.slot-plan-review p {
+  color: var(--color-text-muted);
+}
+
+.slot-plan-wizard__footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.slot-override-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-5);
+}
+
+.slot-override-range {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.price-rule-card dt {
+.slot-override-range label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
-.price-rule-card dd {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  text-align: right;
+.slot-override-list {
+  display: grid;
+  gap: var(--space-2);
 }
 
-.price-rule-card > .owner-table-actions {
-  margin-top: auto;
+.slot-override-list article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
 }
 
-@media (max-width: 74.99rem) {
-  .price-rule-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.slot-override-list article > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.slot-override-list span,
+.slot-override-list small {
+  color: var(--color-text-muted);
 }
 
 @media (max-width: 55rem) {
@@ -4108,9 +4320,9 @@
 }
 
 @media (max-width: 47.99rem) {
-  .owner-pricing-header,
-  .owner-pricing-heading,
-  .owner-pricing-heading__actions {
+  .owner-schedules-header,
+  .owner-schedules-heading,
+  .owner-schedules-heading__actions {
     align-items: stretch;
     flex-direction: column;
   }
@@ -4121,24 +4333,45 @@
     min-width: 0;
   }
 
-  .owner-pricing-heading__actions .button {
+  .owner-schedules-heading__actions .button {
     width: 100%;
   }
 
-  .price-rule-list {
+  .slot-plan-list,
+  .slot-plan-form-grid,
+  .slot-override-form {
     grid-template-columns: 1fr;
+  }
+
+  .slot-price-editor__row {
+    grid-template-columns: 3rem 1fr;
+  }
+
+  .slot-price-editor__header {
+    display: none;
   }
 }
 
 @media (max-width: 39.99rem) {
-  .owner-pricing-page {
+  .owner-schedules-page {
     padding-block: var(--space-6);
   }
 
-  .owner-pricing-section__body,
-  .price-rule-list,
-  .price-rule-card {
+  .owner-schedules-section__body,
+  .slot-plan-list {
     padding: var(--space-4);
+  }
+
+  .slot-plan-wizard__steps li {
+    font-size: 0;
+  }
+
+  .slot-price-editor__bulk,
+  .slot-plan-wizard__footer,
+  .slot-override-range,
+  .slot-override-list article {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .weekly-schedule__row {
@@ -4150,14 +4383,6 @@
     grid-column: 1;
   }
 
-  .price-rule-card .owner-table-actions {
-    flex-direction: row;
-  }
-
-  .price-rule-card .owner-table-actions .button {
-    width: auto;
-    flex: 1;
-  }
 }
 
 .owner-booking-page {

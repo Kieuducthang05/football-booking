@@ -18,7 +18,9 @@ export function StadiumCard({ stadium }: StadiumCardProps) {
       <div className="stadium-card__body">
         <div className="stadium-card__heading">
           <h2><Link to={`/fields/${stadium.id}`}>{stadium.name}</Link></h2>
-          <strong>{formatPrice(stadium.minPrice)}<small>{stadium.minPrice == null ? '' : '/giờ'}</small></strong>
+          <strong>
+            {stadium.minPrice == null ? formatPrice(stadium.minPrice) : `Từ ${formatPrice(stadium.minPrice)}`}
+          </strong>
         </div>
         <p className="stadium-card__address">
           <span aria-hidden="true">⌖</span>

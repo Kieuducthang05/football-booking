@@ -59,6 +59,14 @@ export function BookingSuccessPage() {
             <dt>Khung giờ</dt>
             <dd>{formatBookingTime(booking.startTime)} – {formatBookingTime(booking.endTime)}</dd>
           </div>
+          {booking.pricingMode === 'FIXED_SLOT' && (
+            <div>
+              <dt>Giá ca đã chốt</dt>
+              <dd>{formatBookingPrice(
+                booking.fixedSlotPrice ?? booking.totalPrice,
+              )}</dd>
+            </div>
+          )}
           <div><dt>Trạng thái</dt><dd>{booking.status}</dd></div>
           <div className="booking-success-details__total">
             <dt>Tổng tiền máy chủ xác nhận</dt>

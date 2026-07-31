@@ -1,0 +1,73 @@
+package com.footballbooking;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.test.web.servlet.MockMvc;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
+
+	@Autowired
+	private MockMvc mockMvc;
+
+	@Autowired
+	private ObjectMapper objectMapper;
+
+	@Test
+	void fixedSlotEndpointsAndBookingContractArePublished() throws Exception {
+		String openApi = mockMvc.perform(get("/v3/api-docs"))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+		JsonNode root = objectMapper.readTree(openApi);
+
+		assertThat(root.path("paths").has("/api/owner/fields/{fieldId}/slot-plans"))
+				.isTrue();
+		assertThat(root.path("paths").has("/api/owner/fields/{fieldId}/slot-plans/preview"))
+				.isTrue();
+		assertThat(root.path("paths").has("/api/owner/fields/{fieldId}/slot-overrides"))
+				.isTrue();
+		assertThat(root.path("paths").has("/api/owner/fields/{id}/prices"))
+				.isFalse();
+		assertThat(root.path("paths").has("/api/owner/field-prices/{priceId}"))
+				.isFalse();
+
+		JsonNode createBooking = root.path("components").path("schemas")
+				.path("CreateBookingRequest");
+		assertThat(createBooking.path("properties").has("slotTemplateId")).isTrue();
+		assertThat(createBooking.path("properties").has("startTime")).isFalse();
+		assertThat(createBooking.path("properties").has("endTime")).isFalse();
+		assertThat(createBooking.path("required").toString()).contains("slotTemplateId");
+
+		JsonNode availability = root.path("components").path("schemas")
+				.path("AvailabilitySlotResponse");
+		assertThat(availability.path("properties").has("status")).isTrue();
+		assertThat(availability.path("properties").has("pricingMode")).isFalse();
+		assertThat(availability.path("properties").has("unitPrice")).isFalse();
+		assertThat(availability.path("properties").has("totalPrice")).isFalse();
+		assertThat(root.path("components").path("schemas")
+				.path("BookingResponse").path("properties").has("pricingMode"))
+				.isTrue();
+
+		String output = System.getProperty("openapi.output");
+		if (output != null && !output.isBlank()) {
+			Path outputPath = Path.of(output).toAbsolutePath().normalize();
+			Files.createDirectories(outputPath.getParent());
+			Files.writeString(outputPath, openApi);
+		}
+	}
+}

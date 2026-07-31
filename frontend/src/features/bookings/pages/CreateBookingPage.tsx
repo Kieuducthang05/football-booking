@@ -46,11 +46,15 @@ function isDateValue(value: string | null): value is string {
 }
 
 function getConflictMessage(error: ApiError) {
-  if (error.code === 'BOOKING_CONFLICT') {
-    return 'Khung giờ này vừa được người khác đặt. Lịch trống đã được tải lại, vui lòng chọn khung giờ khác.'
+  if (error.code === 'SLOT_ALREADY_BOOKED') {
+    return 'Ca này vừa được người khác đặt. Lịch ca đã được tải lại, vui lòng chọn ca khác.'
   }
 
-  if (error.code === 'FIELD_NOT_AVAILABLE') {
+  if (error.code === 'SLOT_PRICE_CHANGED') {
+    return 'Giá ca vừa thay đổi. Lịch ca đã được tải lại để bạn kiểm tra giá mới.'
+  }
+
+  if (error.code === 'FIELD_NOT_AVAILABLE' || error.code === 'SLOT_NOT_AVAILABLE') {
     return 'Sân hiện không còn nhận đặt lịch. Lịch trống đã được tải lại.'
   }
 
@@ -67,8 +71,7 @@ export function CreateBookingPage() {
   const requestedStadiumId = parsePositiveId(searchParams.get('stadiumId'))
   const requestedFieldId = parsePositiveId(searchParams.get('fieldId'))
   const requestedDate = searchParams.get('date')
-  const requestedStartTime = searchParams.get('startTime')
-  const requestedEndTime = searchParams.get('endTime')
+  const requestedSlotId = parsePositiveId(searchParams.get('slotId'))
   const initialDate = isDateValue(requestedDate) && requestedDate >= today ? requestedDate : today
   const [bookingDate, setBookingDate] = useState(initialDate)
   const [selectedFieldId, setSelectedFieldId] = useState<number | null>(requestedFieldId)
@@ -141,20 +144,21 @@ export function CreateBookingPage() {
     setSelectedSlot(null)
     updateSearch({
       fieldId: String(fallbackFieldId),
-      startTime: null,
-      endTime: null,
+      slotId: null,
     })
   }, [selectedFieldId, stadiumQuery.data?.fields, updateSearch])
 
   useEffect(() => {
     const slots = availabilityQuery.data
-    if (!slots || !requestedStartTime || !requestedEndTime) return
+    if (!slots) return
 
-    const requestedSlot = slots.find((slot) => (
-      slot.startTime === requestedStartTime && slot.endTime === requestedEndTime
-    ))
-    setSelectedSlot(requestedSlot ?? null)
-  }, [availabilityQuery.data, requestedEndTime, requestedStartTime])
+    const requestedSlot = slots.find(
+      (slot) => slot.slotTemplateId === requestedSlotId,
+    )
+    setSelectedSlot(
+      requestedSlot?.status === 'AVAILABLE' ? requestedSlot : null,
+    )
+  }, [availabilityQuery.data, requestedSlotId])
 
   if (!requestedStadiumId) {
     return (
@@ -198,8 +202,7 @@ export function CreateBookingPage() {
     setSubmissionError(null)
     updateSearch({
       fieldId: String(fieldId),
-      startTime: null,
-      endTime: null,
+      slotId: null,
     })
   }
 
@@ -211,23 +214,19 @@ export function CreateBookingPage() {
     setSubmissionError(null)
     updateSearch({
       date,
-      startTime: null,
-      endTime: null,
+      slotId: null,
     })
   }
 
   const handleSlotSelect = (slot: AvailabilitySlot) => {
     setSelectedSlot(slot)
     setSubmissionError(null)
-    updateSearch({
-      startTime: slot.startTime,
-      endTime: slot.endTime,
-    })
+    updateSearch({ slotId: String(slot.slotTemplateId) })
   }
 
   const clearSelectedSlot = () => {
     setSelectedSlot(null)
-    updateSearch({ startTime: null, endTime: null })
+    updateSearch({ slotId: null })
   }
 
   const redirectToLogin = () => {
@@ -243,7 +242,10 @@ export function CreateBookingPage() {
   }
 
   const submitBooking = handleSubmit(async (values) => {
-    if (submitLockRef.current || !selectedField || !selectedSlot) return
+    if (submitLockRef.current
+        || !selectedField
+        || !selectedSlot
+        || selectedSlot.status !== 'AVAILABLE') return
     if (!isAuthenticated) return redirectToLogin()
 
     submitLockRef.current = true
@@ -254,8 +256,7 @@ export function CreateBookingPage() {
       const booking = await createBookingMutation.mutateAsync({
         fieldId: selectedField.id,
         bookingDate,
-        startTime: selectedSlot.startTime,
-        endTime: selectedSlot.endTime,
+        slotTemplateId: selectedSlot.slotTemplateId,
         contactName: values.contactName,
         contactPhone: values.contactPhone,
         notes: values.notes || undefined,
@@ -353,8 +354,8 @@ export function CreateBookingPage() {
               <div className="booking-card__heading">
                 <span>2</span>
                 <div>
-                  <h2 id="availability-title">Chọn khung giờ</h2>
-                  <p>Chỉ các khung giờ backend báo còn trống mới được hiển thị.</p>
+                  <h2 id="availability-title">Chọn ca</h2>
+                  <p>Trạng thái và giá từng ca được tải trực tiếp từ máy chủ.</p>
                 </div>
               </div>
 
@@ -374,8 +375,8 @@ export function CreateBookingPage() {
 
               {availabilityQuery.isSuccess && availabilityQuery.data.length === 0 && (
                 <EmptyState
-                  title="Không có khung giờ trống"
-                  description="Sân có thể đang đóng cửa, ngừng hoạt động hoặc đã kín lịch trong ngày này."
+                  title="Không có ca trong ngày"
+                  description="Sân có thể đang đóng cửa hoặc chưa có lịch ca đã publish và đang hiệu lực."
                 />
               )}
 
@@ -462,6 +463,7 @@ export function CreateBookingPage() {
                 || isAuthLoading
                 || !selectedField
                 || !selectedSlot
+                || selectedSlot.status !== 'AVAILABLE'
                 || availabilityQuery.isFetching
               }
             >

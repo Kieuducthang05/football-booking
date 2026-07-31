@@ -29,10 +29,14 @@ export function BookingSummary({
           <dt>Khung giờ</dt>
           <dd>{formatBookingTime(slot.startTime)} – {formatBookingTime(slot.endTime)}</dd>
         </div>
-        <div><dt>Đơn giá</dt><dd>{formatBookingPrice(slot.unitPrice)}/giờ</dd></div>
+        <div>
+          <dt>Giá trọn ca</dt>
+          <dd>{formatBookingPrice(slot.priceAmount)}</dd>
+        </div>
+        <div><dt>Thời lượng</dt><dd>{slot.durationMinutes} phút</dd></div>
         <div className="booking-summary__total">
-          <dt>Tổng tiền backend báo</dt>
-          <dd>{formatBookingPrice(slot.totalPrice)}</dd>
+          <dt>Tổng tiền</dt>
+          <dd>{formatBookingPrice(slot.priceAmount)}</dd>
         </div>
       </dl>
       <p>Giá cuối cùng sẽ lấy từ kết quả tạo booking của máy chủ.</p>

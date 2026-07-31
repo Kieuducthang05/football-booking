@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiClient } from '../api/apiClient'
+import { navigationByRole } from '../config/navigation'
 import type { AuthContextValue } from '../features/auth/authContext'
 import { useAuth } from '../features/auth/useAuth'
 import { AppRoutes } from './AppRoutes'
@@ -70,5 +71,40 @@ describe('AppRoutes stadium search access', () => {
     )
     expect(screen.getByTestId('current-location')).toHaveTextContent('/login')
     expect(getSpy).not.toHaveBeenCalledWith('/api/stadiums', expect.anything())
+  })
+
+  it('does not expose the removed hourly pricing route', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValue({
+      data: {
+        status: 'UP',
+        service: 'football-booking-api',
+        timestamp: '2026-07-30T00:00:00Z',
+      },
+    })
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/owner/pricing-hours']}>
+        <QueryClientProvider client={queryClient}>
+          <AppRoutes />
+          <LocationProbe />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('current-location')).toHaveTextContent(/^\/$/)
+    })
+    expect(navigationByRole.owner).toContainEqual({
+      label: 'Giờ & lịch ca',
+      to: '/owner/schedules',
+    })
+    expect(navigationByRole.owner).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ to: '/owner/pricing-hours' }),
+      ]),
+    )
   })
 })

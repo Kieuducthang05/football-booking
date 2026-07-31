@@ -65,10 +65,13 @@ const stadium: PublicStadiumDetail = {
 }
 
 const slot = {
+  slotTemplateId: 501,
+  bookingDate: '2099-08-01',
   startTime: '18:00:00',
   endTime: '19:00:00',
-  unitPrice: 200_000,
-  totalPrice: 200_000,
+  durationMinutes: 60,
+  priceAmount: 200_000,
+  status: 'AVAILABLE' as const,
 }
 
 const booking: Booking = {
@@ -80,6 +83,10 @@ const booking: Booking = {
   endTime: '19:00:00',
   unitPrice: 250_000,
   totalPrice: 250_000,
+  pricingMode: 'FIXED_SLOT',
+  slotTemplateId: 501,
+  durationMinutes: 60,
+  fixedSlotPrice: 250_000,
   status: 'PENDING_PAYMENT',
   contactName: 'Nguyễn Văn A',
   contactPhone: '+84901234567',
@@ -156,6 +163,8 @@ describe('CreateBookingPage', () => {
 
     const slotButton = await screen.findByRole('button', { name: /18:00.*19:00/ })
     await user.click(slotButton)
+    expect(screen.getAllByText(/200\.000/)).toHaveLength(3)
+    expect(screen.getByText('Giá trọn ca')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
 
     await waitFor(() => {
@@ -163,15 +172,45 @@ describe('CreateBookingPage', () => {
       expect(mockedCreateBooking.mock.calls[0]?.[0]).toEqual({
         fieldId: 21,
         bookingDate: '2099-08-01',
-        startTime: '18:00:00',
-        endTime: '19:00:00',
+        slotTemplateId: 501,
         contactName: 'Nguyễn Văn A',
         contactPhone: '+84901234567',
         notes: undefined,
       })
     })
     expect(await screen.findByText('BK-REAL-001')).toBeInTheDocument()
-    expect(screen.getByText(/250\.000/)).toBeInTheDocument()
+    expect(screen.getAllByText(/250\.000/)).toHaveLength(2)
+  })
+
+  it('shows every fixed slot status but only enables AVAILABLE slots', async () => {
+    mockedGetFieldAvailability.mockResolvedValue([
+      slot,
+      {
+        ...slot,
+        slotTemplateId: 502,
+        startTime: '19:00:00',
+        endTime: '20:00:00',
+        status: 'BOOKED',
+      },
+      {
+        ...slot,
+        slotTemplateId: 503,
+        startTime: '20:00:00',
+        endTime: '21:00:00',
+        status: 'MAINTENANCE',
+      },
+    ])
+    renderBookingPage()
+
+    expect(await screen.findByRole('button', {
+      name: /18:00.*Còn trống/,
+    })).toBeEnabled()
+    expect(screen.getByRole('button', {
+      name: /19:00.*Đã đặt/,
+    })).toBeDisabled()
+    expect(screen.getByRole('button', {
+      name: /20:00.*Bảo trì/,
+    })).toBeDisabled()
   })
 
   it('handles HTTP 409, clears the stale slot and reloads availability', async () => {
@@ -183,7 +222,7 @@ describe('CreateBookingPage', () => {
       'The requested booking time is no longer available',
       {
         status: 409,
-        code: 'BOOKING_CONFLICT',
+        code: 'SLOT_ALREADY_BOOKED',
       },
     ))
     renderBookingPage()
@@ -191,7 +230,7 @@ describe('CreateBookingPage', () => {
     await user.click(await screen.findByRole('button', { name: /18:00.*19:00/ }))
     await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
 
-    expect(await screen.findByText(/Khung giờ này vừa được người khác đặt/)).toBeInTheDocument()
+    expect(await screen.findByText(/Ca này vừa được người khác đặt/)).toBeInTheDocument()
     await waitFor(() => expect(mockedGetFieldAvailability).toHaveBeenCalledTimes(2))
     expect(screen.queryByRole('button', { name: /18:00.*19:00/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xác nhận đặt sân' })).toBeDisabled()
@@ -237,8 +276,8 @@ describe('CreateBookingPage', () => {
     expect(returnPath).toHaveTextContent('stadiumId=10')
     expect(returnPath).toHaveTextContent('fieldId=21')
     expect(returnPath).toHaveTextContent('date=2099-08-01')
-    expect(returnPath).toHaveTextContent('startTime=18%3A00%3A00')
-    expect(returnPath).toHaveTextContent('endTime=19%3A00%3A00')
+    expect(returnPath).toHaveTextContent('slotId=501')
+    expect(returnPath).not.toHaveTextContent('startTime=')
     expect(mockedCreateBooking).not.toHaveBeenCalled()
   })
 })

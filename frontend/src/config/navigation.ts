@@ -25,7 +25,7 @@ export const navigationByRole: Record<UserRole, NavigationItem[]> = {
     { label: 'Cộng đồng', to: '/community' },
     { label: 'Tin nhắn', to: '/messages' },
     { label: 'Quản lý sân', to: '/owner/stadiums' },
-    { label: 'Giờ & bảng giá', to: '/owner/pricing-hours' },
+    { label: 'Giờ & lịch ca', to: '/owner/schedules' },
     { label: 'Lịch đặt sân', to: '/owner/bookings' },
     { label: 'Hồ sơ', to: '/owner/profile' },
   ],

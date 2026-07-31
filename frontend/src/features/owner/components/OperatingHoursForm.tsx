@@ -7,12 +7,12 @@ import {
   validateOperatingHours,
   type OperatingHoursErrors,
   type OperatingHoursFormRow,
-} from '../ownerPricingValidation'
+} from '../ownerOperatingHoursValidation'
 import type {
   OperatingHours,
   UpdateOperatingHoursRequest,
   WeekDay,
-} from '../types/ownerPricing'
+} from '../types/ownerOperatingHours'
 import { WeeklyScheduleTable } from './WeeklyScheduleTable'
 
 interface OperatingHoursFormProps {

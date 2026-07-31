@@ -33,7 +33,7 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | owner | GET | `/api/stadiums/{id}/operating-hours` | Public | - | path `id` | `List<OperatingHoursResponse>` | 200 | REQ; NF |
 | reviews | GET | `/api/stadiums/{id}/reviews` | Public | - | path `id`; query `page,size` | `PageResponse<ReviewResponse>` | 200 | REQ; NF |
 | availability | GET | `/api/fields/{fieldId}/availability` | Public | - | path `fieldId`; query `date` bắt buộc | `List<AvailabilitySlotResponse>` | 200 | REQ; NF; `INVALID_AVAILABILITY_DATE` (400) |
-| bookings | POST | `/api/bookings` | Protected | `CUSTOMER` | `CreateBookingRequest` | `BookingResponse` | 201 | AUTH; REQ; NF; `INVALID_BOOKING_DATE`, `INVALID_BOOKING_TIME` (400); `FIELD_NOT_AVAILABLE`, `BOOKING_CONFLICT`, `PRICE_NOT_CONFIGURED`, `OUTSIDE_OPERATING_HOURS` (409) |
+| bookings | POST | `/api/bookings` | Protected | `CUSTOMER` | `CreateBookingRequest` (`fieldId`, `bookingDate`, `slotTemplateId`, liên hệ) | `BookingResponse` | 201 | AUTH; REQ; NF; `INVALID_BOOKING_DATE` (400); `FIELD_NOT_AVAILABLE`, `SLOT_ALREADY_BOOKED`, `SLOT_BLOCKED`, `SLOT_MAINTENANCE`, `SLOT_CLOSED`, `SLOT_NOT_AVAILABLE`, `SLOT_PLAN_NOT_ACTIVE` (409) |
 | bookings | GET | `/api/bookings/me` | Protected | `CUSTOMER` | - | `List<BookingResponse>` | 200 | AUTH |
 | bookings | GET | `/api/bookings/{id}` | Protected | `CUSTOMER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
 | bookings | PATCH | `/api/bookings/{id}/cancel` | Protected | `CUSTOMER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_CANNOT_BE_CANCELLED` (409) |
@@ -52,10 +52,17 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | owner | PUT | `/api/owner/fields/{id}` | Protected | `OWNER` | `UpsertFieldRequest` | `FieldResponse` | 200 | AUTH; REQ; NF; `FIELD_NAME_ALREADY_EXISTS` (409) |
 | owner | PATCH | `/api/owner/fields/{id}/status` | Protected | `OWNER` | `ChangeFieldStatusRequest` | `FieldResponse` | 200 | AUTH; REQ; NF |
 | owner | DELETE | `/api/owner/fields/{id}` | Protected | `OWNER` | path `id` | - | 204 | AUTH; REQ; NF |
-| owner | GET | `/api/owner/fields/{id}/prices` | Protected | `OWNER` | path `id` | `List<FieldPriceResponse>` | 200 | AUTH; REQ; NF |
-| owner | POST | `/api/owner/fields/{id}/prices` | Protected | `OWNER` | `UpsertFieldPriceRequest` | `FieldPriceResponse` | 201 | AUTH; REQ; NF; `INVALID_PRICE_TIME_RANGE`, `INVALID_PRICE_EFFECTIVE_RANGE` (400); `FIELD_PRICE_OVERLAP` (409) |
-| owner | PUT | `/api/owner/field-prices/{priceId}` | Protected | `OWNER` | `UpsertFieldPriceRequest` | `FieldPriceResponse` | 200 | AUTH; REQ; NF; `INVALID_PRICE_TIME_RANGE`, `INVALID_PRICE_EFFECTIVE_RANGE` (400); `FIELD_PRICE_OVERLAP` (409) |
-| owner | DELETE | `/api/owner/field-prices/{priceId}` | Protected | `OWNER` | path `priceId` | - | 204 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/fields/{fieldId}/slot-plans/preview` | Protected | `OWNER` | `GenerateSlotPreviewRequest` | `SlotPlanPreviewResponse` | 200 | AUTH; REQ; NF |
+| owner | GET/POST | `/api/owner/fields/{fieldId}/slot-plans` | Protected | `OWNER` | tạo bằng `CreateFieldSlotPlanRequest` | danh sách/detail plan | 200/201 | AUTH; REQ; NF |
+| owner | GET/PUT/DELETE | `/api/owner/fields/{fieldId}/slot-plans/{planId}` | Protected | `OWNER` | cập nhật bằng `UpdateFieldSlotPlanRequest` | `FieldSlotPlanDetailResponse` | 200/204 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/fields/{fieldId}/slot-plans/{planId}/publish` | Protected | `OWNER` | - | `FieldSlotPlanDetailResponse` | 200 | AUTH; REQ; NF; conflict/giờ hoạt động (409) |
+| owner | PATCH | `/api/owner/fields/{fieldId}/slot-plans/{planId}/status` | Protected | `OWNER` | `ChangeSlotPlanStatusRequest` | `FieldSlotPlanDetailResponse` | 200 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/fields/{fieldId}/slot-plans/{planId}/copy` | Protected | `OWNER` | `CopySlotPlanRequest` | `FieldSlotPlanDetailResponse` | 201 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/fields/{fieldId}/slot-plans/{planId}/versions` | Protected | `OWNER` | `CreateSlotPlanVersionRequest` | `FieldSlotPlanDetailResponse` | 201 | AUTH; REQ; NF |
+| owner | PATCH | `/api/owner/fields/{fieldId}/slot-plans/{planId}/slots/prices` | Protected | `OWNER` | `BulkUpdateSlotPriceRequest` | `FieldSlotPlanDetailResponse` | 200 | AUTH; REQ; NF |
+| owner | PATCH | `/api/owner/fields/{fieldId}/slot-plans/{planId}/slots/{slotId}` | Protected | `OWNER` | `UpdateSlotTemplateRequest` | `FieldSlotTemplateResponse` | 200 | AUTH; REQ; NF |
+| owner | GET/POST | `/api/owner/fields/{fieldId}/slot-overrides` | Protected | `OWNER` | query khoảng ngày / `UpsertFieldSlotOverrideRequest` | danh sách/detail override | 200/201 | AUTH; REQ; NF |
+| owner | PUT/DELETE | `/api/owner/fields/{fieldId}/slot-overrides/{overrideId}` | Protected | `OWNER` | cập nhật bằng `UpsertFieldSlotOverrideRequest` | `FieldSlotOverrideResponse` / - | 200/204 | AUTH; REQ; NF |
 | owner | GET | `/api/owner/bookings` | Protected | `OWNER` | query `stadiumId,fieldId,date,status,page,size` | `PageResponse<BookingResponse>` | 200 | AUTH; REQ |
 | owner | GET | `/api/owner/bookings/{id}` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
 | owner | PATCH | `/api/owner/bookings/{id}/confirm` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
