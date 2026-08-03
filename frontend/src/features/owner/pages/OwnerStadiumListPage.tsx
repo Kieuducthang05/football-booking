@@ -59,8 +59,8 @@ export function OwnerStadiumListPage() {
           <h1>Địa điểm của tôi</h1>
 		  <p>Gửi địa điểm để xét duyệt và quản lý các sân trực thuộc.</p>
         </div>
-        <Link className="button" to="/owner/stadiums/new">
-          Thêm địa điểm
+        <Link className="button" to="/stadium-application">
+          Đăng ký thêm địa điểm
         </Link>
       </header>
 
@@ -79,7 +79,7 @@ export function OwnerStadiumListPage() {
             title="Bạn chưa có địa điểm nào"
 			description="Gửi hồ sơ địa điểm đầu tiên để quản trị viên xét duyệt."
             action={(
-              <Link className="button" to="/owner/stadiums/new">
+              <Link className="button" to="/stadium-application">
 				Gửi hồ sơ địa điểm
               </Link>
             )}

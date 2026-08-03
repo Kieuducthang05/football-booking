@@ -45,6 +45,16 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 				.isFalse();
 		assertThat(root.path("paths").has("/api/owner/field-prices/{priceId}"))
 				.isFalse();
+		assertThat(root.path("paths").has("/api/stadium-applications")).isTrue();
+		assertThat(root.path("paths").has("/api/stadium-applications/me")).isTrue();
+		assertThat(root.path("paths").has("/api/admin/stadium-applications/{id}/approve")).isTrue();
+		assertThat(root.path("paths").has("/api/admin/stadium-applications/{id}/reject")).isTrue();
+		assertThat(root.path("paths").has("/api/owner-requests")).isFalse();
+		assertThat(root.path("paths").path("/api/owner/stadiums").has("post")).isFalse();
+		assertThat(root.path("paths").has("/api/admin/stadiums/{id}/approve")).isFalse();
+		assertThat(root.path("paths").has("/api/admin/stadiums/{id}/reject")).isFalse();
+		assertThat(root.path("components").path("schemas").has("StadiumApplicationResponse")).isTrue();
+		assertThat(root.path("components").path("schemas").has("OwnerRequestResponse")).isFalse();
 
 		JsonNode createBooking = root.path("components").path("schemas")
 				.path("CreateBookingRequest");

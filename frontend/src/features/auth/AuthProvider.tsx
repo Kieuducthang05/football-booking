@@ -129,6 +129,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     ))
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    const currentUser = await authApi.getCurrentUser()
+    setUser(currentUser)
+    return currentUser
+  }, [])
+
   const contextValue = useMemo<AuthContextValue>(() => ({
     user,
     accessToken,
@@ -138,7 +144,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     loginWithGoogle,
     logout,
     syncUser,
-  }), [accessToken, isLoading, login, loginWithGoogle, logout, syncUser, user])
+    refreshUser,
+  }), [accessToken, isLoading, login, loginWithGoogle, logout, refreshUser, syncUser, user])
 
   return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
 }

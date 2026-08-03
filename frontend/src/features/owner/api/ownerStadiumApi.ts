@@ -1,6 +1,5 @@
 import { apiClient } from '../../../api/apiClient'
 import type {
-  CreateOwnerStadiumRequest,
   OwnerField,
   OwnerFieldStatus,
   OwnerStadium,
@@ -17,14 +16,6 @@ export async function getOwnerStadiums() {
 export async function getOwnerStadium(stadiumId: number) {
   const response = await apiClient.get<OwnerStadium>(
     `/api/owner/stadiums/${stadiumId}`,
-  )
-  return response.data
-}
-
-export async function createOwnerStadium(payload: CreateOwnerStadiumRequest) {
-  const response = await apiClient.post<OwnerStadium>(
-    '/api/owner/stadiums',
-    payload,
   )
   return response.data
 }

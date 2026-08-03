@@ -51,6 +51,72 @@ class FreshDatabaseMigrationTests {
 		}
 	}
 
+	@Test
+	void migrationRenamesV20DataWithoutLosingApplicationLinksOrFilePurpose() throws Exception {
+		try (PostgreSQLContainer postgres = postgres("v20_stadium_application_data_upgrade")) {
+			postgres.start();
+			migrate(postgres, "20");
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+					var statement = connection.createStatement()) {
+				statement.executeUpdate("""
+						INSERT INTO users (id, email, password_hash, full_name, role, status)
+						VALUES (7001, 'legacy-owner@example.com', 'hash', 'Legacy Owner', 'OWNER', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO owner_requests (
+						    id, user_id, business_name, contact_phone,
+						    verification_documents, status, address_line, ward, city, google_maps_url)
+						VALUES (
+						    7101, 7001, 'Legacy Location', '+84901234567',
+						    '["https://files.example.com/license.pdf"]'::jsonb,
+						    'PENDING', '10 Legacy Street', 'Legacy Ward', 'Ha Noi',
+						    'https://maps.google.com/?q=legacy')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO stadiums (
+						    id, owner_id, name, address, district, city, phone, status,
+						    source_owner_request_id)
+						VALUES (
+						    7201, 7001, 'Legacy Stadium', '10 Legacy Street', 'Legacy District',
+						    'Ha Noi', '+84901234567', 'ACTIVE', 7101)
+						""");
+				statement.executeUpdate("""
+						INSERT INTO notifications (
+						    id, user_id, type, title, message, reference_type, reference_id)
+						VALUES (
+						    7301, 7001, 'OWNER_REQUEST_SUBMITTED', 'Legacy application',
+						    'Legacy application submitted', 'OWNER_REQUEST', 7101)
+						""");
+				statement.executeUpdate("""
+						INSERT INTO stored_files (
+						    id, uploaded_by, purpose, status, original_file_name, content_type,
+						    file_size, storage_key, checksum_sha256, expires_at)
+						VALUES (
+						    7401, 7001, 'OWNER_EVIDENCE', 'TEMPORARY', 'legacy.pdf',
+						    'application/pdf', 100, 'legacy/evidence.pdf', REPEAT('a', 64),
+						    CURRENT_TIMESTAMP + INTERVAL '1 day')
+						""");
+			}
+
+			migrate(postgres, null);
+
+			assertThat(queryScalar(postgres,
+					"SELECT business_name FROM stadium_applications WHERE id = 7101"))
+					.isEqualTo("Legacy Location");
+			assertThat(queryScalar(postgres,
+					"SELECT source_application_id::text FROM stadiums WHERE id = 7201"))
+					.isEqualTo("7101");
+			assertThat(queryScalar(postgres,
+					"SELECT type || ':' || reference_type FROM notifications WHERE id = 7301"))
+					.isEqualTo("STADIUM_APPLICATION_SUBMITTED:STADIUM_APPLICATION");
+			assertThat(queryScalar(postgres,
+					"SELECT purpose FROM stored_files WHERE id = 7401"))
+					.isEqualTo("STADIUM_APPLICATION_EVIDENCE");
+		}
+	}
+
 	private PostgreSQLContainer postgres(String databaseName) {
 		return new PostgreSQLContainer("postgres:17-alpine")
 				.withDatabaseName(databaseName)
@@ -69,7 +135,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 20);
+		assertSuccessfulMigrationCount(postgres, 21);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -89,8 +155,24 @@ class FreshDatabaseMigrationTests {
 		assertThat(columnExists(postgres, "bookings", "fixed_slot_price")).isTrue();
 		assertThat(indexExists(postgres, "ux_bookings_active_fixed_slot")).isTrue();
 		assertThat(columnExists(postgres, "stadiums", "google_maps_url")).isTrue();
-		assertThat(columnExists(postgres, "stadiums", "source_owner_request_id")).isTrue();
-		assertThat(columnExists(postgres, "owner_request_evidences", "stadium_id")).isTrue();
+		assertThat(columnExists(postgres, "stadiums", "source_application_id")).isTrue();
+		assertThat(tableExists(postgres, "stadium_applications")).isTrue();
+		assertThat(columnExists(postgres, "stadium_application_evidences", "application_id")).isTrue();
+		assertThat(columnExists(postgres, "stadium_application_evidences", "stadium_id")).isTrue();
+		assertThat(indexExists(postgres, "uk_stadium_applications_pending_user")).isTrue();
+		assertThat(indexExists(postgres, "idx_stadium_application_evidence_application")).isTrue();
+		assertThat(tableExists(postgres, "owner_requests")).isFalse();
+		assertThat(tableExists(postgres, "owner_request_evidences")).isFalse();
+	}
+
+	private String queryScalar(PostgreSQLContainer postgres, String sql) throws Exception {
+		try (var connection = DriverManager.getConnection(
+				postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+				var statement = connection.createStatement();
+				var result = statement.executeQuery(sql)) {
+			assertThat(result.next()).isTrue();
+			return result.getString(1);
+		}
 	}
 
 	private void assertSuccessfulMigrationCount(

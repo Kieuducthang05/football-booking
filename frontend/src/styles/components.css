@@ -922,7 +922,7 @@
 .change-password-card { width: min(100%, 36rem); margin-inline: auto; }
 .change-password-card .auth-form > .button { width: 100%; margin-top: var(--space-2); }
 
-.become-owner-page {
+.stadium-application-page {
   padding-block: var(--space-8) var(--space-10);
 }
 
@@ -1284,7 +1284,7 @@
 
 .evidence-list,
 .owner-review-evidences,
-.owner-request-details__evidences {
+.stadium-application-details__evidences {
   display: grid;
   gap: var(--space-3);
   margin: 0;
@@ -1373,7 +1373,7 @@
 }
 
 .owner-review-grid,
-.owner-request-details__grid {
+.stadium-application-details__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
@@ -1381,24 +1381,24 @@
 }
 
 .owner-review-grid > div,
-.owner-request-details__grid > div {
+.stadium-application-details__grid > div {
   display: grid;
   gap: var(--space-1);
 }
 
 .owner-review-grid__full,
-.owner-request-details__full {
+.stadium-application-details__full {
   grid-column: 1 / -1;
 }
 
 .owner-review-grid dt,
-.owner-request-details__grid dt {
+.stadium-application-details__grid dt {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
 .owner-review-grid dd,
-.owner-request-details__grid dd {
+.stadium-application-details__grid dd {
   margin: 0;
   overflow-wrap: anywhere;
   font-weight: 700;
@@ -1523,16 +1523,16 @@
   font-size: var(--font-size-sm);
 }
 
-.owner-request-details {
+.stadium-application-details {
   display: grid;
   gap: var(--space-5);
 }
 
-.owner-request-details__map {
+.stadium-application-details__map {
   justify-self: start;
 }
 
-.owner-request-details__evidences > li {
+.stadium-application-details__evidences > li {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1542,12 +1542,12 @@
   padding: var(--space-3);
 }
 
-.owner-request-details__evidences > li > div {
+.stadium-application-details__evidences > li > div {
   display: grid;
   gap: var(--space-1);
 }
 
-.owner-request-details__evidences span {
+.stadium-application-details__evidences span {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
@@ -3353,7 +3353,7 @@
   .customer-booking-card__details { grid-template-columns: 1fr; }
   .profile-summary { display: block; text-align: center; }
   .profile-avatar { margin: 0 auto var(--space-4); }
-  .become-owner-page { padding-block: var(--space-6); }
+  .stadium-application-page { padding-block: var(--space-6); }
   .owner-registration-card__intro,
   .owner-registration-step,
   .owner-registration-actions,
@@ -3372,12 +3372,12 @@
   }
   .owner-registration-grid,
   .owner-review-grid,
-  .owner-request-details__grid {
+  .stadium-application-details__grid {
     grid-template-columns: 1fr;
   }
   .owner-registration-grid__full,
   .owner-review-grid__full,
-  .owner-request-details__full {
+  .stadium-application-details__full {
     grid-column: auto;
   }
   .evidence-source-tabs {
@@ -3394,7 +3394,7 @@
     grid-column: 1 / -1;
     width: 100%;
   }
-  .owner-request-details__evidences > li {
+  .stadium-application-details__evidences > li {
     align-items: flex-start;
     flex-direction: column;
   }

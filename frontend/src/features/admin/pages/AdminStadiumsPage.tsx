@@ -11,17 +11,12 @@ import {
   StatusBadge,
   type DataTableColumn,
 } from '../../../components/ui'
-import { AdminActionModal } from '../components/AdminActionModal'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import {
   formatAdminDateTime,
   getAdminStatusTone,
 } from '../components/adminFormatters'
-import {
-  useAdminStadiums,
-  useApproveAdminStadium,
-  useRejectAdminStadium,
-} from '../hooks/useAdmin'
+import { useAdminStadiums } from '../hooks/useAdmin'
 import type {
   AdminStadium,
   AdminStadiumFilters,
@@ -30,19 +25,13 @@ import type {
 
 const statusLabels: Record<AdminStadiumStatus, string> = {
   DRAFT: 'Bản nháp',
-  PENDING_APPROVAL: 'Chờ duyệt',
+  PENDING_APPROVAL: 'Chờ duyệt (dữ liệu cũ)',
   ACTIVE: 'Đang hoạt động',
   INACTIVE: 'Ngừng hoạt động',
   REJECTED: 'Đã từ chối',
 }
 
-type StadiumAction = {
-  kind: 'approve' | 'reject'
-  stadium: AdminStadium
-}
-
 const initialFilters: AdminStadiumFilters = {
-  status: 'PENDING_APPROVAL',
   page: 0,
   size: 10,
 }
@@ -52,19 +41,12 @@ export function AdminStadiumsPage() {
   const [keyword, setKeyword] = useState('')
   const [city, setCity] = useState('')
   const [ownerId, setOwnerId] = useState('')
-  const [status, setStatus] = useState<AdminStadiumStatus | ''>('PENDING_APPROVAL')
-  const [action, setAction] = useState<StadiumAction>()
-  const [reason, setReason] = useState('')
-  const [actionError, setActionError] = useState<string>()
-  const [resultMessage, setResultMessage] = useState<string>()
+  const [status, setStatus] = useState<AdminStadiumStatus | ''>('')
   const stadiumsQuery = useAdminStadiums(filters)
-  const approveMutation = useApproveAdminStadium()
-  const rejectMutation = useRejectAdminStadium()
-  const isActionPending = approveMutation.isPending || rejectMutation.isPending
 
 	const openEvidence = async (evidenceId: number) => {
 		const response = await apiClient.get(
-			`/api/owner-request-files/${evidenceId}/content`,
+			`/api/stadium-application-files/${evidenceId}/content`,
 			{ responseType: 'blob' },
 		)
 		const url = URL.createObjectURL(response.data)
@@ -90,43 +72,6 @@ export function AdminStadiumsPage() {
     setOwnerId('')
     setStatus('')
     setFilters({ page: 0, size: 10 })
-  }
-
-  const openAction = (kind: StadiumAction['kind'], stadium: AdminStadium) => {
-    setAction({ kind, stadium })
-    setReason('')
-    setActionError(undefined)
-  }
-
-  const closeAction = () => {
-    if (isActionPending) return
-    setAction(undefined)
-    setActionError(undefined)
-  }
-
-  const confirmAction = async () => {
-    if (!action || isActionPending) return
-
-    setActionError(undefined)
-    setResultMessage(undefined)
-    try {
-      const updatedStadium = action.kind === 'approve'
-        ? await approveMutation.mutateAsync(action.stadium.id)
-        : await rejectMutation.mutateAsync({
-            stadiumId: action.stadium.id,
-            reason,
-          })
-      setResultMessage(
-        `${updatedStadium.name} đã được ${
-          updatedStadium.status === 'ACTIVE' ? 'phê duyệt' : 'từ chối'
-        }.`,
-      )
-      setAction(undefined)
-    } catch (error) {
-      setActionError(error instanceof Error
-        ? error.message
-        : 'Không thể kiểm duyệt sân.')
-    }
   }
 
   const columns: DataTableColumn<AdminStadium>[] = [
@@ -201,33 +146,6 @@ export function AdminStadiumsPage() {
       header: 'Ngày tạo',
       render: (item) => formatAdminDateTime(item.createdAt),
     },
-    {
-      key: 'actions',
-      header: 'Thao tác',
-      className: 'data-table__actions',
-      render: (item) => item.status === 'PENDING_APPROVAL' ? (
-        <div className="admin-row-actions">
-          <button
-            className="button button--secondary button--small"
-            type="button"
-            disabled={isActionPending}
-            onClick={() => openAction('reject', item)}
-          >
-            Từ chối
-          </button>
-          <button
-            className="button button--small"
-            type="button"
-            disabled={isActionPending}
-            onClick={() => openAction('approve', item)}
-          >
-            Phê duyệt
-          </button>
-        </div>
-      ) : (
-        <span className="admin-muted">Không có thao tác</span>
-      ),
-    },
   ]
 
   const stadiumsPage = stadiumsQuery.data
@@ -236,8 +154,8 @@ export function AdminStadiumsPage() {
     <PageContainer className="admin-page">
       <AdminPageHeader
         eyebrow="Admin / Stadiums"
-		title="Kiểm duyệt địa điểm"
-		description="Kiểm tra thông tin, vị trí và minh chứng trước khi phê duyệt địa điểm."
+		title="Địa điểm sân bóng"
+		description="Tra cứu các địa điểm đã được tạo; việc xét duyệt được thực hiện tại mục Hồ sơ địa điểm."
       />
 
       <form className="admin-filter-card admin-filter-card--stadiums" onSubmit={applyFilters}>
@@ -246,7 +164,7 @@ export function AdminStadiumsPage() {
           <input
             type="search"
             maxLength={255}
-            placeholder="Tên hoặc địa chỉ sân"
+            placeholder="Tên hoặc địa chỉ địa điểm"
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
           />
@@ -290,32 +208,30 @@ export function AdminStadiumsPage() {
         </div>
       </form>
 
-      {resultMessage && <div className="admin-result" role="status">{resultMessage}</div>}
-
       {stadiumsQuery.isPending ? (
-        <LoadingSpinner label="Đang tải danh sách sân..." size="large" />
+        <LoadingSpinner label="Đang tải danh sách địa điểm..." size="large" />
       ) : stadiumsQuery.isError ? (
         <ErrorMessage
           message={stadiumsQuery.error instanceof Error
             ? stadiumsQuery.error.message
-            : 'Không thể tải danh sách sân.'}
+            : 'Không thể tải danh sách địa điểm.'}
           onRetry={() => void stadiumsQuery.refetch()}
         />
       ) : !stadiumsPage || stadiumsPage.content.length === 0 ? (
         <EmptyState
-          title="Không tìm thấy sân"
+          title="Không tìm thấy địa điểm"
           description="Hãy thay đổi bộ lọc và thử lại."
         />
       ) : (
         <section className="admin-table-card">
           <DataTable
-            caption="Danh sách sân bóng"
+            caption="Danh sách địa điểm sân bóng"
             columns={columns}
             items={stadiumsPage.content}
             getRowKey={(item) => item.id}
           />
           <div className="admin-table-card__footer">
-            <span>{stadiumsPage.totalElements} sân bóng</span>
+            <span>{stadiumsPage.totalElements} địa điểm</span>
             <Pagination
               currentPage={stadiumsPage.page + 1}
               totalPages={stadiumsPage.totalPages}
@@ -328,22 +244,6 @@ export function AdminStadiumsPage() {
         </section>
       )}
 
-      <AdminActionModal
-        isOpen={Boolean(action)}
-        title={action?.kind === 'approve' ? 'Phê duyệt sân?' : 'Từ chối sân?'}
-        description={action ? `Xác nhận xử lý sân ${action.stadium.name}.` : ''}
-        confirmLabel={action?.kind === 'approve' ? 'Phê duyệt' : 'Từ chối'}
-        isPending={isActionPending}
-        isDangerous={action?.kind === 'reject'}
-        reason={reason}
-        reasonLabel={action?.kind === 'reject' ? 'Lý do từ chối' : undefined}
-        reasonRequired={action?.kind === 'reject'}
-        reasonMaxLength={1000}
-        error={actionError}
-        onReasonChange={setReason}
-        onCancel={closeAction}
-        onConfirm={() => void confirmAction()}
-      />
     </PageContainer>
   )
 }

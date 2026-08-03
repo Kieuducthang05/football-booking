@@ -20,48 +20,28 @@ type StadiumAction = {
   | { type: 'deactivate' }
 )
 
-function getStadiumAction(stadium: OwnerStadium): StadiumAction {
+function getStadiumAction(stadium: OwnerStadium): StadiumAction | null {
   switch (stadium.status) {
-    case 'DRAFT':
-      return {
-        type: 'status',
-        status: 'PENDING_APPROVAL',
-        label: 'Gửi duyệt',
-        title: 'Gửi địa điểm để duyệt?',
-        message: `“${stadium.name}” sẽ chuyển sang trạng thái chờ quản trị viên duyệt.`,
-      }
-    case 'PENDING_APPROVAL':
-      return {
-        type: 'status',
-        status: 'DRAFT',
-        label: 'Thu hồi',
-        title: 'Thu hồi yêu cầu duyệt?',
-        message: `“${stadium.name}” sẽ được chuyển về bản nháp.`,
-      }
     case 'ACTIVE':
       return {
         type: 'deactivate',
         label: 'Vô hiệu hóa',
         title: 'Vô hiệu hóa địa điểm?',
-        message: `“${stadium.name}” sẽ ngừng hoạt động. Dữ liệu không bị xóa và bạn có thể gửi duyệt lại sau.`,
+        message: `“${stadium.name}” sẽ ngừng hoạt động. Dữ liệu không bị xóa và bạn có thể kích hoạt lại sau.`,
         dangerous: true,
       }
     case 'INACTIVE':
       return {
         type: 'status',
-        status: 'PENDING_APPROVAL',
-        label: 'Gửi duyệt lại',
-        title: 'Gửi lại địa điểm để duyệt?',
-        message: `“${stadium.name}” sẽ chuyển sang trạng thái chờ duyệt.`,
+        status: 'ACTIVE',
+        label: 'Kích hoạt lại',
+        title: 'Kích hoạt lại địa điểm?',
+        message: `“${stadium.name}” sẽ hoạt động trở lại ngay lập tức.`,
       }
+    case 'DRAFT':
+    case 'PENDING_APPROVAL':
     case 'REJECTED':
-      return {
-        type: 'status',
-        status: 'DRAFT',
-        label: 'Chuyển về nháp',
-        title: 'Chuyển địa điểm về bản nháp?',
-        message: `Bạn có thể chỉnh sửa “${stadium.name}” trước khi gửi duyệt lại.`,
-      }
+      return null
   }
 }
 
@@ -81,6 +61,7 @@ export function StadiumStatusActionButton({
   const isPending = statusMutation.isPending || deactivateMutation.isPending
 
   const confirmAction = async () => {
+    if (!action) return
     try {
       if (action.type === 'deactivate') {
         await deactivateMutation.mutateAsync()
@@ -97,6 +78,8 @@ export function StadiumStatusActionButton({
       )
     }
   }
+
+  if (!action) return null
 
   return (
     <>

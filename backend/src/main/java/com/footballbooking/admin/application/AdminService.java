@@ -1,9 +1,6 @@
 package com.footballbooking.admin.application;
 
 import java.time.LocalDate;
-import java.time.Clock;
-
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -43,24 +40,18 @@ public class AdminService {
 	private final BookingRepository bookingRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final AdminAuditService auditService;
-	private final ApplicationEventPublisher eventPublisher;
-	private final Clock clock;
 
 	public AdminService(
 			UserRepository userRepository,
 			StadiumRepository stadiumRepository,
 			BookingRepository bookingRepository,
 			CurrentUserProvider currentUserProvider,
-			AdminAuditService auditService,
-			ApplicationEventPublisher eventPublisher,
-			Clock clock) {
+			AdminAuditService auditService) {
 		this.userRepository = userRepository;
 		this.stadiumRepository = stadiumRepository;
 		this.bookingRepository = bookingRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.auditService = auditService;
-		this.eventPublisher = eventPublisher;
-		this.clock = clock;
 	}
 
 	@Transactional(readOnly = true)
@@ -163,16 +154,6 @@ public class AdminService {
 				result.getTotalElements());
 	}
 
-	@Transactional
-	public StadiumResponse approveStadium(Long stadiumId) {
-		return moderateStadium(stadiumId, StadiumStatus.ACTIVE, null);
-	}
-
-	@Transactional
-	public StadiumResponse rejectStadium(Long stadiumId, String reason) {
-		return moderateStadium(stadiumId, StadiumStatus.REJECTED, normalizeRequiredReason(reason));
-	}
-
 	@Transactional(readOnly = true)
 	public PageResponse<AdminBookingResponse> listBookings(
 			Long customerId,
@@ -208,46 +189,6 @@ public class AdminService {
 				page,
 				size,
 				result.getTotalElements());
-	}
-
-	private StadiumResponse moderateStadium(
-			Long stadiumId,
-			StadiumStatus targetStatus,
-			String reason) {
-		Long adminId = currentUserProvider.requireUserId();
-		Stadium stadium = stadiumRepository.findByIdForUpdate(stadiumId)
-				.orElseThrow(() -> new ResourceNotFoundException("Stadium not found"));
-		if (stadium.getStatus() != StadiumStatus.PENDING_APPROVAL) {
-			throw new BusinessException(
-					"STADIUM_MODERATION_NOT_ALLOWED",
-					"Only a pending stadium can be approved or rejected",
-					HttpStatus.CONFLICT);
-		}
-		StadiumStatus oldStatus = stadium.getStatus();
-		User reviewer = userRepository.findById(adminId)
-				.orElseThrow(() -> new ResourceNotFoundException("Admin not found"));
-		if (targetStatus == StadiumStatus.ACTIVE) {
-			stadium.approve(reviewer, clock.instant());
-		}
-		else {
-			stadium.reject(reviewer, clock.instant(), reason);
-		}
-		Stadium saved = stadiumRepository.saveAndFlush(stadium);
-		auditService.record(
-				adminId,
-				targetStatus == StadiumStatus.ACTIVE ? "STADIUM_APPROVED" : "STADIUM_REJECTED",
-				"STADIUM",
-				stadiumId,
-				oldStatus.name(),
-				targetStatus.name(),
-				reason);
-		eventPublisher.publishEvent(new StadiumModeratedEvent(
-				saved.getId(),
-				saved.getOwner().getId(),
-				saved.getName(),
-				targetStatus,
-				reason));
-		return StadiumResponse.from(saved);
 	}
 
 	private PageRequest pageRequest(int page, int size) {
@@ -294,10 +235,6 @@ public class AdminService {
 		if (reason == null || reason.isBlank()) {
 			return null;
 		}
-		return reason.trim().replaceAll("\\s+", " ");
-	}
-
-	private String normalizeRequiredReason(String reason) {
 		return reason.trim().replaceAll("\\s+", " ");
 	}
 

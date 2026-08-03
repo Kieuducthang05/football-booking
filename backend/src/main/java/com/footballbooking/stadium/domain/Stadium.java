@@ -7,8 +7,8 @@ import java.util.Collections;
 import java.util.List;
 
 import com.footballbooking.user.domain.User;
-import com.footballbooking.owner.domain.OwnerRequest;
-import com.footballbooking.owner.domain.OwnerRequestEvidence;
+import com.footballbooking.owner.domain.StadiumApplication;
+import com.footballbooking.owner.domain.StadiumApplicationEvidence;
 
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -85,7 +85,7 @@ public class Stadium {
 	private List<String> verificationDocuments = new ArrayList<>();
 
 	@OneToMany(mappedBy = "stadium", fetch = FetchType.LAZY)
-	private List<OwnerRequestEvidence> evidences = new ArrayList<>();
+	private List<StadiumApplicationEvidence> evidences = new ArrayList<>();
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "reviewed_by")
@@ -97,8 +97,8 @@ public class Stadium {
 	@Column(name = "rejection_reason", length = 1000)
 	private String rejectionReason;
 
-	@Column(name = "source_owner_request_id")
-	private Long sourceOwnerRequestId;
+	@Column(name = "source_application_id")
+	private Long sourceApplicationId;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 30)
@@ -159,7 +159,7 @@ public class Stadium {
 			StadiumStatus status,
 			User reviewedBy,
 			Instant reviewedAt,
-			Long sourceOwnerRequestId) {
+			Long sourceApplicationId) {
 		this.owner = owner;
 		this.name = name;
 		this.description = description;
@@ -176,7 +176,7 @@ public class Stadium {
 		this.status = status;
 		this.reviewedBy = reviewedBy;
 		this.reviewedAt = reviewedAt;
-		this.sourceOwnerRequestId = sourceOwnerRequestId;
+		this.sourceApplicationId = sourceApplicationId;
 	}
 
 	public static Stadium create(
@@ -196,53 +196,31 @@ public class Stadium {
 				latitude, longitude, phone, status);
 	}
 
-	public static Stadium submitForApproval(
-			User owner,
-			String name,
-			String description,
-			String address,
-			String ward,
-			String district,
-			String city,
-			String phone,
-			String representativeName,
-			String contactEmail,
-			String googleMapsUrl,
-			String locationNote,
-			List<String> verificationDocuments) {
-		return new Stadium(owner, name, description, address, ward, district, city, phone,
-				representativeName, contactEmail, googleMapsUrl, locationNote,
-				verificationDocuments, StadiumStatus.PENDING_APPROVAL, null, null, null);
-	}
-
-	public static Stadium fromApprovedOwnerRequest(
-			OwnerRequest request,
+	public static Stadium fromApprovedApplication(
+			StadiumApplication application,
 			User reviewer,
 			Instant reviewedAt) {
-		String address = request.getAddressLine() == null
-				? request.getBusinessName() : request.getAddressLine();
-		String city = request.getCity() == null ? "Chưa cập nhật" : request.getCity();
 		return new Stadium(
-				request.getUser(),
-				request.getBusinessName(),
-				request.getBusinessDescription(),
-				address,
-				request.getWard(),
-				request.getDistrict(),
-				city,
-				request.getContactPhone(),
-				request.getRepresentativeName(),
-				request.getContactEmail(),
-				request.getGoogleMapsUrl(),
-				request.getLocationNote(),
-				request.getVerificationDocuments(),
+				application.getUser(),
+				application.getBusinessName(),
+				application.getBusinessDescription(),
+				application.getAddressLine(),
+				application.getWard(),
+				application.getDistrict(),
+				application.getCity(),
+				application.getContactPhone(),
+				application.getRepresentativeName(),
+				application.getContactEmail(),
+				application.getGoogleMapsUrl(),
+				application.getLocationNote(),
+				application.getVerificationDocuments(),
 				StadiumStatus.ACTIVE,
 				reviewer,
 				reviewedAt,
-				request.getId());
+				application.getId());
 	}
 
-	public void addEvidence(OwnerRequestEvidence evidence) {
+	public void addEvidence(StadiumApplicationEvidence evidence) {
 		evidences.add(evidence);
 	}
 
@@ -281,20 +259,6 @@ public class Stadium {
 
 	public void changeStatus(StadiumStatus status) {
 		this.status = status;
-	}
-
-	public void approve(User reviewer, Instant reviewedAt) {
-		status = StadiumStatus.ACTIVE;
-		this.reviewedBy = reviewer;
-		this.reviewedAt = reviewedAt;
-		this.rejectionReason = null;
-	}
-
-	public void reject(User reviewer, Instant reviewedAt, String reason) {
-		status = StadiumStatus.REJECTED;
-		this.reviewedBy = reviewer;
-		this.reviewedAt = reviewedAt;
-		this.rejectionReason = reason;
 	}
 
 	public void deactivate() {
@@ -352,13 +316,13 @@ public class Stadium {
 	public List<String> getVerificationDocuments() {
 		return Collections.unmodifiableList(verificationDocuments);
 	}
-	public List<OwnerRequestEvidence> getEvidences() {
+	public List<StadiumApplicationEvidence> getEvidences() {
 		return Collections.unmodifiableList(evidences);
 	}
 	public User getReviewedBy() { return reviewedBy; }
 	public Instant getReviewedAt() { return reviewedAt; }
 	public String getRejectionReason() { return rejectionReason; }
-	public Long getSourceOwnerRequestId() { return sourceOwnerRequestId; }
+	public Long getSourceApplicationId() { return sourceApplicationId; }
 
 	public StadiumStatus getStatus() {
 		return status;

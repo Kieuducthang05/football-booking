@@ -13,8 +13,8 @@ import {
   AdminBookingsPage,
   AdminContentReportsPage,
   AdminDashboardPage,
-  AdminOwnerRequestsPage,
-  AdminOwnerRequestDetailPage,
+  AdminStadiumApplicationsPage,
+  AdminStadiumApplicationDetailPage,
   AdminStadiumsPage,
   AdminUsersPage,
 } from '../features/admin'
@@ -31,7 +31,7 @@ import {
 import { ConversationPage, MessagesPage } from '../features/chat'
 import { ChangePasswordPage, ProfilePage } from '../features/profile'
 import { NotificationsPage } from '../features/notifications'
-import { BecomeOwnerPage } from '../features/owner-request'
+import { StadiumApplicationPage } from '../features/stadium-application'
 import {
   OwnerBookingDetailPage,
   OwnerBookingListPage,
@@ -123,14 +123,17 @@ export function AppRoutes() {
           <Route element={<RoleRoute allowedRoles={['CUSTOMER']} />}>
             <Route path="/bookings" element={<MyBookingsPage />} />
             <Route path="/bookings/:id" element={<BookingDetailPage />} />
-            <Route path="/become-owner" element={<BecomeOwnerPage />} />
+          </Route>
+
+          <Route element={<RoleRoute allowedRoles={['CUSTOMER', 'OWNER']} />}>
+            <Route path="/stadium-application" element={<StadiumApplicationPage />} />
           </Route>
 
           <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
-            <Route path="/admin/owner-requests" element={<AdminOwnerRequestsPage />} />
-            <Route path="/admin/owner-requests/:id" element={<AdminOwnerRequestDetailPage />} />
+            <Route path="/admin/stadium-applications" element={<AdminStadiumApplicationsPage />} />
+            <Route path="/admin/stadium-applications/:id" element={<AdminStadiumApplicationDetailPage />} />
             <Route path="/admin/stadiums" element={<AdminStadiumsPage />} />
             <Route path="/admin/bookings" element={<AdminBookingsPage />} />
             <Route
@@ -144,7 +147,6 @@ export function AppRoutes() {
           <Route element={<OwnerLayout />}>
             <Route path="/owner" element={<OwnerDashboardPage />} />
             <Route path="/owner/stadiums" element={<OwnerStadiumListPage />} />
-            <Route path="/owner/stadiums/new" element={<OwnerStadiumFormPage />} />
             <Route
               path="/owner/stadiums/:stadiumId"
               element={<OwnerStadiumDetailPage />}

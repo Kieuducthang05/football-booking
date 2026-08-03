@@ -47,7 +47,7 @@ import com.footballbooking.notification.application.NotificationEmailSender;
 import com.footballbooking.notification.domain.Notification;
 import com.footballbooking.notification.domain.NotificationType;
 import com.footballbooking.notification.infrastructure.NotificationRepository;
-import com.footballbooking.owner.infrastructure.OwnerRequestRepository;
+import com.footballbooking.owner.infrastructure.StadiumApplicationRepository;
 import com.footballbooking.payment.domain.PaymentStatus;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
 import com.footballbooking.stadium.domain.Stadium;
@@ -97,7 +97,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	private NotificationRepository notificationRepository;
 
 	@Autowired
-	private OwnerRequestRepository ownerRequestRepository;
+	private StadiumApplicationRepository applicationRepository;
 
 	@Autowired
 	private RefreshTokenRepository refreshTokenRepository;
@@ -177,12 +177,9 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void userAndStadiumModerationRequireValidStateAndWriteImmutableAuditLogs() throws Exception {
+	void userModerationRequiresValidStateAndWritesImmutableAuditLogs() throws Exception {
 		User admin = createUser("admin-audit@example.com", "System Admin", UserRole.ADMIN);
-		User owner = createUser("owner-audit@example.com", "Stadium Owner", UserRole.OWNER);
 		User customer = createUser("customer-audit@example.com", "Customer", UserRole.CUSTOMER);
-		Stadium approved = createStadium(owner, "Approve Me", StadiumStatus.PENDING_APPROVAL);
-		Stadium rejected = createStadium(owner, "Reject Me", StadiumStatus.PENDING_APPROVAL);
 		String adminToken = tokenService.createAccessToken(admin);
 
 		mockMvc.perform(patch("/api/admin/users/{id}/status", customer.getId())
@@ -194,24 +191,6 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		assertThat(userRepository.findById(customer.getId()).orElseThrow().getStatus())
 				.isEqualTo(UserStatus.BLOCKED);
 
-		mockMvc.perform(patch("/api/admin/stadiums/{id}/reject", rejected.getId())
-				.header("Authorization", bearer(adminToken))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"reason\":\"   \"}"))
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
-
-		mockMvc.perform(patch("/api/admin/stadiums/{id}/approve", approved.getId())
-				.header("Authorization", bearer(adminToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("ACTIVE"));
-		mockMvc.perform(patch("/api/admin/stadiums/{id}/reject", rejected.getId())
-				.header("Authorization", bearer(adminToken))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"reason\":\" Missing   safety certificate \"}"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("REJECTED"));
-
 		List<AdminAuditLog> userLogs = auditLogRepository
 				.findAllByTargetTypeAndTargetIdOrderByCreatedAtAscIdAsc("USER", customer.getId());
 		assertThat(userLogs).singleElement().satisfies(log -> {
@@ -221,14 +200,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 			assertThat(log.getNewValue()).isEqualTo("BLOCKED");
 			assertThat(log.getReason()).isEqualTo("abusive activity");
 		});
-		List<AdminAuditLog> rejectedLogs = auditLogRepository
-				.findAllByTargetTypeAndTargetIdOrderByCreatedAtAscIdAsc("STADIUM", rejected.getId());
-		assertThat(rejectedLogs).singleElement().satisfies(log -> {
-			assertThat(log.getAction()).isEqualTo("STADIUM_REJECTED");
-			assertThat(log.getReason()).isEqualTo("Missing safety certificate");
-		});
-
-		Long auditId = rejectedLogs.getFirst().getId();
+		Long auditId = userLogs.getFirst().getId();
 		assertThatThrownBy(() -> jdbcTemplate.update(
 				"update admin_audit_logs set reason = 'tampered' where id = ?",
 				auditId))
@@ -330,19 +302,23 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void ownerRequestChangesNotifyAdminAndApplicantAndAreAudited() throws Exception {
-		User admin = createUser("admin-owner-request@example.com", "Admin", UserRole.ADMIN);
+	void stadiumApplicationChangesNotifyAdminAndApplicantAndAreAudited() throws Exception {
+		User admin = createUser("admin-stadium-application@example.com", "Admin", UserRole.ADMIN);
 		User customer = createUser("applicant@example.com", "Applicant", UserRole.CUSTOMER);
 		String adminToken = tokenService.createAccessToken(admin);
 		String customerToken = tokenService.createAccessToken(customer);
 
-		MvcResult requestResult = mockMvc.perform(post("/api/owner-requests")
+		MvcResult requestResult = mockMvc.perform(post("/api/stadium-applications")
 				.header("Authorization", bearer(customerToken))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{
 						  "businessName":"Applicant Football Center",
 						  "contactPhone":"+84901234567",
+						  "addressLine":"123 Nguyen Hue",
+						  "ward":"Ben Nghe",
+						  "city":"Ho Chi Minh City",
+						  "googleMapsUrl":"https://maps.google.com/?q=applicant-football-center",
 						  "verificationDocuments":["https://files.example.com/license.pdf"]
 						}
 						"""))
@@ -355,8 +331,8 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(get("/api/notifications")
 				.header("Authorization", bearer(adminToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].type").value("OWNER_REQUEST_SUBMITTED"));
-		mockMvc.perform(patch("/api/admin/owner-requests/{id}/reject", requestId)
+				.andExpect(jsonPath("$.content[0].type").value("STADIUM_APPLICATION_SUBMITTED"));
+		mockMvc.perform(patch("/api/admin/stadium-applications/{id}/reject", requestId)
 				.header("Authorization", bearer(adminToken))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"rejectionReason\":\"Missing company registration\"}"))
@@ -365,12 +341,12 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(get("/api/notifications")
 				.header("Authorization", bearer(customerToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content[0].type").value("OWNER_REQUEST_REJECTED"));
+				.andExpect(jsonPath("$.content[0].type").value("STADIUM_APPLICATION_REJECTED"));
 
 		assertThat(auditLogRepository.findAllByTargetTypeAndTargetIdOrderByCreatedAtAscIdAsc(
-				"OWNER_REQUEST", requestId))
+				"STADIUM_APPLICATION", requestId))
 				.singleElement()
-				.satisfies(log -> assertThat(log.getAction()).isEqualTo("OWNER_REQUEST_REJECTED"));
+				.satisfies(log -> assertThat(log.getAction()).isEqualTo("STADIUM_APPLICATION_REJECTED"));
 	}
 
 	private void cleanDatabase() {
@@ -380,7 +356,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		bookingRepository.deleteAllInBatch();
 		fieldRepository.deleteAllInBatch();
 		stadiumRepository.deleteAllInBatch();
-		ownerRequestRepository.deleteAllInBatch();
+		applicationRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
 	}

@@ -8,7 +8,6 @@ import {
   changeOwnerFieldStatus,
   changeOwnerStadiumStatus,
   createOwnerField,
-  createOwnerStadium,
   deactivateOwnerField,
   deactivateOwnerStadium,
   getOwnerFields,
@@ -26,14 +25,13 @@ import {
   type FieldFormValues,
   type StadiumFormValues,
 } from './ownerStadiumSchemas'
-import { toCreateOwnerRequestPayload } from '../owner-request/ownerRequestSchemas'
+import { toCreateStadiumApplicationPayload } from '../stadium-application/stadiumApplicationSchemas'
 import type { OwnerStadium } from './types/ownerStadium'
 
 vi.mock('./api/ownerStadiumApi', () => ({
   changeOwnerFieldStatus: vi.fn(),
   changeOwnerStadiumStatus: vi.fn(),
   createOwnerField: vi.fn(),
-  createOwnerStadium: vi.fn(),
   deactivateOwnerField: vi.fn(),
   deactivateOwnerStadium: vi.fn(),
   getOwnerFields: vi.fn(),
@@ -47,7 +45,6 @@ const mockedApiFunctions = [
   changeOwnerFieldStatus,
   changeOwnerStadiumStatus,
   createOwnerField,
-  createOwnerStadium,
   deactivateOwnerField,
   deactivateOwnerStadium,
   getOwnerFields,
@@ -90,8 +87,8 @@ function renderWithQueryClient(ui: React.ReactNode) {
 }
 
 describe('owner stadium and field forms', () => {
-	it('maps the location application with the same fields as the owner request', () => {
-	  const payload = toCreateOwnerRequestPayload({
+	it('maps the location application payload without stadium management fields', () => {
+	  const payload = toCreateStadiumApplicationPayload({
 		businessName: 'Sân Quận 1',
 		representativeName: 'Nguyễn Văn An',
 		contactPhone: '+84901234567',

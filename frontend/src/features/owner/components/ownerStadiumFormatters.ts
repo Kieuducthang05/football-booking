@@ -5,7 +5,7 @@ import type {
 
 export const stadiumStatusLabels: Record<OwnerStadiumStatus, string> = {
   DRAFT: 'Bản nháp',
-  PENDING_APPROVAL: 'Chờ duyệt',
+  PENDING_APPROVAL: 'Chờ duyệt (dữ liệu cũ)',
   ACTIVE: 'Đang hoạt động',
   INACTIVE: 'Ngừng hoạt động',
   REJECTED: 'Bị từ chối',

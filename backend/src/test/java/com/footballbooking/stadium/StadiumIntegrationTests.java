@@ -4,12 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -23,7 +21,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
@@ -35,18 +32,12 @@ import com.footballbooking.user.domain.User;
 import com.footballbooking.user.domain.UserRole;
 import com.footballbooking.user.infrastructure.UserRepository;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-
 @SpringBootTest
 @AutoConfigureMockMvc
 class StadiumIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
-
-	@Autowired
-	private ObjectMapper objectMapper;
 
 	@Autowired
 	private StadiumRepository stadiumRepository;
@@ -75,18 +66,17 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void ownerCanCreateReadUpdateChangeStatusAndDeactivateOwnStadium() throws Exception {
+	void ownerCanReadUpdateChangeStatusAndDeactivateOwnStadium() throws Exception {
 		User owner = createUser("owner@example.com", UserRole.OWNER);
 		String token = tokenService.createAccessToken(owner);
 
-		long stadiumId = createStadium(token, owner.getId() + 999);
+		long stadiumId = createStadium(owner, StadiumStatus.ACTIVE);
 		Stadium created = stadiumRepository.findById(stadiumId).orElseThrow();
 		assertThat(created.getOwner().getId()).isEqualTo(owner.getId());
 		assertThat(created.getName()).isEqualTo("Central Football Stadium");
 		assertThat(created.getDistrict()).isNull();
 		assertThat(created.getPhone()).isEqualTo("+84901234567");
-		assertThat(created.getStatus()).isEqualTo(StadiumStatus.PENDING_APPROVAL);
-		assertThat(created.getGoogleMapsUrl()).isEqualTo("https://maps.google.com/?q=central-stadium");
+		assertThat(created.getStatus()).isEqualTo(StadiumStatus.ACTIVE);
 
 		mockMvc.perform(get("/api/owner/stadiums")
 				.header("Authorization", bearer(token)))
@@ -110,9 +100,16 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(patch("/api/owner/stadiums/{id}/status", stadiumId)
 				.header("Authorization", bearer(token))
 				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"status\":\"PENDING_APPROVAL\"}"))
+				.content("{\"status\":\"INACTIVE\"}"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("PENDING_APPROVAL"));
+				.andExpect(jsonPath("$.status").value("INACTIVE"));
+
+		mockMvc.perform(patch("/api/owner/stadiums/{id}/status", stadiumId)
+				.header("Authorization", bearer(token))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"status\":\"ACTIVE\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("ACTIVE"));
 
 		mockMvc.perform(delete("/api/owner/stadiums/{id}", stadiumId)
 				.header("Authorization", bearer(token)))
@@ -127,7 +124,7 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 	void ownerCannotAccessOrMutateAnotherOwnersStadium() throws Exception {
 		User firstOwner = createUser("first-owner@example.com", UserRole.OWNER);
 		User secondOwner = createUser("second-owner@example.com", UserRole.OWNER);
-		long stadiumId = createStadium(tokenService.createAccessToken(firstOwner), null);
+		long stadiumId = createStadium(firstOwner, StadiumStatus.ACTIVE);
 		String secondToken = tokenService.createAccessToken(secondOwner);
 
 		mockMvc.perform(get("/api/owner/stadiums/{id}", stadiumId)
@@ -148,67 +145,54 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isNotFound());
 
 		assertThat(stadiumRepository.findById(stadiumId).orElseThrow().getStatus())
-				.isEqualTo(StadiumStatus.PENDING_APPROVAL);
+				.isEqualTo(StadiumStatus.ACTIVE);
 	}
 
 	@Test
-	void customerAndAnonymousUserCannotUseOwnerApi() throws Exception {
+	void directStadiumCreationEndpointIsRemovedAndOwnerApiRemainsProtected() throws Exception {
 		User customer = createUser("customer@example.com", UserRole.CUSTOMER);
+		User owner = createUser("owner@example.com", UserRole.OWNER);
 		User ownerStaff = createUser("staff@example.com", UserRole.OWNER_STAFF);
+		User admin = createUser("admin@example.com", UserRole.ADMIN);
 		String customerToken = tokenService.createAccessToken(customer);
+		String adminToken = tokenService.createAccessToken(admin);
+		long legacyPendingStadiumId = createStadium(owner, StadiumStatus.PENDING_APPROVAL);
 
-		mockMvc.perform(post("/api/owner/stadiums")
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/owner/stadiums")
 				.header("Authorization", bearer(customerToken))
 				.contentType(MediaType.APPLICATION_JSON)
-				.content(validCreateJson(null)))
+				.content("{}"))
 				.andExpect(status().isForbidden());
-		mockMvc.perform(post("/api/owner/stadiums")
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/owner/stadiums")
 				.header("Authorization", bearer(tokenService.createAccessToken(ownerStaff)))
 				.contentType(MediaType.APPLICATION_JSON)
-				.content(validCreateJson(null)))
+				.content("{}"))
 				.andExpect(status().isForbidden());
+		mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/owner/stadiums")
+				.header("Authorization", bearer(tokenService.createAccessToken(owner)))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{}"))
+				.andExpect(status().isMethodNotAllowed());
 
 		mockMvc.perform(get("/api/owner/stadiums"))
 				.andExpect(status().isUnauthorized());
-	}
 
-	@Test
-	void incompleteVerificationProfileAndInvalidPhoneAreRejected() throws Exception {
-		User owner = createUser("owner@example.com", UserRole.OWNER);
-		String token = tokenService.createAccessToken(owner);
-		List<String> invalidPayloads = List.of(
-				validCreateJson(null).replace("https://maps.google.com/?q=central-stadium", "http://invalid.example.com"),
-				validCreateJson(null).replace("0901 234 567", "invalid-phone"),
-				validCreateJson(null).replace("\"verificationDocuments\":[\"https://files.example.com/license.pdf\"]", "\"verificationDocuments\":[]"));
-
-		for (String payload : invalidPayloads) {
-			mockMvc.perform(post("/api/owner/stadiums")
-					.header("Authorization", bearer(token))
-					.contentType(MediaType.APPLICATION_JSON)
-					.content(payload))
-					.andExpect(status().isBadRequest())
-					.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
-		}
-		assertThat(stadiumRepository.count()).isZero();
+		mockMvc.perform(patch("/api/admin/stadiums/{id}/approve", legacyPendingStadiumId)
+				.header("Authorization", bearer(adminToken)))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(patch("/api/admin/stadiums/{id}/reject", legacyPendingStadiumId)
+				.header("Authorization", bearer(adminToken))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"reason\":\"Legacy moderation is retired\"}"))
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
 	void authenticatedSearchReturnsOnlyActiveStadiumsAndDetailRemainsPublic() throws Exception {
 		User owner = createUser("owner@example.com", UserRole.OWNER);
 		String token = tokenService.createAccessToken(owner);
-		long activeId = createStadium(token, null);
-		long draftId = createStadium(token, null);
-
-		mockMvc.perform(patch("/api/owner/stadiums/{id}/status", activeId)
-				.header("Authorization", bearer(token))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"status\":\"ACTIVE\"}"))
-				.andExpect(status().isConflict())
-				.andExpect(jsonPath("$.code").value("STADIUM_STATUS_TRANSITION_NOT_ALLOWED"));
-
-		Stadium approved = stadiumRepository.findById(activeId).orElseThrow();
-		approved.changeStatus(StadiumStatus.ACTIVE);
-		stadiumRepository.saveAndFlush(approved);
+		long activeId = createStadium(owner, StadiumStatus.ACTIVE);
+		long inactiveId = createStadium(owner, StadiumStatus.INACTIVE);
 
 		mockMvc.perform(get("/api/stadiums")
 				.header("Authorization", bearer(token)))
@@ -221,7 +205,7 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 
 		mockMvc.perform(get("/api/stadiums/{id}", activeId))
 				.andExpect(status().isOk());
-		mockMvc.perform(get("/api/stadiums/{id}", draftId))
+		mockMvc.perform(get("/api/stadiums/{id}", inactiveId))
 				.andExpect(status().isNotFound());
 	}
 
@@ -259,35 +243,19 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 		return userRepository.saveAndFlush(user);
 	}
 
-	private long createStadium(String token, Long ownerId) throws Exception {
-		MvcResult result = mockMvc.perform(post("/api/owner/stadiums")
-				.header("Authorization", bearer(token))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content(validCreateJson(ownerId)))
-				.andExpect(status().isCreated())
-				.andReturn();
-		JsonNode response = objectMapper.readTree(
-				result.getResponse().getContentAsString(StandardCharsets.UTF_8));
-		return response.get("id").asLong();
-	}
-
-	private String validCreateJson(Long ownerId) {
-		String ownerProperty = ownerId == null ? "" : "\"ownerId\":" + ownerId + ",";
-		return """
-				{
-				  %s
-				  "businessName":"  Central   Football Stadium  ",
-				  "businessDescription":"  Open every day  ",
-				  "representativeName":"Test Owner",
-				  "contactEmail":"owner@example.com",
-				  "addressLine":"123 Nguyen Hue",
-				  "ward":"Ben Nghe",
-				  "city":"Ho Chi Minh City",
-				  "googleMapsUrl":"https://maps.google.com/?q=central-stadium",
-				  "contactPhone":"0901 234 567",
-				  "verificationDocuments":["https://files.example.com/license.pdf"]
-				}
-				""".formatted(ownerProperty);
+	private long createStadium(User owner, StadiumStatus status) {
+		return stadiumRepository.saveAndFlush(Stadium.create(
+				owner,
+				"Central Football Stadium",
+				"Open every day",
+				"123 Nguyen Hue",
+				"Ben Nghe",
+				null,
+				"Ho Chi Minh City",
+				null,
+				null,
+				"+84901234567",
+				status)).getId();
 	}
 
 	private String validUpdateJson() {

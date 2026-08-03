@@ -59,18 +59,6 @@ public class AdminController {
 		return adminService.listStadiums(keyword, city, ownerId, status, page, size);
 	}
 
-	@PatchMapping("/stadiums/{id}/approve")
-	public StadiumResponse approveStadium(@PathVariable Long id) {
-		return adminService.approveStadium(id);
-	}
-
-	@PatchMapping("/stadiums/{id}/reject")
-	public StadiumResponse rejectStadium(
-			@PathVariable Long id,
-			@Valid @RequestBody RejectStadiumRequest request) {
-		return adminService.rejectStadium(id, request.reason());
-	}
-
 	@GetMapping("/bookings")
 	public PageResponse<AdminBookingResponse> listBookings(
 			@RequestParam(required = false) Long customerId,

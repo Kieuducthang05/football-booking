@@ -11,6 +11,7 @@ export interface AuthContextValue {
   loginWithGoogle?: (credential: string) => Promise<UserResponse>
   logout: () => Promise<void>
   syncUser?: (user: UserResponse) => void
+  refreshUser?: () => Promise<UserResponse>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

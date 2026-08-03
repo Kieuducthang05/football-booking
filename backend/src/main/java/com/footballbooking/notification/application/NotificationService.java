@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.footballbooking.admin.application.StadiumModeratedEvent;
 import com.footballbooking.booking.application.BookingCreatedEvent;
 import com.footballbooking.booking.application.BookingStatusChangedEvent;
 import com.footballbooking.booking.domain.BookingStatus;
@@ -34,12 +33,11 @@ import com.footballbooking.notification.api.UnreadCountResponse;
 import com.footballbooking.notification.domain.Notification;
 import com.footballbooking.notification.domain.NotificationType;
 import com.footballbooking.notification.infrastructure.NotificationRepository;
-import com.footballbooking.owner.application.OwnerRequestDecisionEvent;
-import com.footballbooking.owner.application.OwnerRequestSubmittedEvent;
-import com.footballbooking.owner.domain.OwnerRequestStatus;
+import com.footballbooking.owner.application.StadiumApplicationDecisionEvent;
+import com.footballbooking.owner.application.StadiumApplicationSubmittedEvent;
+import com.footballbooking.owner.domain.StadiumApplicationStatus;
 import com.footballbooking.payment.application.PaymentStatusChangedEvent;
 import com.footballbooking.payment.domain.PaymentStatus;
-import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.user.domain.User;
 import com.footballbooking.user.domain.UserRole;
 import com.footballbooking.user.domain.UserStatus;
@@ -114,46 +112,31 @@ public class NotificationService {
 
 	@EventListener
 	@Transactional
-	public void onOwnerRequestSubmitted(OwnerRequestSubmittedEvent event) {
+	public void onStadiumApplicationSubmitted(StadiumApplicationSubmittedEvent event) {
 		for (User admin : userRepository.findAllByRoleAndStatus(UserRole.ADMIN, UserStatus.ACTIVE)) {
 			create(
 					admin,
-					NotificationType.OWNER_REQUEST_SUBMITTED,
-					"New owner request",
-					"A new owner request requires review: " + event.businessName(),
-					"OWNER_REQUEST",
-					event.requestId());
+					NotificationType.STADIUM_APPLICATION_SUBMITTED,
+					"New stadium application",
+					"A new stadium location requires review: " + event.businessName(),
+					"STADIUM_APPLICATION",
+					event.applicationId());
 		}
 	}
 
 	@EventListener
 	@Transactional
-	public void onOwnerRequestDecision(OwnerRequestDecisionEvent event) {
-		boolean approved = event.status() == OwnerRequestStatus.APPROVED;
+	public void onStadiumApplicationDecision(StadiumApplicationDecisionEvent event) {
+		boolean approved = event.status() == StadiumApplicationStatus.APPROVED;
 		create(
 				requireUser(event.userId()),
-				approved ? NotificationType.OWNER_REQUEST_APPROVED : NotificationType.OWNER_REQUEST_REJECTED,
-				approved ? "Owner request approved" : "Owner request rejected",
+				approved ? NotificationType.STADIUM_APPLICATION_APPROVED : NotificationType.STADIUM_APPLICATION_REJECTED,
+				approved ? "Stadium application approved" : "Stadium application rejected",
 				approved
-						? "Your owner request has been approved."
-						: "Your owner request was rejected: " + event.rejectionReason(),
-				"OWNER_REQUEST",
-				event.requestId());
-	}
-
-	@EventListener
-	@Transactional
-	public void onStadiumModerated(StadiumModeratedEvent event) {
-		boolean approved = event.status() == StadiumStatus.ACTIVE;
-		create(
-				requireUser(event.ownerId()),
-				approved ? NotificationType.STADIUM_APPROVED : NotificationType.STADIUM_REJECTED,
-				approved ? "Stadium approved" : "Stadium rejected",
-				approved
-						? "Your stadium '" + event.stadiumName() + "' has been approved."
-						: "Your stadium '" + event.stadiumName() + "' was rejected: " + event.reason(),
-				"STADIUM",
-				event.stadiumId());
+						? "Your stadium location has been approved."
+						: "Your stadium application was rejected: " + event.rejectionReason(),
+				"STADIUM_APPLICATION",
+				event.applicationId());
 	}
 
 	@EventListener

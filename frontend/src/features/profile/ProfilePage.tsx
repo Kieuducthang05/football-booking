@@ -206,8 +206,8 @@ export function ProfilePage() {
             Đổi mật khẩu
           </Link>
           {profile.role === 'CUSTOMER' && (
-            <Link className="button" to="/become-owner" style={{ marginTop: '0.5rem' }}>
-              Đăng ký làm chủ sân
+            <Link className="button" to="/stadium-application" style={{ marginTop: '0.5rem' }}>
+              Đăng ký địa điểm sân bóng
             </Link>
           )}
         </aside>

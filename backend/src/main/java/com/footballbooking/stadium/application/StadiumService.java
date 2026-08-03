@@ -1,14 +1,10 @@
 package com.footballbooking.stadium.application;
 
 import java.math.BigDecimal;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.time.LocalDate;
 import java.time.Clock;
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -27,18 +23,12 @@ import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
-import com.footballbooking.owner.api.CreateOwnerEvidenceRequest;
-import com.footballbooking.owner.domain.EvidenceCategory;
-import com.footballbooking.owner.domain.EvidenceSourceType;
-import com.footballbooking.owner.domain.OwnerRequestEvidence;
-import com.footballbooking.owner.infrastructure.OwnerRequestEvidenceRepository;
 import com.footballbooking.pricing.api.OperatingHoursResponse;
 import com.footballbooking.pricing.infrastructure.FieldSlotPriceRangeProjection;
 import com.footballbooking.pricing.infrastructure.FieldSlotTemplateRepository;
 import com.footballbooking.pricing.infrastructure.StadiumOperatingHoursRepository;
 import com.footballbooking.review.application.ReviewService;
 import com.footballbooking.stadium.api.ChangeStadiumStatusRequest;
-import com.footballbooking.stadium.api.CreateStadiumRequest;
 import com.footballbooking.stadium.api.PublicFieldResponse;
 import com.footballbooking.stadium.api.PublicStadiumDetailResponse;
 import com.footballbooking.stadium.api.PublicStadiumOwnerResponse;
@@ -49,8 +39,6 @@ import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.stadium.infrastructure.PublicStadiumSearchRepository;
 import com.footballbooking.stadium.infrastructure.StadiumRepository;
-import com.footballbooking.user.domain.User;
-import com.footballbooking.user.infrastructure.UserRepository;
 
 @Service
 public class StadiumService {
@@ -63,8 +51,6 @@ public class StadiumService {
 	private final FieldRepository fieldRepository;
 	private final FieldSlotTemplateRepository slotTemplateRepository;
 	private final StadiumOperatingHoursRepository operatingHoursRepository;
-	private final UserRepository userRepository;
-	private final OwnerRequestEvidenceRepository evidenceRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final CredentialNormalizer normalizer;
 	private final ReviewService reviewService;
@@ -76,8 +62,6 @@ public class StadiumService {
 			FieldRepository fieldRepository,
 			FieldSlotTemplateRepository slotTemplateRepository,
 			StadiumOperatingHoursRepository operatingHoursRepository,
-			UserRepository userRepository,
-			OwnerRequestEvidenceRepository evidenceRepository,
 			CurrentUserProvider currentUserProvider,
 			CredentialNormalizer normalizer,
 			ReviewService reviewService,
@@ -87,116 +71,10 @@ public class StadiumService {
 		this.fieldRepository = fieldRepository;
 		this.slotTemplateRepository = slotTemplateRepository;
 		this.operatingHoursRepository = operatingHoursRepository;
-		this.userRepository = userRepository;
-		this.evidenceRepository = evidenceRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.normalizer = normalizer;
 		this.reviewService = reviewService;
 		this.clock = clock;
-	}
-
-	@Transactional
-	public StadiumResponse create(CreateStadiumRequest request) {
-		User owner = userRepository.findById(currentUserProvider.requireUserId())
-				.filter(User::isActive)
-				.orElseThrow(() -> new BusinessException(
-						"INVALID_TOKEN", "Access token is invalid", HttpStatus.UNAUTHORIZED));
-		String businessName = normalizeRequired(request.businessName());
-		String contactPhone = requirePhone(request.contactPhone());
-		String representativeName = normalizeRequired(request.representativeName());
-		String contactEmail = normalizer.email(request.contactEmail());
-		String googleMapsUrl = normalizeMapsUrl(request.googleMapsUrl());
-		List<CreateOwnerEvidenceRequest> evidenceRequests = new ArrayList<>();
-		if (request.evidences() != null) evidenceRequests.addAll(request.evidences());
-		for (String document : request.verificationDocuments()) {
-			evidenceRequests.add(new CreateOwnerEvidenceRequest(
-					EvidenceSourceType.LINK, EvidenceCategory.OTHER, null, null, document));
-		}
-		if (evidenceRequests.isEmpty() || evidenceRequests.size() > 10) {
-			throw validationError("Between 1 and 10 evidences are required");
-		}
-
-		Stadium stadium = Stadium.submitForApproval(
-				owner,
-				businessName,
-				normalizeOptional(request.businessDescription()),
-				normalizeRequired(request.addressLine()),
-				normalizeOptional(request.ward()),
-				normalizeOptional(request.district()),
-				normalizeRequired(request.city()),
-				contactPhone,
-				representativeName,
-				contactEmail,
-				googleMapsUrl,
-				normalizeOptional(request.locationNote()),
-				legacyDocumentValues(evidenceRequests));
-		Stadium saved = stadiumRepository.saveAndFlush(stadium);
-		attachEvidences(saved, owner, evidenceRequests);
-		return StadiumResponse.from(stadiumRepository.saveAndFlush(saved));
-	}
-
-	private void attachEvidences(
-			Stadium stadium,
-			User owner,
-			List<CreateOwnerEvidenceRequest> evidenceRequests) {
-		HashSet<String> unique = new HashSet<>();
-		for (CreateOwnerEvidenceRequest item : evidenceRequests) {
-			if (item == null || item.sourceType() == null || item.category() == null) {
-				throw validationError("Evidence source type and category are required");
-			}
-			OwnerRequestEvidence evidence;
-			if (item.sourceType() == EvidenceSourceType.FILE) {
-				if (item.fileId() == null) throw validationError("fileId is required for file evidence");
-				evidence = evidenceRepository
-						.findTemporaryByIdAndOwnerForUpdate(item.fileId(), owner.getId())
-						.orElseThrow(() -> validationError("Evidence file is invalid or already attached"));
-				if (!unique.add("file:" + evidence.getId())) {
-					throw validationError("Duplicate evidence is not allowed");
-				}
-			}
-			else {
-				String url = normalizeExternalUrl(item.externalUrl());
-				if (!unique.add("url:" + url)) throw validationError("Duplicate evidence is not allowed");
-				evidence = OwnerRequestEvidence.link(
-						owner, item.category(), normalizeOptional(item.title()), url);
-			}
-			evidence.attachTo(stadium, clock.instant());
-			stadium.addEvidence(evidenceRepository.save(evidence));
-		}
-	}
-
-	private List<String> legacyDocumentValues(List<CreateOwnerEvidenceRequest> evidences) {
-		return evidences.stream().map(item -> item.sourceType() == EvidenceSourceType.LINK
-				? item.externalUrl().trim() : "uploaded-file:" + item.fileId()).distinct().toList();
-	}
-
-	private String normalizeMapsUrl(String value) {
-		try {
-			URI uri = new URI(value.trim());
-			String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-			if (!"https".equalsIgnoreCase(uri.getScheme())
-					|| !(host.equals("maps.app.goo.gl") || host.equals("maps.google.com") || host.equals("www.google.com"))
-					|| uri.getUserInfo() != null) {
-				throw validationError("Google Maps URL is invalid");
-			}
-			return uri.toString();
-		}
-		catch (URISyntaxException exception) {
-			throw validationError("Google Maps URL is invalid");
-		}
-	}
-
-	private String normalizeExternalUrl(String value) {
-		try {
-			URI uri = new URI(value == null ? "" : value.trim());
-			if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null || uri.getUserInfo() != null) {
-				throw validationError("Evidence URL must be an absolute HTTPS URL");
-			}
-			return uri.toString();
-		}
-		catch (URISyntaxException exception) {
-			throw validationError("Evidence URL must be an absolute HTTPS URL");
-		}
 	}
 
 	@Transactional(readOnly = true)
@@ -433,11 +311,9 @@ public class StadiumService {
 			return true;
 		}
 		return switch (current) {
-			case DRAFT -> target == StadiumStatus.PENDING_APPROVAL;
-			case PENDING_APPROVAL -> target == StadiumStatus.DRAFT;
 			case ACTIVE -> target == StadiumStatus.INACTIVE;
-			case INACTIVE -> target == StadiumStatus.PENDING_APPROVAL;
-			case REJECTED -> target == StadiumStatus.DRAFT;
+			case INACTIVE -> target == StadiumStatus.ACTIVE;
+			case DRAFT, PENDING_APPROVAL, REJECTED -> false;
 		};
 	}
 

@@ -64,7 +64,6 @@ vi.mock('./api/ownerStadiumApi', () => ({
   changeOwnerFieldStatus: vi.fn(),
   changeOwnerStadiumStatus: vi.fn(),
   createOwnerField: vi.fn(),
-  createOwnerStadium: vi.fn(),
   deactivateOwnerField: vi.fn(),
   deactivateOwnerStadium: vi.fn(),
   getOwnerFields: vi.fn(),

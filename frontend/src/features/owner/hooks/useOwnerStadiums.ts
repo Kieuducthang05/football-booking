@@ -4,7 +4,6 @@ import {
   changeOwnerFieldStatus,
   changeOwnerStadiumStatus,
   createOwnerField,
-  createOwnerStadium,
   deactivateOwnerField,
   deactivateOwnerStadium,
   getOwnerFields,
@@ -14,7 +13,6 @@ import {
   updateOwnerStadium,
 } from '../api/ownerStadiumApi'
 import type {
-  CreateOwnerStadiumRequest,
   OwnerFieldStatus,
   OwnerStadiumStatus,
   UpdateOwnerStadiumRequest,
@@ -71,19 +69,6 @@ export function useOwnerFields(stadiumId: number | undefined) {
     enabled: stadiumId !== undefined
       && Number.isSafeInteger(stadiumId)
       && stadiumId > 0,
-  })
-}
-
-export function useCreateOwnerStadium() {
-  const queryClient = useQueryClient()
-  const invalidateOwnerData = useInvalidateOwnerData()
-
-  return useMutation({
-    mutationFn: (payload: CreateOwnerStadiumRequest) => createOwnerStadium(payload),
-    onSuccess: async (stadium) => {
-      queryClient.setQueryData(ownerStadiumQueryKeys.detail(stadium.id), stadium)
-      await invalidateOwnerData()
-    },
   })
 }
 

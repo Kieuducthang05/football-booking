@@ -1,7 +1,4 @@
-import type {
-  CreateOwnerRequestRequest,
-  OwnerEvidence,
-} from '../../owner-request/types/ownerRequestTypes'
+import type { StadiumApplicationEvidence } from '../../stadium-application/types/stadiumApplicationTypes'
 
 export type OwnerStadiumStatus =
   | 'DRAFT'
@@ -34,12 +31,12 @@ export interface OwnerStadium {
   googleMapsUrl?: string | null
   locationNote?: string | null
   verificationDocuments?: string[]
-  evidences?: OwnerEvidence[]
+  evidences?: StadiumApplicationEvidence[]
   status: OwnerStadiumStatus
   reviewedBy?: number | null
   reviewedAt?: string | null
   rejectionReason?: string | null
-  sourceOwnerRequestId?: number | null
+  sourceApplicationId?: number | null
   createdAt: string
   updatedAt: string
 }
@@ -56,8 +53,6 @@ export interface OwnerField {
   createdAt: string
   updatedAt: string
 }
-
-export type CreateOwnerStadiumRequest = CreateOwnerRequestRequest
 
 export interface UpdateOwnerStadiumRequest {
   name: string

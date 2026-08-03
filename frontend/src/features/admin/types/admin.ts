@@ -1,6 +1,6 @@
 export type AdminUserRole = 'CUSTOMER' | 'OWNER' | 'OWNER_STAFF' | 'ADMIN'
 export type AdminUserStatus = 'ACTIVE' | 'BLOCKED' | 'DELETED'
-export type AdminOwnerRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
+export type AdminStadiumApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED'
 export type AdminStadiumStatus =
   | 'DRAFT'
   | 'PENDING_APPROVAL'
@@ -37,9 +37,10 @@ export interface AdminUser {
   updatedAt: string
 }
 
-export interface AdminOwnerRequest {
+export interface AdminStadiumApplication {
   id: number
   userId: number
+  applicantRole: 'CUSTOMER' | 'OWNER'
   businessName: string
   contactPhone: string
   representativeName?: string | null
@@ -52,8 +53,8 @@ export interface AdminOwnerRequest {
   googleMapsUrl?: string | null
   locationNote?: string | null
   verificationDocuments: string[]
-  evidences?: AdminOwnerEvidence[]
-  status: AdminOwnerRequestStatus
+  evidences?: AdminStadiumApplicationEvidence[]
+  status: AdminStadiumApplicationStatus
   reviewedBy?: number | null
   reviewedAt?: string | null
   rejectionReason?: string | null
@@ -61,7 +62,7 @@ export interface AdminOwnerRequest {
   updatedAt: string
 }
 
-export interface AdminOwnerEvidence {
+export interface AdminStadiumApplicationEvidence {
   id: number
   sourceType: 'FILE' | 'LINK'
   category: string
@@ -92,12 +93,12 @@ export interface AdminStadium {
 	googleMapsUrl?: string | null
 	locationNote?: string | null
 	verificationDocuments?: string[]
-	evidences?: AdminOwnerEvidence[]
+	evidences?: AdminStadiumApplicationEvidence[]
   status: AdminStadiumStatus
 	reviewedBy?: number | null
 	reviewedAt?: string | null
 	rejectionReason?: string | null
-	sourceOwnerRequestId?: number | null
+	sourceApplicationId?: number | null
   createdAt: string
   updatedAt: string
 }

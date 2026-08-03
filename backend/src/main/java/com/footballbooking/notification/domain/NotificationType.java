@@ -1,9 +1,11 @@
 package com.footballbooking.notification.domain;
 
 public enum NotificationType {
-	OWNER_REQUEST_SUBMITTED,
-	OWNER_REQUEST_APPROVED,
-	OWNER_REQUEST_REJECTED,
+	STADIUM_APPLICATION_SUBMITTED,
+	STADIUM_APPLICATION_APPROVED,
+	STADIUM_APPLICATION_REJECTED,
+	// Read compatibility for notifications created by the retired direct
+	// Stadium moderation flow. No new code publishes these values.
 	STADIUM_APPROVED,
 	STADIUM_REJECTED,
 	BOOKING_CREATED,

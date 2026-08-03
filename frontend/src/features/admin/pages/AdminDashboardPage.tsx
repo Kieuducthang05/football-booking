@@ -10,14 +10,14 @@ const adminSections = [
     description: 'Lọc tài khoản và quản lý trạng thái hoạt động.',
   },
   {
-    to: '/admin/owner-requests',
-    title: 'Yêu cầu chủ sân',
-    description: 'Duyệt hoặc từ chối hồ sơ đăng ký chủ sân.',
+    to: '/admin/stadium-applications',
+    title: 'Hồ sơ địa điểm',
+    description: 'Duyệt hoặc từ chối hồ sơ đăng ký địa điểm sân bóng.',
   },
   {
     to: '/admin/stadiums',
-    title: 'Kiểm duyệt sân',
-    description: 'Xem danh sách và xử lý sân chờ phê duyệt.',
+    title: 'Địa điểm sân bóng',
+    description: 'Tra cứu và quản lý các địa điểm đã được tạo.',
   },
   {
     to: '/admin/bookings',

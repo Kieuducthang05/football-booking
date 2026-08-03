@@ -19,11 +19,11 @@ import {
 import type { Notification } from '../types/notification'
 
 const notificationTypeLabels: Record<Notification['type'], string> = {
-  OWNER_REQUEST_SUBMITTED: 'Yêu cầu chủ sân',
-  OWNER_REQUEST_APPROVED: 'Yêu cầu được duyệt',
-  OWNER_REQUEST_REJECTED: 'Yêu cầu bị từ chối',
-  STADIUM_APPROVED: 'Sân được duyệt',
-  STADIUM_REJECTED: 'Sân bị từ chối',
+  STADIUM_APPLICATION_SUBMITTED: 'Hồ sơ địa điểm mới',
+  STADIUM_APPLICATION_APPROVED: 'Hồ sơ địa điểm được duyệt',
+  STADIUM_APPLICATION_REJECTED: 'Hồ sơ địa điểm bị từ chối',
+  STADIUM_APPROVED: 'Địa điểm đã được duyệt (lịch sử)',
+  STADIUM_REJECTED: 'Địa điểm đã bị từ chối (lịch sử)',
   BOOKING_CREATED: 'Booking mới',
   BOOKING_CONFIRMED: 'Booking được xác nhận',
   BOOKING_REJECTED: 'Booking bị từ chối',
@@ -67,6 +67,12 @@ export function getDirectDestination(notification: Notification, role: UserRole)
     return `/owner/stadiums/${notification.referenceId}`
   }
 
+  if (notification.referenceType === 'STADIUM_APPLICATION') {
+    return role === 'ADMIN'
+      ? `/admin/stadium-applications/${notification.referenceId}`
+      : '/stadium-application'
+  }
+
   if (notification.referenceType === 'COMMUNITY_POST') {
     return `/community/posts/${notification.referenceId}`
   }
@@ -79,6 +85,7 @@ export function getDirectDestination(notification: Notification, role: UserRole)
 }
 
 function getOpenLabel(notification: Notification) {
+  if (notification.referenceType === 'STADIUM_APPLICATION') return 'Xem hồ sơ địa điểm'
   if (notification.referenceType === 'COMMUNITY_POST') return 'Xem bài viết'
   if (notification.referenceType === 'CHAT_CONVERSATION') return 'Mở trò chuyện'
   return 'Xem booking'

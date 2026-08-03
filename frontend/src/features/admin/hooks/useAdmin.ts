@@ -6,20 +6,18 @@ import {
 } from '@tanstack/react-query'
 
 import {
-  approveAdminOwnerRequest,
-  approveAdminStadium,
+  approveAdminStadiumApplication,
   changeAdminUserStatus,
   getAdminBookings,
-  getAdminOwnerRequests,
-  getAdminOwnerRequest,
+  getAdminStadiumApplications,
+  getAdminStadiumApplication,
   getAdminStadiums,
   getAdminUsers,
-  rejectAdminOwnerRequest,
-  rejectAdminStadium,
+  rejectAdminStadiumApplication,
 } from '../api/adminApi'
 import type {
   AdminBookingFilters,
-  AdminOwnerRequestStatus,
+  AdminStadiumApplicationStatus,
   AdminStadiumFilters,
   AdminUserFilters,
   AdminUserStatus,
@@ -29,9 +27,9 @@ export const adminQueryKeys = {
   all: ['admin'] as const,
   users: () => [...adminQueryKeys.all, 'users'] as const,
   userList: (filters: AdminUserFilters) => [...adminQueryKeys.users(), filters] as const,
-  ownerRequests: (status?: AdminOwnerRequestStatus) => [
+  stadiumApplications: (status?: AdminStadiumApplicationStatus) => [
     ...adminQueryKeys.all,
-    'owner-requests',
+    'stadium-applications',
     status ?? 'ALL',
   ] as const,
   stadiums: () => [...adminQueryKeys.all, 'stadiums'] as const,
@@ -73,45 +71,45 @@ export function useChangeAdminUserStatus() {
   })
 }
 
-export function useAdminOwnerRequests(status?: AdminOwnerRequestStatus) {
+export function useAdminStadiumApplications(status?: AdminStadiumApplicationStatus) {
   return useQuery({
-    queryKey: adminQueryKeys.ownerRequests(status),
-    queryFn: () => getAdminOwnerRequests(status),
+    queryKey: adminQueryKeys.stadiumApplications(status),
+    queryFn: () => getAdminStadiumApplications(status),
   })
 }
 
-export function useAdminOwnerRequest(requestId: number) {
+export function useAdminStadiumApplication(applicationId: number) {
   return useQuery({
-    queryKey: [...adminQueryKeys.all, 'owner-request', requestId],
-    queryFn: () => getAdminOwnerRequest(requestId),
-    enabled: Number.isFinite(requestId),
+    queryKey: [...adminQueryKeys.all, 'stadium-application', applicationId],
+    queryFn: () => getAdminStadiumApplication(applicationId),
+    enabled: Number.isFinite(applicationId),
   })
 }
 
-export function useApproveAdminOwnerRequest() {
+export function useApproveAdminStadiumApplication() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: approveAdminOwnerRequest,
+    mutationFn: approveAdminStadiumApplication,
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: [...adminQueryKeys.all, 'owner-requests'],
+        queryKey: [...adminQueryKeys.all, 'stadium-applications'],
       })
     },
   })
 }
 
-export function useRejectAdminOwnerRequest() {
+export function useRejectAdminStadiumApplication() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ requestId, rejectionReason }: {
-      requestId: number
+    mutationFn: ({ applicationId, rejectionReason }: {
+      applicationId: number
       rejectionReason: string
-    }) => rejectAdminOwnerRequest(requestId, rejectionReason),
+    }) => rejectAdminStadiumApplication(applicationId, rejectionReason),
     onSuccess: () => {
       void queryClient.invalidateQueries({
-        queryKey: [...adminQueryKeys.all, 'owner-requests'],
+        queryKey: [...adminQueryKeys.all, 'stadium-applications'],
       })
     },
   })
@@ -122,30 +120,6 @@ export function useAdminStadiums(filters: AdminStadiumFilters) {
     queryKey: adminQueryKeys.stadiumList(filters),
     queryFn: () => getAdminStadiums(filters),
     placeholderData: keepPreviousData,
-  })
-}
-
-export function useApproveAdminStadium() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: approveAdminStadium,
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminQueryKeys.stadiums() })
-    },
-  })
-}
-
-export function useRejectAdminStadium() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: ({ stadiumId, reason }: { stadiumId: number; reason: string }) => (
-      rejectAdminStadium(stadiumId, reason)
-    ),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminQueryKeys.stadiums() })
-    },
   })
 }
 

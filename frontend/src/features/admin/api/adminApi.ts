@@ -2,8 +2,8 @@ import { apiClient } from '../../../api/apiClient'
 import type {
   AdminBooking,
   AdminBookingFilters,
-  AdminOwnerRequest,
-  AdminOwnerRequestStatus,
+  AdminStadiumApplication,
+  AdminStadiumApplicationStatus,
   AdminPage,
   AdminStadium,
   AdminStadiumFilters,
@@ -32,29 +32,29 @@ export async function changeAdminUserStatus(
   return response.data
 }
 
-export async function getAdminOwnerRequests(status?: AdminOwnerRequestStatus) {
-  const response = await apiClient.get<AdminOwnerRequest[]>(
-    '/api/admin/owner-requests',
+export async function getAdminStadiumApplications(status?: AdminStadiumApplicationStatus) {
+  const response = await apiClient.get<AdminStadiumApplication[]>(
+    '/api/admin/stadium-applications',
     { params: { status } },
   )
   return response.data
 }
 
-export async function getAdminOwnerRequest(requestId: number) {
-  const response = await apiClient.get<AdminOwnerRequest>(`/api/admin/owner-requests/${requestId}`)
+export async function getAdminStadiumApplication(applicationId: number) {
+  const response = await apiClient.get<AdminStadiumApplication>(`/api/admin/stadium-applications/${applicationId}`)
   return response.data
 }
 
-export async function approveAdminOwnerRequest(requestId: number) {
-  const response = await apiClient.patch<AdminOwnerRequest>(
-    `/api/admin/owner-requests/${requestId}/approve`,
+export async function approveAdminStadiumApplication(applicationId: number) {
+  const response = await apiClient.patch<AdminStadiumApplication>(
+    `/api/admin/stadium-applications/${applicationId}/approve`,
   )
   return response.data
 }
 
-export async function rejectAdminOwnerRequest(requestId: number, rejectionReason: string) {
-  const response = await apiClient.patch<AdminOwnerRequest>(
-    `/api/admin/owner-requests/${requestId}/reject`,
+export async function rejectAdminStadiumApplication(applicationId: number, rejectionReason: string) {
+  const response = await apiClient.patch<AdminStadiumApplication>(
+    `/api/admin/stadium-applications/${applicationId}/reject`,
     { rejectionReason: rejectionReason.trim() },
   )
   return response.data
@@ -64,21 +64,6 @@ export async function getAdminStadiums(filters: AdminStadiumFilters) {
   const response = await apiClient.get<AdminPage<AdminStadium>>('/api/admin/stadiums', {
     params: filters,
   })
-  return response.data
-}
-
-export async function approveAdminStadium(stadiumId: number) {
-  const response = await apiClient.patch<AdminStadium>(
-    `/api/admin/stadiums/${stadiumId}/approve`,
-  )
-  return response.data
-}
-
-export async function rejectAdminStadium(stadiumId: number, reason: string) {
-  const response = await apiClient.patch<AdminStadium>(
-    `/api/admin/stadiums/${stadiumId}/reject`,
-    { reason: reason.trim() },
-  )
   return response.data
 }
 
