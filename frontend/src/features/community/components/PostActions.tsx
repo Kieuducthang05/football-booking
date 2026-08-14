@@ -37,6 +37,9 @@ export function PostActions({ post, onShare }: PostActionsProps) {
           className="post-action-link"
           to={`/community/posts/${post.id}#comments`}
         >
+          <svg className="post-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.5 11.5a8.3 8.3 0 0 1-8.5 8 9.3 9.3 0 0 1-3.4-.7L4 20l1.3-3.8a7.7 7.7 0 0 1-1.8-4.7 8.3 8.3 0 0 1 8.5-8 8.3 8.3 0 0 1 8.5 8Z" />
+          </svg>
           Bình luận
         </Link>
         <button
@@ -45,6 +48,9 @@ export function PostActions({ post, onShare }: PostActionsProps) {
           disabled={post.status !== 'ACTIVE'}
           onClick={onShare}
         >
+          <svg className="post-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m13.5 5 6 5.5-6 5.5v-3.2c-4.5 0-7.4 1.4-9 4.2.5-5.2 3.5-8 9-8V5Z" />
+          </svg>
           Chia sẻ
         </button>
       </div>

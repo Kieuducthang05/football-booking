@@ -12,6 +12,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageDeliveryException;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.MessageBuilder;
@@ -94,6 +96,21 @@ class ChatWebSocketSecurityTests {
 		assertThat(exception.toString())
 				.doesNotContain(secretToken)
 				.doesNotContain("Authorization");
+	}
+
+	@Test
+	void heartbeatFramesAreAllowedThroughTheInboundChannel() {
+		ChatMessageAuthorizationInterceptor interceptor =
+				new ChatMessageAuthorizationInterceptor();
+		SimpMessageHeaderAccessor accessor =
+				SimpMessageHeaderAccessor.create(SimpMessageType.HEARTBEAT);
+		accessor.setLeaveMutable(true);
+		Message<byte[]> heartbeat = MessageBuilder.createMessage(
+				new byte[0],
+				accessor.getMessageHeaders());
+
+		assertThat(interceptor.preSend(heartbeat, ignoredChannel()))
+				.isSameAs(heartbeat);
 	}
 
 	@Test

@@ -5,6 +5,8 @@ import java.util.Set;
 
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
@@ -24,6 +26,10 @@ public class ChatMessageAuthorizationInterceptor implements ChannelInterceptor {
 
 	@Override
 	public Message<?> preSend(Message<?> message, MessageChannel channel) {
+		if (SimpMessageHeaderAccessor.getMessageType(message.getHeaders())
+				== SimpMessageType.HEARTBEAT) {
+			return message;
+		}
 		StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(
 				message,
 				StompHeaderAccessor.class);

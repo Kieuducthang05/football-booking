@@ -152,7 +152,7 @@ export function MessageBubble({
 
         {serverMessage?.status === 'ACTIVE' && (
           <details className="message-menu">
-            <summary aria-label="Mở thao tác tin nhắn">•••</summary>
+            <summary aria-label="Mở thao tác tin nhắn" title="Thao tác">⋯</summary>
             <div>
               {canModify && (
                 <>
