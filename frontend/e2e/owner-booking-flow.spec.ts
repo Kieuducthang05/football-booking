@@ -33,7 +33,6 @@ const field = {
   name: 'Sân 5A',
   fieldType: 'FIVE_A_SIDE',
   surfaceType: 'Cỏ nhân tạo',
-  capacity: 10,
   description: null,
   status: 'ACTIVE',
   createdAt: '2026-07-24T00:00:00Z',

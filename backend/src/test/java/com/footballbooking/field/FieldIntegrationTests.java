@@ -93,7 +93,6 @@ class FieldIntegrationTests extends PostgresIntegrationTest {
 		Field created = fieldRepository.findById(fieldId).orElseThrow();
 		assertThat(created.getName()).isEqualTo("Field A");
 		assertThat(created.getFieldType()).isEqualTo(FieldType.FIVE_A_SIDE);
-		assertThat(created.getCapacity()).isEqualTo(10);
 		assertThat(created.getStatus()).isEqualTo(FieldStatus.ACTIVE);
 
 		mockMvc.perform(get("/api/owner/stadiums/{stadiumId}/fields", stadium.getId())
@@ -111,7 +110,6 @@ class FieldIntegrationTests extends PostgresIntegrationTest {
 						  "name":"Field B",
 						  "fieldType":"SEVEN_A_SIDE",
 						  "surfaceType":"Artificial grass",
-						  "capacity":14,
 						  "description":"Updated field"
 						}
 						"""))
@@ -204,7 +202,7 @@ class FieldIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void fieldTypeCapacityAndDatabaseConstraintsAreEnforced() throws Exception {
+	void fieldTypeAndDatabaseConstraintsAreEnforced() throws Exception {
 		User owner = createUser("owner@example.com", UserRole.OWNER);
 		Stadium stadium = createStadium(owner, "Central Stadium");
 		String token = tokenService.createAccessToken(owner);
@@ -214,12 +212,6 @@ class FieldIntegrationTests extends PostgresIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(validFieldJson("Field A").replace("FIVE_A_SIDE", "THREE_A_SIDE")))
 				.andExpect(status().isBadRequest());
-		mockMvc.perform(post("/api/owner/stadiums/{stadiumId}/fields", stadium.getId())
-				.header("Authorization", bearer(token))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content(validFieldJson("Field A").replace("\"capacity\":10", "\"capacity\":0")))
-				.andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
 		assertThat(fieldRepository.count()).isZero();
 
 		Integer foreignKeyCount = jdbcTemplate.queryForObject("""
@@ -294,7 +286,6 @@ class FieldIntegrationTests extends PostgresIntegrationTest {
 				  "name":"%s",
 				  "fieldType":"FIVE_A_SIDE",
 				  "surfaceType":"Natural grass",
-				  "capacity":10,
 				  "description":"Main field"
 				}
 				""".formatted(name);

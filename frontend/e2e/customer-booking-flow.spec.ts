@@ -36,7 +36,6 @@ const stadiumDetail = {
     name: 'Sân A',
     fieldType: 'FIVE_A_SIDE',
     surfaceType: 'Cỏ nhân tạo',
-    capacity: 10,
     description: null,
     minPrice: 200000,
     maxPrice: 200000,

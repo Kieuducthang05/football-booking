@@ -119,6 +119,8 @@
 .stadium-filters__search { display: grid; gap: var(--space-2); }
 .stadium-filters__search > label { font-size: var(--font-size-base); }
 .stadium-filters__search-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); }
+.stadium-filters__mobile-toggle { display: none; }
+.stadium-filters__advanced { display: grid; gap: var(--space-5); }
 .stadium-filters__grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); }
 .stadium-filters__error { margin: calc(var(--space-2) * -1) 0 0; color: var(--color-error); font-size: var(--font-size-sm); }
 .stadium-filters__actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
@@ -273,6 +275,9 @@
   .session-page__heading .status-badge { align-self: flex-start; }
   .session-details { grid-template-columns: 1fr; }
   .stadium-filters__search-control { grid-template-columns: 1fr; }
+  .stadium-filters__mobile-toggle { display: inline-flex; width: 100%; }
+  .stadium-filters__advanced { display: none; }
+  .stadium-filters__advanced--open { display: grid; }
   .stadium-filters__grid { grid-template-columns: 1fr; }
   .stadium-filters__actions { align-items: stretch; flex-direction: column-reverse; }
   .stadium-filters__actions .button { width: 100%; }
@@ -309,7 +314,30 @@
   .stadium-filters { padding: var(--space-4); }
   .stadium-detail-sidebar { grid-template-columns: 1fr; }
   .booking-card, .booking-summary { padding: var(--space-4); }
-  .availability-grid { grid-template-columns: 1fr; }
+  .stadium-card { flex-direction: row; }
+  .stadium-card__visual { width: 6.5rem; min-height: auto; flex: 0 0 6.5rem; }
+  .stadium-card__visual span { width: 3.5rem; height: 3.5rem; font-size: var(--font-size-base); }
+  .stadium-card__body { padding: var(--space-4); }
+  .stadium-card__heading { flex-direction: column; gap: 0; }
+  .stadium-card__address { min-height: 0; margin-bottom: var(--space-3); }
+  .stadium-card__types { gap: var(--space-1); margin-bottom: var(--space-3); }
+  .stadium-card__types span { padding-inline: var(--space-2); }
+  .availability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .availability-slot { min-height: 5.5rem; padding: var(--space-2); }
+  .booking-page { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .booking-submit {
+    position: fixed;
+    z-index: 20;
+    right: max(var(--space-4), env(safe-area-inset-right));
+    bottom: max(var(--space-4), env(safe-area-inset-bottom));
+    left: max(var(--space-4), env(safe-area-inset-left));
+    width: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .booking-layout:has(.booking-contact-form input:focus) .booking-submit,
+  .booking-layout:has(.booking-contact-form textarea:focus) .booking-submit {
+    display: none;
+  }
 }
 
 .customer-bookings-page, .booking-detail-page, .profile-page, .change-password-page {
@@ -2361,16 +2389,43 @@
 }
 
 @media (max-width: 47.99rem) {
+  .app-layout:has(.messages-page) {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-layout:has(.messages-page) .site-header {
+    flex: 0 0 auto;
+  }
+
+  .app-layout:has(.messages-page) .app-main,
+  .dashboard-layout:has(.messages-page) .app-main {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .app-layout:has(.messages-page) .site-footer {
+    display: none;
+  }
+
+  .dashboard-layout:has(.messages-page),
+  .dashboard-layout:has(.messages-page) .dashboard-layout__content {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .messages-page {
     width: 100%;
+    height: 100%;
+    min-height: 0;
     padding: 0;
   }
 
   .chat-workspace {
-    min-height: calc(100vh - var(--header-height));
-    height: calc(100vh - var(--header-height));
-    min-height: calc(100dvh - var(--header-height));
-    height: calc(100dvh - var(--header-height));
+    height: 100%;
+    min-height: 0;
     max-height: none;
     grid-template-columns: 1fr;
     border: 0;
@@ -4794,6 +4849,87 @@
 
   .owner-entity-actions .button,
   .owner-table-actions .button {
+    width: 100%;
+  }
+
+  .owner-booking-table-wrap,
+  .owner-field-table-wrap {
+    overflow: visible;
+    padding: var(--space-3);
+  }
+
+  .owner-booking-table,
+  .owner-booking-table tbody,
+  .owner-field-table,
+  .owner-field-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .owner-booking-table thead,
+  .owner-field-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .owner-booking-table tbody,
+  .owner-field-table tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .owner-booking-table tbody tr,
+  .owner-field-table tbody tr {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .owner-booking-table td,
+  .owner-field-table td,
+  .owner-field-table td:first-child {
+    position: relative;
+    display: block;
+    min-width: 0;
+    min-height: 2.75rem;
+    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-3) var(--space-3) var(--space-3) 8.5rem;
+    white-space: normal;
+  }
+
+  .owner-booking-table td::before,
+  .owner-field-table td::before {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    width: 6.75rem;
+    color: var(--color-text-muted);
+    content: attr(data-label);
+    font-size: var(--font-size-xs);
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .owner-booking-table tbody tr:last-child td:not(:last-child),
+  .owner-field-table tbody tr:last-child td:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .owner-booking-table td:last-child,
+  .owner-field-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .owner-booking-table td:last-child .button,
+  .owner-field-table td:last-child .button {
     width: 100%;
   }
 }

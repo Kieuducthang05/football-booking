@@ -142,7 +142,7 @@ describe('LoginPage', () => {
       <MemoryRouter initialEntries={['/login']}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/account" element={<BookingDestination />} />
+          <Route path="/fields" element={<BookingDestination />} />
         </Routes>
       </MemoryRouter>,
     )
@@ -150,7 +150,7 @@ describe('LoginPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Tiếp tục với Google' }))
 
     expect(loginWithGoogle).toHaveBeenCalledWith('google-id-token')
-    expect(await screen.findByTestId('booking-destination')).toHaveTextContent('/account')
+    expect(await screen.findByTestId('booking-destination')).toHaveTextContent('/fields')
   })
 
   it('returns to the complete booking URL after login', async () => {

@@ -5,12 +5,13 @@ import type { NavigationItem } from '../../config/navigation'
 interface NavigationLinksProps {
   items: NavigationItem[]
   className?: string
+  id?: string
   onNavigate?: () => void
 }
 
-export function NavigationLinks({ items, className, onNavigate }: NavigationLinksProps) {
+export function NavigationLinks({ items, className, id, onNavigate }: NavigationLinksProps) {
   return (
-    <nav className={className} aria-label="Điều hướng chính">
+    <nav className={className} id={id} aria-label="Điều hướng chính">
       {items.map((item) => (
         <NavLink
           key={item.to}

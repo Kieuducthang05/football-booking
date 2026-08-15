@@ -58,7 +58,6 @@ export interface PublicField {
   name: string
   fieldType: FieldType
   surfaceType?: string | null
-  capacity?: number | null
   description?: string | null
   minPrice?: number | null
   maxPrice?: number | null

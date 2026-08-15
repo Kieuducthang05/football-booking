@@ -219,7 +219,6 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 				"Field " + unique,
 				FieldType.FIVE_A_SIDE,
 				null,
-				null,
 				null));
 		return new Fixture(customer, field);
 	}

@@ -294,21 +294,21 @@ export function OwnerBookingListPage() {
                       const field = fieldsById.get(booking.fieldId)
                       return (
                         <tr key={booking.id}>
-                          <td>
+                          <td data-label="Mã booking">
                             <strong>{booking.bookingCode}</strong>
                             <span>Tạo {formatBookingDate(booking.createdAt.slice(0, 10))}</span>
                           </td>
-                          <td>
+                          <td data-label="Khách hàng">
                             {booking.contactName}
                             <span>{booking.contactPhone}</span>
                           </td>
-                          <td>
+                          <td data-label="Địa điểm / sân">
                             {field
                               ? stadiumNames.get(field.stadiumId) ?? `Địa điểm #${field.stadiumId}`
                               : 'Chưa xác định địa điểm'}
                             <span>{field?.name ?? `Sân #${booking.fieldId}`}</span>
                           </td>
-                          <td>
+                          <td data-label="Lịch đặt">
                             {formatBookingDate(booking.bookingDate)}
                             <span>
                               {formatBookingTime(booking.startTime)}
@@ -316,9 +316,9 @@ export function OwnerBookingListPage() {
                               {formatBookingTime(booking.endTime)}
                             </span>
                           </td>
-                          <td>{formatBookingPrice(booking.totalPrice)}</td>
-                          <td><BookingStatusBadge status={booking.status} /></td>
-                          <td>
+                          <td data-label="Tổng tiền">{formatBookingPrice(booking.totalPrice)}</td>
+                          <td data-label="Trạng thái"><BookingStatusBadge status={booking.status} /></td>
+                          <td data-label="Thao tác">
                             <Link
                               className="button button--secondary"
                               to={`/owner/bookings/${booking.id}`}

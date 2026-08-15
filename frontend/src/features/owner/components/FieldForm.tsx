@@ -14,7 +14,6 @@ const emptyValues: FieldFormValues = {
   name: '',
   fieldType: 'FIVE_A_SIDE',
   surfaceType: '',
-  capacity: '',
   description: '',
 }
 
@@ -22,7 +21,6 @@ const fieldNames = new Set<keyof FieldFormValues>([
   'name',
   'fieldType',
   'surfaceType',
-  'capacity',
   'description',
 ])
 
@@ -119,15 +117,6 @@ export function FieldForm({
           placeholder="Ví dụ: Cỏ nhân tạo"
           error={errors.surfaceType?.message}
           {...register('surfaceType')}
-        />
-        <FormField
-          label="Sức chứa"
-          type="number"
-          inputMode="numeric"
-          min={1}
-          step={1}
-          error={errors.capacity?.message}
-          {...register('capacity')}
         />
         <TextareaField
           className="owner-form-grid__wide"

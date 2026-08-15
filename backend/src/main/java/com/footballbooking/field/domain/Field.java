@@ -41,8 +41,6 @@ public class Field {
 	@Column(name = "surface_type", length = 100)
 	private String surfaceType;
 
-	private Integer capacity;
-
 	@Column(length = 2000)
 	private String description;
 
@@ -68,13 +66,11 @@ public class Field {
 			String name,
 			FieldType fieldType,
 			String surfaceType,
-			Integer capacity,
 			String description) {
 		this.stadium = stadium;
 		this.name = name;
 		this.fieldType = fieldType;
 		this.surfaceType = surfaceType;
-		this.capacity = capacity;
 		this.description = description;
 		this.status = FieldStatus.ACTIVE;
 	}
@@ -84,9 +80,8 @@ public class Field {
 			String name,
 			FieldType fieldType,
 			String surfaceType,
-			Integer capacity,
 			String description) {
-		return new Field(stadium, name, fieldType, surfaceType, capacity, description);
+		return new Field(stadium, name, fieldType, surfaceType, description);
 	}
 
 	@PrePersist
@@ -105,12 +100,10 @@ public class Field {
 			String name,
 			FieldType fieldType,
 			String surfaceType,
-			Integer capacity,
 			String description) {
 		this.name = name;
 		this.fieldType = fieldType;
 		this.surfaceType = surfaceType;
-		this.capacity = capacity;
 		this.description = description;
 	}
 
@@ -144,10 +137,6 @@ public class Field {
 
 	public String getSurfaceType() {
 		return surfaceType;
-	}
-
-	public Integer getCapacity() {
-		return capacity;
 	}
 
 	public String getDescription() {

@@ -136,10 +136,10 @@ export function OwnerDashboardPage() {
               <tbody>
                 {dashboard.recentBookings.map((booking) => (
                   <tr key={booking.id}>
-                    <td><strong>{booking.bookingCode}</strong></td>
-                    <td>{booking.contactName}</td>
-                    <td>{dashboard.fieldNames[booking.fieldId] ?? `Field #${booking.fieldId}`}</td>
-                    <td>
+                    <td data-label="Mã booking"><strong>{booking.bookingCode}</strong></td>
+                    <td data-label="Khách hàng">{booking.contactName}</td>
+                    <td data-label="Sân thi đấu">{dashboard.fieldNames[booking.fieldId] ?? `Field #${booking.fieldId}`}</td>
+                    <td data-label="Lịch đặt">
                       {formatBookingDate(booking.bookingDate)}
                       <span>
                         {formatBookingTime(booking.startTime)}
@@ -147,7 +147,7 @@ export function OwnerDashboardPage() {
                         {formatBookingTime(booking.endTime)}
                       </span>
                     </td>
-                    <td><BookingStatusBadge status={booking.status} /></td>
+                    <td data-label="Trạng thái"><BookingStatusBadge status={booking.status} /></td>
                   </tr>
                 ))}
               </tbody>

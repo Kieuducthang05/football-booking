@@ -327,7 +327,7 @@ class StadiumSearchIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private Field createField(Stadium stadium, String name, FieldType type, boolean active) {
-		Field field = Field.create(stadium, name, type, "Artificial grass", 14, "Field description");
+		Field field = Field.create(stadium, name, type, "Artificial grass", "Field description");
 		if (!active) {
 			field.changeStatus(FieldStatus.INACTIVE);
 		}

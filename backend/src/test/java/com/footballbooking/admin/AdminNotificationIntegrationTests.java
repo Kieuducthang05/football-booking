@@ -388,7 +388,6 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 				name,
 				FieldType.FIVE_A_SIDE,
 				"Natural grass",
-				10,
 				null));
 	}
 

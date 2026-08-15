@@ -103,16 +103,6 @@ export const fieldFormSchema = z.object({
   surfaceType: z.string()
     .trim()
     .max(100, 'Loại mặt sân không được vượt quá 100 ký tự.'),
-  capacity: z.string()
-    .trim()
-    .refine(
-      (value) => value === '' || /^[1-9]\d*$/.test(value),
-      'Sức chứa phải là số nguyên dương.',
-    )
-    .refine(
-      (value) => value === '' || Number(value) <= 2_147_483_647,
-      'Sức chứa quá lớn.',
-    ),
   description: z.string()
     .trim()
     .max(2000, 'Mô tả không được vượt quá 2.000 ký tự.'),
@@ -127,7 +117,6 @@ export function toUpsertOwnerFieldRequest(
     name: values.name.trim(),
     fieldType: values.fieldType,
     surfaceType: optionalText(values.surfaceType),
-    capacity: values.capacity ? Number(values.capacity) : undefined,
     description: optionalText(values.description),
   }
 }
@@ -137,9 +126,6 @@ export function toFieldFormValues(field: OwnerField): FieldFormValues {
     name: field.name,
     fieldType: field.fieldType,
     surfaceType: field.surfaceType ?? '',
-    capacity: field.capacity === null || field.capacity === undefined
-      ? ''
-      : String(field.capacity),
     description: field.description ?? '',
   }
 }

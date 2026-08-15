@@ -171,14 +171,12 @@ describe('owner stadium and field forms', () => {
 
     await user.type(screen.getByLabelText('Tên sân *'), 'Sân 7A')
     await user.selectOptions(screen.getByLabelText('Loại sân *'), 'SEVEN_A_SIDE')
-    await user.type(screen.getByLabelText('Sức chứa'), '14')
     await user.click(screen.getByRole('button', { name: 'Tạo sân' }))
 
     await waitFor(() => expect(successSubmit).toHaveBeenCalledTimes(1))
     expect(payload).toMatchObject({
       name: 'Sân 7A',
       fieldType: 'SEVEN_A_SIDE',
-      capacity: 14,
     })
     expect(payload).not.toHaveProperty('stadiumId')
     expect(payload).not.toHaveProperty('ownerId')
@@ -195,7 +193,6 @@ describe('owner stadium and field forms', () => {
           name: 'Sân 7A',
           fieldType: 'SEVEN_A_SIDE',
           surfaceType: '',
-          capacity: '14',
           description: '',
         }}
         onCancel={vi.fn()}

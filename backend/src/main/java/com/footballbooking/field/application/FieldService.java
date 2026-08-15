@@ -44,7 +44,6 @@ public class FieldService {
 				name,
 				request.fieldType(),
 				normalizeOptional(request.surfaceType()),
-				request.capacity(),
 				normalizeOptional(request.description()));
 		return save(field);
 	}
@@ -67,7 +66,6 @@ public class FieldService {
 				name,
 				request.fieldType(),
 				normalizeOptional(request.surfaceType()),
-				request.capacity(),
 				normalizeOptional(request.description()));
 		return save(field);
 	}

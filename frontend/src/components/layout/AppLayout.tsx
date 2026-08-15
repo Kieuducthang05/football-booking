@@ -4,7 +4,6 @@ import type { UserRole } from '../../config/navigation'
 import { NotificationBell } from '../../features/notifications/components/NotificationBell'
 import { ChatUnreadLink } from '../../features/chat/components/ChatUnreadLink'
 import { AdminSidebar } from './AdminSidebar'
-import { CustomerHeader } from './CustomerHeader'
 import { Footer } from './Footer'
 import { OwnerSidebar } from './OwnerSidebar'
 import { PublicHeader } from './PublicHeader'
@@ -23,9 +22,7 @@ export function AppLayout({ children, role = 'public', userName, onLogout }: App
   if (!hasSidebar) {
     return (
       <div className="app-layout">
-        {role === 'customer'
-          ? <CustomerHeader userName={userName} onLogout={onLogout} />
-          : <PublicHeader />}
+        <PublicHeader />
         <main className="app-main" id="main-content">{children}</main>
         <Footer />
       </div>

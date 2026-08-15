@@ -9,5 +9,5 @@ export function getDefaultAuthenticatedPath(role: UserRole): string {
     return '/owner'
   }
 
-  return '/account'
+  return '/fields'
 }

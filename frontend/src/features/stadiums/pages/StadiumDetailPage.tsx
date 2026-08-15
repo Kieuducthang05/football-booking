@@ -106,7 +106,6 @@ export function StadiumDetailPage() {
                     </div>
                     <dl className="public-field-card__details">
                       {field.surfaceType && <div><dt>Mặt sân</dt><dd>{field.surfaceType}</dd></div>}
-                      {field.capacity != null && <div><dt>Sức chứa</dt><dd>{field.capacity} người</dd></div>}
                     </dl>
                     {field.description && <p>{field.description}</p>}
                     <Link className="button" to={`/booking?fieldId=${field.id}&stadiumId=${stadium.id}`}>Chọn sân</Link>

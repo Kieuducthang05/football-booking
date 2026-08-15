@@ -268,7 +268,6 @@ export function OwnerStadiumDetailPage() {
                   <th>Tên sân</th>
                   <th>Loại sân</th>
                   <th>Mặt sân</th>
-                  <th>Sức chứa</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -276,14 +275,13 @@ export function OwnerStadiumDetailPage() {
               <tbody>
                 {fieldsQuery.data.map((field) => (
                   <tr key={field.id}>
-                    <td>
+                    <td data-label="Tên sân">
                       <strong>{field.name}</strong>
                       {field.description && <span>{field.description}</span>}
                     </td>
-                    <td>{fieldTypeLabels[field.fieldType]}</td>
-                    <td>{field.surfaceType || '—'}</td>
-                    <td>{field.capacity ?? '—'}</td>
-                    <td>
+                    <td data-label="Loại sân">{fieldTypeLabels[field.fieldType]}</td>
+                    <td data-label="Mặt sân">{field.surfaceType || '—'}</td>
+                    <td data-label="Trạng thái">
                       <StatusBadge
                         status={field.status}
                         label={field.status === 'ACTIVE'
@@ -291,7 +289,7 @@ export function OwnerStadiumDetailPage() {
                           : 'Ngừng hoạt động'}
                       />
                     </td>
-                    <td>
+                    <td data-label="Thao tác">
                       <div className="owner-table-actions">
                         <button
                           className="button button--secondary"

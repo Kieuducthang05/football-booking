@@ -10,7 +10,6 @@ public record PublicFieldResponse(
 		String name,
 		FieldType fieldType,
 		String surfaceType,
-		Integer capacity,
 		String description,
 		BigDecimal minPrice,
 		BigDecimal maxPrice) {
@@ -21,7 +20,6 @@ public record PublicFieldResponse(
 				field.getName(),
 				field.getFieldType(),
 				field.getSurfaceType(),
-				field.getCapacity(),
 				field.getDescription(),
 				minPrice,
 				maxPrice);

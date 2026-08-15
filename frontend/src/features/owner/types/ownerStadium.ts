@@ -47,7 +47,6 @@ export interface OwnerField {
   name: string
   fieldType: OwnerFieldType
   surfaceType?: string | null
-  capacity?: number | null
   description?: string | null
   status: OwnerFieldStatus
   createdAt: string
@@ -69,6 +68,5 @@ export interface UpsertOwnerFieldRequest {
   name: string
   fieldType: OwnerFieldType
   surfaceType?: string
-  capacity?: number
   description?: string
 }

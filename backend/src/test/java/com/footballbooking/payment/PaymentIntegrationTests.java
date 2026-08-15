@@ -415,7 +415,6 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				"Payment Field",
 				FieldType.FIVE_A_SIDE,
 				"Natural grass",
-				10,
 				null));
 		return new Fixture(owner, foreignOwner, customer, otherCustomer, field);
 	}

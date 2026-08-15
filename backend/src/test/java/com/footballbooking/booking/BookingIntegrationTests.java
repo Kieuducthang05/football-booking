@@ -239,7 +239,6 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 				"Field " + unique,
 				FieldType.FIVE_A_SIDE,
 				"Natural grass",
-				10,
 				null));
 		return new BookingFixture(owner, firstCustomer, secondCustomer, stadium, field);
 	}

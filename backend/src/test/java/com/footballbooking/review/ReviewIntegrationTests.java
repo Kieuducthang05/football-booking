@@ -274,7 +274,6 @@ class ReviewIntegrationTests extends PostgresIntegrationTest {
 				"Review Field",
 				FieldType.FIVE_A_SIDE,
 				"Natural grass",
-				10,
 				null));
 		return new Fixture(customer, otherCustomer, stadium, field);
 	}
