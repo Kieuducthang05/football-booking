@@ -167,11 +167,18 @@ describe('profile pages', () => {
     renderPage('profile')
 
     await screen.findByLabelText('Họ và tên *', {}, { timeout: 3_000 })
+    expect(screen.queryByLabelText('Đường dẫn ảnh đại diện')).not.toBeInTheDocument()
+    expect(screen.queryByText('Hoặc tải ảnh từ thiết bị')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Mở tùy chọn ảnh đại diện' }))
+    expect(screen.getByRole('button', { name: 'Xem ảnh đại diện' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đổi ảnh đại diện' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Đổi ảnh đại diện' }))
     await user.upload(screen.getByLabelText('Chọn ảnh đại diện từ thiết bị'), avatar)
 
-    expect(screen.getByAltText(`Ảnh đại diện của ${profile.fullName}`))
+    expect(screen.getByAltText('Xem trước ảnh đại diện mới'))
       .toHaveAttribute('src', 'blob:avatar-preview')
-    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu ảnh đại diện' }))
 
     expect(mockedUploadAvatar).toHaveBeenCalledWith(avatar)
     expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
@@ -183,6 +190,26 @@ describe('profile pages', () => {
     expect(syncUser).toHaveBeenCalledWith(expect.objectContaining({
       avatarUrl: '/api/public/avatars/42',
     }))
+    expect(await screen.findByText('Ảnh đại diện đã được cập nhật.')).toBeInTheDocument()
+  })
+
+  it('opens the current avatar in a viewer from the avatar actions', async () => {
+    const user = userEvent.setup()
+    mockedGetProfile.mockResolvedValue({
+      ...profile,
+      avatarUrl: '/api/public/avatars/7',
+    })
+    renderPage('profile')
+
+    await user.click(await screen.findByRole(
+      'button',
+      { name: 'Mở tùy chọn ảnh đại diện' },
+      { timeout: 3_000 },
+    ))
+    await user.click(screen.getByRole('button', { name: 'Xem ảnh đại diện' }))
+
+    expect(screen.getByRole('dialog', { name: 'Xem ảnh đại diện' })).toBeInTheDocument()
+    expect(screen.getAllByAltText(`Ảnh đại diện của ${profile.fullName}`)).toHaveLength(2)
   })
 
   it('sends only the password DTO and clears password fields after success', async () => {

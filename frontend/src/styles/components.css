@@ -861,6 +861,7 @@
 }
 .profile-summary { text-align: center; }
 .profile-avatar {
+  position: relative;
   display: grid;
   width: 7rem;
   height: 7rem;
@@ -872,8 +873,43 @@
   background: linear-gradient(135deg, #123c27, var(--color-primary-500));
   font-size: var(--font-size-xl);
   font-weight: 850;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar:focus-visible { outline: 3px solid var(--color-primary-300); outline-offset: 3px; }
+.profile-avatar__hint {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--space-1);
+  color: #fff;
+  background: rgb(15 23 42 / 72%);
+  font-size: var(--font-size-xs);
+  font-weight: 750;
+}
+.profile-avatar__input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.profile-avatar-actions { display: grid; gap: var(--space-3); }
+.profile-avatar-actions .button { width: 100%; }
+.profile-avatar-actions small { color: var(--color-text-muted); text-align: center; }
+.profile-avatar-view {
+  display: grid;
+  width: min(100%, 24rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  place-items: center;
+  margin-inline: auto;
+  border-radius: var(--radius-lg);
+  color: #fff;
+  background: linear-gradient(135deg, #123c27, var(--color-primary-500));
+  font-size: 4rem;
+  font-weight: 850;
+}
+.profile-avatar-view img { width: 100%; height: 100%; object-fit: contain; background: #0f172a; }
+.profile-avatar-view--preview img { object-fit: cover; }
+.profile-avatar-preview-name { overflow-wrap: anywhere; margin-top: var(--space-3); color: var(--color-text-muted); text-align: center; }
 .profile-summary h2 { margin-bottom: var(--space-1); font-size: var(--font-size-lg); }
 .profile-summary > p { overflow-wrap: anywhere; color: var(--color-text-muted); }
 .profile-summary dl {
@@ -901,49 +937,6 @@
   color: var(--color-text-muted);
   background: var(--color-background);
   cursor: not-allowed;
-}
-.profile-avatar-upload {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-}
-.profile-avatar-upload__label { font-weight: 750; }
-.profile-avatar-upload__button {
-  position: relative;
-  width: auto;
-  cursor: pointer;
-}
-.profile-avatar-upload__button input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-.profile-avatar-upload small { color: var(--color-text-muted); }
-.profile-avatar-upload__selection {
-  display: flex;
-  width: min(100%, 32rem);
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-primary-50);
-}
-.profile-avatar-upload__selection span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.profile-avatar-upload__selection button {
-  flex: 0 0 auto;
-  border: 0;
-  color: var(--color-primary-700);
-  background: transparent;
-  font-weight: 750;
-  cursor: pointer;
 }
 .profile-form-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
 .change-password-page > .booking-detail-page__back { margin: 0 0 var(--space-4); }

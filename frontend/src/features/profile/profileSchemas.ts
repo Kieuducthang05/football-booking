@@ -1,16 +1,5 @@
 import { z } from 'zod'
 
-function isHttpUrl(value: string) {
-  if (!value) return true
-
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
 export const profileSchema = z.object({
   fullName: z.string()
     .trim()
@@ -19,10 +8,6 @@ export const profileSchema = z.object({
   phone: z.string()
     .trim()
     .max(30, 'Số điện thoại không được vượt quá 30 ký tự.'),
-  avatarUrl: z.string()
-    .trim()
-    .max(2048, 'Đường dẫn ảnh đại diện quá dài.')
-    .refine(isHttpUrl, 'Ảnh đại diện phải là đường dẫn HTTP hoặc HTTPS hợp lệ.'),
 })
 
 export type ProfileFormValues = z.infer<typeof profileSchema>
