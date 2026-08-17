@@ -7,22 +7,6 @@ import type {
   UpsertOwnerFieldRequest,
 } from './types/ownerStadium'
 
-function coordinateSchema(label: string, minimum: number, maximum: number) {
-  return z.string()
-    .trim()
-	.refine((value) => value === '' || Number.isFinite(Number(value)), `${label} phải là một số hợp lệ.`)
-    .refine(
-      (value) => {
-		if (value === '') return true
-        const coordinate = Number(value)
-        return Number.isFinite(coordinate)
-          && coordinate >= minimum
-          && coordinate <= maximum
-      },
-      `${label} phải nằm trong khoảng ${minimum} đến ${maximum}.`,
-    )
-}
-
 export const stadiumFormSchema = z.object({
   name: z.string()
     .trim()
@@ -42,8 +26,6 @@ export const stadiumFormSchema = z.object({
     .trim()
     .min(1, 'Vui lòng nhập tỉnh/thành phố.')
     .max(100, 'Tỉnh/thành phố không được vượt quá 100 ký tự.'),
-  latitude: coordinateSchema('Vĩ độ', -90, 90),
-  longitude: coordinateSchema('Kinh độ', -180, 180),
   phone: z.string()
     .trim()
     .min(1, 'Vui lòng nhập số điện thoại.')
@@ -66,8 +48,6 @@ function stadiumDetailsFromForm(
     address: values.address.trim(),
     ward: optionalText(values.ward),
     city: values.city.trim(),
-	...(values.latitude ? { latitude: Number(values.latitude) } : {}),
-	...(values.longitude ? { longitude: Number(values.longitude) } : {}),
     phone: values.phone.trim(),
   }
 }
@@ -85,8 +65,6 @@ export function toStadiumFormValues(stadium: OwnerStadium): StadiumFormValues {
     address: stadium.address,
     ward: stadium.ward ?? '',
     city: stadium.city,
-	latitude: stadium.latitude == null ? '' : String(stadium.latitude),
-	longitude: stadium.longitude == null ? '' : String(stadium.longitude),
     phone: stadium.phone,
   }
 }

@@ -135,7 +135,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 21);
+		assertSuccessfulMigrationCount(postgres, 23);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -156,6 +156,8 @@ class FreshDatabaseMigrationTests {
 		assertThat(indexExists(postgres, "ux_bookings_active_fixed_slot")).isTrue();
 		assertThat(columnExists(postgres, "stadiums", "google_maps_url")).isTrue();
 		assertThat(columnExists(postgres, "stadiums", "source_application_id")).isTrue();
+		assertThat(columnExists(postgres, "stadiums", "latitude")).isFalse();
+		assertThat(columnExists(postgres, "stadiums", "longitude")).isFalse();
 		assertThat(tableExists(postgres, "stadium_applications")).isTrue();
 		assertThat(columnExists(postgres, "stadium_application_evidences", "application_id")).isTrue();
 		assertThat(columnExists(postgres, "stadium_application_evidences", "stadium_id")).isTrue();

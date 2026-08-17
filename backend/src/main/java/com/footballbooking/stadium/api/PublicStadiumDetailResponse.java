@@ -14,8 +14,6 @@ public record PublicStadiumDetailResponse(
 		String ward,
 		String district,
 		String city,
-		BigDecimal latitude,
-		BigDecimal longitude,
 		String phone,
 		List<String> imageUrls,
 		List<OperatingHoursResponse> operatingHours,

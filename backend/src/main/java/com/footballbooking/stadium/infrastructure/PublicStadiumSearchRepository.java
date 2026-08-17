@@ -49,12 +49,10 @@ public class PublicStadiumSearchRepository {
 				SELECT s.id,
 				       s.name,
 				       s.address,
-				       s.ward,
-				       s.district,
-				       s.city,
-				       s.latitude,
-				       s.longitude,
-				       s.phone,
+			       s.ward,
+			       s.district,
+			       s.city,
+			       s.phone,
 				       STRING_AGG(DISTINCT f_summary.field_type, ',' ORDER BY f_summary.field_type) AS field_types,
 				       MIN(price_summary.amount) AS min_price
 				FROM stadiums s
@@ -202,8 +200,8 @@ public class PublicStadiumSearchRepository {
 
 	private PublicStadiumSummaryResponse mapSummary(Object[] row) {
 		List<FieldType> fieldTypes = new ArrayList<>();
-		if (row[9] != null && !row[9].toString().isBlank()) {
-			fieldTypes.addAll(Arrays.stream(row[9].toString().split(","))
+		if (row[7] != null && !row[7].toString().isBlank()) {
+			fieldTypes.addAll(Arrays.stream(row[7].toString().split(","))
 					.map(FieldType::valueOf)
 					.toList());
 		}
@@ -214,11 +212,9 @@ public class PublicStadiumSearchRepository {
 				(String) row[3],
 				(String) row[4],
 				(String) row[5],
-				(BigDecimal) row[6],
-				(BigDecimal) row[7],
-				(String) row[8],
+				(String) row[6],
 				fieldTypes,
-				(BigDecimal) row[10]);
+				(BigDecimal) row[8]);
 	}
 
 	private void setParameters(Query query, Map<String, Object> parameters) {

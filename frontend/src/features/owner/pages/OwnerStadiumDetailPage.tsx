@@ -196,8 +196,6 @@ export function OwnerStadiumDetailPage() {
           <div><dt>Điện thoại</dt><dd>{stadium.phone}</dd></div>
 		  <div><dt>Người đại diện</dt><dd>{stadium.representativeName || 'Chưa cập nhật'}</dd></div>
 		  <div><dt>Email liên hệ</dt><dd>{stadium.contactEmail || 'Chưa cập nhật'}</dd></div>
-		  <div><dt>Vĩ độ</dt><dd>{stadium.latitude ?? 'Chưa cập nhật'}</dd></div>
-		  <div><dt>Kinh độ</dt><dd>{stadium.longitude ?? 'Chưa cập nhật'}</dd></div>
 		  {stadium.googleMapsUrl && (
 			<div className="owner-stadium-detail-grid__wide">
 			  <dt>Vị trí</dt>

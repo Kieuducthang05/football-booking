@@ -252,8 +252,6 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				"Ben Nghe",
 				null,
 				"Ho Chi Minh City",
-				null,
-				null,
 				"+84901234567",
 				status)).getId();
 	}
@@ -266,8 +264,6 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				  "address":"456 Le Loi",
 				  "ward":"Ben Thanh",
 				  "city":"Ho Chi Minh City",
-				  "latitude":10.773000,
-				  "longitude":106.6980000,
 				  "phone":"0987 654 321"
 				}
 				""";

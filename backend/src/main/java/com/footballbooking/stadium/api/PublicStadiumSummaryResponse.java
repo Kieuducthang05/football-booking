@@ -12,8 +12,6 @@ public record PublicStadiumSummaryResponse(
 		String ward,
 		String district,
 		String city,
-		BigDecimal latitude,
-		BigDecimal longitude,
 		String phone,
 		List<FieldType> fieldTypes,
 		BigDecimal minPrice) {

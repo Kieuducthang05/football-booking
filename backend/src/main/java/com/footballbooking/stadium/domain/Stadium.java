@@ -1,6 +1,5 @@
 package com.footballbooking.stadium.domain;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -58,12 +57,6 @@ public class Stadium {
 
 	@Column(nullable = false, length = 100)
 	private String city;
-
-	@Column(precision = 9, scale = 6)
-	private BigDecimal latitude;
-
-	@Column(precision = 10, scale = 7)
-	private BigDecimal longitude;
 
 	@Column(nullable = false, length = 20)
 	private String phone;
@@ -125,8 +118,6 @@ public class Stadium {
 			String ward,
 			String district,
 			String city,
-			BigDecimal latitude,
-			BigDecimal longitude,
 			String phone,
 			StadiumStatus status) {
 		this.owner = owner;
@@ -136,8 +127,6 @@ public class Stadium {
 		this.ward = ward;
 		this.district = district;
 		this.city = city;
-		this.latitude = latitude;
-		this.longitude = longitude;
 		this.phone = phone;
 		this.status = status;
 	}
@@ -187,13 +176,11 @@ public class Stadium {
 			String ward,
 			String district,
 			String city,
-			BigDecimal latitude,
-			BigDecimal longitude,
 			String phone,
 			StadiumStatus status) {
 		return new Stadium(
 				owner, name, description, address, ward, district, city,
-				latitude, longitude, phone, status);
+				phone, status);
 	}
 
 	public static Stadium fromApprovedApplication(
@@ -243,8 +230,6 @@ public class Stadium {
 			String ward,
 			String district,
 			String city,
-			BigDecimal latitude,
-			BigDecimal longitude,
 			String phone) {
 		this.name = name;
 		this.description = description;
@@ -252,8 +237,6 @@ public class Stadium {
 		this.ward = ward;
 		this.district = district;
 		this.city = city;
-		this.latitude = latitude;
-		this.longitude = longitude;
 		this.phone = phone;
 	}
 
@@ -295,14 +278,6 @@ public class Stadium {
 
 	public String getCity() {
 		return city;
-	}
-
-	public BigDecimal getLatitude() {
-		return latitude;
-	}
-
-	public BigDecimal getLongitude() {
-		return longitude;
 	}
 
 	public String getPhone() {

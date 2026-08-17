@@ -102,8 +102,6 @@ public class StadiumService {
 						? stadium.getDistrict()
 						: normalizeOptional(request.district()),
 				normalizeRequired(request.city()),
-				request.latitude(),
-				request.longitude(),
 				requirePhone(request.phone()));
 		return StadiumResponse.from(stadiumRepository.saveAndFlush(stadium));
 	}
@@ -189,8 +187,6 @@ public class StadiumService {
 				stadium.getWard(),
 				stadium.getDistrict(),
 				stadium.getCity(),
-				stadium.getLatitude(),
-				stadium.getLongitude(),
 				stadium.getPhone(),
 				List.of(),
 				operatingHours,

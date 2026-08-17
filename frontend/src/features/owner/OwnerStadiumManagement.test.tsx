@@ -63,8 +63,6 @@ const stadium: OwnerStadium = {
   ward: 'Bến Nghé',
   district: 'Quận 1',
   city: 'TP. Hồ Chí Minh',
-  latitude: 10.776889,
-  longitude: 106.700806,
   phone: '+84901234567',
   status: 'ACTIVE',
   createdAt: '2026-07-24T00:00:00Z',
@@ -113,7 +111,6 @@ describe('owner stadium and field forms', () => {
 		googleMapsUrl: 'https://maps.google.com/?q=stadium',
 	  })
 	  expect(payload).not.toHaveProperty('status')
-	  expect(payload).not.toHaveProperty('latitude')
 	  expect(payload).not.toHaveProperty('ownerId')
   })
 
@@ -126,8 +123,6 @@ describe('owner stadium and field forms', () => {
       address: stadium.address,
       ward: stadium.ward ?? '',
       city: stadium.city,
-      latitude: String(stadium.latitude),
-      longitude: String(stadium.longitude),
       phone: stadium.phone,
     }
     const onSubmit = vi.fn(async (values: StadiumFormValues) => {

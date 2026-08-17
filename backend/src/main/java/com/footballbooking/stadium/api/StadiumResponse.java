@@ -1,6 +1,5 @@
 package com.footballbooking.stadium.api;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -17,8 +16,6 @@ public record StadiumResponse(
 		String ward,
 		String district,
 		String city,
-		BigDecimal latitude,
-		BigDecimal longitude,
 		String phone,
 		String representativeName,
 		String contactEmail,
@@ -44,8 +41,6 @@ public record StadiumResponse(
 				stadium.getWard(),
 				stadium.getDistrict(),
 				stadium.getCity(),
-				stadium.getLatitude(),
-				stadium.getLongitude(),
 				stadium.getPhone(),
 				stadium.getRepresentativeName(),
 				stadium.getContactEmail(),

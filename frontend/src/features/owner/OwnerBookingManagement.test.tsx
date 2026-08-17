@@ -86,8 +86,6 @@ const catalog: OwnerBookingCatalog = {
       ward: 'Bến Nghé',
       district: 'Quận 1',
       city: 'TP. Hồ Chí Minh',
-      latitude: 10.776889,
-      longitude: 106.700806,
       phone: '+84901234567',
       status: 'ACTIVE',
       createdAt: '2026-07-24T00:00:00Z',

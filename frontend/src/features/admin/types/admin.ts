@@ -85,8 +85,6 @@ export interface AdminStadium {
   ward?: string | null
   district: string
   city: string
-	latitude?: number | null
-	longitude?: number | null
   phone: string
 	representativeName?: string | null
 	contactEmail?: string | null

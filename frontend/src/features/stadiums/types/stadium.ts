@@ -28,8 +28,6 @@ export interface PublicStadiumSummary {
   ward?: string | null
   district?: string | null
   city?: string | null
-  latitude?: number | null
-  longitude?: number | null
   phone?: string | null
   fieldTypes: FieldType[]
   minPrice?: number | null
@@ -76,8 +74,6 @@ export interface PublicStadiumDetail {
   ward?: string | null
   district?: string | null
   city?: string | null
-  latitude?: number | null
-  longitude?: number | null
   phone?: string | null
   imageUrls: string[]
   operatingHours: OperatingHours[]

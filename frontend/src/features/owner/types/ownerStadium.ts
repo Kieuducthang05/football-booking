@@ -23,8 +23,6 @@ export interface OwnerStadium {
   ward?: string | null
   district?: string | null
   city: string
-  latitude?: number | null
-  longitude?: number | null
   phone: string
   representativeName?: string | null
   contactEmail?: string | null
@@ -59,8 +57,6 @@ export interface UpdateOwnerStadiumRequest {
   address: string
   ward?: string
   city: string
-  latitude?: number
-  longitude?: number
   phone: string
 }
 

@@ -16,8 +16,6 @@ const emptyValues: StadiumFormValues = {
   address: '',
   ward: '',
   city: '',
-  latitude: '',
-  longitude: '',
   phone: '',
 }
 
@@ -27,8 +25,6 @@ const stadiumFields = new Set<keyof StadiumFormValues>([
   'address',
   'ward',
   'city',
-  'latitude',
-  'longitude',
   'phone',
 ])
 
@@ -125,26 +121,6 @@ export function StadiumForm({
           required
           error={errors.city?.message}
           {...register('city')}
-        />
-        <FormField
-          label="Vĩ độ"
-          type="number"
-          inputMode="decimal"
-          step="any"
-          min={-90}
-          max={90}
-          error={errors.latitude?.message}
-          {...register('latitude')}
-        />
-        <FormField
-          label="Kinh độ"
-          type="number"
-          inputMode="decimal"
-          step="any"
-          min={-180}
-          max={180}
-          error={errors.longitude?.message}
-          {...register('longitude')}
         />
         <TextareaField
           className="owner-form-grid__wide"
