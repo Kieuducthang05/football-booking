@@ -124,8 +124,8 @@ public class StoredFile {
 	}
 
 	public void markDeleted(Instant deletedAt) {
-		if (status != StoredFileStatus.TEMPORARY) {
-			throw new IllegalStateException("Only temporary files can be deleted directly");
+		if (status == StoredFileStatus.DELETED) {
+			throw new IllegalStateException("Deleted files cannot be deleted again");
 		}
 		status = StoredFileStatus.DELETED;
 		this.deletedAt = deletedAt;

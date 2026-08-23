@@ -28,6 +28,8 @@ public record StadiumResponse(
 		Instant reviewedAt,
 		String rejectionReason,
 		Long sourceApplicationId,
+		String coverImageUrl,
+		String diagramImageUrl,
 		Instant createdAt,
 		Instant updatedAt) {
 
@@ -53,6 +55,8 @@ public record StadiumResponse(
 				stadium.getReviewedAt(),
 				stadium.getRejectionReason(),
 				stadium.getSourceApplicationId(),
+				StadiumImageUrl.cover(stadium.getId(), stadium.getCoverImageFileId()),
+				StadiumImageUrl.diagram(stadium.getId(), stadium.getDiagramImageFileId()),
 				stadium.getCreatedAt(),
 				stadium.getUpdatedAt());
 	}

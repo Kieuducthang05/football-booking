@@ -74,8 +74,24 @@ public class FileAccessService {
 
 	@Transactional(readOnly = true)
 	public AuthorizedStoredFileContent loadPublicAvatar(Long fileId) {
+		return loadPublicImage(fileId, StoredFilePurpose.AVATAR);
+	}
+
+	@Transactional(readOnly = true)
+	public AuthorizedStoredFileContent loadPublicStadiumCover(Long fileId) {
+		return loadPublicImage(fileId, StoredFilePurpose.STADIUM_COVER_IMAGE);
+	}
+
+	@Transactional(readOnly = true)
+	public AuthorizedStoredFileContent loadPublicStadiumDiagram(Long fileId) {
+		return loadPublicImage(fileId, StoredFilePurpose.STADIUM_DIAGRAM);
+	}
+
+	private AuthorizedStoredFileContent loadPublicImage(
+			Long fileId,
+			StoredFilePurpose expectedPurpose) {
 		StoredFile file = storedFileRepository.findById(fileId)
-				.filter(candidate -> candidate.getPurpose() == StoredFilePurpose.AVATAR)
+				.filter(candidate -> candidate.getPurpose() == expectedPurpose)
 				.filter(candidate -> candidate.getStatus() == StoredFileStatus.ATTACHED)
 				.orElseThrow(this::fileNotFound);
 		try {

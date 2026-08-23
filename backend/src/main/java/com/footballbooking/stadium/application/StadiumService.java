@@ -34,6 +34,7 @@ import com.footballbooking.stadium.api.PublicStadiumDetailResponse;
 import com.footballbooking.stadium.api.PublicStadiumOwnerResponse;
 import com.footballbooking.stadium.api.PublicStadiumSummaryResponse;
 import com.footballbooking.stadium.api.StadiumResponse;
+import com.footballbooking.stadium.api.StadiumImageUrl;
 import com.footballbooking.stadium.api.UpsertStadiumRequest;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -188,7 +189,11 @@ public class StadiumService {
 				stadium.getDistrict(),
 				stadium.getCity(),
 				stadium.getPhone(),
-				List.of(),
+				stadium.getCoverImageFileId() == null
+						? List.of()
+						: List.of(StadiumImageUrl.cover(
+								stadium.getId(), stadium.getCoverImageFileId())),
+				StadiumImageUrl.diagram(stadium.getId(), stadium.getDiagramImageFileId()),
 				operatingHours,
 				fields,
 				minPrice,

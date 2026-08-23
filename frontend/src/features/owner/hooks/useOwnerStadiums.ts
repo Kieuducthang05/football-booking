@@ -9,6 +9,10 @@ import {
   getOwnerFields,
   getOwnerStadium,
   getOwnerStadiums,
+  removeOwnerStadiumCoverImage,
+  removeOwnerStadiumDiagram,
+  replaceOwnerStadiumCoverImage,
+  replaceOwnerStadiumDiagram,
   updateOwnerField,
   updateOwnerStadium,
 } from '../api/ownerStadiumApi'
@@ -41,8 +45,53 @@ function useInvalidateOwnerData() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ownerStadiumQueryKeys.all }),
       queryClient.invalidateQueries({ queryKey: ['owner-dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: ['public-stadiums'] }),
     ])
   }
+}
+
+export function useReplaceOwnerStadiumCoverImage(stadiumId: number) {
+  const queryClient = useQueryClient()
+  const invalidateOwnerData = useInvalidateOwnerData()
+
+  return useMutation({
+    mutationFn: (image: File) => replaceOwnerStadiumCoverImage(stadiumId, image),
+    onSuccess: async (stadium) => {
+      queryClient.setQueryData(ownerStadiumQueryKeys.detail(stadium.id), stadium)
+      await invalidateOwnerData()
+    },
+  })
+}
+
+export function useRemoveOwnerStadiumCoverImage(stadiumId: number) {
+  const invalidateOwnerData = useInvalidateOwnerData()
+
+  return useMutation({
+    mutationFn: () => removeOwnerStadiumCoverImage(stadiumId),
+    onSuccess: invalidateOwnerData,
+  })
+}
+
+export function useReplaceOwnerStadiumDiagram(stadiumId: number) {
+  const queryClient = useQueryClient()
+  const invalidateOwnerData = useInvalidateOwnerData()
+
+  return useMutation({
+    mutationFn: (image: File) => replaceOwnerStadiumDiagram(stadiumId, image),
+    onSuccess: async (stadium) => {
+      queryClient.setQueryData(ownerStadiumQueryKeys.detail(stadium.id), stadium)
+      await invalidateOwnerData()
+    },
+  })
+}
+
+export function useRemoveOwnerStadiumDiagram(stadiumId: number) {
+  const invalidateOwnerData = useInvalidateOwnerData()
+
+  return useMutation({
+    mutationFn: () => removeOwnerStadiumDiagram(stadiumId),
+    onSuccess: invalidateOwnerData,
+  })
 }
 
 export function useOwnerStadiums() {

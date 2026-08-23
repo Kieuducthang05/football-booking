@@ -93,6 +93,12 @@ public class Stadium {
 	@Column(name = "source_application_id")
 	private Long sourceApplicationId;
 
+	@Column(name = "cover_image_file_id")
+	private Long coverImageFileId;
+
+	@Column(name = "diagram_image_file_id")
+	private Long diagramImageFileId;
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 30)
 	private StadiumStatus status;
@@ -248,6 +254,14 @@ public class Stadium {
 		status = StadiumStatus.INACTIVE;
 	}
 
+	public void changeCoverImage(Long coverImageFileId) {
+		this.coverImageFileId = coverImageFileId;
+	}
+
+	public void changeDiagramImage(Long diagramImageFileId) {
+		this.diagramImageFileId = diagramImageFileId;
+	}
+
 	public Long getId() {
 		return id;
 	}
@@ -298,6 +312,8 @@ public class Stadium {
 	public Instant getReviewedAt() { return reviewedAt; }
 	public String getRejectionReason() { return rejectionReason; }
 	public Long getSourceApplicationId() { return sourceApplicationId; }
+	public Long getCoverImageFileId() { return coverImageFileId; }
+	public Long getDiagramImageFileId() { return diagramImageFileId; }
 
 	public StadiumStatus getStatus() {
 		return status;

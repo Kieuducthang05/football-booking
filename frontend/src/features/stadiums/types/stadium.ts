@@ -29,6 +29,7 @@ export interface PublicStadiumSummary {
   district?: string | null
   city?: string | null
   phone?: string | null
+  imageUrl?: string | null
   fieldTypes: FieldType[]
   minPrice?: number | null
 }
@@ -76,6 +77,7 @@ export interface PublicStadiumDetail {
   city?: string | null
   phone?: string | null
   imageUrls: string[]
+  diagramImageUrl?: string | null
   operatingHours: OperatingHours[]
   fields: PublicField[]
   minPrice?: number | null

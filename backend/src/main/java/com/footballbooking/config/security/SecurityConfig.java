@@ -71,6 +71,7 @@ public class SecurityConfig {
 								"/swagger-ui/**",
 								"/api/health",
 								"/api/public/avatars/**",
+								"/api/public/stadiums/**",
 								"/actuator/health",
 								"/actuator/health/**",
 								"/ws",

@@ -13,6 +13,7 @@ public record PublicStadiumSummaryResponse(
 		String district,
 		String city,
 		String phone,
+		String imageUrl,
 		List<FieldType> fieldTypes,
 		BigDecimal minPrice) {
 

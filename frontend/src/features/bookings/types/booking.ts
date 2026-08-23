@@ -17,6 +17,24 @@ export interface AvailabilitySlot {
   status: SlotAvailabilityStatus
 }
 
+export interface AvailableFieldSlot {
+  fieldId: number
+  fieldName: string
+  fieldType: 'FIVE_A_SIDE' | 'SEVEN_A_SIDE' | 'ELEVEN_A_SIDE'
+  slotTemplateId: number
+  priceAmount: number
+}
+
+export interface StadiumAvailabilitySlot {
+  bookingDate: string
+  startTime: string
+  endTime: string
+  durationMinutes: number
+  minPrice?: number | null
+  maxPrice?: number | null
+  availableFields: AvailableFieldSlot[]
+}
+
 export interface CreateBookingRequest {
   fieldId: number
   bookingDate: string

@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { PageContainer } from '../../../components/layout'
 import { ErrorMessage, LoadingSpinner } from '../../../components/ui'
 import { StadiumForm } from '../components/StadiumForm'
+import { StadiumCoverImageUploader } from '../components/StadiumCoverImageUploader'
+import { StadiumDiagramUploader } from '../components/StadiumDiagramUploader'
 import {
   useOwnerStadium,
   useUpdateOwnerStadium,
@@ -86,6 +88,8 @@ export function OwnerStadiumFormPage() {
         </p>
       </header>
       <section className="owner-form-card">
+        <StadiumCoverImageUploader stadium={stadiumQuery.data} />
+        <StadiumDiagramUploader stadium={stadiumQuery.data} />
         <StadiumForm
           mode="edit"
           initialValues={stadiumQuery.data

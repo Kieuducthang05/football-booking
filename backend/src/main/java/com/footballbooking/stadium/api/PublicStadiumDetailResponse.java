@@ -16,6 +16,7 @@ public record PublicStadiumDetailResponse(
 		String city,
 		String phone,
 		List<String> imageUrls,
+		String diagramImageUrl,
 		List<OperatingHoursResponse> operatingHours,
 		List<PublicFieldResponse> fields,
 		BigDecimal minPrice,

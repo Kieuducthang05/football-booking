@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,13 +20,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
+import com.footballbooking.file.domain.StoredFileStatus;
+import com.footballbooking.file.infrastructure.StoredFileRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.stadium.infrastructure.StadiumRepository;
@@ -57,12 +63,101 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
+	@Autowired
+	private StoredFileRepository storedFileRepository;
+
 	@BeforeEach
 	@AfterEach
 	void cleanDatabase() {
 		stadiumRepository.deleteAllInBatch();
+		storedFileRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
+	}
+
+	@Test
+	void ownerCanUploadPublishAndRemoveStadiumCoverImage() throws Exception {
+		User owner = createUser("cover-owner@example.com", UserRole.OWNER);
+		String token = tokenService.createAccessToken(owner);
+		long stadiumId = createStadium(owner, StadiumStatus.ACTIVE);
+		byte[] imageBytes = pngBytes();
+		MockMultipartFile image = new MockMultipartFile(
+				"image", "stadium.png", "image/png", imageBytes);
+
+		mockMvc.perform(multipart(HttpMethod.PUT, "/api/owner/stadiums/{id}/cover-image", stadiumId)
+				.file(image)
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.coverImageUrl")
+						.value(org.hamcrest.Matchers.startsWith(
+								"/api/public/stadiums/" + stadiumId + "/cover-image?v=")));
+
+		mockMvc.perform(get("/api/public/stadiums/{id}/cover-image", stadiumId))
+				.andExpect(status().isOk())
+				.andExpect(content().contentType("image/png"))
+				.andExpect(content().bytes(imageBytes));
+
+		mockMvc.perform(get("/api/stadiums")
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content[0].imageUrl")
+						.value(org.hamcrest.Matchers.containsString(
+								"/api/public/stadiums/" + stadiumId + "/cover-image")));
+		mockMvc.perform(get("/api/stadiums/{id}", stadiumId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.imageUrls.length()").value(1));
+
+		mockMvc.perform(delete("/api/owner/stadiums/{id}/cover-image", stadiumId)
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isNoContent());
+
+		assertThat(stadiumRepository.findById(stadiumId).orElseThrow().getCoverImageFileId())
+				.isNull();
+		assertThat(storedFileRepository.findAll()).singleElement()
+				.extracting(file -> file.getStatus())
+				.isEqualTo(StoredFileStatus.DELETED);
+		mockMvc.perform(get("/api/public/stadiums/{id}/cover-image", stadiumId))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void ownerCanUploadPublishAndRemoveStadiumDiagram() throws Exception {
+		User owner = createUser("diagram-owner@example.com", UserRole.OWNER);
+		String token = tokenService.createAccessToken(owner);
+		long stadiumId = createStadium(owner, StadiumStatus.ACTIVE);
+		byte[] imageBytes = pngBytes();
+		MockMultipartFile image = new MockMultipartFile(
+				"image", "stadium-diagram.png", "image/png", imageBytes);
+
+		mockMvc.perform(multipart(HttpMethod.PUT, "/api/owner/stadiums/{id}/diagram", stadiumId)
+				.file(image)
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.diagramImageUrl")
+						.value(org.hamcrest.Matchers.startsWith(
+								"/api/public/stadiums/" + stadiumId + "/diagram?v=")));
+
+		mockMvc.perform(get("/api/public/stadiums/{id}/diagram", stadiumId))
+				.andExpect(status().isOk())
+				.andExpect(content().contentType("image/png"))
+				.andExpect(content().bytes(imageBytes));
+		mockMvc.perform(get("/api/stadiums/{id}", stadiumId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.diagramImageUrl")
+						.value(org.hamcrest.Matchers.containsString(
+								"/api/public/stadiums/" + stadiumId + "/diagram")));
+
+		mockMvc.perform(delete("/api/owner/stadiums/{id}/diagram", stadiumId)
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isNoContent());
+
+		assertThat(stadiumRepository.findById(stadiumId).orElseThrow().getDiagramImageFileId())
+				.isNull();
+		assertThat(storedFileRepository.findAll()).singleElement()
+				.extracting(file -> file.getStatus())
+				.isEqualTo(StoredFileStatus.DELETED);
+		mockMvc.perform(get("/api/public/stadiums/{id}/diagram", stadiumId))
+				.andExpect(status().isNotFound());
 	}
 
 	@Test
@@ -141,6 +236,11 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 				.content("{\"status\":\"ACTIVE\"}"))
 				.andExpect(status().isNotFound());
 		mockMvc.perform(delete("/api/owner/stadiums/{id}", stadiumId)
+				.header("Authorization", bearer(secondToken)))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(multipart(HttpMethod.PUT, "/api/owner/stadiums/{id}/cover-image", stadiumId)
+				.file(new MockMultipartFile(
+						"image", "stadium.png", "image/png", pngBytes()))
 				.header("Authorization", bearer(secondToken)))
 				.andExpect(status().isNotFound());
 
@@ -271,5 +371,12 @@ class StadiumIntegrationTests extends PostgresIntegrationTest {
 
 	private String bearer(String token) {
 		return "Bearer " + token;
+	}
+
+	private byte[] pngBytes() {
+		return new byte[] {
+				(byte) 0x89, 'P', 'N', 'G', '\r', '\n', (byte) 0x1a, '\n',
+				0x00, 0x00, 0x00, 0x0d
+		};
 	}
 }

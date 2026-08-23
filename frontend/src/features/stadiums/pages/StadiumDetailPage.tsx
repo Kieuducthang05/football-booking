@@ -1,12 +1,13 @@
 import { Link, useParams } from 'react-router-dom'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { PageContainer } from '../../../components/layout'
 import { EmptyState, ErrorMessage, LoadingSpinner } from '../../../components/ui'
 import { StadiumReviewList } from '../../reviews'
 import { ChatLauncher } from '../../chat'
 import { useStadium } from '../hooks/useStadiums'
 import type { DayOfWeek } from '../types/stadium'
-import { fieldTypeLabels, formatAddress, formatPriceRange, formatTime } from '../components/stadiumFormatters'
+import { formatAddress, formatPriceRange, formatTime } from '../components/stadiumFormatters'
 
 const dayLabels: Record<DayOfWeek, string> = {
   MONDAY: 'Thứ Hai',
@@ -58,7 +59,7 @@ export function StadiumDetailPage() {
       <section className={`stadium-gallery ${stadium.imageUrls.length === 1 ? 'stadium-gallery--single' : ''}`} aria-label="Hình ảnh sân">
         {stadium.imageUrls.length > 0
           ? stadium.imageUrls.slice(0, 5).map((imageUrl, index) => (
-              <img key={`${imageUrl}-${index}`} src={imageUrl} alt={`${stadium.name} - hình ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} />
+              <img key={`${imageUrl}-${index}`} src={resolveApiAssetUrl(imageUrl)} alt={`${stadium.name} - hình ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} />
             ))
           : <div className="stadium-gallery__placeholder"><span aria-hidden="true">FB</span><p>Hình ảnh đang được cập nhật</p></div>}
       </section>
@@ -84,33 +85,40 @@ export function StadiumDetailPage() {
             <p>{stadium.description?.trim() || 'Sân chưa cập nhật thông tin giới thiệu.'}</p>
           </section>
 
+          {stadium.diagramImageUrl && (
+            <section className="stadium-detail-section" aria-labelledby="stadium-diagram-title">
+              <div className="stadium-detail-section__heading">
+                <div>
+                  <h2 id="stadium-diagram-title">Sơ đồ sân đấu</h2>
+                  <p>Xem vị trí các sân con trước khi đặt lịch</p>
+                </div>
+              </div>
+              <figure className="stadium-diagram">
+                <img
+                  src={resolveApiAssetUrl(stadium.diagramImageUrl)}
+                  alt={`Sơ đồ sân ${stadium.name}`}
+                />
+                <figcaption>Sơ đồ do chủ sân cung cấp</figcaption>
+              </figure>
+            </section>
+          )}
+
           <section className="stadium-detail-section" aria-labelledby="stadium-fields-title">
             <div className="stadium-detail-section__heading">
               <div>
-                <h2 id="stadium-fields-title">Sân có thể chọn</h2>
-                <p>{stadium.fields.length} sân đang hoạt động</p>
+                <h2 id="stadium-fields-title">Đặt sân theo ca</h2>
+                <p>Chọn ca trước để chỉ xem các sân còn trống</p>
               </div>
             </div>
             {stadium.fields.length === 0 ? (
               <EmptyState description="Hiện chưa có sân con khả dụng." />
             ) : (
-              <div className="public-field-list">
-                {stadium.fields.map((field) => (
-                  <article className="public-field-card" key={field.id}>
-                    <div className="public-field-card__main">
-                      <div>
-                        <h3>{field.name}</h3>
-                        <span className="public-field-card__type">{fieldTypeLabels[field.fieldType]}</span>
-                      </div>
-                      <strong className="public-field-card__price">{formatPriceRange(field.minPrice, field.maxPrice)}</strong>
-                    </div>
-                    <dl className="public-field-card__details">
-                      {field.surfaceType && <div><dt>Mặt sân</dt><dd>{field.surfaceType}</dd></div>}
-                    </dl>
-                    {field.description && <p>{field.description}</p>}
-                    <Link className="button" to={`/booking?fieldId=${field.id}&stadiumId=${stadium.id}`}>Chọn sân</Link>
-                  </article>
-                ))}
+              <div className="stadium-booking-callout">
+                <div>
+                  <strong>{stadium.fields.length} sân đang hoạt động</strong>
+                  <p>Hệ thống sẽ tổng hợp các ca của cả cụm sân, sau đó hiển thị sân còn trống theo ca bạn chọn.</p>
+                </div>
+                <Link className="button" to={`/booking?stadiumId=${stadium.id}`}>Xem ca còn trống</Link>
               </div>
             )}
           </section>

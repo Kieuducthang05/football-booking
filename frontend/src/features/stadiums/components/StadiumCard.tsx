@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import type { PublicStadiumSummary } from '../types/stadium'
 import { fieldTypeLabels, formatAddress, formatPrice } from './stadiumFormatters'
 
@@ -12,8 +13,10 @@ export function StadiumCard({ stadium }: StadiumCardProps) {
 
   return (
     <article className="stadium-card">
-      <div className="stadium-card__visual" aria-hidden="true">
-        <span>FB</span>
+      <div className="stadium-card__visual">
+        {stadium.imageUrl
+          ? <img src={resolveApiAssetUrl(stadium.imageUrl)} alt={`Ảnh đại diện ${stadium.name}`} loading="lazy" />
+          : <span aria-hidden="true">FB</span>}
       </div>
       <div className="stadium-card__body">
         <div className="stadium-card__heading">

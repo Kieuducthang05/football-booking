@@ -31,6 +31,42 @@ export async function updateOwnerStadium(
   return response.data
 }
 
+export async function replaceOwnerStadiumCoverImage(
+  stadiumId: number,
+  image: File,
+) {
+  const formData = new FormData()
+  formData.append('image', image)
+  const response = await apiClient.put<OwnerStadium>(
+    `/api/owner/stadiums/${stadiumId}/cover-image`,
+    formData,
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  )
+  return response.data
+}
+
+export async function removeOwnerStadiumCoverImage(stadiumId: number) {
+  await apiClient.delete(`/api/owner/stadiums/${stadiumId}/cover-image`)
+}
+
+export async function replaceOwnerStadiumDiagram(
+  stadiumId: number,
+  image: File,
+) {
+  const formData = new FormData()
+  formData.append('image', image)
+  const response = await apiClient.put<OwnerStadium>(
+    `/api/owner/stadiums/${stadiumId}/diagram`,
+    formData,
+    { headers: { 'Content-Type': 'multipart/form-data' } },
+  )
+  return response.data
+}
+
+export async function removeOwnerStadiumDiagram(stadiumId: number) {
+  await apiClient.delete(`/api/owner/stadiums/${stadiumId}/diagram`)
+}
+
 export async function changeOwnerStadiumStatus(
   stadiumId: number,
   status: OwnerStadiumStatus,

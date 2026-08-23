@@ -10,8 +10,8 @@ import type { UserResponse } from '../../auth/types'
 import { useAuth } from '../../auth'
 import { useStadium } from '../../stadiums/hooks/useStadiums'
 import type { PublicStadiumDetail } from '../../stadiums/types/stadium'
-import { createBooking, getFieldAvailability } from '../api/bookingApi'
-import type { Booking } from '../types/booking'
+import { createBooking, getStadiumAvailability } from '../api/bookingApi'
+import type { Booking, StadiumAvailabilitySlot } from '../types/booking'
 import { BookingSuccessPage } from './BookingSuccessPage'
 import { CreateBookingPage } from './CreateBookingPage'
 
@@ -25,13 +25,13 @@ vi.mock('../../stadiums/hooks/useStadiums', () => ({
 
 vi.mock('../api/bookingApi', () => ({
   createBooking: vi.fn(),
-  getFieldAvailability: vi.fn(),
+  getStadiumAvailability: vi.fn(),
 }))
 
 const mockedUseAuth = vi.mocked(useAuth)
 const mockedUseStadium = vi.mocked(useStadium)
 const mockedCreateBooking = vi.mocked(createBooking)
-const mockedGetFieldAvailability = vi.mocked(getFieldAvailability)
+const mockedGetStadiumAvailability = vi.mocked(getStadiumAvailability)
 
 const customer: UserResponse = {
   id: 7,
@@ -64,14 +64,20 @@ const stadium: PublicStadiumDetail = {
   ],
 }
 
-const slot = {
-  slotTemplateId: 501,
+const slot: StadiumAvailabilitySlot = {
   bookingDate: '2099-08-01',
   startTime: '18:00:00',
   endTime: '19:00:00',
   durationMinutes: 60,
-  priceAmount: 200_000,
-  status: 'AVAILABLE' as const,
+  minPrice: 200_000,
+  maxPrice: 200_000,
+  availableFields: [{
+    fieldId: 21,
+    fieldName: 'Sân A',
+    fieldType: 'FIVE_A_SIDE',
+    slotTemplateId: 501,
+    priceAmount: 200_000,
+  }],
 }
 
 const booking: Booking = {
@@ -132,7 +138,7 @@ function renderBookingPage() {
   })
 
   return render(
-    <MemoryRouter initialEntries={['/booking?stadiumId=10&fieldId=21&date=2099-08-01']}>
+    <MemoryRouter initialEntries={['/booking?stadiumId=10&date=2099-08-01']}>
       <QueryClientProvider client={queryClient}>
         <Routes>
           <Route path="/booking" element={<CreateBookingPage />} />
@@ -153,7 +159,7 @@ describe('CreateBookingPage', () => {
       isPending: false,
       isError: false,
     } as ReturnType<typeof useStadium>)
-    mockedGetFieldAvailability.mockResolvedValue([slot])
+    mockedGetStadiumAvailability.mockResolvedValue([slot])
   })
 
   it('creates a booking with the backend DTO and shows the booking code', async () => {
@@ -163,12 +169,12 @@ describe('CreateBookingPage', () => {
 
     const slotButton = await screen.findByRole('button', { name: /18:00.*19:00/ })
     await user.click(slotButton)
-    expect(screen.getAllByText(/200\.000/)).toHaveLength(3)
+    await user.click(screen.getByRole('radio', { name: /Sân A/ }))
     expect(screen.getByText('Giá trọn ca')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
 
     await waitFor(() => {
-      expect(mockedGetFieldAvailability).toHaveBeenCalledWith(21, '2099-08-01')
+      expect(mockedGetStadiumAvailability).toHaveBeenCalledWith(10, '2099-08-01')
       expect(mockedCreateBooking.mock.calls[0]?.[0]).toEqual({
         fieldId: 21,
         bookingDate: '2099-08-01',
@@ -182,40 +188,50 @@ describe('CreateBookingPage', () => {
     expect(screen.getAllByText(/250\.000/)).toHaveLength(2)
   })
 
-  it('shows every fixed slot status but only enables AVAILABLE slots', async () => {
-    mockedGetFieldAvailability.mockResolvedValue([
+  it('shows stadium shifts and disables a shift when no child field is available', async () => {
+    mockedGetStadiumAvailability.mockResolvedValue([
       slot,
       {
         ...slot,
-        slotTemplateId: 502,
         startTime: '19:00:00',
         endTime: '20:00:00',
-        status: 'BOOKED',
+        minPrice: null,
+        maxPrice: null,
+        availableFields: [],
       },
       {
         ...slot,
-        slotTemplateId: 503,
         startTime: '20:00:00',
         endTime: '21:00:00',
-        status: 'MAINTENANCE',
+        availableFields: [
+          ...slot.availableFields,
+          {
+            fieldId: 22,
+            fieldName: 'Sân B',
+            fieldType: 'SEVEN_A_SIDE',
+            slotTemplateId: 601,
+            priceAmount: 250_000,
+          },
+        ],
+        maxPrice: 250_000,
       },
     ])
     renderBookingPage()
 
     expect(await screen.findByRole('button', {
-      name: /18:00.*Còn trống/,
+      name: /18:00.*1 sân còn trống/,
     })).toBeEnabled()
     expect(screen.getByRole('button', {
-      name: /19:00.*Đã đặt/,
+      name: /19:00.*0 sân còn trống/,
     })).toBeDisabled()
     expect(screen.getByRole('button', {
-      name: /20:00.*Bảo trì/,
-    })).toBeDisabled()
+      name: /20:00.*2 sân còn trống/,
+    })).toBeEnabled()
   })
 
   it('handles HTTP 409, clears the stale slot and reloads availability', async () => {
     const user = userEvent.setup()
-    mockedGetFieldAvailability
+    mockedGetStadiumAvailability
       .mockResolvedValueOnce([slot])
       .mockResolvedValueOnce([])
     mockedCreateBooking.mockRejectedValue(new ApiError(
@@ -228,10 +244,11 @@ describe('CreateBookingPage', () => {
     renderBookingPage()
 
     await user.click(await screen.findByRole('button', { name: /18:00.*19:00/ }))
+    await user.click(screen.getByRole('radio', { name: /Sân A/ }))
     await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
 
-    expect(await screen.findByText(/Ca này vừa được người khác đặt/)).toBeInTheDocument()
-    await waitFor(() => expect(mockedGetFieldAvailability).toHaveBeenCalledTimes(2))
+    expect(await screen.findByText(/Sân này vừa được người khác đặt/)).toBeInTheDocument()
+    await waitFor(() => expect(mockedGetStadiumAvailability).toHaveBeenCalledTimes(2))
     expect(screen.queryByRole('button', { name: /18:00.*19:00/ })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xác nhận đặt sân' })).toBeDisabled()
   })
@@ -245,6 +262,7 @@ describe('CreateBookingPage', () => {
     renderBookingPage()
 
     fireEvent.click(await screen.findByRole('button', { name: /18:00.*19:00/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Sân A/ }))
     const submitButton = screen.getByRole('button', { name: 'Xác nhận đặt sân' })
     const form = submitButton.closest('form')
     expect(form).not.toBeNull()
@@ -269,6 +287,7 @@ describe('CreateBookingPage', () => {
     renderBookingPage()
 
     await user.click(await screen.findByRole('button', { name: /18:00.*19:00/ }))
+    await user.click(screen.getByRole('radio', { name: /Sân A/ }))
     await user.click(screen.getByRole('button', { name: 'Đăng nhập để đặt sân' }))
 
     const returnPath = await screen.findByTestId('login-return-path')

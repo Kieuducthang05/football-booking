@@ -150,6 +150,35 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 		org.assertj.core.api.Assertions.assertThat(plan.getStatus().name()).isEqualTo("PUBLISHED");
 	}
 
+	@Test
+	void stadiumAvailabilityGroupsShiftsBeforeReturningOnlyAvailableFields() throws Exception {
+		Fixture fixture = createFixture();
+		LocalDate date = future(DayOfWeek.THURSDAY);
+		Field secondField = fieldRepository.saveAndFlush(Field.create(
+				fixture.field().getStadium(),
+				"Field B",
+				FieldType.SEVEN_A_SIDE,
+				null,
+				null));
+		FieldSlotPlan firstPlan = createPublishedPlan(fixture.field(), date);
+		FieldSlotPlan secondPlan = createPublishedPlan(secondField, date);
+		long occupiedTemplateId = firstPlan.getTemplates().getFirst().getId();
+		long availableTemplateId = secondPlan.getTemplates().getFirst().getId();
+		insertFixedBooking(fixture.customer(), fixture.field(), date, occupiedTemplateId);
+
+		mockMvc.perform(get("/api/stadiums/{stadiumId}/availability", fixture.field().getStadium().getId())
+				.param("date", date.toString()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(3))
+				.andExpect(jsonPath("$[0].startTime").value("06:00:00"))
+				.andExpect(jsonPath("$[0].availableFields.length()").value(1))
+				.andExpect(jsonPath("$[0].availableFields[0].fieldId").value(secondField.getId()))
+				.andExpect(jsonPath("$[0].availableFields[0].slotTemplateId").value(availableTemplateId))
+				.andExpect(jsonPath("$[0].availableFields[0].priceAmount").value(300000))
+				.andExpect(jsonPath("$[1].availableFields.length()").value(2))
+				.andExpect(jsonPath("$[2].availableFields.length()").value(0));
+	}
+
 	private FieldSlotPlan createPublishedPlan(Field field, LocalDate date) {
 		FieldSlotPlan plan = FieldSlotPlan.createDraft(
 				field,

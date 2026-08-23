@@ -12,23 +12,25 @@ import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { ApiError } from '../../../api/apiError'
+import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { PageContainer } from '../../../components/layout'
 import { EmptyState, ErrorMessage, FormField, LoadingSpinner } from '../../../components/ui'
 import { useAuth } from '../../auth'
 import { useStadium } from '../../stadiums/hooks/useStadiums'
 import { bookingContactSchema, type BookingContactValues } from '../bookingSchemas'
 import {
-  AvailabilityGrid,
+  AvailableFieldGrid,
   BookingSummary,
   DatePicker,
-  FieldSelector,
+  StadiumShiftGrid,
+  stadiumShiftKey,
 } from '../components'
 import {
   availabilityQueryKeys,
   useCreateBooking,
-  useFieldAvailability,
+  useStadiumAvailability,
 } from '../hooks/useBooking'
-import type { AvailabilitySlot } from '../types/booking'
+import type { AvailabilitySlot, AvailableFieldSlot, StadiumAvailabilitySlot } from '../types/booking'
 import type { BookingSuccessLocationState } from './BookingSuccessPage'
 
 function parsePositiveId(value: string | null) {
@@ -47,18 +49,20 @@ function isDateValue(value: string | null): value is string {
 
 function getConflictMessage(error: ApiError) {
   if (error.code === 'SLOT_ALREADY_BOOKED') {
-    return 'Ca này vừa được người khác đặt. Lịch ca đã được tải lại, vui lòng chọn ca khác.'
+    return 'Sân này vừa được người khác đặt. Danh sách sân trống đã được tải lại, vui lòng chọn sân khác.'
   }
-
   if (error.code === 'SLOT_PRICE_CHANGED') {
-    return 'Giá ca vừa thay đổi. Lịch ca đã được tải lại để bạn kiểm tra giá mới.'
+    return 'Giá ca vừa thay đổi. Danh sách sân trống đã được tải lại để bạn kiểm tra giá mới.'
   }
-
   if (error.code === 'FIELD_NOT_AVAILABLE' || error.code === 'SLOT_NOT_AVAILABLE') {
-    return 'Sân hiện không còn nhận đặt lịch. Lịch trống đã được tải lại.'
+    return 'Sân đã chọn hiện không còn nhận đặt lịch. Danh sách sân trống đã được tải lại.'
   }
+  return 'Không thể tạo booking do dữ liệu vừa thay đổi. Danh sách sân trống đã được tải lại, vui lòng chọn lại.'
+}
 
-  return 'Không thể tạo booking do dữ liệu vừa thay đổi. Lịch trống đã được tải lại, vui lòng chọn lại.'
+interface SelectedFieldIdentity {
+  fieldId: number
+  slotTemplateId: number
 }
 
 export function CreateBookingPage() {
@@ -74,17 +78,33 @@ export function CreateBookingPage() {
   const requestedSlotId = parsePositiveId(searchParams.get('slotId'))
   const initialDate = isDateValue(requestedDate) && requestedDate >= today ? requestedDate : today
   const [bookingDate, setBookingDate] = useState(initialDate)
-  const [selectedFieldId, setSelectedFieldId] = useState<number | null>(requestedFieldId)
-  const [selectedSlot, setSelectedSlot] = useState<AvailabilitySlot | null>(null)
+  const [selectedShiftKey, setSelectedShiftKey] = useState<string | null>(null)
+  const [selectedFieldIdentity, setSelectedFieldIdentity] = useState<SelectedFieldIdentity | null>(null)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
   const submitLockRef = useRef(false)
   const stadiumQuery = useStadium(requestedStadiumId ?? 0)
-  const availabilityFieldId = selectedFieldId
-    && stadiumQuery.data?.fields.some((field) => field.id === selectedFieldId)
-    ? selectedFieldId
-    : undefined
-  const availabilityQuery = useFieldAvailability(availabilityFieldId, bookingDate)
+  const availabilityQuery = useStadiumAvailability(requestedStadiumId ?? undefined, bookingDate)
   const createBookingMutation = useCreateBooking()
+
+  const selectedShift = availabilityQuery.data?.find(
+    (slot) => stadiumShiftKey(slot) === selectedShiftKey,
+  ) ?? null
+  const selectedField = selectedShift?.availableFields.find(
+    (field) => field.fieldId === selectedFieldIdentity?.fieldId
+      && field.slotTemplateId === selectedFieldIdentity.slotTemplateId,
+  ) ?? null
+  const selectedSlot = useMemo<AvailabilitySlot | null>(() => {
+    if (!selectedShift || !selectedField) return null
+    return {
+      slotTemplateId: selectedField.slotTemplateId,
+      bookingDate: selectedShift.bookingDate,
+      startTime: selectedShift.startTime,
+      endTime: selectedShift.endTime,
+      durationMinutes: selectedShift.durationMinutes,
+      priceAmount: selectedField.priceAmount,
+      status: 'AVAILABLE',
+    }
+  }, [selectedField, selectedShift])
 
   const {
     formState: { errors, isSubmitting },
@@ -104,68 +124,43 @@ export function CreateBookingPage() {
   const updateSearch = useCallback((updates: Record<string, string | null>) => {
     setSearchParams((current) => {
       const next = new URLSearchParams(current)
-
       for (const [key, value] of Object.entries(updates)) {
-        if (value === null) {
-          next.delete(key)
-        } else {
-          next.set(key, value)
-        }
+        if (value === null) next.delete(key)
+        else next.set(key, value)
       }
-
       return next
     }, { replace: true })
   }, [setSearchParams])
 
   useEffect(() => {
     if (!user) return
-
-    if (!getValues('contactName')) {
-      setValue('contactName', user.fullName)
-    }
-    if (!getValues('contactPhone') && user.phone) {
-      setValue('contactPhone', user.phone)
-    }
+    if (!getValues('contactName')) setValue('contactName', user.fullName)
+    if (!getValues('contactPhone') && user.phone) setValue('contactPhone', user.phone)
   }, [getValues, setValue, user])
 
   useEffect(() => {
-    if (requestedDate !== bookingDate) {
-      updateSearch({ date: bookingDate })
-    }
+    if (requestedDate !== bookingDate) updateSearch({ date: bookingDate })
   }, [bookingDate, requestedDate, updateSearch])
 
   useEffect(() => {
-    const fields = stadiumQuery.data?.fields
-    if (!fields || fields.length === 0) return
-    if (selectedFieldId && fields.some((field) => field.id === selectedFieldId)) return
+    if (!availabilityQuery.data || !requestedFieldId || !requestedSlotId) return
+    const restoredShift = availabilityQuery.data.find((shift) => (
+      shift.availableFields.some((field) => (
+        field.fieldId === requestedFieldId && field.slotTemplateId === requestedSlotId
+      ))
+    ))
+    if (!restoredShift) return
 
-    const fallbackFieldId = fields[0].id
-    setSelectedFieldId(fallbackFieldId)
-    setSelectedSlot(null)
-    updateSearch({
-      fieldId: String(fallbackFieldId),
-      slotId: null,
-    })
-  }, [selectedFieldId, stadiumQuery.data?.fields, updateSearch])
-
-  useEffect(() => {
-    const slots = availabilityQuery.data
-    if (!slots) return
-
-    const requestedSlot = slots.find(
-      (slot) => slot.slotTemplateId === requestedSlotId,
-    )
-    setSelectedSlot(
-      requestedSlot?.status === 'AVAILABLE' ? requestedSlot : null,
-    )
-  }, [availabilityQuery.data, requestedSlotId])
+    setSelectedShiftKey(stadiumShiftKey(restoredShift))
+    setSelectedFieldIdentity({ fieldId: requestedFieldId, slotTemplateId: requestedSlotId })
+  }, [availabilityQuery.data, requestedFieldId, requestedSlotId])
 
   if (!requestedStadiumId) {
     return (
       <PageContainer className="booking-page">
         <ErrorMessage
           title="Thiếu thông tin cụm sân"
-          message="Vui lòng mở trang chi tiết cụm sân và chọn một sân trước khi đặt lịch."
+          message="Vui lòng mở trang chi tiết cụm sân rồi chọn đặt sân."
         />
         <Link className="booking-page__back" to="/fields">← Xem danh sách sân</Link>
       </PageContainer>
@@ -184,7 +179,6 @@ export function CreateBookingPage() {
     const message = stadiumQuery.error instanceof Error
       ? stadiumQuery.error.message
       : 'Không thể tải thông tin sân.'
-
     return (
       <PageContainer className="booking-page">
         <ErrorMessage message={message} onRetry={() => void stadiumQuery.refetch()} />
@@ -193,40 +187,33 @@ export function CreateBookingPage() {
   }
 
   const stadium = stadiumQuery.data
-  const selectedField = stadium.fields.find((field) => field.id === selectedFieldId)
   const isBusy = isSubmitting || createBookingMutation.isPending
-
-  const handleFieldChange = (fieldId: number) => {
-    setSelectedFieldId(fieldId)
-    setSelectedSlot(null)
-    setSubmissionError(null)
-    updateSearch({
-      fieldId: String(fieldId),
-      slotId: null,
-    })
-  }
 
   const handleDateChange = (date: string) => {
     if (date < today) return
-
     setBookingDate(date)
-    setSelectedSlot(null)
+    setSelectedShiftKey(null)
+    setSelectedFieldIdentity(null)
     setSubmissionError(null)
-    updateSearch({
-      date,
-      slotId: null,
-    })
+    updateSearch({ date, fieldId: null, slotId: null })
   }
 
-  const handleSlotSelect = (slot: AvailabilitySlot) => {
-    setSelectedSlot(slot)
+  const handleShiftSelect = (shift: StadiumAvailabilitySlot) => {
+    setSelectedShiftKey(stadiumShiftKey(shift))
+    setSelectedFieldIdentity(null)
     setSubmissionError(null)
-    updateSearch({ slotId: String(slot.slotTemplateId) })
+    updateSearch({ fieldId: null, slotId: null })
   }
 
-  const clearSelectedSlot = () => {
-    setSelectedSlot(null)
-    updateSearch({ slotId: null })
+  const handleFieldSelect = (field: AvailableFieldSlot) => {
+    setSelectedFieldIdentity({ fieldId: field.fieldId, slotTemplateId: field.slotTemplateId })
+    setSubmissionError(null)
+    updateSearch({ fieldId: String(field.fieldId), slotId: String(field.slotTemplateId) })
+  }
+
+  const clearSelectedField = () => {
+    setSelectedFieldIdentity(null)
+    updateSearch({ fieldId: null, slotId: null })
   }
 
   const redirectToLogin = () => {
@@ -242,10 +229,7 @@ export function CreateBookingPage() {
   }
 
   const submitBooking = handleSubmit(async (values) => {
-    if (submitLockRef.current
-        || !selectedField
-        || !selectedSlot
-        || selectedSlot.status !== 'AVAILABLE') return
+    if (submitLockRef.current || !selectedField || !selectedSlot) return
     if (!isAuthenticated) return redirectToLogin()
 
     submitLockRef.current = true
@@ -254,36 +238,34 @@ export function CreateBookingPage() {
 
     try {
       const booking = await createBookingMutation.mutateAsync({
-        fieldId: selectedField.id,
+        fieldId: selectedField.fieldId,
         bookingDate,
-        slotTemplateId: selectedSlot.slotTemplateId,
+        slotTemplateId: selectedField.slotTemplateId,
         contactName: values.contactName,
         contactPhone: values.contactPhone,
         notes: values.notes || undefined,
       })
 
       await queryClient.invalidateQueries({
-        queryKey: availabilityQueryKeys.detail(selectedField.id, bookingDate),
+        queryKey: availabilityQueryKeys.stadium(stadium.id, bookingDate),
       })
 
       const successState: BookingSuccessLocationState = {
         booking,
         stadiumName: stadium.name,
-        fieldName: selectedField.name,
+        fieldName: selectedField.fieldName,
       }
       navigate('/booking/success', { replace: true, state: successState })
     } catch (error) {
       if (error instanceof ApiError && error.status === 409) {
-        clearSelectedSlot()
+        clearSelectedField()
         await queryClient.invalidateQueries({
-          queryKey: availabilityQueryKeys.detail(selectedField.id, bookingDate),
+          queryKey: availabilityQueryKeys.stadium(stadium.id, bookingDate),
         })
         setSubmissionError(getConflictMessage(error))
       } else {
         setSubmissionError(
-          error instanceof Error
-            ? error.message
-            : 'Không thể tạo booking. Vui lòng thử lại.',
+          error instanceof Error ? error.message : 'Không thể tạo booking. Vui lòng thử lại.',
         )
       }
     } finally {
@@ -297,7 +279,6 @@ export function CreateBookingPage() {
       redirectToLogin()
       return
     }
-
     void submitBooking(event)
   }
 
@@ -313,8 +294,8 @@ export function CreateBookingPage() {
 
       <header className="booking-page__header">
         <p className="page-eyebrow">Đặt sân trực tuyến</p>
-        <h1>Chọn lịch còn trống</h1>
-        <p>Lịch và giá bên dưới được tải trực tiếp từ máy chủ.</p>
+        <h1>Chọn ca trước, chọn sân sau</h1>
+        <p>Chọn ca phù hợp để xem đúng các sân đang còn trống trong ca đó.</p>
       </header>
 
       {stadium.fields.length === 0 ? (
@@ -326,27 +307,16 @@ export function CreateBookingPage() {
       ) : (
         <form className="booking-layout" noValidate onSubmit={onSubmit}>
           <div className="booking-main">
-            <section className="booking-card" aria-labelledby="booking-selection-title">
+            <section className="booking-card" aria-labelledby="booking-date-title">
               <div className="booking-card__heading">
                 <span>1</span>
                 <div>
-                  <h2 id="booking-selection-title">Chọn sân và ngày</h2>
+                  <h2 id="booking-date-title">Chọn ngày</h2>
                   <p>Ngày quá khứ không thể được chọn.</p>
                 </div>
               </div>
-              <div className="booking-controls">
-                <FieldSelector
-                  fields={stadium.fields}
-                  selectedFieldId={selectedFieldId}
-                  disabled={isBusy}
-                  onChange={handleFieldChange}
-                />
-                <DatePicker
-                  value={bookingDate}
-                  min={today}
-                  disabled={isBusy}
-                  onChange={handleDateChange}
-                />
+              <div className="booking-controls booking-controls--single">
+                <DatePicker value={bookingDate} min={today} disabled={isBusy} onChange={handleDateChange} />
               </div>
             </section>
 
@@ -355,52 +325,85 @@ export function CreateBookingPage() {
                 <span>2</span>
                 <div>
                   <h2 id="availability-title">Chọn ca</h2>
-                  <p>Trạng thái và giá từng ca được tải trực tiếp từ máy chủ.</p>
+                  <p>Mỗi ca cho biết số sân con còn trống và khoảng giá hiện tại.</p>
                 </div>
               </div>
 
-              {availabilityQuery.isPending && (
-                <LoadingSpinner label="Đang tải lịch trống..." />
-              )}
-
+              {availabilityQuery.isPending && <LoadingSpinner label="Đang tải các ca..." />}
               {availabilityQuery.isError && (
                 <ErrorMessage
-                  title="Không thể tải lịch trống"
+                  title="Không thể tải các ca"
                   message={availabilityQuery.error instanceof Error
                     ? availabilityQuery.error.message
                     : 'Vui lòng thử lại.'}
                   onRetry={() => void availabilityQuery.refetch()}
                 />
               )}
-
               {availabilityQuery.isSuccess && availabilityQuery.data.length === 0 && (
                 <EmptyState
                   title="Không có ca trong ngày"
-                  description="Sân có thể đang đóng cửa hoặc chưa có lịch ca đã publish và đang hiệu lực."
+                  description="Các sân có thể đang đóng cửa hoặc chưa có lịch ca đã publish."
                 />
               )}
-
               {availabilityQuery.isSuccess && availabilityQuery.data.length > 0 && (
                 <>
                   {availabilityQuery.isFetching && (
-                    <p className="booking-refreshing" role="status">Đang cập nhật lịch trống...</p>
+                    <p className="booking-refreshing" role="status">Đang cập nhật các ca...</p>
                   )}
-                  <AvailabilityGrid
+                  <StadiumShiftGrid
                     slots={availabilityQuery.data}
-                    selectedSlot={selectedSlot}
+                    selectedSlot={selectedShift}
                     disabled={isBusy || availabilityQuery.isFetching}
-                    onSelect={handleSlotSelect}
+                    onSelect={handleShiftSelect}
                   />
                 </>
               )}
             </section>
 
-            <section className="booking-card" aria-labelledby="booking-contact-title">
+            <section className="booking-card" aria-labelledby="booking-field-title">
               <div className="booking-card__heading">
                 <span>3</span>
                 <div>
+                  <h2 id="booking-field-title">Chọn sân còn trống</h2>
+                  <p>Danh sách sân chỉ xuất hiện sau khi bạn chọn ca.</p>
+                </div>
+              </div>
+
+              {!selectedShift ? (
+                <div className="booking-step-placeholder">
+                  Chọn một ca ở bước 2 để xem các sân còn trống.
+                </div>
+              ) : (
+                <div className="booking-field-selection">
+                  {stadium.diagramImageUrl ? (
+                    <figure className="booking-stadium-diagram">
+                      <img
+                        src={resolveApiAssetUrl(stadium.diagramImageUrl)}
+                        alt={`Sơ đồ sân ${stadium.name}`}
+                      />
+                      <figcaption>Sơ đồ sân do chủ sân cung cấp</figcaption>
+                    </figure>
+                  ) : (
+                    <p className="booking-stadium-diagram__empty">
+                      Chủ sân chưa cập nhật sơ đồ sân đấu.
+                    </p>
+                  )}
+                  <AvailableFieldGrid
+                    fields={selectedShift.availableFields}
+                    selectedField={selectedField}
+                    disabled={isBusy || availabilityQuery.isFetching}
+                    onSelect={handleFieldSelect}
+                  />
+                </div>
+              )}
+            </section>
+
+            <section className="booking-card" aria-labelledby="booking-contact-title">
+              <div className="booking-card__heading">
+                <span>4</span>
+                <div>
                   <h2 id="booking-contact-title">Thông tin liên hệ</h2>
-                  <p>Thông tin này được gửi đúng theo DTO tạo booking.</p>
+                  <p>Chủ sân sẽ dùng thông tin này để liên hệ về booking.</p>
                 </div>
               </div>
               <div className="booking-contact-form">
@@ -440,14 +443,14 @@ export function CreateBookingPage() {
             {selectedField && selectedSlot ? (
               <BookingSummary
                 stadiumName={stadium.name}
-                fieldName={selectedField.name}
+                fieldName={selectedField.fieldName}
                 bookingDate={bookingDate}
                 slot={selectedSlot}
               />
             ) : (
               <section className="booking-summary booking-summary--empty">
                 <h2>Thông tin đặt sân</h2>
-                <p>Chọn một khung giờ còn trống để xem thông tin xác nhận.</p>
+                <p>Chọn ca và một sân còn trống để xem thông tin xác nhận.</p>
               </section>
             )}
 
@@ -463,7 +466,6 @@ export function CreateBookingPage() {
                 || isAuthLoading
                 || !selectedField
                 || !selectedSlot
-                || selectedSlot.status !== 'AVAILABLE'
                 || availabilityQuery.isFetching
               }
             >

@@ -53,6 +53,7 @@ public class PublicStadiumSearchRepository {
 			       s.district,
 			       s.city,
 			       s.phone,
+			       s.cover_image_file_id,
 				       STRING_AGG(DISTINCT f_summary.field_type, ',' ORDER BY f_summary.field_type) AS field_types,
 				       MIN(price_summary.amount) AS min_price
 				FROM stadiums s
@@ -200,8 +201,8 @@ public class PublicStadiumSearchRepository {
 
 	private PublicStadiumSummaryResponse mapSummary(Object[] row) {
 		List<FieldType> fieldTypes = new ArrayList<>();
-		if (row[7] != null && !row[7].toString().isBlank()) {
-			fieldTypes.addAll(Arrays.stream(row[7].toString().split(","))
+		if (row[8] != null && !row[8].toString().isBlank()) {
+			fieldTypes.addAll(Arrays.stream(row[8].toString().split(","))
 					.map(FieldType::valueOf)
 					.toList());
 		}
@@ -213,8 +214,11 @@ public class PublicStadiumSearchRepository {
 				(String) row[4],
 				(String) row[5],
 				(String) row[6],
+				com.footballbooking.stadium.api.StadiumImageUrl.cover(
+						((Number) row[0]).longValue(),
+						row[7] == null ? null : ((Number) row[7]).longValue()),
 				fieldTypes,
-				(BigDecimal) row[8]);
+				(BigDecimal) row[9]);
 	}
 
 	private void setParameters(Query query, Map<String, Object> parameters) {

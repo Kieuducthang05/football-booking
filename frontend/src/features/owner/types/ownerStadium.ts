@@ -35,6 +35,8 @@ export interface OwnerStadium {
   reviewedAt?: string | null
   rejectionReason?: string | null
   sourceApplicationId?: number | null
+  coverImageUrl?: string | null
+  diagramImageUrl?: string | null
   createdAt: string
   updatedAt: string
 }

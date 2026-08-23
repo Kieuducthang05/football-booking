@@ -6,6 +6,7 @@ import {
   getFieldAvailability,
   getMyBooking,
   getMyBookings,
+  getStadiumAvailability,
 } from '../api/bookingApi'
 import type { Booking } from '../types/booking'
 
@@ -14,6 +15,11 @@ export const availabilityQueryKeys = {
   detail: (fieldId: number, date: string) => [
     ...availabilityQueryKeys.all,
     fieldId,
+    date,
+  ] as const,
+  stadium: (stadiumId: number, date: string) => [
+    'stadium-availability',
+    stadiumId,
     date,
   ] as const,
 }
@@ -29,6 +35,17 @@ export function useFieldAvailability(fieldId: number | undefined, date: string) 
     queryKey: availabilityQueryKeys.detail(fieldId ?? 0, date),
     queryFn: () => getFieldAvailability(fieldId!, date),
     enabled: fieldId !== undefined && Number.isSafeInteger(fieldId) && fieldId > 0 && Boolean(date),
+  })
+}
+
+export function useStadiumAvailability(stadiumId: number | undefined, date: string) {
+  return useQuery({
+    queryKey: availabilityQueryKeys.stadium(stadiumId ?? 0, date),
+    queryFn: () => getStadiumAvailability(stadiumId!, date),
+    enabled: stadiumId !== undefined
+      && Number.isSafeInteger(stadiumId)
+      && stadiumId > 0
+      && Boolean(date),
   })
 }
 

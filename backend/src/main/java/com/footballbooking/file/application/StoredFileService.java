@@ -17,6 +17,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.footballbooking.common.exception.BusinessException;
@@ -116,6 +118,34 @@ public class StoredFileService {
 		deletePhysical(file);
 		file.markDeleted(clock.instant());
 		storedFileRepository.saveAndFlush(file);
+	}
+
+	@Transactional
+	public void retireAttachedFile(
+			Long fileId,
+			Long uploaderId,
+			StoredFilePurpose expectedPurpose) {
+		StoredFile file = storedFileRepository.findByIdForUpdate(fileId)
+				.filter(candidate -> candidate.getUploadedBy().equals(uploaderId))
+				.filter(candidate -> candidate.getPurpose() == expectedPurpose)
+				.filter(candidate -> candidate.getStatus() == StoredFileStatus.ATTACHED)
+				.orElseThrow(this::invalidSelection);
+		String storageKey = file.getStorageKey();
+		file.markDeleted(clock.instant());
+		storedFileRepository.saveAndFlush(file);
+
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+			@Override
+			public void afterCommit() {
+				try {
+					fileStorageService.delete(storageKey);
+				}
+				catch (IOException exception) {
+					cleanupFailureCounter.increment();
+					log.warn("Retired stored file cleanup failed fileId={}", fileId, exception);
+				}
+			}
+		});
 	}
 
 	@Transactional(readOnly = true)

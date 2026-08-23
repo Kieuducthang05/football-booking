@@ -30,6 +30,7 @@ const stadiumDetail = {
   },
   description: 'Cụm sân trung tâm',
   imageUrls: [],
+  diagramImageUrl: null,
   operatingHours: [],
   fields: [{
     id: 21,
@@ -101,17 +102,23 @@ test('customer can register, log in, find a stadium, create a booking, and view 
       await route.fulfill({ status: 200, json: stadiumDetail })
       return
     }
-    if (url.pathname === '/api/fields/21/availability' && request.method() === 'GET') {
+    if (url.pathname === '/api/stadiums/10/availability' && request.method() === 'GET') {
       await route.fulfill({
         status: 200,
         json: [{
-          slotTemplateId: 501,
           bookingDate: '2099-08-01',
           startTime: '18:00:00',
           endTime: '19:00:00',
           durationMinutes: 60,
-          priceAmount: 200000,
-          status: 'AVAILABLE',
+          minPrice: 200000,
+          maxPrice: 200000,
+          availableFields: [{
+            fieldId: 21,
+            fieldName: 'Sân A',
+            fieldType: 'FIVE_A_SIDE',
+            slotTemplateId: 501,
+            priceAmount: 200000,
+          }],
         }],
       })
       return
@@ -153,13 +160,14 @@ test('customer can register, log in, find a stadium, create a booking, and view 
   await expect(page).toHaveURL(/\/fields$/)
   await page.getByRole('link', { name: 'Sân bóng Trung Tâm' }).click()
   await expect(page).toHaveURL(/\/fields\/10$/)
-  await expect(page.getByRole('heading', { name: 'Sân A' })).toBeVisible()
+  await expect(page.getByText('1 sân đang hoạt động')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Chọn sân' }).click()
+  await page.getByRole('link', { name: 'Xem ca còn trống' }).click()
   await expect(page).toHaveURL(/\/booking\?/)
   await page.getByLabel('Ngày đặt sân').fill('2099-08-01')
   await expect(page.getByRole('button', { name: /18:00.*19:00/ })).toBeVisible()
   await page.getByRole('button', { name: /18:00.*19:00/ }).click()
+  await page.getByRole('radio', { name: /Sân A/ }).click()
   await page.getByRole('button', { name: 'Xác nhận đặt sân' }).click()
   await expect(page).toHaveURL(/\/booking\/success$/)
   await expect(page.getByText('BK-E2E-0001')).toBeVisible()

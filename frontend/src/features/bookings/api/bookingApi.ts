@@ -3,11 +3,24 @@ import type {
   AvailabilitySlot,
   Booking,
   CreateBookingRequest,
+  StadiumAvailabilitySlot,
 } from '../types/booking'
 
 export async function getFieldAvailability(fieldId: number, date: string) {
   const response = await apiClient.get<AvailabilitySlot[]>(
     `/api/fields/${fieldId}/availability`,
+    {
+      params: { date },
+      skipAuthRefresh: true,
+    },
+  )
+
+  return response.data
+}
+
+export async function getStadiumAvailability(stadiumId: number, date: string) {
+  const response = await apiClient.get<StadiumAvailabilitySlot[]>(
+    `/api/stadiums/${stadiumId}/availability`,
     {
       params: { date },
       skipAuthRefresh: true,

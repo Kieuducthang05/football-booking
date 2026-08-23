@@ -58,7 +58,7 @@ public class FieldAvailabilityService {
 		return fixedAvailability(fieldId, date, fixedSchedule);
 	}
 
-	private void validateDate(LocalDate date) {
+	void validateDate(LocalDate date) {
 		if (date == null || date.isBefore(LocalDate.now(clock))) {
 			throw new BusinessException(
 					"INVALID_AVAILABILITY_DATE",
