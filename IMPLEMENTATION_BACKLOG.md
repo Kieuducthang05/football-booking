@@ -1,6 +1,6 @@
 # Implementation Backlog theo Final Master Plan
 
-Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận hành. Trạng thái dùng `BLOCKED`, `READY`, `PARTIAL`, `LATER`; `PARTIAL` nghĩa là đã có một phần implementation nhưng chưa đạt acceptance criteria.
+Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận hành. Trạng thái dùng `BLOCKED`, `READY`, `PARTIAL`, `CLOSED`, `LATER`; `PARTIAL` nghĩa là đã có một phần implementation nhưng chưa đạt acceptance criteria.
 
 ## Stage 0 task breakdown
 
@@ -18,7 +18,7 @@ Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận h
 ### S0 02 Chốt payment state machine và late callback
 
 - **Mục tiêu:** xác định lifecycle payment/refund tương thích gateway thật và recovery.
-- **Phạm vi:** `CREATED/PENDING/PAID/FAILED/EXPIRED/PARTIALLY_REFUNDED/REFUNDED`, duplicate/out-of-order callback, late paid callback và booking `NEEDS_REVIEW`.
+- **Phạm vi:** payment `UNPAID/PENDING/PAID/FAILED/NEEDS_REVIEW`; refund record riêng `REFUND_PENDING/REFUNDED/REFUND_FAILED/NEEDS_REVIEW`; duplicate/out-of-order callback, late paid callback và booking exception handling.
 - **File hoặc module dự kiến:** toàn bộ `payment/`, booking status/history, Payment API DTO, migration V10 và migration mới tương lai.
 - **Dependency:** chọn gateway, money flow, refund responsibility.
 - **Acceptance criteria:** policy cho mọi callback order; cấm `PAID -> FAILED`; late callback không tự chiếm lại slot; định nghĩa idempotency và unique keys.
@@ -94,17 +94,20 @@ Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận h
 
 ### S0 09 Lập P0 test strategy và build baseline
 
+- **Status:** CLOSED 2026-09-13 — Java 21, Docker/Testcontainers, PostgreSQL 17.10 smoke/migrations, `btree_gist`/GiST capability, full-suite execution và current fixed-slot concurrency đã có runtime evidence; mọi failure đã phân loại.
 - **Mục tiêu:** biến invariants thành bộ test gate lặp lại được.
 - **Phạm vi:** unit, PostgreSQL integration, concurrency, API auth, gateway sandbox E2E, frontend critical flow, restore rehearsal.
 - **File hoặc module dự kiến:** backend/frontend tests, Playwright, CI workflow, Testcontainers bootstrap, Maven wrapper.
 - **Dependency:** state/policy decisions để khóa expected behavior.
-- **Acceptance criteria:** mỗi invariant map tới ít nhất một test; CI khởi động được Docker/PostgreSQL; test failure phân biệt product defect và environment defect.
+- **Acceptance criteria:** mỗi invariant map tới implementation/test/gap/risk/downstream task; CI Java 21 khởi động được Docker/PostgreSQL; full/fresh migration suite xanh; test failure phân biệt product defect/environment/obsolete behavior; Playwright baseline được triage.
 - **Test cần chạy:** frontend 97 tests + build; backend full `mvn test`; Playwright booking/payment; fresh migration; restore smoke.
-- **Rủi ro:** hiện full backend suite không chạy nếu Docker unavailable; wrapper đang lỗi.
-- **Definition of Done:** test matrix có owner/frequency/evidence; CI run xanh được liên kết; known flaky tests bằng 0 hoặc có quarantine có hạn.
+- **Rủi ro tại thời điểm S0-09 đóng:** full suite còn một deterministic P1 lazy-loading integration error (R-025, nay đã resolved bởi M0-01); Playwright mặc định chưa xanh và vẫn mock API (R-023). Không được suy rộng current online constraint thành unified S0-13 invariant.
+- **Definition of Done:** đạt theo owner exit criteria ngày 2026-09-13: traceability A–O cập nhật; Java 21/Docker/PostgreSQL/migration/capability/concurrency evidence có thật; full suite đã chạy; error duy nhất đã tái lập và phân loại B; Playwright outcomes resolved. R-025/R-023 là follow-up rõ ràng, không bị skip/che giấu.
+- **Follow-up:** R-025 đã được xử lý bởi M0-01 với full suite 160/160; ổn định Playwright web-server startup và thay obsolete assertions chỉ cùng downstream behavioral task tương ứng.
 
 ### S0 10 Gate review và backlog approval
 
+- **Status:** CLOSED — **GATE OPEN** sau formal re-review 2026-09-13; xem `docs/s0-10-formal-gate-review.md`.
 - **Mục tiêu:** chỉ mở Stage 1 implementation sau khi các decision và P0 strategy đủ rõ.
 - **Phạm vi:** review bốn tài liệu, phê duyệt decisions, sắp thứ tự Stage 1–3, đóng hoặc nhận rủi ro.
 - **File hoặc module dự kiến:** `CURRENT_STATE.md`, `IMPLEMENTATION_BACKLOG.md`, `RISK_REGISTER.md`, `DECISION_LOG.md`.
@@ -113,46 +116,27 @@ Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận h
 - **Test cần chạy:** document consistency check; trace mỗi P0 risk đến task/test/decision.
 - **Rủi ro:** bắt đầu code trước khi quyết định tiền/trạng thái sẽ tạo rework và migration khó.
 - **Definition of Done:** Stage 0 gate có chữ ký/ngày; unresolved blocker được giữ `BLOCKED`, không ngầm giả định.
+- **Planning/decision blockers:** RESOLVED 2026-09-13 bởi DEC-005 final và các task `S1-00A`, `S1-00B`, `S2-02A`, `S2-05A`; dependency S1-08/S2-01 và traceability A–O đã sửa.
+- **Formal re-review:** `M0-01` đã hoàn tất với full backend suite 160/160 PASS; mọi blocker cũ đã được kiểm tra lại và không còn blocker mở. Production implementation được phép bắt đầu với `S1-00A`; re-review không bắt đầu task đó.
 
-## Stage 1 backlog
+### M0-01 — R-025 backend baseline maintenance
 
-| ID | Task | Trạng thái | Acceptance criteria chính | Dependency |
-|---|---|---|---|---|
-| S1-01 | Chuẩn hóa occupancy model cho online, offline, block, closed | BLOCKED | Một query/source PostgreSQL hợp nhất mọi reservation hiệu lực; matrix status được test | S0-01, S0-05 |
-| S1-02 | Owner block/unblock và temporary closure end-to-end | PARTIAL | UI/API có permission, audit/reason; block-vs-book race chỉ một outcome hợp lệ | S1-01 |
-| S1-03 | Owner tạo và quản lý offline booking | BLOCKED | Lưu customer/contact/source; chiếm slot như online; cancel/reopen; audit | S0-01, S0-05 |
-| S1-04 | DB constraint bảo vệ mọi overlap | PARTIAL | Hai transaction đồng thời cho mọi reservation type cho đúng một success | S1-01 |
-| S1-05 | Booking snapshot đầy đủ và backfill | BLOCKED | Snapshot tên sân/field/địa chỉ/time/price/discount/final amount bất biến | S0-06 |
-| S1-06 | Canonical timezone contract | BLOCKED | UTC instant cho lifecycle, Asia/Ho_Chi_Minh cho business rules/display; boundary tests | S0-06 |
-| S1-07 | Search availability đầy đủ theo time/price/area | PARTIAL | Filter trả đúng và không N+1; zero-result/error state; availability từ PostgreSQL | S1-01 |
-| S1-08 | Staging E2E và concurrency gate | BLOCKED | search → availability → booking pass; exactly one success under race | S0-09, S1-02..07 |
-
-## Stage 2 backlog
-
-| ID | Task | Trạng thái | Acceptance criteria chính | Dependency |
-|---|---|---|---|---|
-| S2-01 | Adapter gateway sandbox thật | BLOCKED | Official create/redirect/IPN/verify success và failure E2E | S0-03, S0-07 |
-| S2-02 | Durable idempotency và gateway event log | PARTIAL | Unique keys cho create/callback/refund/recovery; replay trả cùng outcome | S0-02, S0-07 |
-| S2-03 | Payment expiration job | BLOCKED | Configurable `expiresAt`; idempotent job; release slot; metrics | S0-01, S0-02 |
-| S2-04 | Late callback to `NEEDS_REVIEW` | BLOCKED | Không reclaim slot; tạo review case/alert; admin xử lý có audit | S0-02, S2-03 |
-| S2-05 | Versioned CancellationPolicy | BLOCKED | Policy độc lập controller; cutoff/actor/refund amount được snapshot/test | S0-04 |
-| S2-06 | Refund ledger và provider execution | BLOCKED | Attempt/reference/status/retry; partial/full; không over-refund | S0-03, S0-04, S0-08 |
-| S2-07 | Reconciliation | BLOCKED | Phát hiện mismatch/duplicate/orphan; rerun idempotent; report/alert | S0-08 |
-| S2-08 | Admin recheck money mismatch | BLOCKED | Preview/guard/reason/audit; không sửa tiền tùy ý | S2-07 |
-| S2-09 | Payment E2E gate | BLOCKED | success/fail/duplicate/timeout/late/refund pass trên sandbox | S2-01..08 |
-
-## Stage 3 backlog
-
-| ID | Task | Trạng thái | Acceptance criteria chính | Dependency |
-|---|---|---|---|---|
-| S3-01 | Owner day/week unified calendar | BLOCKED | Online/offline/block/closed/payment status cùng view; timezone đúng | Stage 1, S2 states |
-| S3-02 | Owner quick actions | PARTIAL | block/offline/detail/cancel/close có permission, confirm và error handling | S1-02, S1-03, S2-05 |
-| S3-03 | Supply quality checklist | PARTIAL | phone/address/map/price/hours/photos/slot sync/responsiveness có validation và readiness status | Stage 1 |
-| S3-04 | Admin universal lookup và timeline | BLOCKED | tìm theo booking/payment/gateway/user/owner; timeline immutable | Stage 2 |
-| S3-05 | Guarded recovery commands | BLOCKED | preview, invariant guard, mandatory reason, audit/correlation | S3-04 |
-| S3-06 | Booking/payment alerts | BLOCKED | ít nhất 7 alert P0/P1, route đúng người, runbook và noise control | Stage 2 |
-| S3-07 | Backup restore drill và RPO/RTO | PARTIAL | restore DB+files vào isolated env, checksum/smoke pass, elapsed time recorded | Ops decision |
-| S3-08 | Incident runbook và contact list | PARTIAL | booking/payment/refund/outage scenarios, escalation owner, support channel | S3-05..07 |
+- **Status:** CLOSED 2026-09-13; accepted as S0-10 re-review evidence.
+- **Stage:** 0 maintenance trước S0-10 re-review
+- **Task ID:** M0-01
+- **Tên task:** Khôi phục full backend suite green cho Stadium application integration test
+- **Mục tiêu:** xử lý deterministic `LazyInitializationException` trong `StadiumApplicationIntegrationTests.adminApprovalChangesRoleAndFinishedRequestCannotBeProcessedAgain` mà không thay đổi booking/payment behavior.
+- **Priority:** P1 defect, P0 formal-gate prerequisite
+- **Scope:** xác nhận fetch/test transaction boundary của `Stadium.evidences`; sửa đúng root cause tối thiểu; không disable/skip test, không mở persistence session tùy tiện và không dùng unrelated workaround để che exception.
+- **Acceptance criteria:** root cause được ghi rõ; isolated failing test PASS; Java 21 full backend suite trên PostgreSQL/Testcontainers đạt 160/160 PASS, 0 failure/error/skipped; không đổi booking/payment business behavior.
+- **Dependency:** S0-09 evidence; phải hoàn tất trước S0-10 re-review.
+- **Files likely affected:** stadium application repository/service mapping hoặc đúng integration test fixture/transaction contract; không chạm booking/payment.
+- **Migration impact:** none.
+- **Test cần có:** isolated failing test và full backend suite Java 21/PostgreSQL/Testcontainers.
+- **Risk nếu triển khai sai:** che lazy-loading defect, làm fetch graph quá rộng hoặc tạo regression ngoài stadium application.
+- **Root cause/fix:** `Stadium.evidences` chủ đích là LAZY. MockMvc approval transaction đã kết thúc; derived repository method trong test cũng kết thúc transaction trước AssertJ `satisfies`, nên entity bị detached khi `getEvidences()` được gọi. Test nay reload và assert aggregate trong một `TransactionTemplate` cục bộ; production mapping/query/service không đổi.
+- **Verification:** targeted 1/1 PASS; `*Stadium*Tests` 29/29 PASS; full Java 21/PostgreSQL 17/Testcontainers suite 160/160 PASS, 0 failures/errors/skipped; `mvn.cmd -DskipTests package` PASS.
+- **Regression assessment:** không thay đổi booking/payment/refund/occupancy, authorization ngoài Stadium approval, migration hoặc production persistence behavior.
 
 ## Stage 4 đến Stage 7
 
@@ -161,3 +145,506 @@ Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận h
 - **Stage 6:** cohort 5–10 owner, 50–100+ user; đo funnel, repeat booking, refund, calendar freshness, zero result; game day payment/refund outage và restore; weekly go/no-go.
 - **Stage 7:** chốt địa lý/capacity/support/SLO/launch owner; freeze high-risk changes; full smoke; rollback/status/incident command; review 24h, 72h và 2 tuần.
 
+## Detailed implementation backlog sau Audit Task 0.2
+
+Phần này là backlog source of truth có thứ tự dependency cho booking/payment core. Không task production nào dưới đây được bắt đầu trước các decision-gate mà task đó phụ thuộc. Thứ tự liệt kê là thứ tự triển khai đề xuất; P0 đi trước P1/P2.
+
+### S0-11 — Khóa booking transition matrix
+
+- **Stage:** 0
+- **Task ID:** S0-11
+- **Status:** DECIDED bởi Stage 0 P0 Decision Package.
+- **Tên task:** Khóa booking transition matrix sau Audit 0.2
+- **Mục tiêu:** chuyển DEC-001 thành ma trận duy nhất cho online, offline, cancel, reject, expire, complete và recovery.
+- **Priority:** P0 blocker
+- **Scope:** booking statuses; source/actor; from/to; guard thời gian/payment/source; occupancy effect; reason/audit; giữ/bỏ `PENDING_CONFIRMATION`; booking-level `NEEDS_REVIEW` nếu có.
+- **Acceptance criteria:** owner phê duyệt mọi row; không còn wildcard transition; system completion và offline Owner completion có guard chính xác; Admin chỉ gọi transition hợp lệ.
+- **Dependency:** DEC-001, DEC-009; Audit 0.2.
+- **Files likely affected:** `DECISION_LOG.md`, tài liệu transition matrix mới nếu cần.
+- **Migration impact:** none trong task decision.
+- **Test cần có:** review matrix mapping sang unit/API/integration test cases.
+- **Risk nếu triển khai sai:** booking xác nhận chưa trả tiền, complete sớm, release/chiếm slot sai.
+
+### S0-12 — Khóa payment/refund transition matrix
+
+- **Stage:** 0
+- **Task ID:** S0-12
+- **Status:** DECIDED bởi Stage 0 P0 Decision Package; raw gateway-event retention còn tách riêng.
+- **Tên task:** Khóa guard cho payment và refund lifecycle
+- **Mục tiêu:** định nghĩa transition hợp lệ cho tập status đã duyệt mà không bổ sung status mới.
+- **Priority:** P0 blocker
+- **Scope:** payment `UNPAID/PENDING/PAID/FAILED/NEEDS_REVIEW`; refund `REFUND_PENDING/REFUNDED/REFUND_FAILED/NEEDS_REVIEW`; không persist `NONE`; booking cancel/expire giữ payment `PENDING`; duplicate/out-of-order callback; retry; late payment; điều kiện vào/ra review.
+- **Acceptance criteria:** mỗi transition có trigger, actor, idempotency key, provider evidence và booking effect; cấm đánh dấu refund success trước provider ack; không có refund record trước refund intent; payment/refund failure dùng tên riêng biệt; late outcome không revive booking và `PAID` không downgrade.
+- **Dependency:** DEC-002, DEC-003, DEC-007, DEC-009.
+- **Files likely affected:** `DECISION_LOG.md`, payment/refund matrix document.
+- **Migration impact:** none trong task decision.
+- **Test cần có:** callback order matrix, refund retry matrix, cash mark-paid matrix.
+- **Risk nếu triển khai sai:** sai tiền, duplicate refund, callback hợp lệ bị bỏ hoặc callback replay đổi kết quả.
+
+### S0-13 — Khóa occupancy matrix và PostgreSQL design
+
+- **Stage:** 0
+- **Task ID:** S0-13
+- **Status:** DECIDED; canonical PostgreSQL design accepted ngày 2026-09-12, đủ điều kiện chuyển S0-09.
+- **Tên task:** Chốt active occupancy và range invariant
+- **Mục tiêu:** biến DEC-010 thành thiết kế DB có thể migration an toàn.
+- **Priority:** P0 blocker
+- **Scope:** fixed-slot key/type/status của online, offline, block, closure; canonical occupancy ledger/history; full-day/legacy ranges; atomic release; day-lock order; exact-key unique + range exclusion; legacy quarantine; availability/error contract.
+- **Acceptance criteria:** owner-approved matrix được version hóa; mọi active source claim cùng canonical table; named partial unique enforce `(field,date,slot)` và named GiST exclusion enforce `[startAt,endAt)` cross-source overlap; full-day closure và legacy quarantine chặn đúng scope; state/release atomic; deterministic lock order; preflight/cutover/rollback strategy không chọn legacy winner.
+- **Dependency:** DEC-010, S0-11.
+- **Files likely affected:** `DECISION_LOG.md`, `docs/occupancy-postgresql-design.md`, migration plan và downstream task AC.
+- **Migration impact:** none trong task decision; xác định migration tương lai.
+- **Test cần có:** matrix trong design doc bằng PostgreSQL thật/multiple connections: online/offline/block/closure, release races, expiry/callback, adjacent slots, full-day, legacy range/quarantine, direct constraint violation và lifecycle consistency.
+- **Risk nếu triển khai sai:** double booking hoặc constraint chặn nhầm slot liền kề.
+
+### S0-14 — Khóa cancellation/refund calculation
+
+- **Stage:** 0
+- **Task ID:** S0-14
+- **Status:** DECIDED bởi S0-14 Final Cancellation/Refund Decisions.
+- **Tên task:** Chốt tier, tỷ lệ và cash-cancellation outcome
+- **Mục tiêu:** cung cấp công thức refund deterministic cho `CONFIRMED -> CANCELLED`.
+- **Priority:** P0 blocker
+- **Scope:** số tier/cutoff/rate; owner-caused 100%; cash chưa thu/đã thu; closure; admin exception; rounding/currency reference tới DEC-003.
+- **Acceptance criteria:** mỗi actor/source/time boundary có refundable amount xác định; policy snapshot version rõ; inclusive tier và mandatory zero tier được khóa; cash acknowledgement rõ; cumulative invariant dùng phép cộng; booking cancel/expire không giả lập payment outcome.
+- **Dependency:** DEC-004, DEC-009, booking matrix S0-11.
+- **Files likely affected:** `DECISION_LOG.md`, cancellation decision table.
+- **Migration impact:** none trong task decision; xác định fields/migration tương lai.
+- **Test cần có:** ví dụ số tại từng cutoff, exact boundary, owner cancel, offline unpaid/paid.
+- **Risk nếu triển khai sai:** hoàn sai tiền hoặc cùng booking cho kết quả khác nhau theo code path.
+
+### S0-15 — Khóa money arithmetic và settlement detail
+
+- **Stage:** 0
+- **Task ID:** S0-15
+- **Status:** DECIDED bởi S0-15 Final Settlement/Payout Decisions và clarification package.
+- **Tên task:** Chốt VND rounding, hold và refund funding
+- **Mục tiêu:** hoàn tất các chi tiết DEC-003 cần cho payment/refund schema và payout safety.
+- **Priority:** P0 blocker
+- **Scope:** currency/rounding; gateway fee refundability; hold period; settlement schedule; refund funding sau payout; Pilot 0 manual payout procedure.
+- **Acceptance criteria:** integer VND/HALF_UP; receivable/refund reserve; 24h anchor/hold; settlement, payout item và adjustment state machines; ledger-derived balance; FIFO allocation; failure/retry/reconcile và race boundary đều được owner khóa, không còn công thức tiền ngầm định.
+- **Dependency:** DEC-003, S0-14.
+- **Files likely affected:** `DECISION_LOG.md`, money-flow decision table.
+- **Migration impact:** none trong task decision; khóa schema fields cho S2-01.
+- **Test cần có:** rounding, full/partial refund, fee, settlement-before/after-refund examples.
+- **Risk nếu triển khai sai:** sai ledger, over-refund hoặc payout sai owner.
+
+### S0-16 — Khóa canonical booking time persistence
+
+- **Stage:** 0
+- **Task ID:** S0-16
+- **Status:** DECIDED bởi S0-16 Canonical Time Decisions và Final Clarification ngày 2026-09-12.
+- **Tên task:** Chốt `startAt/endAt/expiresAt` và timezone contract
+- **Mục tiêu:** tạo time model duy nhất cho timeout 10 phút, cancellation cutoff và completion.
+- **Priority:** P0 blocker
+- **Scope:** canonical `Instant`/PostgreSQL `TIMESTAMPTZ`; `Asia/Ho_Chi_Minh` business date; fixed-slot derivation; `[startAt,endAt)`; expiry; completion; cancellation clock; closure; API serialization; legacy provenance/protective occupancy.
+- **Acceptance criteria:** backend derive immutable `startAt/endAt` từ `fieldId + bookingDate + slotTemplateId`; expiry đúng `createdAt + 10 phút` và condition inclusive; completion chỉ từ `CONFIRMED` khi `now >= endAt`; financial/recovery issue không chặn completion nhưng chặn settlement; legacy active range chặn mọi overlapping slot và dữ liệu không xác định fail closed; date/time boundary không phụ thuộc browser/server timezone.
+- **Dependency:** DEC-005, DEC-006, fixed-slot matrix S0-13.
+- **Files likely affected:** `DECISION_LOG.md`, canonical-time contract.
+- **Migration impact:** none trong task decision; xác định additive fields/backfill strategy.
+- **Test cần có:** midnight/date boundary, server timezone variation, exact 10-minute expiry, exact completion/cancellation boundary, frozen/advanced `Clock`, adjacent half-open slots, legacy overlap và unknown-range fail-closed.
+- **Risk nếu triển khai sai:** expire/complete sớm hoặc muộn, sai cancellation cutoff và slot date.
+
+### S1-00A — Immutable booking snapshot foundation
+
+- **Stage:** 1
+- **Task ID:** S1-00A
+- **Tên task:** Persistence và compatibility cho authoritative booking snapshots
+- **Mục tiêu:** persist/freeze đúng DEC-005 và giữ legacy readable mà không bịa historical facts.
+- **Priority:** P0
+- **Scope:** schema cho `bookingPrice/grossAmount`, VND, cancellation-policy snapshot payload/version, actual Pilot-0 pricing components, provenance `NATIVE/LEGACY_EXACT/LEGACY_DERIVED_EXACT/LEGACY_UNKNOWN`; write-at-create, immutable update guard, read/API compatibility; presentation snapshots optional và không authoritative.
+- **Acceptance criteria:** booking mới không thiếu mandatory snapshot; canonical IDs không bị duplicate thành snapshot authority; mutation source không đổi booking cũ; derived legacy ghi rule/version; current price/policy không được dùng backfill; operation cần authority trên `LEGACY_UNKNOWN` fail closed vào review; historical rows vẫn đọc/audit được.
+- **Dependency:** DEC-005 final, S0-14, S0-15.
+- **Files likely affected:** booking snapshot domain/DTO/repository, migration mới, booking create assembler, compatibility readers.
+- **Migration impact:** có; additive expand/backfill/provenance, không destructive.
+- **Test cần có:** fresh/upgrade migration; source mutation; immutable write; each provenance; forbidden current-value backfill; unknown financial/cancellation fail-closed; API compatibility.
+- **Risk nếu triển khai sai:** sai historical amount/policy, rewrite evidence hoặc cho phép money operation trên dữ liệu không authoritative.
+
+### S1-00B — Canonical booking timestamp persistence
+
+- **Stage:** 1
+- **Task ID:** S1-00B
+- **Tên task:** Canonical `Instant`/`TIMESTAMPTZ` booking lifecycle timestamps
+- **Mục tiêu:** cung cấp một time contract duy nhất trước expiry, cancellation, completion và settlement.
+- **Priority:** P0
+- **Scope:** `startAt`, `endAt`, `expiresAt`, `completedAt`, `cancelledAt` khi applicable; Java `Instant`, PostgreSQL `TIMESTAMPTZ`, backend fixed-slot derivation trong `Asia/Ho_Chi_Minh`, immutable start/end, legacy deterministic backfill/provenance và API read/write compatibility.
+- **Acceptance criteria:** frontend không gửi authoritative range; booking mới persist canonical time; server timezone không đổi instant; legacy chỉ derive khi deterministic; unknown không bị đoán; lifecycle consumers dùng injected `Clock`; expand/read/write/backfill/contract rollout và rollback rõ.
+- **Dependency:** S0-16, DEC-005 final.
+- **Files likely affected:** booking entity/DTO/mapper/repository, fixed-slot resolver, Flyway migration, JSON contract/configuration.
+- **Migration impact:** có; additive timestamp columns/indexes và bounded legacy backfill.
+- **Test cần có:** fresh/upgrade migration, HCM midnight/server-zone matrix, JSON offset/UTC, immutability, legacy exact/unknown, rollback compatibility.
+- **Risk nếu triển khai sai:** expire/cancel/complete/settle sai thời điểm hoặc thay đổi lịch sử.
+
+### S1-01 — Tạo occupancy persistence model
+
+- **Stage:** 1
+- **Task ID:** S1-01
+- **Tên task:** Persistence foundation cho unified occupancy
+- **Mục tiêu:** biểu diễn online/offline/block/closure bằng model phù hợp DEC-010.
+- **Priority:** P0
+- **Scope:** `field_occupancy_days`, canonical occupancy lifecycle/history, source/type/reference, `TSTZRANGE`, domain `occupancy_id`, commit-time consistency validation; chưa chuyển write path production.
+- **Acceptance criteria:** schema biểu diễn đủ matrix S0-13; preallocated source identity và mandatory domain FK không tạo orphan; plan/template thuộc đúng field được enforce bằng composite FK chain; canonical date/range và active/inactive consistency có DB validation; deploy theo expand phase và tương thích dữ liệu hiện có.
+- **Dependency:** S0-13, S1-00A, S1-00B.
+- **Files likely affected:** booking/occupancy domain và repository mới, Flyway migration mới, schema tests.
+- **Migration impact:** có; additive expand migration.
+- **Test cần có:** fresh migration, entity mapping, DB checks, legacy compatibility.
+- **Risk nếu triển khai sai:** mất dữ liệu, range/timezone sai, không thể rollback an toàn.
+
+### S1-02 — Preflight và backfill occupancy legacy
+
+- **Stage:** 1
+- **Task ID:** S1-02
+- **Tên task:** Phát hiện conflict và backfill occupancy hiện hữu
+- **Mục tiêu:** đưa booking/override hiện có vào model mới mà không bịa historical data hoặc âm thầm bỏ conflict.
+- **Priority:** P0
+- **Scope:** deterministic canonical-time backfill; protective occupancy cho mọi legacy range active; connected conflict-group quarantine; fail-closed field/date scope cho range không xác định; report/manual resolution; idempotent rerun.
+- **Acceptance criteria:** range hợp lệ chặn mọi slot overlap dù không map 1:1; legacy-vs-legacy conflict tạo linked quarantine protection và không chọn winner; unknown range chặn `field + bookingDate` hoặc ngăn enable flow cho phạm vi chưa xác định; cutover fail khi coverage chưa đủ; count/checksum trước-sau; rerun không nhân đôi dữ liệu.
+- **Dependency:** S1-01, S1-00A, S1-00B.
+- **Files likely affected:** Flyway/data migration, migration integration tests, operational runbook.
+- **Migration impact:** có; data migration.
+- **Test cần có:** empty/fresh DB, representative legacy rows, conflicting legacy rows, rerun/rollback rehearsal.
+- **Risk nếu triển khai sai:** mất booking lịch sử hoặc hợp thức hóa double booking hiện hữu.
+
+### S1-03 — Bật PostgreSQL active-slot constraint
+
+- **Stage:** 1
+- **Task ID:** S1-03
+- **Tên task:** PostgreSQL final guard cho active slot/range
+- **Mục tiêu:** bảo đảm DB từ chối active occupancy thứ hai trên cùng fixed-slot key hoặc overlap cùng field/time range.
+- **Priority:** P0
+- **Scope:** named partial unique exact-key constraint; named GiST active-range exclusion và `btree_gist`; active predicate; SQLSTATE/constraint error mapping; chưa đổi frontend.
+- **Acceptance criteria:** đúng một transaction thành công khi race; online/offline/block/closure/full-day/legacy đều được bảo vệ; adjacent half-open slots cùng tồn tại; overlapping template IDs khác nhau bị chặn; DB direct insert không bypass; only named `23505/23P01` map HTTP 409.
+- **Dependency:** S1-02.
+- **Files likely affected:** Flyway migration, repository exception mapping, PostgreSQL integration tests.
+- **Migration impact:** có; constraint/index migration.
+- **Test cần có:** concurrent same slot, different occupancy types, neighboring slots, cancelled/expired/completed/released rows, legacy compatibility.
+- **Risk nếu triển khai sai:** production double booking hoặc false conflict diện rộng.
+
+### S1-04 — Unified occupancy command service
+
+- **Stage:** 1
+- **Task ID:** S1-04
+- **Tên task:** Một write boundary cho reserve/release
+- **Mục tiêu:** mọi use case dùng cùng transaction/lock order và DB error mapping.
+- **Priority:** P0
+- **Scope:** reserve, release, replace/update; day-guard upsert/lock; global order `day -> booking/domain -> payment/refund -> occupancy`; atomic history/state/release; idempotent command contract.
+- **Acceptance criteria:** multi-key locks sort `(field,date)`; mọi command re-read sau lock; không service nào tự ghi active occupancy ngoài boundary; rollback giữ domain/occupancy nhất quán; PostgreSQL violation trả domain conflict ổn định; không phụ thuộc Redis/frontend.
+- **Dependency:** S1-03.
+- **Files likely affected:** booking application/infrastructure, override service, transaction tests.
+- **Migration impact:** none dự kiến.
+- **Test cần có:** unit guards; concurrent reserve/release/update; deadlock/timeout mapping.
+- **Risk nếu triển khai sai:** bypass constraint workflow, deadlock hoặc release nhầm reservation.
+
+### S1-05 — Chuyển availability sang unified occupancy
+
+- **Stage:** 1
+- **Task ID:** S1-05
+- **Tên task:** PostgreSQL-backed unified availability query
+- **Mục tiêu:** availability đọc cùng source of truth với write invariant.
+- **Priority:** P0
+- **Scope:** field/stadium availability bằng active range anti-join; exact-key optimization; full-day/legacy/quarantine compatibility; không thêm cache correctness.
+- **Acceptance criteria:** online/offline/block/closure/full-day/legacy protection đều làm mọi overlapping slot unavailable; adjacent slot không bị chặn; cancel/release chỉ visible sau commit; query không dựa frontend hoặc Redis.
+- **Dependency:** S1-04.
+- **Files likely affected:** `BookingAvailabilityRepository`, availability services, pricing resolution integration.
+- **Migration impact:** none dự kiến.
+- **Test cần có:** occupancy-type matrix, boundary, cancel/reopen, query plan/performance baseline.
+- **Risk nếu triển khai sai:** UI bán slot đã bị chiếm hoặc che slot còn trống.
+
+### S1-06 — Chuyển online booking create sang occupancy boundary
+
+- **Stage:** 1
+- **Task ID:** S1-06
+- **Tên task:** Online booking atomic reserve
+- **Mục tiêu:** tạo booking online và occupancy trong cùng transaction.
+- **Priority:** P0
+- **Scope:** server-side slot/price resolution, booking insert, occupancy reserve, history/event; duplicate command contract theo decision đã khóa.
+- **Acceptance criteria:** booking không commit nếu reserve thất bại và ngược lại; client không quyết định amount/status; concurrent overlap có một success.
+- **Dependency:** S1-04, S0-11, S1-00A, S1-00B. Production cutover không được nhận online booking khi stadium chưa có cancellation policy hợp lệ theo S0-14/S2-05A.
+- **Files likely affected:** `BookingService`, booking domain/repository, API error handling, tests.
+- **Migration impact:** none hoặc compatibility migration nếu S0-11 yêu cầu field mới.
+- **Test cần có:** same-slot race, overlapping template/range, retry, rollback after intermediate failure.
+- **Risk nếu triển khai sai:** orphan occupancy, booking không có slot hoặc double booking.
+
+### S1-07 — Chuyển owner block và closure sang occupancy boundary
+
+- **Stage:** 1
+- **Task ID:** S1-07
+- **Tên task:** Atomic owner block/closure
+- **Mục tiêu:** block và closure cạnh tranh với booking dưới cùng DB invariant.
+- **Priority:** P0
+- **Scope:** create/update/delete block/closure; owner object authorization; reason/audit; conflict handling với booking hiện hữu theo matrix đã duyệt.
+- **Acceptance criteria:** block-vs-book race chỉ một valid outcome; foreign owner không thao tác được; update/delete không bypass lock/invariant.
+- **Dependency:** S1-04, S0-13.
+- **Files likely affected:** slot override/domain/services/controllers, audit, owner frontend.
+- **Migration impact:** phụ thuộc occupancy mapping; không thêm ngoài S1-01..03 nếu đủ.
+- **Test cần có:** block-vs-book race, full-day closure, update/delete race, object authorization.
+- **Risk nếu triển khai sai:** closure đè booking hoặc booking xuyên qua block.
+
+### S1-08 — Owner-only offline/cash booking create
+
+- **Stage:** 1
+- **Task ID:** S1-08
+- **Tên task:** Tạo offline booking với payment `UNPAID`
+- **Mục tiêu:** chỉ Owner tạo offline/cash booking và reserve slot atomically.
+- **Priority:** P0
+- **Scope:** owner API/use case, customer/contact/source snapshot, `CASH/OFFLINE`, payment `UNPAID`, occupancy, audit; không gồm mark-paid.
+- **Acceptance criteria:** Customer/foreign Owner bị từ chối; amount do backend tính; booking/payment/occupancy/audit cùng transaction; online/offline race có một success.
+- **Dependency:** S1-04, S1-06, S0-12, **S2-01**.
+- **Files likely affected:** booking/payment owner API, domain/services/repositories, owner frontend.
+- **Migration impact:** dùng schema payment/occupancy mới; có thể cần additive booking-source fields.
+- **Test cần có:** role/object auth, same-slot online/offline race, rollback, server amount/source.
+- **Risk nếu triển khai sai:** user tự tạo cash flow, sai tiền hoặc double booking.
+
+### S2-01 — Payment/refund schema theo status đã khóa
+
+- **Stage:** 2
+- **Task ID:** S2-01
+- **Tên task:** Tách payment và refund lifecycle persistence
+- **Mục tiêu:** persist đúng DEC-002, không dùng payment `REFUNDED` thay refund record.
+- **Priority:** P0
+- **Scope:** payment statuses; refund entity/status; provider references; amounts; optimistic version; compatibility/read path; source/method riêng với status.
+- **Acceptance criteria:** DB check đúng tập enum; không có `PAID_OFFLINE`, refund `FAILED` hoặc persisted `NONE`; refund có attempt/reference/amount; refund record đầu tiên là `REFUND_PENDING`; không thể ghi `REFUNDED` thiếu provider evidence; expand/migrate/contract plan rõ.
+- **Dependency:** S0-12, S0-15, DEC-003.
+- **Files likely affected:** payment/refund domain/repositories/DTO, Flyway migrations.
+- **Migration impact:** có; nhiều phase, không destructive trong expand.
+- **Test cần có:** migration compatibility, status checks, refund amount constraints, concurrent update.
+- **Risk nếu triển khai sai:** mất payment history hoặc báo sai trạng thái tiền.
+
+### S2-02 — Central booking transition guard
+
+- **Stage:** 2
+- **Task ID:** S2-02
+- **Tên task:** Enforce booking state machine tại backend
+- **Mục tiêu:** loại bỏ transition rải rác/unrestricted theo matrix S0-11.
+- **Priority:** P0
+- **Scope:** transition policy/service; actor/source/time/payment guards; history/correlation; chưa làm scheduler/provider adapter.
+- **Acceptance criteria:** mọi production transition đi qua một guard; invalid transition atomic failure; history có actor/system, reason và correlation.
+- **Dependency:** S0-11, S1-06, S1-00B, S2-01.
+- **Files likely affected:** `Booking`, booking/payment services, history model, controllers.
+- **Migration impact:** có thể cần history actor/correlation/source fields.
+- **Test cần có:** exhaustive transition table unit tests và API authorization tests.
+- **Risk nếu triển khai sai:** bypass payment, complete/cancel sai hoặc mất audit trail.
+
+### S2-02A — Official VNPay adapter and idempotent event foundation
+
+- **Stage:** 2
+- **Task ID:** S2-02A
+- **Tên task:** VNPay merchant, signature, identity và durable payment-event foundation
+- **Mục tiêu:** thay generic HMAC prototype bằng contract VNPay chính thức trước callback/refund orchestration.
+- **Priority:** P0
+- **Scope:** gateway abstraction + VNPay adapter; merchant configuration; checkout/request/reference identity; official callback/IPN signature verification; merchant/account/currency/amount/booking reference validation; persisted provider transaction/reference/raw evidence theo retention policy; idempotent event processing và duplicate/out-of-order strategy.
+- **Acceptance criteria:** invalid signature/merchant/amount/reference không đổi money/booking state; cùng provider event/reference không xử lý hai lần; out-of-order không downgrade `PAID`; secrets không log/persist plaintext; timeout/unknown có durable evidence để reconcile; callback handler chỉ gọi central payment/booking guards.
+- **Dependency:** S2-01, S2-02, DEC-007; official merchant sandbox credentials/network contract là execution dependency.
+- **Files likely affected:** payment gateway ports/adapter/config, checkout/callback API, provider-event repository, secret configuration, observability.
+- **Migration impact:** có thể có; durable provider event/reference/idempotency tables/indexes.
+- **Test cần có:** official signature fixtures/sandbox contract, merchant/account/currency/amount/reference mismatch, duplicate/concurrent/out-of-order callback, timeout/unknown, secret/logging checks, PostgreSQL uniqueness.
+- **Risk nếu triển khai sai:** giả callback, confirm sai merchant/amount, double processing hoặc mất evidence reconciliation.
+
+### S2-03 — Verified online payment tự confirm booking
+
+- **Stage:** 2
+- **Task ID:** S2-03
+- **Tên task:** Atomic paid-to-confirmed transition
+- **Mục tiêu:** callback hợp lệ chuyển payment `PAID` và booking `CONFIRMED` trong cùng transaction.
+- **Priority:** P0
+- **Scope:** gateway identity/amount/reference verification; booking guard; duplicate callback idempotency; không gồm late callback.
+- **Acceptance criteria:** không Owner confirmation; invalid callback không đổi state; duplicate trả cùng outcome; payment và booking không lệch nhau.
+- **Dependency:** S2-02, S2-02A.
+- **Files likely affected:** payment callback/application, booking transition service, gateway event repository.
+- **Migration impact:** dùng S2-01; gateway-event migration có thể cần riêng.
+- **Test cần có:** valid/invalid/duplicate/concurrent/out-of-order callback và rollback injection.
+- **Risk nếu triển khai sai:** confirm unpaid booking hoặc paid booking không được giữ slot đúng.
+
+### S2-04 — Payment expiration và slot release
+
+- **Stage:** 2
+- **Task ID:** S2-04
+- **Tên task:** Idempotent expiration job
+- **Mục tiêu:** hết hạn pending payment/booking và release occupancy an toàn.
+- **Priority:** P0
+- **Scope:** `expiresAt`, batch/job claim, transition guard, occupancy release, metrics; không xử lý late paid refund.
+- **Acceptance criteria:** job rerun an toàn; không expire payment đã paid; release cùng transaction; callback-vs-expiry race có một kết quả theo matrix.
+- **Dependency:** S2-02, S1-04, S1-00B, S2-05A, S0-12.
+- **Files likely affected:** booking/payment application, scheduler/config, repositories, metrics.
+- **Migration impact:** có; expiry timestamp/index.
+- **Test cần có:** boundary time, batch retry, concurrent callback/expiry, crash-after-claim.
+- **Risk nếu triển khai sai:** giữ slot vô hạn hoặc release booking đã thanh toán.
+
+### S2-05 — Provider-confirmed refund execution
+
+- **Stage:** 2
+- **Task ID:** S2-05
+- **Tên task:** Refund intent, attempt và acknowledgement
+- **Mục tiêu:** chỉ ghi `REFUNDED` sau provider acknowledgement.
+- **Priority:** P0
+- **Scope:** `REFUND_PENDING`; provider call; retry/idempotency; `REFUND_FAILED`/`NEEDS_REVIEW` outcome; amount invariant; không gồm late-callback orchestration.
+- **Acceptance criteria:** provider timeout không thành success; retry không duplicate refund; `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` dưới concurrency; raw evidence/audit được lưu theo policy.
+- **Dependency:** S2-01, S2-02A, DEC-003/DEC-004.
+- **Files likely affected:** refund domain/service/repository, VNPay adapter, worker/outbox, audit/metrics.
+- **Migration impact:** dùng S2-01; có thể cần attempt/event tables.
+- **Test cần có:** success, reject, timeout-then-success, duplicate retry, concurrent over-refund.
+- **Risk nếu triển khai sai:** mất tiền hoặc refund hai lần.
+
+### S2-05A — Cancellation policy, calculation và customer orchestration
+
+- **Stage:** 2
+- **Task ID:** S2-05A
+- **Tên task:** Versioned cancellation policy và guarded cancellation execution
+- **Mục tiêu:** implement trọn S0-14 từ Owner configuration đến backend refund entitlement và customer cancellation.
+- **Priority:** P0
+- **Scope:** Owner-configurable per-stadium policy; validation/normalization/versioning; mandatory 0h tier; inclusive largest-qualified cutoff; monotonic 0–100%; snapshot integration với S1-00A; VND `HALF_UP`; cumulative target/new refund calculation; active pending reservation; customer/Owner pre-start cancellation; atomic booking `CANCELLED` + occupancy release; create refund intent qua S2-05 khi amount > 0.
+- **Acceptance criteria:** Customer chỉ cancel booking của chính mình và foreign booking bị server từ chối; frontend không phải security boundary; exact cutoff đúng; Owner cancellation trước start trả 100% nếu paid; từ `startAt` normal cancel bị từ chối; amount không nhận từ client; zero refund không tạo intent; repeated/concurrent cancel idempotent; booking/occupancy transition atomic; refund cap giữ dưới concurrency; booking mới không được nhận nếu stadium thiếu policy hợp lệ.
+- **Dependency:** S1-00A, S1-00B, S1-04, S2-01, S2-02, S2-05.
+- **Files likely affected:** cancellation-policy domain/API/repository, booking command/authorization, snapshot assembler, refund integration, owner/customer frontend consumers.
+- **Migration impact:** có; versioned policy/tier và booking snapshot support nếu S1-00A chưa đủ.
+- **Test cần có:** policy validation/property tests; exact boundary; HALF_UP; snapshot immutability; customer/foreign-customer API auth; Owner timing/100%; zero/partial/full refund; duplicate/concurrent cancel/refund; atomic release rollback; fresh/upgrade migration.
+- **Risk nếu triển khai sai:** sai entitlement, IDOR, over-refund hoặc release slot không atomic.
+
+### S2-06 — Late callback recovery
+
+- **Stage:** 2
+- **Task ID:** S2-06
+- **Tên task:** Auto-refund late paid callback không reclaim slot
+- **Mục tiêu:** xử lý payment đến sau cancel/expire theo DEC-002.
+- **Priority:** P0
+- **Scope:** detect late paid; giữ booking/occupancy released; tạo refund; chuyển review khi refund failed/anomalous.
+- **Acceptance criteria:** không tái chiếm slot; refund đi qua S2-05; duplicate late callback idempotent; failure vào đúng `NEEDS_REVIEW` theo matrix.
+- **Dependency:** S2-04, S2-05, S2-05A, S0-12.
+- **Files likely affected:** payment callback orchestration, refund service, review/alert data.
+- **Migration impact:** none ngoài dependency dự kiến.
+- **Test cần có:** cancel/expire late paid, slot đã được booking khác chiếm, refund fail/retry, duplicate/concurrent callbacks.
+- **Risk nếu triển khai sai:** double booking hoặc ghi refunded khi tiền chưa hoàn.
+
+### S2-07 — System auto-completion
+
+- **Stage:** 2
+- **Task ID:** S2-07
+- **Tên task:** Idempotent booking completion job
+- **Mục tiêu:** system chuyển eligible booking sang `COMPLETED` sau `endAt`.
+- **Priority:** P1
+- **Scope:** scheduler/worker, canonical time, batch claim, transition guard, metrics; không payout.
+- **Acceptance criteria:** chỉ booking còn `CONFIRMED` được complete tại/sau `endAt`; payment `UNPAID/NEEDS_REVIEW`, unresolved refund/recovery/dispute không chặn completion; các issue đó vẫn chặn settlement; rerun không thêm duplicate history/event và `completedAt` là commit time thực tế.
+- **Dependency:** S2-02, S1-00B, S0-16.
+- **Files likely affected:** booking scheduler/application/repository, configuration, metrics.
+- **Migration impact:** có thể cần canonical `end_at` và completion index.
+- **Test cần có:** exact boundary, timezone, retry, concurrent manual/system command, completion có từng financial/recovery blocker và settlement vẫn `BLOCKED`.
+- **Risk nếu triển khai sai:** payout eligibility sớm hoặc booking không bao giờ complete.
+
+### S2-08 — Owner mark-paid và manual completion cho offline booking
+
+- **Stage:** 2
+- **Task ID:** S2-08
+- **Tên task:** Guarded offline payment/completion actions
+- **Mục tiêu:** Owner quản lý `UNPAID -> PAID` và complete thủ công đúng phạm vi đã khóa.
+- **Priority:** P1
+- **Scope:** owner-only object authorization; source guard; after-end guard; reason/reference/audit/idempotency.
+- **Acceptance criteria:** online booking không dùng được Owner action; foreign Owner bị từ chối; offline `UNPAID` vẫn có thể complete tại/sau `endAt`; complete trước end bị từ chối; repeated command trả cùng outcome và không nhân audit.
+- **Dependency:** S1-08, S2-02, S1-00B, S0-12.
+- **Files likely affected:** owner payment/booking controllers/services, audit, owner frontend.
+- **Migration impact:** none ngoài audit/source fields từ dependencies.
+- **Test cần có:** role/object/source/time matrix, repeated/concurrent calls.
+- **Risk nếu triển khai sai:** giả thu tiền hoặc complete booking chưa diễn ra.
+
+### S2-09 — Settlement ledger và eligibility
+
+- **Stage:** 2
+- **Task ID:** S2-09
+- **Tên task:** Persist settlement lifecycle và 24h eligibility
+- **Mục tiêu:** theo dõi entitlement độc lập với booking/payment và chỉ mở payout khi đủ điều kiện.
+- **Priority:** P0
+- **Scope:** settlement statuses, anchor, hold, blocker evaluation, remaining amount, immutable transitions/audit; chưa dispatch payout.
+- **Acceptance criteria:** cancelled partial-refund dùng original `endAt`; completed dùng actual `completedAt`; payment/recovery/refund/support blocker giữ settlement `BLOCKED` dù booking đã `COMPLETED`; blocker revoke availability trước dispatch; zero entitlement thành `NO_PAYOUT`; không suy luận settlement từ payment status.
+- **Dependency:** S0-15, S1-00B, S2-01, S2-02, S2-05, S2-05A, S2-07.
+- **Files likely affected:** settlement domain/application/repository, booking/refund events, scheduler, audit.
+- **Migration impact:** có; settlement table, constraints và eligibility indexes.
+- **Test cần có:** anchor/hold boundary, blocker open/resolve, revoke race, zero/partial/full entitlement.
+- **Risk nếu triển khai sai:** payout sớm, payout khi refund đang mở hoặc mất Owner entitlement.
+
+### S2-10 — Owner Adjustment Ledger
+
+- **Stage:** 2
+- **Task ID:** S2-10
+- **Tên task:** Post-payout adjustment và allocation ledger
+- **Mục tiêu:** giữ/offset refund liability sau payout mà không rewrite settlement lịch sử.
+- **Priority:** P0
+- **Scope:** `RESERVED/FINALIZED/RELEASED/NEEDS_REVIEW`; remaining amount; unique refund-owner-booking identity; immutable allocation/compensation.
+- **Acceptance criteria:** mỗi refund tạo tối đa một adjustment; released đóng góp 0; finalized allocation không double-consume; balance rebuild được hoàn toàn từ ledger; reserved/review chỉ hold.
+- **Dependency:** S0-15, S2-05, S2-09.
+- **Files likely affected:** owner-finance domain/application/repositories, refund integration, audit/recovery.
+- **Migration impact:** có; adjustment và adjustment-allocation tables/constraints.
+- **Test cần có:** concurrent refund creation, finalize/release/review transitions, allocation uniqueness, ledger rebuild.
+- **Risk nếu triển khai sai:** double deduction, Owner mất tiền vĩnh viễn hoặc platform overpay.
+
+### S2-11 — Serialized payout claim và allocation
+
+- **Stage:** 2
+- **Task ID:** S2-11
+- **Tên task:** Owner-scoped FIFO payout allocation
+- **Mục tiêu:** claim settlement và adjustment capacity exactly once trước dispatch.
+- **Priority:** P0
+- **Scope:** Owner-level locking; FIFO settlement/adjustment ordering; holdback; payout `CREATED`; settlement `IN_PAYOUT`; immutable allocation.
+- **Acceptance criteria:** hai batch concurrent không consume cùng settlement/adjustment; payout amount dùng duy nhất ledger-derived balance; gateway fee không deduct; state change trước dispatch làm item `VOIDED` và release allocation.
+- **Dependency:** S2-09, S2-10.
+- **Files likely affected:** payout domain/service/repositories, settlement/adjustment allocation repositories, batch job.
+- **Migration impact:** có; payout item/batch và allocation tables, unique active-allocation constraints.
+- **Test cần có:** concurrent Owner claims, FIFO determinism, negative balance carry-forward, pre-dispatch refund race, void/re-evaluate.
+- **Risk nếu triển khai sai:** double payout, double deduction hoặc gửi amount cũ sau refund.
+
+### S2-12 — Payout dispatch, failure và reconciliation
+
+- **Stage:** 2
+- **Task ID:** S2-12
+- **Tên task:** Immutable payout dispatch lifecycle
+- **Mục tiêu:** xử lý manual Pilot-0 payout item an toàn qua success, confirmed failure và unknown outcome.
+- **Priority:** P0
+- **Scope:** `CREATED/PROCESSING/PAID/FAILED/NEEDS_REVIEW/VOIDED`; dispatch boundary; stable idempotency; partial batch success; settlement release/re-evaluation.
+- **Acceptance criteria:** processing amount/allocation/reference immutable; `PAID` settles; confirmed `FAILED` terminal và retry bằng item mới; unknown giữ settlement `IN_PAYOUT`; không blind retry; partial batch không rollback item paid.
+- **Dependency:** S2-11, payout/bank operating procedure.
+- **Files likely affected:** payout application/adapter, reconciliation worker, settlement integration, audit/metrics/admin support.
+- **Migration impact:** dùng schema S2-11; có thể cần immutable attempt/provider-event table.
+- **Test cần có:** success, confirmed failure, timeout/reconcile success/failure, new-item retry, partial batch, concurrent refund after `PROCESSING`.
+- **Risk nếu triển khai sai:** chuyển tiền hai lần, settlement kẹt hoặc mất khả năng điều tra payout.
+
+### S3-01 — Guarded Admin booking recovery
+
+- **Stage:** 3
+- **Task ID:** S3-01
+- **Tên task:** Admin recovery commands có preview và audit
+- **Mục tiêu:** hỗ trợ recovery mà không bypass invariant.
+- **Priority:** P0 trước Pilot
+- **Scope:** explicit commands theo S0-11; preview; mandatory reason; actor/correlation; payment/refund/occupancy guards; không có arbitrary status setter.
+- **Acceptance criteria:** reason bắt buộc; immutable audit; command vi phạm slot/payment/refund bị từ chối; replay idempotent; authorization `ADMIN`.
+- **Dependency:** S2-02, S2-05, S2-06, S1-04.
+- **Files likely affected:** admin API/application/audit, booking/payment command services, admin frontend.
+- **Migration impact:** có thể cần recovery-command/audit correlation table.
+- **Test cần có:** allowed/denied command matrix, conflict invariant, duplicate request, audit completeness.
+- **Risk nếu triển khai sai:** Admin tạo double booking, sửa sai tiền hoặc mất forensic trail.
+
+### S3-02 — P0 concurrency và recovery gate
+
+- **Stage:** 3
+- **Task ID:** S3-02
+- **Tên task:** PostgreSQL concurrency/payment/recovery release gate
+- **Mục tiêu:** tạo bằng chứng runtime cho toàn bộ invariant trước Pilot.
+- **Priority:** P0 gate
+- **Scope:** Testcontainers/PostgreSQL; online/offline/block/closure races; callback/expiry/refund/admin races; migration fresh/upgrade.
+- **Acceptance criteria:** CI chạy xanh lặp lại; mỗi P0 risk map tới test; exactly-one-success cho overlap; không test bằng H2 thay PostgreSQL.
+- **Dependency:** S1-03..08, S2-03..08, S3-01.
+- **Files likely affected:** backend integration/concurrency tests, CI workflow, test fixtures/runbook.
+- **Migration impact:** none production; test migration verification.
+- **Test cần có:** toàn bộ matrix nêu trong scope, stress loop và failure diagnostics.
+- **Risk nếu triển khai sai:** false confidence trước Pilot và race chỉ xuất hiện production.
+
+## Dependency order rút gọn
+
+P0 business/design decision gates đã khóa: `DEC-005`, `S0-11`, `S0-12`, `S0-13`, `S0-14`, `S0-15`, `S0-16`.
+
+S0-09 và M0-01 đã CLOSED. Planning/decision blockers tìm thấy bởi S0-10 đã được resolve và formal re-review ngày 2026-09-13 kết luận **GATE OPEN**.
+
+Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01` phải trước `S1-08`. `S1-06` có thể merge sau occupancy foundations, nhưng production cutover của booking mới còn phụ thuộc policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02.
+
+Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` theo dependency chi tiết.
+
+Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
+
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. **Task đầu tiên là S1-00A — Immutable booking snapshot foundation.** Không task production nào được bắt đầu trong re-review này.

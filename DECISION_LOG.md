@@ -1,5 +1,7 @@
 # Decision Log của Football Booking
 
+Stage 0 P0 Decision Package và các clarification S0-14/S0-15/S0-16 được project owner khóa đến ngày 2026-09-12 là source of truth mới nhất cho booking/payment/refund/occupancy/time. Wording cũ mâu thuẫn về `PAID_OFFLINE`, refund `FAILED`, persisted `NONE`, arbitrary-range booking, new-flow `PENDING_CONFIRMATION/REJECTED` hoặc canonical local-only booking time bị supersede.
+
 Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết định ảnh hưởng tiền, trạng thái hoặc quyền phải được chủ dự án chấp thuận trước implementation phụ thuộc.
 
 ## Quyết định đã được Master Plan khóa
@@ -13,80 +15,114 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 
 ### DEC-006 Business timezone
 
-- **Status:** Accepted ở mức nguyên tắc; chi tiết implementation còn Proposed.
-- **Decision:** lưu instant/audit bằng UTC/timestamptz; áp dụng business timezone Asia/Ho_Chi_Minh.
-- **Open detail:** booking start/end nên persist canonical instant hay date/time + zone/version; cần chốt ở DEC-005.
+- **Status:** Accepted; canonical persistence được khóa bởi S0-16 ngày 2026-09-12.
+- **Decision:** business timezone Pilot 0 là `Asia/Ho_Chi_Minh`. Booking date, fixed slot, cancellation cutoff, completion, closure và settlement business timing đều được diễn giải trong zone này; frontend/browser timezone không authoritative.
+- **Persistence:** canonical instant/audit time dùng backend `Instant` hoặc tương đương và PostgreSQL `TIMESTAMPTZ`; API trả ISO-8601 có offset/UTC rõ ràng.
 
-## Quyết định cần chủ dự án chấp thuận
+## Quyết định đã được chủ dự án chấp thuận ngày 2026-09-10
 
 ### DEC-001 Booking state machine
 
-- **Status:** Proposed — BLOCKER Stage 1/2.
+- **Status:** Accepted.
 - **Context:** Master Plan yêu cầu `PENDING_PAYMENT -> CONFIRMED` khi payment verified, expiration, cancellation, completion và late callback to `NEEDS_REVIEW`. Code hiện thêm `PENDING_CONFIRMATION`, `REJECTED` và cho owner confirm.
-- **Câu hỏi cần quyết định:**
-  1. Với online payment, thanh toán thành công có xác nhận booking ngay hay vẫn cần owner confirm?
-  2. Với cash/offline booking, trạng thái và guard nào cho phép confirm mà không có online payment?
-  3. Owner có quyền `complete` thủ công hay system tự complete sau `endAt`; nếu cả hai thì guard/precedence là gì?
-  4. Admin override `CONFIRMED` được phép trong tình huống nào và có cần dual approval không?
-- **Đề xuất:** online paid tự `CONFIRMED`; cash/offline dùng payment method/source rõ và owner acknowledgement; system completion idempotent; mọi admin override có reason/audit/correlation.
+- **Decision:** thanh toán online được gateway xác nhận thành công sẽ tự động chuyển booking sang `CONFIRMED`, không chờ owner xác nhận.
+- **Decision bổ sung ngày 2026-09-10:** system tự chuyển booking sang `COMPLETED` sau khi thời gian booking kết thúc. Chỉ với booking offline/cash do Owner tạo, Owner được đánh dấu `COMPLETED` thủ công sau khi booking đã diễn ra.
+- **Decision bổ sung ngày 2026-09-10:** có Admin override phục vụ recovery/support. Mọi override bắt buộc có reason và audit log; Admin không được bypass payment/refund rule hoặc slot-integrity rule.
+- **Decision Package khóa cuối:** booking online mới tạo `PENDING_PAYMENT`; payment verified chuyển `CONFIRMED`; timeout chưa paid chuyển `EXPIRED`; customer có thể hủy `PENDING_PAYMENT` chưa paid hoặc hủy `CONFIRMED` theo policy snapshot; Owner có thể hủy booking `CONFIRMED` thuộc sân của mình và phải refund 100% nếu đã paid. Booking offline do Owner tạo đi thẳng `CONFIRMED`.
+- **Completion clarification S0-16:** `CONFIRMED -> COMPLETED` khi `now >= endAt` và booking vẫn `CONFIRMED`; không được complete trước `endAt`. Online và offline/cash đều được system auto-complete; Owner chỉ được manual complete offline/cash sau `endAt`. `completedAt` là thời điểm transition commit, không phải mặc định bằng `endAt`. Payment `UNPAID/NEEDS_REVIEW`, unresolved refund, financial recovery hoặc support dispute không chặn completion; chúng chuyển/giữ settlement ở `BLOCKED` đến khi resolve và không cho `AVAILABLE_FOR_PAYOUT`.
+- **Legacy:** `PENDING_CONFIRMATION` và `REJECTED` không dùng cho booking flow mới; chỉ giữ để đọc/xử lý legacy data cho đến migration riêng.
+- **Consequence:** transition hiện tại từ payment success sang `PENDING_CONFIRMATION` phải được thay đổi ở Stage 2. Guard phải verify gateway, amount, reference và identity trước khi confirm. Completion job phải idempotent; manual completion phải kiểm tra source `CASH/OFFLINE` và thời điểm kết thúc. Admin recovery phải gọi cùng invariant/guard với command chuẩn, không được là setter trạng thái tự do.
 
 ### DEC-002 Payment and late callback state machine
 
-- **Status:** Proposed — BLOCKER Stage 2.
-- **Câu hỏi cần quyết định:**
-  1. Chấp nhận tập trạng thái `CREATED, PENDING, PAID, FAILED, EXPIRED, PARTIALLY_REFUNDED, REFUNDED` không?
-  2. Late paid sau booking expire/cancel có luôn vào booking `NEEDS_REVIEW`, hay có trường hợp auto-refund sau provider acknowledgement?
-  3. Có lưu toàn bộ callback/IPN raw payload đã redacted và signature verification result để điều tra không; retention bao lâu?
-- **Đề xuất:** persist immutable gateway event; late paid tạo review case và không reclaim slot; chỉ ghi `REFUNDED` sau provider success được verify.
+- **Status:** Accepted cho tập trạng thái và late callback; retention của gateway event còn Proposed.
+- **Decision bổ sung ngày 2026-09-10, wording khóa cuối:** payment status chính thức là `UNPAID`, `PENDING`, `PAID`, `FAILED`, `NEEDS_REVIEW`. Refund là lifecycle riêng với status `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`, `NEEDS_REVIEW`.
+- **Transition matrix khóa cuối:** `UNPAID -> PENDING` khi bắt đầu checkout online; `PENDING -> PAID` chỉ sau gateway verification; `PENDING -> FAILED` chỉ khi provider xác nhận failure rõ ràng; network timeout không đủ để kết luận `FAILED`; `PENDING -> NEEDS_REVIEW` khi provider state/mismatch cần điều tra. `PAID` không downgrade và duplicate callback phải idempotent.
+- **Refund matrix khóa cuối:** tạo refund record tại `REFUND_PENDING` khi có refund intent; `REFUND_PENDING -> REFUNDED` chỉ sau provider success; `REFUND_PENDING -> REFUND_FAILED` chỉ với failure rõ ràng/permanent; timeout/unknown/double-refund risk chuyển `NEEDS_REVIEW`; `REFUND_FAILED -> REFUND_PENDING` chỉ khi retryable và phải reconcile provider trước khi retry, reuse cùng refund intent/idempotency reference.
+- **Booking cancel/expire không suy diễn payment outcome:** nếu booking `PENDING_PAYMENT -> CANCELLED` hoặc `PENDING_PAYMENT -> EXPIRED` khi payment đang `PENDING`, payment giữ `PENDING` cho đến callback/reconciliation. Attempt đó không còn được confirm/revive booking, không dùng cho normal flow và không được tạo attempt mới cho booking đã `CANCELLED/EXPIRED`.
+- **Late callback khóa cuối:** late `PAID` chuyển payment `PENDING -> PAID`, giữ booking `CANCELLED/EXPIRED`, rồi tạo refund `REFUND_PENDING`; late `FAILED` chuyển payment `PENDING -> FAILED`, giữ booking và không tạo refund. Unknown outcome phải reconcile; kết quả vẫn unknown chuyển payment `NEEDS_REVIEW`. Duplicate/out-of-order callback idempotent; `PAID` không downgrade.
+- **Refund exposure invariant:** `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount`, trong đó hai vế đầu lần lượt là tổng refund `REFUNDED` và tổng refund `REFUND_PENDING`; `originalPaidAmount` là tổng tiền thực tế đã được xác nhận `PAID` cho payment obligation. Không được tạo intent nếu intent mới làm vi phạm invariant.
+- **Decision:** late payment sau booking đã hết hạn hoặc bị hủy phải tự động gửi refund sau khi gateway xác nhận payment thành công. Booking không được chiếm lại slot. Chỉ chuyển sang `NEEDS_REVIEW` khi refund thất bại hoặc giao dịch có trạng thái bất thường.
+- **Consequence:** payment và refund không dùng chung một status column/lifecycle. `REFUND_FAILED` không dùng chung tên `FAILED` của payment. `NONE` không được persist: khi chưa có refund intent thì không có refund record. Refund record chỉ được tạo khi có refund intent, bắt đầu ở `REFUND_PENDING`, và chỉ thành `REFUNDED` sau provider acknowledgement. Payment offline/cash dùng `UNPAID` rồi `PAID`; provenance nằm ở field source/method riêng như `CASH`, `OFFLINE`, `VNPAY`, không encode trong status.
+- **Chi tiết còn cần khóa:** thời gian retention của raw callback/IPN đã redacted; đây là operational/data-retention decision, không được tự mặc định khi implement event log.
 
 ### DEC-003 Money flow
 
-- **Status:** Proposed — BLOCKER tuyệt đối cho tiền thật.
-- **Câu hỏi cần quyết định:**
-  1. Merchant of record là platform hay từng owner?
-  2. Gateway chuyển tiền vào tài khoản platform hay trực tiếp owner?
-  3. Ai chịu payment fee và fee có hoàn lại không?
-  4. Platform thu commission theo phần trăm, số cố định hay chưa thu trong Pilot 0?
-  5. Owner receivable được công nhận lúc `PAID`, `CONFIRMED`, `COMPLETED` hay sau cửa sổ khiếu nại?
-  6. Settlement cho owner là thủ công hay tự động trong Pilot 0; chu kỳ và trạng thái nào?
-  7. Khi refund, tiền lấy từ platform balance hay khấu trừ owner receivable/settlement đã trả?
-  8. Currency chỉ VND và quy tắc làm tròn là gì?
-- **Đề xuất tối thiểu nếu platform giữ tiền:** persist `grossAmount`, `paymentFee`, `platformFee`, `ownerReceivable`, `refundedAmount`, `settlementStatus`; ledger/attempt tách khỏi payment aggregate.
+- **Status:** Accepted cho Pilot 0; S0-15 và clarification package đã khóa settlement/payout arithmetic, lifecycle và concurrency boundary.
+- **Decision:** Football Booking là merchant/platform nhận tiền. Trong Pilot 0, platform chịu payment gateway fee; user chỉ trả đúng giá booking. Platform chưa thu commission, nhưng schema phải có `platformFee` để bật sau. Owner chưa được payout tại `PAID` hoặc `CONFIRMED`; hệ thống chỉ ghi nhận khoản owner sẽ nhận. Payout thực tế chỉ được phép sau `COMPLETED` và có thể có một khoảng chờ ngắn để xử lý refund/dispute.
+- **Currency/arithmetic:** canonical currency là VND; mọi amount lưu/tính bằng integer VND, không dùng float/double; percentage dùng `HALF_UP` về 1 VND. Backend authoritative cho amount. `grossAmount = booking price`; `platformFee = 0` trong Pilot 0; gateway fee là platform expense, không cộng cho customer và không trừ owner receivable.
+- **Receivable/refund reserve:** refund obligation làm giảm khả năng payout ngay khi được tạo. `reservedRefundAmount` là tổng refund ở `REFUND_PENDING`, `REFUND_FAILED`, refund `NEEDS_REVIEW`. `availableOwnerReceivable = originalPaidAmount - totalRefundedAmount - reservedRefundAmount - platformFee`; chuyển reserved sang `REFUNDED` không deduct hai lần. Chỉ recovery hợp lệ có reason/audit mới release obligation.
+- **Settlement anchor/hold:** hold 24 giờ. Booking `COMPLETED` dùng canonical `completedAt`; customer-cancelled còn positive receivable dùng original `endAt`; owner-cancelled với entitlement 0 không payout. Eligibility là thời điểm muộn hơn giữa anchor + 24h và lúc mọi financial/recovery blocker được resolve. Blocker gồm refund pending/failed/review, payment review, financial recovery và reconciliation. Blocker không reset hold; blocker mới trước dispatch revoke availability.
+- **Settlement statuses:** `PENDING`, `HOLDING`, `AVAILABLE_FOR_PAYOUT`, `IN_PAYOUT`, `BLOCKED`, `SETTLED`, `NO_PAYOUT`. `SETTLED` không rollback cho refund sau payout; dùng adjustment ledger.
+- **Payout item statuses:** `CREATED`, `PROCESSING`, `PAID`, `FAILED`, `NEEDS_REVIEW`, `VOIDED`. Trước `PROCESSING` phải lock/re-read/recompute. Sau dispatch, amount/allocation/idempotency reference immutable. `FAILED` là terminal cho item; retry phải release allocation, recompute và tạo item mới. Unknown outcome vào `NEEDS_REVIEW` và không retry trước reconcile. Partial batch success được phép, item độc lập.
+- **Owner adjustment statuses:** `RESERVED`, `FINALIZED`, `RELEASED`, `NEEDS_REVIEW`; không có adjustment `PENDING`. `RESERVED`/`NEEDS_REVIEW` hold payout nhưng không consume allocation; `FINALIZED` mới offset bằng immutable allocation; `RELEASED` đóng góp 0. Finalized history chỉ sửa bằng compensating entry/recovery record.
+- **Adjustment source of truth:** Owner Adjustment Ledger, không phải mutable negative-balance field. `ownerOutstandingAdjustmentBalance = SUM(remainingAdjustmentAmount)` của `RESERVED`, `FINALIZED`, `NEEDS_REVIEW`; cached balance nếu có chỉ là derived/rebuildable và không được deduct song song với ledger.
+- **Post-payout refund:** tạo adjustment `RESERVED` khi refund intent thành `REFUND_PENDING`; amount bằng phần refund attributable cho Owner nhưng không vượt phần đã payout. Khi refund `REFUNDED` thì adjustment `FINALIZED`; obligation bị hủy thì `RELEASED`; failed/review vẫn reserved. Adjustment chỉ offset đúng Owner; negative balance carry forward, không auto-debit Owner trong Pilot 0; account closure/unrecoverable case vào review. Mỗi refund/Owner/booking tối đa một adjustment.
+- **Authoritative payout formula:** `grossPayoutEligible = SUM(remaining eligible settlement amounts)`; `payoutAmount = max(0, grossPayoutEligible - ownerOutstandingAdjustmentBalance)`. Không trừ adjustment lần thứ hai; gateway fee không tham gia deduction.
+- **Allocation/race:** payout claim serialize theo Owner; settlements FIFO `eligibleAt,id`, finalized adjustments FIFO `finalizedAt/createdAt,id`; allocations persist immutable/unique. Refund commit trước payout `PROCESSING` được reserve và revoke/recompute payout. Sau `PROCESSING`, refund dùng post-payout adjustment. Một settlement chỉ thuộc tối đa một active payout item; một finalized adjustment amount chỉ offset một lần.
+- **Consequence:** cần ledger riêng cho settlement, payout item/allocation, owner adjustment/allocation và immutable audit/correlation. Không suy luận payout từ booking/payment status và không mutate historical `SETTLED/PAID` records.
 
 ### DEC-004 Cancellation and refund policy
 
-- **Status:** Proposed — BLOCKER Stage 2.
-- **Câu hỏi cần quyết định:**
-  1. User được hủy trước giờ đá bao lâu và nhận hoàn bao nhiêu phần trăm?
-  2. Owner hủy/reject có phải hoàn 100% và có penalty/visibility consequence không?
-  3. Manual block/field closure đụng booking đã confirmed xử lý thế nào?
-  4. Cash booking hủy có tạo refund record hay chỉ cancellation record?
-  5. Admin được miễn/đổi phí hủy trong trường hợp nào?
-  6. Cutoff tính theo Asia/Ho_Chi_Minh và policy nào áp dụng nếu policy đổi sau lúc booking?
-  7. No-show/dispute để ngoài Pilot 0 hoàn toàn hay cần một manual outcome có audit?
-- **Đề xuất:** versioned policy snapshot trên booking; owner-caused cancellation hoàn 100%; admin exception bắt buộc reason; không hard-code trong controller/UI.
+- **Status:** Accepted; S0-14 và final clarification đã khóa tier validation, selection, refund calculation và timing boundary.
+- **Decision:** owner được cấu hình thời gian hủy và tỷ lệ hoàn tiền cho từng sân. Chính sách có hiệu lực tại thời điểm đặt sân phải được snapshot và giữ nguyên cho booking. Nếu owner hủy hoặc reject booking, user được hoàn 100%.
+- **Customer boundary và selection:** backend tính `remainingTime = startAt - cancellationRequestedAt`. Boundary inclusive: tier match khi `remainingTime >= cutoff`; chọn cutoff lớn nhất thỏa điều kiện. Customer chỉ được normal cancel trước `startAt`; booking chuyển `CANCELLED` và release slot kể cả refund 0%. Từ `startAt` phải qua support/dispute/recovery.
+- **Policy validity:** mọi policy bắt buộc có tier cutoff `0`; cutoff không âm và duy nhất; refund percentage trong `0..100`; normalize/sort cutoff giảm dần; refund percentage monotonic, hủy sớm không được hoàn thấp hơn hủy muộn. Stadium thiếu policy hợp lệ không nhận online booking mới; không dùng default policy.
+- **Owner cancellation:** trước `startAt`, Owner của sân được `CONFIRMED -> CANCELLED`; nếu customer đã `PAID` thì refund 100%. Từ `startAt`, kể cả sau `endAt`, Owner không được normal cancel và phải dùng recovery/support có reason/audit.
+- **Cash/offline refund:** tạo refund `REFUND_PENDING`; Owner là actor xác nhận đã giao tiền để chuyển `REFUNDED`; không đổi payment `PAID` về `UNPAID`. Lưu amount, source/method, actor, reason, timestamp; reference/note optional trong Pilot 0. Không auto-retry; dispute/không xác định chuyển `NEEDS_REVIEW`; không bắt buộc customer/admin acknowledgement hoặc chứng từ trong Pilot 0.
+- **Refund calculation:** `originalPaidAmount` là maximum refundable amount. `targetRefund = originalPaidAmount × applicableRefundPercentage`; `newRefundAmount = max(0, targetRefund - totalRefundedAmount - activeRefundPendingAmount)`. Nếu phần cần thêm bằng 0 thì không tạo intent. Mọi intent mới phải giữ invariant `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount`.
+- **Consequence:** policy phải versioned, thuộc stadium và snapshot trên booking; không đọc policy hiện hành cho booking cũ. Amount và eligibility chỉ do backend tính. Cutoff dùng canonical time/business timezone đã khóa tại DEC-006 và chi tiết persistence ở S0-16.
 
 ### DEC-005 Booking snapshot and canonical time
 
-- **Status:** Proposed — BLOCKER Stage 1.
-- **Câu hỏi cần quyết định:**
-  1. Snapshot bắt buộc gồm tên stadium, field, địa chỉ đầy đủ, start/end, list price, discount, final amount và policy version có đúng không?
-  2. Có cần snapshot phone/directions/field type không?
-  3. Dữ liệu booking cũ backfill theo giá trị hiện tại hay đánh dấu unknown/source legacy?
-  4. API canonical dùng UTC instant cộng business-zone display hay giữ local date/time cho public contract?
-- **Đề xuất:** persist immutable snapshot tại create; lưu canonical `startAt/endAt` instant và business timezone/version; legacy unknown không được giả là historical truth.
+- **Status:** Accepted hoàn chỉnh; non-temporal snapshot và legacy provenance được project owner khóa ngày 2026-09-13, canonical time đã được khóa bởi S0-16 ngày 2026-09-12.
+- **Mandatory authoritative snapshot cho booking mới:** persist immutable `bookingPrice/grossAmount`, `currency = VND` và `cancellationPolicySnapshot` chứa đúng policy identity/version nếu model có hỗ trợ, toàn bộ tiers, cutoff và refund percentage được áp dụng tại booking creation. Chỉ snapshot pricing component thực sự tồn tại trong Pilot 0, ví dụ platform fee/discount nếu domain có; không tạo charge mới.
+- **References:** `stadiumId`, `fieldId`, `slotTemplateId`, `customerId`, `ownerId` tiếp tục là canonical references và không được duplicate thành snapshot semantics. `startAt/endAt` thuộc canonical temporal snapshot S0-16.
+- **Presentation/audit snapshot:** `stadiumName`, `fieldName`, `slotLabel` có thể persist cho receipt/display nếu implementation design cần, nhưng không phải financial source of truth.
+- **Immutability:** snapshot được freeze tại booking creation. Thay đổi stadium, field, slot template, price hoặc cancellation policy sau đó không được mutate booking cũ. Correction/recovery phải dùng explicit audited mechanism, không rewrite âm thầm.
+- **Legacy provenance:** `NATIVE` = snapshot chính xác đã tồn tại từ creation; `LEGACY_EXACT` = backfill từ historical source chứng minh được giá trị tại thời điểm booking; `LEGACY_DERIVED_EXACT` = derive deterministic từ immutable historical data và bắt buộc ghi rule/version/provenance; `LEGACY_UNKNOWN` = thiếu historical evidence.
+- **Legacy fail-closed:** cấm backfill price/policy/mutable fact từ current value. Record thiếu evidence phải giữ readable/auditable và đánh dấu `LEGACY_UNKNOWN`; operation financial/cancellation/recovery cần authoritative snapshot phải fail closed vào manual review/`NEEDS_REVIEW` theo domain. Booking mới sau migration không được thiếu mandatory snapshot.
+- **Canonical booking time:** booking persist tối thiểu `startAt`, `endAt`, `createdAt`, `updatedAt`, cùng `expiresAt`, `completedAt`, `cancelledAt` khi applicable. `startAt/endAt/expiresAt` là absolute timestamps (`Instant`/equivalent, PostgreSQL `TIMESTAMPTZ`) và `startAt/endAt` là immutable booking snapshot.
+- **Fixed-slot derivation:** request tạo booking mới chỉ gửi `fieldId`, business `bookingDate`, `slotTemplateId`. Backend load template, kết hợp local date/time trong `Asia/Ho_Chi_Minh`, chuyển thành canonical `startAt/endAt` rồi persist; frontend không gửi authoritative range. `bookingDate` vẫn là local business date và occupancy key là `field + bookingDate + slotTemplateId`.
+- **Temporal semantics:** mọi range dùng half-open interval `[startAt,endAt)`. Online hold có `expiresAt = createdAt + 10 phút`; khi `now >= expiresAt` và chưa có `PAID` outcome phù hợp thì `PENDING_PAYMENT -> EXPIRED`. Cancellation dùng server `cancellationRequestedAt`; completion dùng canonical `endAt`. Backend dùng injectable authoritative `Clock`.
+- **Closure/API:** full-day closure ngày D chặn mọi slot có `bookingDate = D`, tương đương `[startOfDay(D), startOfDay(D+1))` trong business zone; partial block tham chiếu slot template, không tạo arbitrary range. API trả ISO-8601 offset/UTC và frontend chỉ format presentation/countdown.
+- **Legacy conversion:** legacy `booking_date + start_time + end_time` chỉ được resolve bằng `Asia/Ho_Chi_Minh` khi hợp lệ, deterministic và không đổi semantics. Migration không tự sửa, truncate, chọn slot/winner hoặc xóa dữ liệu bất thường.
+- **Consequence:** migration/API phải biểu diễn provenance chính thức và phân biệt dữ liệu thiếu với snapshot thật; không được suy luận authority từ presentation snapshots.
 
 ### DEC-007 Gateway selection and merchant contract
 
-- **Status:** Proposed — BLOCKER Stage 2.
-- **Câu hỏi cần quyết định:** gateway đầu tiên cho Pilot 0 là VNPay, MoMo hay bank transfer; merchant sandbox/production account nào; callback URL và IP allowlist/certificate requirements nào?
-- **Đề xuất:** chỉ một online gateway cho Pilot 0; bank transfer thủ công không được giả làm callback tự động; adapter theo official provider docs và sandbox certification.
+- **Status:** Accepted cho lựa chọn provider; merchant credentials/contract vẫn là dependency triển khai.
+- **Decision:** VNPay là payment gateway chính cho Pilot 0. Bank transfer là phương án dự phòng. MoMo chưa được ưu tiên ở giai đoạn đầu.
+- **Consequence:** Stage 2 chỉ xây adapter VNPay trước; bank transfer phải là luồng thủ công minh bạch và không giả làm callback gateway; không mở rộng abstraction cho MoMo khi chưa có requirement.
+
+### DEC-009 Offline and cash booking payment semantics
+
+- **Status:** Accepted; tên `PAID_OFFLINE` bị loại bỏ và được supersede bởi tập status trong DEC-002.
+- **Decision:** chỉ Owner được tạo offline/cash booking. Booking này không đi qua payment gateway. Payment source/method phải lưu provenance ở field riêng, ví dụ `CASH`, `OFFLINE`, `VNPAY`; payment status là `UNPAID` cho đến khi Owner xác nhận đã thu tiền, sau đó là `PAID`.
+- **Consequence:** Customer không được tạo offline/cash booking hoặc tự chọn flow cash để đổi booking state. Owner mark-paid cần permission, object ownership, idempotency, actor, timestamp, reason/reference và audit. Source/method phải phân biệt offline `PAID` với gateway `PAID`.
+
+### DEC-010 Unified occupancy invariant
+
+- **Status:** Accepted ngày 2026-09-10; PostgreSQL design S0-13 accepted ngày 2026-09-12.
+- **Decision:** hệ thống mới chỉ cho fixed slot; không nhận arbitrary `startTime/endTime` từ frontend. Occupancy key là `field + booking_date + slot`. Online booking `PENDING_PAYMENT/CONFIRMED`, offline booking `CONFIRMED`, active owner block và active closure chiếm slot; legacy `PENDING_CONFIRMATION` chỉ chiếm slot trong thời gian tương thích. `CANCELLED`, `EXPIRED`, `REJECTED`, `COMPLETED` không chiếm slot.
+- **Consequence:** mỗi occupancy key chỉ có tối đa một active record. Full-day closure chặn toàn bộ fixed slot của field trong ngày; partial closure/block chỉ chặn slot được chọn. Availability, create/update/cancel/release và recovery phải dùng cùng model. Redis/frontend/application pre-check chỉ hỗ trợ; PostgreSQL constraint là lớp bảo vệ cuối cùng.
+- **Legacy migration:** không tự xóa/sửa/truncate/chọn winner. Record map chính xác, không conflict mới được migrate theo rule rõ; record không map hoặc overlap phải được report và đưa manual review trước khi bật invariant.
+- **Legacy occupancy protection S0-16:** legacy active status gồm tối thiểu `PENDING_PAYMENT`, legacy `PENDING_CONFIRMATION`, `CONFIRMED`; `CANCELLED`, `EXPIRED`, `REJECTED`, `COMPLETED` không giữ sân. Khi range xác định được, mọi fixed slot thỏa `slotStart < legacyEnd AND slotEnd > legacyStart` phải bị chặn theo `[start,end)` dù record không map 1:1 với template. Khi range không map sạch, tiếp tục protective occupancy và manual review. Khi không xác định được range an toàn, fail closed: chặn toàn bộ `field + bookingDate`; nếu cả date/phạm vi không xác định, phải hoàn tất P0 migration/recovery review trước khi enable fixed-slot flow cho phạm vi liên quan.
+- **Canonical PostgreSQL design S0-13:** chọn occupancy ledger chung có lifecycle/history thay vì constraint phân tán ở các domain tables. Mọi online/offline booking, block, closure và legacy protection claim vào `field_slot_occupancies`; release dùng `released_at` và không delete history. Partial unique constraint trên active `(field_id, booking_date, slot_template_id)` enforce exact key; GiST exclusion trên active `(field_id, tstzrange(start_at,end_at,'[)'))` enforce stronger cross-source range invariant, full-day closure và legacy range. Domain detail bắt buộc tham chiếu occupancy; deferred DB validation bảo đảm domain active/inactive state không lệch lifecycle occupancy.
+- **Lock/error contract S0-13:** mọi write lock guard `(field_id,booking_date)` theo thứ tự tăng, rồi booking/domain rows, payment/refund khi applicable, rồi occupancy row; re-read sau lock và domain transition + reserve/release cùng transaction. PostgreSQL constraint names/SQLSTATE `23505`/`23P01` được map có chọn lọc thành `SLOT_OCCUPANCY_CONFLICT` HTTP 409; không parse message hoặc blind retry.
+- **Design reference:** `docs/occupancy-postgresql-design.md` là source of truth chi tiết cho matrix, schema shape, migration quarantine, availability query và downstream PostgreSQL test matrix.
 
 ### DEC-008 Pilot operating envelope
 
 - **Status:** Proposed — BLOCKER Stage 4.
 - **Câu hỏi cần quyết định:** khu vực, 3–5 sân, cohort user, support hours, on-call owner, stop thresholds, refund response time, RPO/RTO và kênh incident/status.
 - **Đề xuất:** cohort nhỏ; dừng ngay khi double booking, duplicate charge, unexplained money mismatch hoặc restore vượt RTO.
+
+## Quyết định vẫn cần hoàn thiện
+
+- **DEC-002:** gateway event retention.
+- **DEC-007:** VNPay merchant account, official sandbox credentials, callback/network requirements.
+- **DEC-008:** pilot geography, support/on-call, stop thresholds và RPO/RTO.
 
 ## Những điều chưa được phép giả định
 
@@ -96,3 +132,27 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - Payment callback HMAC hiện tại không mặc nhiên đúng chuẩn gateway sẽ chọn.
 - Backup script không đồng nghĩa restore gate đã đạt.
 - Các decision Proposed không phải authorization để sửa schema hoặc business logic.
+
+## S0-10 formal gate review — 2026-09-13
+
+- **Historical result trước resolution/re-review:** GATE BLOCKED. Review không thay đổi hay tạo business decision mới.
+- **Decision blocker tại thời điểm review:** DEC-005 khi đó chưa khóa danh sách snapshot phi thời gian và legacy provenance. Blocker này đã được đóng bởi resolution package ngay bên dưới.
+- **Planning blockers:** cancellation policy implementation, official VNPay adapter foundation và canonical booking timestamp persistence chưa có task/AC/test ownership đầy đủ; offline booking dependency đang đi trước payment schema.
+- **Quality blocker:** R-025 được xử lý theo disposition A cho formal gate; full backend suite phải xanh qua maintenance task có owner rõ trước re-review.
+- **Reference:** `docs/s0-10-formal-gate-review.md`.
+
+### S0-10 planning/decision blocker resolution — 2026-09-13
+
+- **DEC-005:** blocker đã đóng bằng authoritative snapshot list, immutable semantics và legacy provenance/fail-closed policy ở trên.
+- **Implementation ownership:** S1-00A = non-temporal snapshot; S1-00B = canonical timestamps; S2-02A = official VNPay foundation; S2-05A = cancellation policy/calculation/orchestration và customer object authorization.
+- **Dependency:** S1-08 nay bắt buộc phụ thuộc S2-01; lifecycle timestamp consumers phụ thuộc S1-00B.
+- **Quality prerequisite:** M0-01 sở hữu R-025 và yêu cầu full backend suite 160/160.
+- **Gate state tại thời điểm resolution package:** planning/decision blockers đã resolved nhưng chưa tự re-open gate; M0-01 và formal re-review vẫn là prerequisites ở thời điểm ghi nhận này.
+
+### S0-10 formal gate re-review — 2026-09-13
+
+- **Result:** **GATE OPEN.** Đây là gate disposition dựa trên các decision đã accepted; không tạo hoặc thay đổi business decision.
+- **Evidence:** M0-01 closed với backend 160/160; DEC-005 accepted hoàn chỉnh; A–O có implementation owner, AC, test layer và merge gate; dependency S2-01 → S1-08 cùng lifecycle consumers → S1-00B nhất quán; S0-13 không còn design-level occupancy bypass.
+- **Authorization:** production implementation được phép bắt đầu theo backlog. Task đầu tiên là `S1-00A`; re-review không bắt đầu task này và không phải authorization cho Pilot 0.
+- **Residual boundaries:** DEC-002 raw provider-event retention phải được chốt trước destructive retention job/Pilot; DEC-007 merchant credentials/network contract trước S2-02A execution; DEC-008 trước Stage 4. Các dependency này không làm mơ hồ P0 implementation semantics đã khóa.
+- **Reference:** `docs/s0-10-formal-gate-review.md`.

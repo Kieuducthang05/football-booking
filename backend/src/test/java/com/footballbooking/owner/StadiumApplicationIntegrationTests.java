@@ -27,6 +27,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
@@ -70,6 +72,9 @@ class StadiumApplicationIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private TokenService tokenService;
+
+	@Autowired
+	private PlatformTransactionManager transactionManager;
 
 	private ExecutorService executor;
 
@@ -308,14 +313,15 @@ class StadiumApplicationIntegrationTests extends PostgresIntegrationTest {
 
 		assertThat(userRepository.findById(customer.getId()).orElseThrow().getRole())
 				.isEqualTo(UserRole.OWNER);
-		assertThat(stadiumRepository.findAllByOwnerIdOrderByCreatedAtDesc(customer.getId()))
-				.singleElement()
-				.satisfies(stadium -> {
-					assertThat(stadium.getName()).isEqualTo("Football Center");
-					assertThat(stadium.getStatus()).isEqualTo(StadiumStatus.ACTIVE);
-					assertThat(stadium.getSourceApplicationId()).isEqualTo(requestId);
-					assertThat(stadium.getEvidences()).hasSize(1);
-				});
+		new TransactionTemplate(transactionManager).executeWithoutResult(ignored ->
+				assertThat(stadiumRepository.findAllByOwnerIdOrderByCreatedAtDesc(customer.getId()))
+						.singleElement()
+						.satisfies(stadium -> {
+							assertThat(stadium.getName()).isEqualTo("Football Center");
+							assertThat(stadium.getStatus()).isEqualTo(StadiumStatus.ACTIVE);
+							assertThat(stadium.getSourceApplicationId()).isEqualTo(requestId);
+							assertThat(stadium.getEvidences()).hasSize(1);
+						}));
 
 		mockMvc.perform(patch("/api/admin/stadium-applications/{id}/approve", requestId)
 				.header("Authorization", bearer(adminToken)))

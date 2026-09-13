@@ -4,37 +4,97 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 
 | ID | Risk | Stage | I | L | Score | Mức | Bằng chứng hiện tại | Mitigation và gate | Owner đề xuất |
 |---|---|---:|---:|---:|---:|---|---|---|---|
-| R-001 | Money flow/merchant/beneficiary/fee/settlement chưa khóa | 0/2 | 5 | 5 | 25 | P0 | Schema chỉ có `amount`; không có platform/owner settlement fields | Chấp thuận DEC-003 trước gateway/refund implementation | Product owner |
-| R-002 | Booking state machine lệch Master Plan | 0/1/2 | 5 | 4 | 20 | P0 | Code có `PENDING_CONFIRMATION`, thiếu `NEEDS_REVIEW`; owner có thể confirm không guard payment | Duyệt DEC-001/002; central transition guards; DB/integration tests | Product + backend |
-| R-003 | Refund được ghi `REFUNDED` mà chưa có provider execution/ack | 2 | 5 | 4 | 20 | P0 | `Payment.refund()` chỉ đổi DB state và tạo random reference | Refund ledger + provider adapter + retry/reconcile; không gọi là success trước ack | Backend/payment |
-| R-004 | Late paid callback tự ghi refunded thay vì review | 2 | 5 | 3 | 15 | P0 | `recordLatePaidAndRefunded` trên CANCELLED; booking không có `NEEDS_REVIEW` | Durable gateway event; `NEEDS_REVIEW`; alert và admin resolution | Backend/payment |
-| R-005 | Không có expiration job/config | 2 | 5 | 4 | 20 | P0 | Không thấy `expiresAt`/scheduler; PENDING có thể giữ slot vô hạn | Configured expiry, idempotent scheduler, metrics và race tests | Backend |
-| R-006 | Invariant overlap chỉ chắc cho cùng fixed-slot template | 1 | 5 | 3 | 15 | P0 | Partial unique index `(field,date,slot_template)`; future offline/range path có thể bypass | Unified reservation model và DB exclusion/constraint strategy | Backend/data |
-| R-007 | Offline booking chưa tồn tại | 1/3 | 5 | 4 | 20 | P0 | Có override block nhưng không có offline reservation/customer flow | Implement offline booking dùng cùng occupancy/constraint và owner UI | Backend/frontend |
-| R-008 | Booking snapshot thiếu tên sân/field/địa chỉ | 1 | 4 | 4 | 16 | P0 | Booking response dereference entity live; chỉ snapshot time/price | Snapshot immutable + migration/backfill tests | Backend/data |
-| R-009 | Cancellation policy chỉ dựa status | 0/2 | 5 | 5 | 25 | P0 | `Booking.isCancellable()` không xét cutoff, actor, fee, timezone | Duyệt DEC-004; versioned policy; boundary/race tests | Product + backend |
+| R-001 | Money flow đã khóa ở mức Pilot 0 nhưng schema/settlement detail chưa triển khai | 0/2 | 5 | 3 | 15 | P0 | DEC-003/S0-15 đã khóa arithmetic, hold và payout lifecycle; schema vẫn chỉ có `amount` | Implement ledger/amount fields, settlement/payout allocation và concurrency tests | Backend/data |
+| R-002 | Booking state machine trong code chưa phản ánh quyết định mới | 0/1/2 | 5 | 4 | 20 | P0 | Decision Package đã khóa online `PENDING_PAYMENT -> CONFIRMED`, offline `∅ -> CONFIRMED`, completion và legacy statuses; code vẫn tạo/chuyển qua `PENDING_CONFIRMATION` và cho Owner complete không có time/source guard | Central guards; compatibility migration; DB/integration tests | Backend |
+| R-003 | Refund được ghi `REFUNDED` mà chưa có provider execution/ack | 2 | 5 | 4 | 20 | P0 | `Payment.refund()` chỉ đổi DB state và tạo random reference; target yêu cầu refund record bắt đầu `REFUND_PENDING`, failure là `REFUND_FAILED`, không persist `NONE` | Refund ledger + provider adapter + retry/reconcile; không gọi là success trước ack | Backend/payment |
+| R-004 | Late paid callback ghi refunded trước provider acknowledgement | 2 | 5 | 3 | 15 | P0 | Code `recordLatePaidAndRefunded` đổi DB ngay; DEC-002 yêu cầu auto-refund rồi chỉ review nếu fail/bất thường | Refund intent/attempt, provider ack, retry; `NEEDS_REVIEW` cho exception | Backend/payment |
+| R-005 | Không có expiration job/config | 2 | 5 | 4 | 20 | P0 | Không thấy `expiresAt`/scheduler; S0-16 yêu cầu `expiresAt = createdAt + 10 phút` và `now >= expiresAt` | Canonical timestamp fields, idempotent scheduler, metrics và callback/expiry race tests | Backend |
+| R-006 | Invariant overlap chỉ chắc cho cùng fixed-slot template | 1 | 5 | 4 | 20 | P0 | S0-13 đã khóa canonical ledger + exact-key unique + active-range exclusion; schema hiện chỉ bảo vệ active booking cùng template, không hợp nhất block/closure hoặc mọi legacy range | Implement S1-01..S1-04, protective/quarantine legacy coverage và PostgreSQL concurrency gate | Backend/data |
+| R-007 | Offline booking chưa tồn tại dù semantics đã được duyệt | 1/3 | 5 | 4 | 20 | P0 | DEC-009: chỉ Owner tạo, source `CASH/OFFLINE`, payment `UNPAID -> PAID`; code hiện cho Customer chọn `CASH` | Sau occupancy foundation, implement owner-only offline booking, audit và UI | Backend/frontend |
+| R-008 | Authoritative booking snapshot chưa được implement | 1 | 4 | 4 | 16 | P0 implementation | DEC-005 đã khóa price/gross, VND, cancellation-policy snapshot và provenance; code hiện vẫn dereference mutable data/thiếu snapshot | Implement S1-00A; immutable/new-row completeness/legacy fail-closed migration tests | Backend/data |
+| R-009 | Cancellation policy đã khóa ở mức business nhưng chưa có model/implementation | 0/2 | 5 | 4 | 20 | P0 | DEC-004/S0-14 đã khóa per-stadium snapshot, tier validation và refund rules; code chỉ xét status | Implement versioned policy/snapshot và boundary/race tests | Backend/data |
 | R-010 | Không có partial refund/refundable amount invariant | 2 | 5 | 4 | 20 | P0 | Một refund reference/payment; không ledger/amount | Refund aggregate/ledger, DB checks và over-refund concurrency tests | Backend/data |
 | R-011 | Không có reconciliation và admin money recovery | 2/3 | 5 | 4 | 20 | P0 | Không thấy reconcile job/report/recheck command | Durable provider events, scheduled/manual reconcile, guarded recovery | Backend/admin |
-| R-012 | Backend integration tests chưa được chạy xanh tại audit | 0 | 4 | 3 | 12 | P0 gate | 129 errors vì Docker unavailable; source test có nhưng runtime chưa chứng minh | Khởi động Docker/CI; full suite và fresh migration xanh | Dev/CI |
+| R-012 | Java/Docker/PostgreSQL runtime baseline có thể regress | 0/5 | 4 | 1 | 4 | P1 residual | Resolved 2026-09-13: Java/Maven 21, Docker Client/Server 28.0.4, Testcontainers smoke, PostgreSQL 17.10 migrations, `btree_gist`/GiST và current concurrency đều có runtime PASS | Giữ Java 21/Testcontainers gate trong CI và link evidence mỗi release; không suy rộng current constraint thành S0-13 implementation | Dev/CI |
 | R-013 | Maven wrapper lỗi trên Windows | 0/5 | 3 | 4 | 12 | P1 | `mvnw.cmd test` lỗi; Maven cài sẵn package được | Sửa/regen wrapper có kiểm soát; CI dùng wrapper và pin version | Dev/CI |
-| R-014 | Gateway contract là HMAC chung, chưa chứng minh chuẩn provider | 2 | 5 | 4 | 20 | P0 | Không có SDK/client/sandbox evidence | Chọn provider; implement official signature/IPN and merchant validation | Product/backend |
+| R-014 | Gateway contract là HMAC chung, chưa chứng minh chuẩn VNPay | 2 | 5 | 4 | 20 | P0 | DEC-007 chọn VNPay; code chưa có VNPay client/signature/IPN sandbox evidence | Implement official VNPay signature/IPN và merchant validation | Backend/payment |
 | R-015 | Provider identity/merchant không được verify rõ | 2 | 5 | 3 | 15 | P0 | Callback validate provider enum, amount, refs; không có merchant/account field | Verify merchant/account/currency/order ownership per gateway contract | Backend/payment |
 | R-016 | Recovery command có thể phá invariant nếu làm ad hoc | 3 | 5 | 3 | 15 | P0 | Chưa có preview/guard/reason/correlation workflow | Command handlers có dry-run, guard, immutable audit và dual review cho tiền | Admin/backend |
 | R-017 | Backup có script nhưng chưa có restore evidence | 3/5 | 5 | 3 | 15 | P0 | Runbook tồn tại; chưa có timestamp/checksum/RPO/RTO từ drill | Restore isolated env, smoke test, record evidence và remediation | Ops |
 | R-018 | Alert tập trung chat, chưa bao phủ booking/payment P0 | 3/4 | 5 | 4 | 20 | P0 | Metrics/alert gợi ý chủ yếu chat/readiness | Tối thiểu 7 alert booking/payment/refund/expiry/reconcile/backup/5xx | Ops/backend |
 | R-019 | Single-replica in-memory realtime bị scale nhầm | 4–7 | 3 | 3 | 9 | P1 | Deploy doc nêu simple broker/presence in-memory | Giữ one replica đến khi có ADR/bằng chứng; PostgreSQL không phụ thuộc realtime | Ops |
-| R-020 | Local date/time gây lỗi ở lifecycle/cutoff | 1/2 | 4 | 3 | 12 | P0 | Booking dùng `LocalDate`/`LocalTime`; JPA UTC chỉ áp dụng instant fields | Chốt canonical instants và business timezone; boundary tests | Backend/product |
+| R-020 | Local date/time hiện tại chưa đáp ứng canonical lifecycle time | 1/2 | 4 | 3 | 12 | P0 | S0-16 đã khóa `Asia/Ho_Chi_Minh`, immutable `startAt/endAt`, `TIMESTAMPTZ` và authoritative `Clock`; code vẫn dùng `LocalDate`/`LocalTime` | Implement canonical instants theo expand/migrate/contract; timezone/boundary/clock tests | Backend/data |
 | R-021 | Audit history thiếu correlation/reference cho mọi transition | 0/3 | 4 | 4 | 16 | P1 | Booking history có actor/reason/time nhưng không correlation; payment không có immutable event history | Unified timeline/event log với request/provider refs | Backend/admin |
 | R-022 | Default admin credentials nguy hiểm nếu cấu hình sai | 5 | 5 | 2 | 10 | P1 | `application.yml` có default email/password dễ đoán | Production profile fail-fast, no password default, secret rotation test | Security/ops |
-| R-023 | E2E booking specs không chứng minh payment sandbox | 2/4 | 4 | 4 | 16 | P0 gate | Chỉ có customer/owner booking Playwright specs; chưa chạy audit | Bổ sung/ chạy gateway sandbox E2E và evidence | QA/backend/frontend |
-| R-024 | Worktree có nhiều deletion/untracked change ngoài audit | 0 | 3 | 3 | 9 | P1 | `git status` báo nhiều file workflow deleted và `docs/production-scale-plan.md` untracked | Không reset/ghi đè; owner xác nhận trước commit; chỉ add bốn audit docs | Repository owner |
+| R-023 | Mocked Playwright chưa xanh mặc định và không chứng minh payment sandbox | 2/4 | 4 | 3 | 12 | P1 residual | Customer assertion obsolete đã phân loại; owner test body pass trên prebuilt preview, stall do web-server startup; cả hai intercept toàn bộ API | Cập nhật obsolete assertions cùng downstream behavior task; ổn định web-server startup; thêm real backend/PostgreSQL và VNPay sandbox E2E | QA/backend/frontend |
+| R-024 | Dirty worktree có thể làm lẫn scope hoặc ghi đè thay đổi đang có | 0 | 3 | 2 | 6 | P1 residual | Re-review thấy các planning docs và test-boundary fix M0-01 đang modified/untracked; không còn bằng chứng hiện hành cho mô tả cũ về workflow deletion | Không reset/ghi đè; review diff và tách đúng scope khi commit | Repository owner |
+| R-025 | Full backend suite có deterministic lazy-loading integration error | 0/5 | 2 | 1 | 2 | P1 resolved | CLOSED 2026-09-13 bởi M0-01: test giữ detached `Stadium` sau Spring Data repository transaction rồi đọc collection `evidences` LAZY; assertion reload/read nay chạy trong `TransactionTemplate` cục bộ. Targeted 1/1, Stadium 29/29 và full suite 160/160 đều PASS, 0 failure/error/skipped | Giữ association LAZY và DTO mapping trong application transaction; không EAGER/OSIV/skip. Duy trì full-suite CI gate | Backend/QA |
+| R-026 | Formal backlog có thể mất ownership/dependency của P0 invariant | 0/1/2 | 5 | 1 | 5 | P1 resolved | Formal S0-10 re-review 2026-09-13 xác nhận S1-00A/S1-00B/S2-02A/S2-05A, S2-01 → S1-08 và traceability A–O đầy đủ | Giữ A–O/AC/test/merge-gate mapping khi thay đổi backlog; re-review nếu graph đổi materially | Product/backend/data/QA |
+| R-027 | Raw provider-event retention chưa được business/operations chấp thuận | 2/4 | 3 | 2 | 6 | P1 residual | DEC-002 khóa event durability/idempotency nhưng retention duration vẫn Proposed | Không ship destructive purge; chốt retention/access/redaction trước retention job và Pilot gate | Product/security/ops |
+
+## S0-14 decision update
+
+- **R-009 remains open as implementation risk, decision blocker closed:** cancellation policy đã khóa inclusive tier `remainingTime >= cutoff`, mandatory zero tier, monotonic percentage, immutable booking snapshot, pre-`startAt` normal cancellation và Owner-caused 100% refund. Code hiện chưa enforce.
+- **R-010 remains open as implementation risk, decision blocker closed:** mọi refund intent phải giữ `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount`; schema hiện chưa có refund ledger/amount constraint để enforce dưới concurrency.
+- **Payment-cancellation coupling risk remains open:** booking cancel/expire phải release slot nhưng giữ payment `PENDING` cho đến callback/reconciliation. Code hiện cancel payment đồng thời, nên implementation sau này phải tách hai state machine và test late callback.
+
+## S0-15 decision update
+
+- **R-001 decision blocker closed, implementation risk remains:** integer VND, `HALF_UP`, platform fee 0, gateway fee expense, receivable/refund reserve và hold 24 giờ đã khóa; schema hiện chưa persist/reconstruct các đại lượng này.
+- **Double-deduction/double-payout risk:** Owner Adjustment Ledger là source of truth; cached negative balance không được deduct lần hai. Payout claim phải serialize theo Owner và allocation phải unique/idempotent.
+- **Unknown payout risk:** payout `NEEDS_REVIEW` giữ settlement `IN_PAYOUT`; không retry hoặc reuse item. `FAILED`/`VOIDED` release allocations rồi re-evaluate; retry tạo item mới sau recompute.
+- **Post-payout refund risk:** refund obligation sau dispatch phải tạo adjustment riêng; không rollback `SETTLED`, không mutate payout `PAID`, và không vượt phần đã payout cho Owner.
+
+## S0-16 decision update
+
+- **R-020 decision blocker closed, implementation risk remains:** canonical business zone, absolute timestamps, fixed-slot derivation, half-open boundary, expiry và injectable `Clock` đã khóa; schema/application hiện chưa implement.
+- **Completion/settlement coupling risk:** financial or recovery issue không chặn `CONFIRMED -> COMPLETED` sau `endAt`, nhưng phải atomically/durably khiến settlement `BLOCKED`; test cần chứng minh không có cửa sổ `AVAILABLE_FOR_PAYOUT` sai.
+- **Legacy overlap risk:** legacy active booking phải tiếp tục giữ sân. Range xác định được chặn mọi slot overlap; range không xác định phải fail closed theo `field + bookingDate` hoặc giữ flow disabled cho phạm vi dữ liệu chưa xác định. Không được enable constraint/write path mới trước preflight và manual-resolution gate.
+
+## S0-13 design update
+
+- **R-006 decision/design blocker closed, implementation risk remains:** Option C canonical occupancy ledger đã được chọn. Exact fixed-slot key dùng named partial unique constraint; cross-source/full-day/legacy overlap dùng named GiST exclusion constraint.
+- **Cross-table drift risk:** domain detail phải có mandatory occupancy reference và deferred commit-time consistency validation; release và domain state transition cùng transaction. Chỉ convention ở service layer không đủ.
+- **Migration risk:** conflicting legacy rows được liên kết với `LEGACY_QUARANTINE` protective union/full-day fence, không chọn winner. Unknown scope giữ rollout closed. Constraint/cutover chỉ bật sau coverage/count/checksum reconciliation.
+- **Operational contention/deadlock risk:** day guard được lock theo `(field_id,booking_date)` tăng dần; downstream payment paths phải giữ order `day guard -> booking -> payment/refund -> occupancy`. Constraint vẫn là correctness layer khi pre-check/Redis sai.
+
+## S0-09 baseline update
+
+- **Traceability coverage complete:** các invariant A–O đều có current implementation/test classification, missing-test layer và downstream owner trong `docs/p0-test-traceability.md`.
+- **R-012 P0 gate resolved:** Java 21, Docker/Testcontainers, PostgreSQL 17.10 smoke/migrations, `btree_gist`/GiST và current online concurrency đều PASS. Residual risk là CI/runtime regression và không được hiểu nhầm là S0-13 đã implement.
+- **R-023 downgraded to residual P1:** customer failure là obsolete route assertion; owner stall là web-server build/startup issue và test body pass trên prebuilt preview. Mocked Playwright vẫn không phải real backend/provider evidence.
+- **R-025 opened as P1 maintenance risk tại thời điểm S0-09:** full suite có một deterministic lazy-loading integration error đã giải thích; risk này sau đó được đóng bởi M0-01 với full-suite 160/160.
+- **Obsolete-test risk:** nhiều test runtime đang xanh nhưng assert `PENDING_CONFIRMATION`, Owner confirm online, future manual complete, DB-only `REFUNDED` và customer cash flow. Chỉ cập nhật cùng behavioral implementation task, không sửa riêng để làm baseline xanh.
+
+## S0-10 initial formal gate update — historical
+
+- **Historical result trước blocker resolution: BLOCKED.** S0-13 occupancy design và runtime database capability đạt design gate, nhưng formal traceability/backlog gate lúc đó chưa đạt.
+- **R-008 tại thời điểm formal review là decision blocker:** DEC-005 khi đó chưa khóa snapshot/provenance. Resolution update bên dưới đã đóng decision blocker; implementation risk vẫn mở.
+- **R-026 được mở tại formal review:** khi đó cancellation, VNPay và canonical time chưa có owner đúng và S1-08 còn dependency inversion. Resolution update bên dưới đã sửa planning gap này.
+- **R-025 formal disposition tại initial review: blocks gate opening (A), dù severity vẫn P1.** Downstream DoD yêu cầu full backend suite; baseline 159/160 khi đó làm mất tín hiệu merge rõ ràng. M0-01 sau đó đã đóng risk và formal re-review đã chấp nhận 160/160 làm gate evidence.
+- **R-023 không block Stage 1:** mocked Playwright không phải cross-stack evidence; harness/assertion maintenance phải đi cùng frontend slice liên quan và real PostgreSQL/provider E2E vẫn là downstream merge/release evidence.
+
+## S0-10 blocker resolution update
+
+- **DEC-005 decision blocker closed 2026-09-13:** authoritative snapshot list, immutability và `NATIVE/LEGACY_EXACT/LEGACY_DERIVED_EXACT/LEGACY_UNKNOWN` đã khóa. R-008 vẫn mở là implementation risk và thuộc S1-00A.
+- **R-026 planning gap mitigated:** S1-00A sở hữu snapshot, S1-00B sở hữu canonical timestamps, S2-02A sở hữu VNPay foundation, S2-05A sở hữu cancellation/customer authorization; S1-08 nay phụ thuộc S2-01. Traceability A–O đã remap và mỗi task có AC/test/merge gate.
+- **R-025 resolved 2026-09-13:** M0-01 sửa đúng test transaction boundary; targeted test đã pass qua ba independent runs (isolated, Stadium group, full suite), Stadium group 29/29 và Java 21/PostgreSQL/Testcontainers full suite 160/160. Không đổi production code, mapping, migration hoặc business behavior.
+- **Prerequisites complete:** planning blockers và M0-01 đã resolved; formal re-review sau đó được ghi ở phần dưới.
+
+## S0-10 formal re-review update — current
+
+- **Gate status 2026-09-13: OPEN.** Không còn unresolved P0 business/architecture/traceability/dependency blocker; production implementation được phép bắt đầu theo backlog.
+- **R-026 resolved:** A–O đều có accepted decision/design, implementation owner, AC, required test layer và merge gate; S1-08 phụ thuộc S2-01.
+- **First implementation task:** S1-00A. Gate mở không đóng các P0 implementation risks và không phải Pilot authorization.
+- **R-023 remains P1 residual/non-blocking:** mocked Playwright không được dùng làm cross-stack/provider evidence.
+- **R-027 tracked:** raw provider-event retention phải được chốt trước destructive retention job/Pilot, nhưng không tạo ambiguity cho S1-00A hoặc target payment state semantics.
 
 ## Top risks cần xử lý trước mọi giao dịch thật
 
 1. R-001, R-002, R-003, R-004, R-005: money/state/refund/expiry.
 2. R-006, R-007, R-008: reservation integrity, offline booking và snapshot.
 3. R-009, R-010, R-011: cancellation/refundable amount/reconciliation.
-4. R-012, R-014, R-015: bằng chứng test và gateway thật.
+4. R-014, R-015: gateway thật và merchant/provider identity.
 5. R-016, R-017, R-018: recovery, restore và alert.
 
 ## Cách cập nhật
@@ -43,4 +103,3 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 - Chỉ đóng risk khi có bằng chứng test/drill/decision, không đóng vì đã có file hoặc UI.
 - P0 chỉ được Accepted Risk khi có owner, thời hạn, stop condition và rollback/recovery rõ.
 - Trước Pilot 0, không được còn P0 blocker mở.
-
