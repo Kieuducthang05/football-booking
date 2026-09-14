@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.pricing.domain.FieldSlotTemplate;
@@ -81,6 +82,15 @@ public class Booking {
 	@Embedded
 	private BookingFinancialSnapshot financialSnapshot;
 
+	@Embedded
+	private BookingTemporalSnapshot temporalSnapshot;
+
+	@Column(name = "completed_at")
+	private Instant completedAt;
+
+	@Column(name = "cancelled_at")
+	private Instant cancelledAt;
+
 	@Enumerated(EnumType.STRING)
 	@Column(name = "cancellation_policy_snapshot_provenance", nullable = false, length = 30, updatable = false)
 	private SnapshotProvenance cancellationPolicySnapshotProvenance;
@@ -142,6 +152,8 @@ public class Booking {
 			LocalTime endTime,
 			BigDecimal unitPrice,
 			BigDecimal totalPrice,
+			BookingTemporalSnapshot temporalSnapshot,
+			Instant creationInstant,
 			String contactName,
 			String contactPhone,
 			String notes) {
@@ -154,12 +166,15 @@ public class Booking {
 		this.unitPrice = unitPrice;
 		this.totalPrice = totalPrice;
 		this.financialSnapshot = BookingFinancialSnapshot.legacyExactVnd(totalPrice, totalPrice);
+		this.temporalSnapshot = Objects.requireNonNull(temporalSnapshot, "temporalSnapshot");
 		applyCancellationPolicySnapshot(ProvenancedCancellationPolicySnapshot.legacyUnknown());
 		this.pricingMode = BookingPricingMode.HOURLY_LEGACY;
 		this.status = BookingStatus.PENDING_CONFIRMATION;
 		this.contactName = contactName;
 		this.contactPhone = contactPhone;
 		this.notes = notes;
+		this.createdAt = Objects.requireNonNull(creationInstant, "creationInstant");
+		this.updatedAt = creationInstant;
 	}
 
 	public static Booking createFixedSlot(
@@ -172,6 +187,7 @@ public class Booking {
 			LocalTime endTime,
 			int durationMinutes,
 			BigDecimal fixedSlotPrice,
+			Instant creationInstant,
 			String contactName,
 			String contactPhone,
 			String notes) {
@@ -184,6 +200,12 @@ public class Booking {
 				endTime,
 				fixedSlotPrice,
 				fixedSlotPrice,
+				BookingTemporalSnapshot.nativeOnlineFixedSlot(
+						bookingDate,
+						startTime,
+						endTime,
+						creationInstant),
+				creationInstant,
 				contactName,
 				contactPhone,
 				notes);
@@ -211,6 +233,7 @@ public class Booking {
 			int durationMinutes,
 			BigDecimal fixedSlotPrice,
 			ProvenancedCancellationPolicySnapshot policySnapshot,
+			Instant creationInstant,
 			String contactName,
 			String contactPhone,
 			String notes) {
@@ -224,6 +247,7 @@ public class Booking {
 				endTime,
 				durationMinutes,
 				fixedSlotPrice,
+				creationInstant,
 				contactName,
 				contactPhone,
 				notes);
@@ -244,6 +268,7 @@ public class Booking {
 			LocalTime endTime,
 			BigDecimal unitPrice,
 			BigDecimal totalPrice,
+			Instant creationInstant,
 			String contactName,
 			String contactPhone,
 			String notes) {
@@ -256,6 +281,11 @@ public class Booking {
 				endTime,
 				unitPrice,
 				totalPrice,
+				BookingTemporalSnapshot.legacyDerivedExact(
+						bookingDate,
+						startTime,
+						endTime),
+				creationInstant,
 				contactName,
 				contactPhone,
 				notes);
@@ -263,17 +293,20 @@ public class Booking {
 
 	@PrePersist
 	void prePersist() {
-		if (financialSnapshot == null || cancellationPolicySnapshotProvenance == null) {
+		if (financialSnapshot == null || temporalSnapshot == null
+				|| cancellationPolicySnapshotProvenance == null) {
 			throw new IllegalStateException("Booking snapshot provenance is mandatory");
 		}
-		Instant now = Instant.now();
-		createdAt = now;
-		updatedAt = now;
+		if (createdAt == null || updatedAt == null) {
+			throw new IllegalStateException("Booking creation timestamps are mandatory");
+		}
 	}
 
 	@PreUpdate
 	void preUpdate() {
-		updatedAt = Instant.now();
+		if (updatedAt == null) {
+			throw new IllegalStateException("Booking updatedAt is mandatory");
+		}
 	}
 
 	public boolean isCancellable() {
@@ -282,12 +315,20 @@ public class Booking {
 				|| status == BookingStatus.CONFIRMED;
 	}
 
-	public void cancel() {
-		status = BookingStatus.CANCELLED;
+	public void cancel(Instant transitionAt) {
+		changeStatus(BookingStatus.CANCELLED, transitionAt);
 	}
 
-	public void changeStatus(BookingStatus status) {
-		this.status = status;
+	public void changeStatus(BookingStatus status, Instant transitionAt) {
+		Instant occurredAt = Objects.requireNonNull(transitionAt, "transitionAt");
+		this.status = Objects.requireNonNull(status, "status");
+		if (status == BookingStatus.COMPLETED && completedAt == null) {
+			completedAt = occurredAt;
+		}
+		if (status == BookingStatus.CANCELLED && cancelledAt == null) {
+			cancelledAt = occurredAt;
+		}
+		updatedAt = occurredAt;
 	}
 
 	public Long getId() {
@@ -344,6 +385,34 @@ public class Booking {
 
 	public BookingFinancialSnapshot getFinancialSnapshot() {
 		return financialSnapshot;
+	}
+
+	public BookingTemporalSnapshot getTemporalSnapshot() {
+		return temporalSnapshot;
+	}
+
+	public SnapshotProvenance getTemporalSnapshotProvenance() {
+		return temporalSnapshot.getProvenance();
+	}
+
+	public Instant getStartAt() {
+		return temporalSnapshot.getStartAt();
+	}
+
+	public Instant getEndAt() {
+		return temporalSnapshot.getEndAt();
+	}
+
+	public Instant getExpiresAt() {
+		return temporalSnapshot.getExpiresAt();
+	}
+
+	public Instant getCompletedAt() {
+		return completedAt;
+	}
+
+	public Instant getCancelledAt() {
+		return cancelledAt;
 	}
 
 	public SnapshotProvenance getFinancialSnapshotProvenance() {

@@ -6,7 +6,7 @@ Phạm vi: kiểm tra tĩnh repository và chạy build/test có thể thực hi
 
 ## Kết luận điều hành
 
-Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-14, S0-09 và M0-01 đã CLOSED, formal S0-10 re-review kết luận **GATE OPEN**, và production task đầu tiên `S1-00A` đã CLOSED với immutable booking-snapshot foundation. Backend hiện có 26 migration và full Java 21/PostgreSQL suite 167/167. Stage 1 mới hoàn tất foundation này, chưa hoàn tất occupancy/canonical-time flow; authoritative cancellation-policy source và mandatory policy snapshot cutover vẫn thuộc `S2-05A`. Pilot 0 chưa được phép chỉ từ các kết quả này.
+Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-14, S0-09 và M0-01 đã CLOSED, formal S0-10 re-review kết luận **GATE OPEN**, và `S1-00A` cùng `S1-00B` đã CLOSED với immutable booking snapshot và canonical timestamp foundations. Backend hiện có 28 migration và full Java 21/PostgreSQL suite 172/172. Stage 1 chưa hoàn tất unified occupancy; authoritative cancellation-policy source, expiry scheduler và các lifecycle state-machine consumers vẫn thuộc task downstream. Pilot 0 chưa được phép chỉ từ các kết quả này.
 
 ## Project structure
 
@@ -14,7 +14,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 |---|---|---|
 | `frontend/` | React SPA theo feature | React 19, TypeScript 5.9, Vite 7, React Router, TanStack Query, Axios, React Hook Form, Zod; Vitest và Playwright |
 | `backend/` | Spring Boot modular monolith | Java 21 target, Spring Boot 4.1, MVC, Security, JPA, Flyway, WebSocket, Actuator, Prometheus |
-| `backend/src/main/resources/db/migration/` | Schema PostgreSQL | 26 migration Flyway, từ users đến booking, payment, community, chat, fixed-slot và immutable booking snapshots |
+| `backend/src/main/resources/db/migration/` | Schema PostgreSQL | 28 migration Flyway, từ users đến booking, payment, community, chat, fixed-slot, immutable snapshots và canonical booking timestamps |
 | `backend/deploy/` | Tài liệu và cấu hình deploy | Docker, Caddy, staging/production/rollback, chat load test |
 | `.github/workflows/ci.yml` | CI | Workflow tồn tại; cần đối chiếu kết quả thực tế trên remote CI trước khi dùng làm gate |
 | `docs/` | Contract và kế hoạch kỹ thuật hiện có | WebSocket contract, fixed-slot booking, frontend API map, production scale plan |
@@ -47,9 +47,9 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | `mvn.cmd -DskipTests package` tại `backend/` | PASS 2026-09-14 | Backend compile, test-compile và tạo Spring Boot JAR bằng Temurin Java 21.0.12.1 |
 | Isolated backend non-DB tests | PASS 2026-09-12 | 31 tests, 0 failure/error |
 | PostgreSQL/Testcontainers smoke | PASS 2026-09-13 | PostgreSQL 17 container start/connect và cleanup bình thường; 1/1 integration test pass |
-| `FreshDatabaseMigrationTests` | PASS 2026-09-14 | 5/5 trên PostgreSQL 17.10; empty V1→V26 và representative upgrade V14/V18/V20/V25→V26 sạch; exact/unknown backfill và immutable guard được kiểm tra |
+| `FreshDatabaseMigrationTests` | PASS 2026-09-14 | 6/6 trên PostgreSQL 17.10; empty V1→V28 và representative upgrade V14/V18/V20/V25/V26→V28 sạch; exact/unknown/ambiguous temporal backfill, lifecycle history và immutable guards được kiểm tra |
 | `btree_gist`/GiST capability probe | PASS 2026-09-13 | Extension 1.7 tạo được; adjacent `[start,end)` ranges pass, overlap bị named exclusion constraint reject |
-| `mvn.cmd clean test` tại `backend/` | PASS 2026-09-14 (S1-00A) | Java 21/PostgreSQL 17/Testcontainers: 167 tests, 0 failures, 0 errors, 0 skipped; baseline trước task là 160/160 |
+| `mvn.cmd clean test` tại `backend/` | PASS 2026-09-14 (S1-00B) | Java 21/PostgreSQL 17/Testcontainers: 172 tests, 0 failures, 0 errors, 0 skipped; baseline trước task là 167/167 |
 | Current fixed-slot concurrent booking | PASS 2026-09-13 | Hai request đồng thời trả 201+409, một booking persist; adjacent slot vẫn thành công |
 | `backend/mvnw.cmd test` | Không chạy được | Wrapper script lỗi `Cannot index into a null array`; Maven cài sẵn được dùng để kiểm tra thay thế |
 | `npm.cmd run test:e2e` | Default command chưa xanh; đã triage 2026-09-12 | Customer `/account` assertion obsolete vì current route chủ đích là `/fields`; owner test body pass 1/1 trong 39.3s trên prebuilt preview, stall do build ~77s vượt web-server startup window. Hai spec mock API nên không chứng minh backend/gateway |
@@ -66,6 +66,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 - Playwright đã triage; smoke, migrations, capability, full suite và current concurrency đã chạy. Mocked Playwright không được coi là cross-stack/provider evidence và thuộc downstream slices.
 - Resolution package ngày 2026-09-13 đã khóa DEC-005 non-temporal snapshots/provenance và sửa ownership/dependency/traceability. M0-01 đã CLOSED với full backend suite 160/160. Formal S0-10 re-review đã xác nhận không còn P0 planning/decision/dependency blocker và mở production implementation gate.
 - `S1-00A` đã CLOSED ngày 2026-09-14 với migration V26, snapshot/provenance/API/write-path và PostgreSQL evidence. Kết quả này không đóng mandatory cancellation-policy-write invariant của `S2-05A` và không mở Pilot 0.
+- `S1-00B` đã CLOSED ngày 2026-09-14 với V27/V28, `Instant`/`TIMESTAMPTZ`, HCM fixed-slot resolution, 10-minute expiry foundation, actual transition timestamps, injected `Clock`, deterministic legacy provenance, immutable guards và API/OpenAPI evidence. Kết quả này không triển khai scheduler hoặc unified occupancy.
 
 ### Stage 1 Availability và Core Booking — Implementation được phép, stage chưa hoàn tất
 
@@ -78,6 +79,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 - Frontend chặn double submit và xử lý HTTP 409 bằng test.
 - S1-00A lưu immutable `bookingPrice`, `grossAmount`, `currency=VND`; booking mới lấy giá server-side và ghi `financialSnapshotProvenance=NATIVE`. Legacy exact whole-VND totals được copy deterministically; evidence không đủ giữ `LEGACY_UNKNOWN`.
 - Cancellation-policy snapshot đã có normalized tier storage, schema/policy version fields và provenance độc lập. Expand phase không fabricate policy: booking hiện tại ghi `cancellationPolicySnapshotProvenance=LEGACY_UNKNOWN`; S2-05A có thể populate complete snapshot mà không destructive redesign.
+- Booking mới persist immutable `startAt/endAt` resolved từ local slot trong `Asia/Ho_Chi_Minh`; online pending-payment booking persist `expiresAt = createdAt + 10 phút`; completion/cancellation hiện có ghi actual transition instant. API expose các timestamp canonical bằng ISO-8601 và write paths dùng injected `Clock`.
 
 Khoảng trống:
 
@@ -87,7 +89,7 @@ Khoảng trống:
 - Target mới là fixed-slot-only: occupancy key `field + booking_date + slot`; frontend không được gửi arbitrary time range. Full-day closure chặn mọi slot trong ngày. Legacy active range phải chặn mọi fixed slot overlap; record không xác định được range phải fail closed bằng cách chặn `field + bookingDate` hoặc giữ flow disabled cho phạm vi chưa xác định đến khi P0 review hoàn tất.
 - S0-13 target design dùng `field_slot_occupancies` làm canonical lifecycle/history table, `field_occupancy_days` làm deterministic lock guard, active exact-key partial unique và active-range GiST exclusion. Booking/block/closure domain row phải tham chiếu canonical occupancy; state transition và release commit atomically.
 - Booking đã có authoritative immutable financial snapshot và expand-compatible cancellation-policy snapshot storage. Tên sân, tên field và địa chỉ vẫn dereference quan hệ hiện tại; presentation snapshots không thuộc S1-00A bắt buộc.
-- Thời gian lưu `DATE` + `TIME`; chưa có mô hình `startAt/endAt` timezone-aware cho toàn bộ lifecycle.
+- Legacy `bookingDate/startTime/endTime` vẫn được giữ để compatibility; canonical timestamps đã tồn tại nhưng unified occupancy và các downstream lifecycle workers chưa chuyển sang model mới.
 - Chưa có authoritative cancellation-policy persistence/configuration/source. Mandatory complete policy snapshot cho mọi new-flow booking chỉ được enforce tại S2-05A + cutover; current absence không được coi là authoritative.
 - Chưa có staging E2E được xác nhận trong audit này.
 
@@ -104,7 +106,7 @@ Khoảng trống P0:
 
 - `PaymentCheckoutUrlFactory`/callback là contract chung; không thấy SDK/client hoặc sandbox E2E của gateway thật.
 - Payment/refund state hiện tại không khớp tập status đích đã khóa: thiếu payment `UNPAID`, `NEEDS_REVIEW`; chưa có refund lifecycle riêng `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`, `NEEDS_REVIEW`.
-- Không có `expiresAt`, scheduler expiration hoặc idempotent release job.
+- `expiresAt` canonical đã được persist cho online pending-payment booking; scheduler expiration và idempotent occupancy release job vẫn chưa có.
 - Late paid callback sau cancel được đánh dấu ngay `REFUNDED`, trái decision mới yêu cầu giữ booking `CANCELLED/EXPIRED`, tạo refund `REFUND_PENDING` rồi chỉ `REFUNDED` sau provider acknowledgement; implementation hiện chỉ cập nhật DB, không có provider call/ack/retry.
 - Chưa có CancellationPolicy source/configuration riêng; S1-00A chỉ cung cấp immutable snapshot storage. `Booking.isCancellable()` vẫn chỉ kiểm tra status và không xét thời gian/phí/actor.
 - Không có refundable amount ledger, partial refund, refund attempt hoặc tổng refund constraint.
@@ -123,7 +125,7 @@ Booking và payment là hai state machine độc lập: cancel/expire booking re
 
 S0-15 đã khóa money arithmetic và settlement/payout: integer VND, `HALF_UP`, platform fee 0, gateway fee là platform expense, settlement hold 24 giờ, explicit settlement/payout/adjustment state machines, Owner Adjustment Ledger và serialized FIFO allocation. Schema hiện tại chỉ có payment `amount/refund_reference`; chưa có receivable, settlement, payout, adjustment hoặc allocation ledger, nên implementation gap vẫn là P0.
 
-S0-16 đã khóa canonical time: `bookingDate` là local date trong `Asia/Ho_Chi_Minh`; backend derive và snapshot immutable `startAt/endAt` từ fixed slot; PostgreSQL dùng `TIMESTAMPTZ`; online `expiresAt = createdAt + 10 phút`; range là `[startAt,endAt)`; server `Clock` authoritative. Code hiện vẫn lưu booking bằng `DATE + TIME`, chưa có các canonical fields/expiry và chưa bảo vệ đầy đủ legacy occupancy, nên R-005/R-006/R-020 vẫn là P0 implementation risks dù decision blocker đã đóng.
+S0-16 canonical-time foundation đã được implement bởi S1-00B: `bookingDate` là local date trong `Asia/Ho_Chi_Minh`; backend derive và snapshot immutable `startAt/endAt` từ fixed slot; PostgreSQL dùng `TIMESTAMPTZ`; online `expiresAt = createdAt + 10 phút`; range là `[startAt,endAt)`; server `Clock` authoritative. Legacy gap/overlap hoặc thiếu evidence được gắn `LEGACY_UNKNOWN` thay vì đoán. R-020 đã giảm còn residual; R-005/R-006 vẫn mở vì scheduler/state transition và protective unified occupancy thuộc task downstream.
 
 ### Stage 3 Owner và Admin Operational MVP — Một phần, chưa đạt
 

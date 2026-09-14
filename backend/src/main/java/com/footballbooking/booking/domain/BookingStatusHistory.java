@@ -14,7 +14,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 @Entity
@@ -55,12 +54,14 @@ public class BookingStatusHistory {
 			BookingStatus oldStatus,
 			BookingStatus newStatus,
 			User changedBy,
-			String reason) {
+			String reason,
+			Instant createdAt) {
 		this.booking = booking;
 		this.oldStatus = oldStatus;
 		this.newStatus = newStatus;
 		this.changedBy = changedBy;
 		this.reason = reason;
+		this.createdAt = createdAt;
 	}
 
 	public static BookingStatusHistory record(
@@ -68,13 +69,15 @@ public class BookingStatusHistory {
 			BookingStatus oldStatus,
 			BookingStatus newStatus,
 			User changedBy,
-			String reason) {
-		return new BookingStatusHistory(booking, oldStatus, newStatus, changedBy, reason);
-	}
-
-	@PrePersist
-	void prePersist() {
-		createdAt = Instant.now();
+			String reason,
+			Instant createdAt) {
+		return new BookingStatusHistory(
+				booking,
+				oldStatus,
+				newStatus,
+				changedBy,
+				reason,
+				java.util.Objects.requireNonNull(createdAt, "createdAt"));
 	}
 
 	public Long getId() {
@@ -105,4 +108,3 @@ public class BookingStatusHistory {
 		return createdAt;
 	}
 }
-

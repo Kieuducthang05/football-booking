@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -22,6 +23,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,6 +43,7 @@ import com.footballbooking.auth.application.TokenService;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
 import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.Booking;
+import com.footballbooking.booking.domain.BookingTemporalSnapshot;
 import com.footballbooking.booking.domain.CancellationPolicySnapshot;
 import com.footballbooking.booking.domain.CancellationPolicyTierSnapshot;
 import com.footballbooking.booking.domain.ProvenancedCancellationPolicySnapshot;
@@ -75,6 +79,9 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
+
+	@Autowired
+	private DataSource dataSource;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -140,6 +147,10 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		long availableSlotId = plan.getTemplates().get(0).getId();
 		long blockedSlotId = plan.getTemplates().get(2).getId();
 		String token = tokenService.createAccessToken(fixture.customer());
+		Instant expectedStartAt = date.atTime(6, 0)
+				.atZone(BookingTemporalSnapshot.BUSINESS_ZONE).toInstant();
+		Instant expectedEndAt = date.atTime(7, 30)
+				.atZone(BookingTemporalSnapshot.BUSINESS_ZONE).toInstant();
 
 		mockMvc.perform(post("/api/bookings")
 				.header("Authorization", bearer(token))
@@ -168,6 +179,12 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		assertThat(created.get("grossAmount").decimalValue()).isEqualByComparingTo("300000");
 		assertThat(created.get("currency").asText()).isEqualTo("VND");
 		assertThat(created.get("financialSnapshotProvenance").asText()).isEqualTo("NATIVE");
+		assertThat(Instant.parse(created.get("startAt").asText())).isEqualTo(expectedStartAt);
+		assertThat(Instant.parse(created.get("endAt").asText())).isEqualTo(expectedEndAt);
+		assertThat(created.get("temporalSnapshotProvenance").asText()).isEqualTo("NATIVE");
+		Instant createdAt = Instant.parse(created.get("createdAt").asText());
+		assertThat(Instant.parse(created.get("expiresAt").asText()))
+				.isEqualTo(createdAt.plusSeconds(600));
 		assertThat(created.get("cancellationPolicySnapshotProvenance").asText())
 				.isEqualTo("LEGACY_UNKNOWN");
 		assertThat(created.get("cancellationPolicySnapshot").isNull()).isTrue();
@@ -177,6 +194,9 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 					assertThat(booking.getPricingMode()).isEqualTo(BookingPricingMode.FIXED_SLOT);
 					assertThat(booking.getStartTime()).isEqualTo(LocalTime.of(6, 0));
 					assertThat(booking.getEndTime()).isEqualTo(LocalTime.of(7, 30));
+					assertThat(booking.getStartAt()).isEqualTo(expectedStartAt);
+					assertThat(booking.getEndAt()).isEqualTo(expectedEndAt);
+					assertThat(booking.getExpiresAt()).isEqualTo(booking.getCreatedAt().plusSeconds(600));
 					assertThat(booking.getFixedSlotPrice()).isEqualByComparingTo("300000.00");
 					assertThat(booking.getFinancialSnapshot().getGrossAmount())
 							.isEqualByComparingTo("300000");
@@ -207,6 +227,7 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.amount").value(300000))
 				.andExpect(jsonPath("$.status").value("PENDING"));
 
+		plan.getTemplates().get(0).changeStartTime(LocalTime.of(6, 15));
 		plan.getTemplates().get(0).changePrice(new BigDecimal("999999"));
 		templateRepository.saveAndFlush(plan.getTemplates().get(0));
 		mockMvc.perform(get("/api/bookings/{id}", created.get("id").asLong())
@@ -215,10 +236,27 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.fixedSlotPrice").value(300000))
 				.andExpect(jsonPath("$.totalPrice").value(300000))
 				.andExpect(jsonPath("$.bookingPrice").value(300000))
-				.andExpect(jsonPath("$.grossAmount").value(300000));
+				.andExpect(jsonPath("$.grossAmount").value(300000))
+				.andExpect(jsonPath("$.startAt").value(expectedStartAt.toString()))
+				.andExpect(jsonPath("$.endAt").value(expectedEndAt.toString()));
+
+		try (var connection = dataSource.getConnection();
+				var statement = connection.createStatement()) {
+			statement.execute("SET TIME ZONE 'America/New_York'");
+			try (var result = statement.executeQuery(
+					"SELECT start_at, end_at FROM bookings WHERE id = " + created.get("id").asLong())) {
+				assertThat(result.next()).isTrue();
+				assertThat(result.getTimestamp(1).toInstant()).isEqualTo(expectedStartAt);
+				assertThat(result.getTimestamp(2).toInstant()).isEqualTo(expectedEndAt);
+			}
+		}
 
 		assertThatThrownBy(() -> jdbcTemplate.update(
 				"UPDATE bookings SET gross_amount = 999999 WHERE id = ?",
+				created.get("id").asLong()))
+				.isInstanceOf(DataIntegrityViolationException.class);
+		assertThatThrownBy(() -> jdbcTemplate.update(
+				"UPDATE bookings SET start_at = start_at + INTERVAL '1 minute' WHERE id = ?",
 				created.get("id").asLong()))
 				.isInstanceOf(DataIntegrityViolationException.class);
 
@@ -227,7 +265,9 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(patch("/api/bookings/{id}/cancel", created.get("id").asLong())
 				.header("Authorization", bearer(token)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("CANCELLED"));
+				.andExpect(jsonPath("$.status").value("CANCELLED"))
+				.andExpect(jsonPath("$.cancelledAt").isNotEmpty())
+				.andExpect(jsonPath("$.completedAt").doesNotExist());
 		mockMvc.perform(get("/api/fields/{fieldId}/availability", fixture.field().getId())
 				.param("date", date.toString()))
 				.andExpect(status().isOk())
@@ -260,6 +300,7 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				plan.getDurationMinutes(),
 				template.getPriceAmount(),
 				ProvenancedCancellationPolicySnapshot.nativeSnapshot(policy),
+				Instant.now(),
 				fixture.customer().getFullName(),
 				"+84901234567",
 				null));

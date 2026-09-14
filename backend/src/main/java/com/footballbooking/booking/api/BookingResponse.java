@@ -17,6 +17,12 @@ public record BookingResponse(
 		LocalDate bookingDate,
 		LocalTime startTime,
 		LocalTime endTime,
+		Instant startAt,
+		Instant endAt,
+		Instant expiresAt,
+		SnapshotProvenance temporalSnapshotProvenance,
+		String temporalSnapshotDerivationRule,
+		Integer temporalSnapshotDerivationVersion,
 		BigDecimal unitPrice,
 		BigDecimal totalPrice,
 		BookingPricingMode pricingMode,
@@ -37,11 +43,14 @@ public record BookingResponse(
 		String contactName,
 		String contactPhone,
 		String notes,
+		Instant completedAt,
+		Instant cancelledAt,
 		Instant createdAt,
 		Instant updatedAt) {
 
 	public static BookingResponse from(Booking booking) {
 		var financialSnapshot = booking.getFinancialSnapshot();
+		var temporalSnapshot = booking.getTemporalSnapshot();
 		return new BookingResponse(
 				booking.getId(),
 				booking.getBookingCode(),
@@ -49,6 +58,12 @@ public record BookingResponse(
 				booking.getBookingDate(),
 				booking.getStartTime(),
 				booking.getEndTime(),
+				temporalSnapshot.getStartAt(),
+				temporalSnapshot.getEndAt(),
+				temporalSnapshot.getExpiresAt(),
+				temporalSnapshot.getProvenance(),
+				temporalSnapshot.getDerivationRule(),
+				temporalSnapshot.getDerivationVersion(),
 				booking.getUnitPrice(),
 				booking.getTotalPrice(),
 				booking.getPricingMode(),
@@ -69,6 +84,8 @@ public record BookingResponse(
 				booking.getContactName(),
 				booking.getContactPhone(),
 				booking.getNotes(),
+				booking.getCompletedAt(),
+				booking.getCancelledAt(),
 				booking.getCreatedAt(),
 				booking.getUpdatedAt());
 	}

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.footballbooking.booking.api.AvailabilitySlotResponse;
+import com.footballbooking.booking.domain.BookingTemporalSnapshot;
 import com.footballbooking.booking.infrastructure.OccupiedBookingInterval;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
@@ -59,7 +60,8 @@ public class FieldAvailabilityService {
 	}
 
 	void validateDate(LocalDate date) {
-		if (date == null || date.isBefore(LocalDate.now(clock))) {
+		if (date == null || date.isBefore(LocalDate.now(
+				clock.withZone(BookingTemporalSnapshot.BUSINESS_ZONE)))) {
 			throw new BusinessException(
 					"INVALID_AVAILABILITY_DATE",
 					"Availability date must be today or in the future",
@@ -98,8 +100,9 @@ public class FieldAvailabilityService {
 				date,
 				earliest,
 				latest);
-		LocalDate today = LocalDate.now(clock);
-		LocalTime now = LocalTime.now(clock);
+		Clock businessClock = clock.withZone(BookingTemporalSnapshot.BUSINESS_ZONE);
+		LocalDate today = LocalDate.now(businessClock);
+		LocalTime now = LocalTime.now(businessClock);
 		return schedule.slots().stream()
 				.map(slot -> {
 					SlotAvailabilityStatus status = slot.businessStatus();

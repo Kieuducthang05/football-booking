@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -399,11 +400,12 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 				LocalTime.of(startHour + 1, 0),
 				new BigDecimal("150000.00"),
 				new BigDecimal("150000.00"),
+				Instant.now(),
 				customer.getFullName(),
 				"+84901234567",
 				null);
 		if (status != BookingStatus.PENDING_CONFIRMATION) {
-			booking.changeStatus(status);
+			booking.changeStatus(status, Instant.now());
 		}
 		return bookingRepository.saveAndFlush(booking);
 	}
