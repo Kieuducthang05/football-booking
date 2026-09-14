@@ -1,8 +1,8 @@
 # S0-09 — P0 Test Traceability & Build Baseline
 
-Status: **S0-09 CLOSED; M0-01 CLOSED; S0-10 GATE OPEN**  
-Baseline date: 2026-09-13  
-Scope: traceability and baseline, including M0-01 persistence-boundary test correction; no production/business behavior changed.
+Status: **S0-09 CLOSED; M0-01 CLOSED; S0-10 GATE OPEN; S1-00A CLOSED**
+Baseline date: 2026-09-13; S1-00A evidence update: 2026-09-14
+Scope: traceability/baseline plus S1-00A immutable booking-snapshot foundation evidence.
 
 ## 1. Baseline Summary
 
@@ -11,6 +11,7 @@ Scope: traceability and baseline, including M0-01 persistence-boundary test corr
 - Backend production package with tests skipped is green on Temurin Java 21.0.12.1.
 - Backend isolated non-PostgreSQL test set is green: 31 tests, zero failure/error.
 - M0-01 resolved the sole deterministic baseline defect. `Stadium.evidences` remains LAZY; the integration test now performs its repository reload and collection assertion inside a narrow `TransactionTemplate`, matching the persistence boundary instead of dereferencing a detached entity. Targeted 1/1, Stadium-related 29/29 and full Java 21/PostgreSQL 17/Testcontainers suite 160/160 pass with zero failures, errors or skipped tests.
+- S1-00A adds V26 immutable financial/policy snapshot storage, independent provenance, exact/unknown legacy handling, server-authoritative financial writes and additive API fields. Targeted 19/19, migration 5/5 and full Java 21/PostgreSQL 17/Testcontainers suite 167/167 pass with zero failures, errors or skipped tests; package also passes.
 - Playwright default command is not green, but both outcomes are now classified. Customer mocked flow has an obsolete post-login assertion: current routing intentionally sends `CUSTOMER` to `/fields`, also covered by `LoginPage.test.tsx`, while the spec expects `/account`. Owner test body passes (1/1 in 39.3s) when run against a prebuilt preview; the apparent hang occurs before test execution because the configured web server rebuild takes about 77 seconds in this environment and exceeds Playwright's startup window, causing repeated restarts. The owner scenario itself also encodes obsolete `PENDING_CONFIRMATION -> CONFIRMED` behavior.
 - There is no lint script in `frontend/package.json`; typecheck is part of `npm run build`.
 - Official baseline runtime is Temurin Java 21.0.12.1 at `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`; Maven 3.9.11 uses that same runtime. Docker Client/Server 28.0.4 and Docker Desktop 4.40.0 are reachable in the host execution context.
@@ -25,17 +26,18 @@ Result: the runtime baseline is trustworthy for the current implementation. Test
 | `mvn.cmd -version` | PASS | Maven 3.9.11 using Java 21.0.12.1 at the expected JDK path |
 | `docker version`, `docker info` in host context | PASS | Client/Server 28.0.4; Docker Desktop 4.40.0, Linux engine reachable |
 | `mvn.cmd -Dtest=OpenApiContractIntegrationTests test` | PASS | Testcontainers 2.0.5 starts PostgreSQL 17, Spring connects, 1/1 passes; Ryuk and PostgreSQL containers removed after JVM exit |
-| `mvn.cmd -Dtest=FreshDatabaseMigrationTests test` | PASS | 4/4; PostgreSQL 17.10; empty V1→V25 and upgrade V14/V18/V20→V25 pass |
+| `mvn.cmd -Dtest=FreshDatabaseMigrationTests test` | PASS | 5/5; PostgreSQL 17.10; empty V1→V26 and upgrade V14/V18/V20/V25→V26 pass; V26 exact/unknown backfill and immutability verified |
+| S1-00A targeted snapshot/booking/payment/API selection | PASS | 19/19, 0 failures/errors/skipped; includes NATIVE write, source/tamper immutability, component provenance, complete future policy shape and unknown-financial fail closed |
 | Ephemeral PostgreSQL 17 `btree_gist`/GiST capability probe | PASS | `btree_gist` 1.7 created; named GiST exclusion accepts adjacent `[start,end)` ranges and rejects overlap; temporary container removed |
 | `mvn.cmd -Dtest=StadiumApplicationIntegrationTests#adminApprovalChangesRoleAndFinishedRequestCannotBeProcessedAgain test` | PASS | M0-01 isolated regression: 1/1, 0 failures/errors/skipped |
 | `mvn.cmd -Dtest=*Stadium*Tests test` | PASS | 29/29 Stadium-related tests, 0 failures/errors/skipped |
-| `mvn.cmd test` | PASS | Java 21/PostgreSQL 17/Testcontainers: 160/160, 0 failures/errors/skipped |
+| `mvn.cmd clean test` | PASS | Java 21/PostgreSQL 17/Testcontainers: 167/167, 0 failures/errors/skipped after S1-00A; pre-task baseline was 160/160 |
 | Pre-M0-01 isolated rerun (historical) | FAIL (classified B) | Reproduced the original defect outside full-suite order; superseded by the passing M0-01 runs above |
 | Isolated current fixed-slot concurrency test | PASS | 1/1; concurrent same-slot requests return 201+409, one row persists, adjacent slot succeeds |
 | Explicit 16-class backend non-DB test selection | PASS | 31/31 pass |
 | `mvn.cmd -DskipTests package` | PASS | Java 21 compile, test-compile, JAR/repackage succeed |
-| `npm.cmd test` | PASS | 31 files, 97/97 tests |
-| `npm.cmd run build` | PASS | `tsc -b` and Vite production build; 446 modules transformed |
+| `npm.cmd test -- --maxWorkers=4` | PASS | 31 files, 97/97 tests after S1-00A OpenAPI regeneration; worker cap avoids host-contention timeouts seen with unrestricted parallelism |
+| `npm.cmd run build` | PASS | `tsc -b` and Vite production build; 446 modules transformed after S1-00A OpenAPI regeneration |
 | `npm.cmd run test:e2e` | FAIL/non-terminating | Default run is not green; customer assertion and owner startup stall are classified below |
 | Prebuilt preview + owner Playwright spec, 15s test timeout | PASS | 1/1 in 39.3s; proves owner test body does not hang. It remains a mocked obsolete flow, not cross-stack evidence |
 | Prebuilt preview + customer Playwright spec, 15s test timeout | FAIL (obsolete assertion) | Expected `/account`, received deliberate default CUSTOMER route `/fields`; fails at line 157 before booking steps |
@@ -50,7 +52,7 @@ Result: the runtime baseline is trustworthy for the current implementation. Test
 | A. Booking state machine | Enum/commands still use new-flow `PENDING_CONFIRMATION`, Owner confirm/reject and unrestricted manual complete | `BookingIntegrationTests`, `OwnerBookingManagementIntegrationTests`, frontend `OwnerBookingManagement.test.tsx`, owner Playwright | Current backend integration tests pass in full suite; frontend unit pass; owner mocked test body pass, but assertions encode obsolete flow | Canonical transition table by actor/source/time, auto-complete, forbidden transitions, idempotent history | Confirm unpaid online, complete early, wrong release | S2-02, S2-07, S2-08, S3-01 |
 | B. Payment state machine | One payment aggregate with `PENDING/PAID/FAILED/CANCELLED/REFUNDED`; generic HMAC callback | `PaymentIntegrationTests`, `PaymentServiceTests` | Current service and PostgreSQL integration tests pass; target states remain unimplemented | `UNPAID/PENDING/PAID/FAILED/NEEDS_REVIEW`, official provider evidence, no downgrade, concurrent/out-of-order callbacks | Incorrect monetary truth | S2-01, S2-02, S2-02A, S2-04 |
 | C. Refund state machine | Refund mutates payment to `REFUNDED`; no refund record/attempt/ack | Payment owner-reject/late-paid tests assert current DB-only refund | Current PostgreSQL tests pass but encode obsolete refund semantics | Separate refund lifecycle, provider acknowledgement, unknown/failure/retry, idempotency and concurrency | False refund success/double refund | S2-01, S2-02A, S2-05, S2-06 |
-| D. Cancellation policy/refund arithmetic | `Booking.isCancellable()` checks status only; no policy snapshot/partial ledger | Booking cancel tests and frontend cancel visibility | Current frontend and PostgreSQL cancellation tests pass; target policy/arithmetic absent | Tier validation/boundaries, immutable snapshot, VND HALF_UP, cumulative pending+refunded invariant under concurrency | Wrong entitlement/amount | S1-00A, S2-05, **S2-05A** |
+| D. Cancellation policy/refund arithmetic | `Booking.isCancellable()` checks status only; before S1-00A no policy snapshot/partial ledger | Booking cancel tests and frontend cancel visibility | S1-00A owns expand-compatible snapshot storage and independent provenance; S2-05A owns authoritative versioned policy source and cutover enforcement | S1-00A storage/immutability/provenance; S2-05A tier validation/boundaries, mandatory policy write, VND HALF_UP and cancellation authorization; S2-05 cumulative invariant | Wrong entitlement/amount or treating absent policy as valid | S1-00A → **S2-05A + cutover**, S2-05 |
 | E. Fixed-slot occupancy invariant | V19 partial unique only on active bookings with same template; block/closure separate | `FixedSlotBookingIntegrationTests.concurrent...`, `BookingConflictServiceTests` | Unit pass; PostgreSQL concurrency explicitly passes 201+409/one persisted row/adjacent success | Exact-key + GiST range constraint, direct DML, lifecycle consistency, rollback | Cross-source double booking | S1-01..S1-04, S3-02 |
 | F. Online/offline/block/closure concurrency | Online path locks `fields`; no offline path; overrides have separate uniqueness | Online-vs-online source; availability/override projection tests | Source-only | Every cross-source pair, full-day race, removal/release race using independent connections | Different tables bypass each other | S1-06, S1-07, S1-08, S3-02 |
 | G. Payment expiry 10 minutes | No `expiresAt` or expiry worker | None | None | Exact boundary, PAID-before-expiry, expiry-before-late-PAID, concurrent new booking, idempotent rerun | Slot held forever or released incorrectly | S2-04, S3-02 |
@@ -107,7 +109,8 @@ Every item is mandatory before merge of the named implementation task; S3-02 rer
 | Canonical booking transition/actor/source/time matrix | Unit + PostgreSQL API integration | S2-02/S2-07/S2-08 | Yes |
 | Payment/refund separate lifecycles, VNPay identity and no downgrade | Unit + PostgreSQL + official provider contract/sandbox | S2-01/S2-02/S2-02A/S2-05 | Yes |
 | Refund cumulative invariant under concurrent intents | PostgreSQL multi-connection | S2-05 | Yes |
-| Cancellation tier validation, exact cutoff, snapshot immutability, calculation and customer object authorization | Unit + PostgreSQL API/concurrency | S1-00A/S2-05A | Yes |
+| Snapshot storage, component-specific provenance and financial immutability | Unit + fresh/upgrade PostgreSQL migration + API | S1-00A — CLOSED 2026-09-14 | Yes — 19/19 targeted, 5/5 migration, 167/167 full |
+| Authoritative policy source, mandatory complete policy snapshot at cutover, tier validation, exact cutoff, calculation and customer object authorization | Unit + PostgreSQL API/concurrency | S2-05A + cutover | Yes |
 | Exact-slot unique + GiST active-range exclusion | Fresh migration + direct SQL + multi-connection | S1-01/S1-03 | Yes |
 | All online/offline/block/closure race pairs | PostgreSQL multi-connection/API | S1-06/S1-07/S1-08 | Yes |
 | Atomic release vs create and rollback | PostgreSQL multi-connection | S1-04 and releasing task | Yes |
@@ -125,7 +128,7 @@ Every item is mandatory before merge of the named implementation task; S3-02 rer
 
 - Java 21 environment is resolved: Temurin 21.0.12.1 is used by both `java` and Maven.
 - Docker environment is resolved in host execution context: Client/Server 28.0.4 and Docker Desktop 4.40.0. Testcontainers 2.0.5 starts/connects/cleans PostgreSQL normally.
-- Fresh and representative upgrade migrations pass on PostgreSQL 17.10. The current 25 migrations do not create the future occupancy constraints; this result proves only the existing schema.
+- Fresh and representative upgrade migrations pass on PostgreSQL 17.10. The current 26 migrations include the S1-00A snapshot foundation but do not create the future occupancy constraints; this result proves only the implemented schema.
 - `btree_gist` 1.7 and the required GiST exclusion mechanics were verified in an ephemeral PostgreSQL 17.10 database. This proves runtime capability, not implementation of S0-13.
 - Former full-suite failure classification: **B — existing integration defect**, deterministic, now resolved by M0-01. Root cause was test-side access to lazy `Stadium.evidences` after the repository transaction returned a detached entity. The assertion now runs inside a narrow transaction; production code and LAZY mapping are unchanged.
 - CI workflow runs backend `./mvnw -B clean test`, but current audit previously found the Windows wrapper broken and no remote CI run/evidence is linked here.
@@ -151,7 +154,7 @@ For every downstream P0 task, merge requires all applicable items:
 
 ## 9. Remaining Risks
 
-- R-012 environment gate is resolved: Java 21, Docker/Testcontainers, PostgreSQL smoke, migrations and capability probes pass. R-025 is closed by M0-01 with full-suite 160/160 evidence.
+- R-012 environment gate is resolved: Java 21, Docker/Testcontainers, PostgreSQL smoke, migrations and capability probes pass. R-025 is closed by M0-01; the current post-S1-00A full suite is 167/167.
 - R-023 no longer blocks S0-09 because both observed outcomes are classified. Mocked Playwright still does not prove backend/gateway E2E and remains downstream coverage work.
 - Current passing frontend tests include obsolete booking-owner actions; green status confirms current UI behavior only.
 - Current backend unit pass does not cover new occupancy, refund, settlement, payout or legacy quarantine models because they do not exist yet.
@@ -165,4 +168,4 @@ For every downstream P0 task, merge requires all applicable items:
 - **Migration/database capability blocker?** Không. PostgreSQL 17.10, fresh/upgrade migrations, `btree_gist` 1.7 and GiST exclusion behavior are verified.
 - **S0-09 đóng được chưa?** Có — CLOSED ngày 2026-09-13 theo exit criteria; known deterministic defect được ghi rõ, không waive.
 - **S0-10 planning/decision blockers:** resolved trong documentation ngày 2026-09-13. D → S1-00A/S2-05A; M → S1-00B; VNPay → S2-02A; customer cancellation auth → S2-05A; S1-08 phụ thuộc S2-01; DEC-005 Accepted. M0-01 đạt 160/160.
-- **Trạng thái hiện tại:** formal S0-10 re-review đã hoàn tất với **GATE OPEN**. Production implementation được phép bắt đầu bằng S1-00A; chưa có target feature/migration nào được coi là implemented chỉ từ kết luận này.
+- **Trạng thái hiện tại:** formal S0-10 re-review giữ **GATE OPEN**. S1-00A đã CLOSED bằng implementation/runtime evidence; task dependency kế tiếp là S1-00B. Authoritative policy source và mandatory new-flow policy enforcement vẫn thuộc S2-05A + cutover.

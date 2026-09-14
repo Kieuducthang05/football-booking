@@ -11,7 +11,7 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 | R-005 | Không có expiration job/config | 2 | 5 | 4 | 20 | P0 | Không thấy `expiresAt`/scheduler; S0-16 yêu cầu `expiresAt = createdAt + 10 phút` và `now >= expiresAt` | Canonical timestamp fields, idempotent scheduler, metrics và callback/expiry race tests | Backend |
 | R-006 | Invariant overlap chỉ chắc cho cùng fixed-slot template | 1 | 5 | 4 | 20 | P0 | S0-13 đã khóa canonical ledger + exact-key unique + active-range exclusion; schema hiện chỉ bảo vệ active booking cùng template, không hợp nhất block/closure hoặc mọi legacy range | Implement S1-01..S1-04, protective/quarantine legacy coverage và PostgreSQL concurrency gate | Backend/data |
 | R-007 | Offline booking chưa tồn tại dù semantics đã được duyệt | 1/3 | 5 | 4 | 20 | P0 | DEC-009: chỉ Owner tạo, source `CASH/OFFLINE`, payment `UNPAID -> PAID`; code hiện cho Customer chọn `CASH` | Sau occupancy foundation, implement owner-only offline booking, audit và UI | Backend/frontend |
-| R-008 | Authoritative booking snapshot chưa được implement | 1 | 4 | 4 | 16 | P0 implementation | DEC-005 đã khóa price/gross, VND, cancellation-policy snapshot và provenance; code hiện vẫn dereference mutable data/thiếu snapshot | Implement S1-00A; immutable/new-row completeness/legacy fail-closed migration tests | Backend/data |
+| R-008 | Booking snapshot foundation có thể thiếu authority tại policy cutover | 1/2 | 4 | 2 | 8 | P0 residual | S1-00A CLOSED 2026-09-14: immutable price/gross/VND, normalized policy snapshot shape, independent provenance, V26 backfill/guards và 167/167 suite đã có; current policy component chủ đích là `LEGACY_UNKNOWN` vì chưa có source | S2-05A cung cấp versioned policy source; cutover bắt buộc complete `NATIVE` policy snapshot và từ chối stadium thiếu valid policy | Backend/data |
 | R-009 | Cancellation policy đã khóa ở mức business nhưng chưa có model/implementation | 0/2 | 5 | 4 | 20 | P0 | DEC-004/S0-14 đã khóa per-stadium snapshot, tier validation và refund rules; code chỉ xét status | Implement versioned policy/snapshot và boundary/race tests | Backend/data |
 | R-010 | Không có partial refund/refundable amount invariant | 2 | 5 | 4 | 20 | P0 | Một refund reference/payment; không ledger/amount | Refund aggregate/ledger, DB checks và over-refund concurrency tests | Backend/data |
 | R-011 | Không có reconciliation và admin money recovery | 2/3 | 5 | 4 | 20 | P0 | Không thấy reconcile job/report/recheck command | Durable provider events, scheduled/manual reconcile, guarded recovery | Backend/admin |
@@ -88,6 +88,14 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 - **First implementation task:** S1-00A. Gate mở không đóng các P0 implementation risks và không phải Pilot authorization.
 - **R-023 remains P1 residual/non-blocking:** mocked Playwright không được dùng làm cross-stack/provider evidence.
 - **R-027 tracked:** raw provider-event retention phải được chốt trước destructive retention job/Pilot, nhưng không tạo ambiguity cho S1-00A hoặc target payment state semantics.
+
+## S1-00A implementation update
+
+- **R-008 foundation mitigated 2026-09-14:** V26 bổ sung immutable whole-VND `bookingPrice/grossAmount/currency`, normalized cancellation-policy snapshot tiers/version, và provenance độc lập cho financial/policy. New booking price được resolve server-side và ghi `NATIVE` atomically.
+- **Legacy handling:** exact historical whole-VND `total_price` được copy thành `LEGACY_EXACT`; fractional/insufficient evidence giữ legacy columns readable và component mới là `LEGACY_UNKNOWN`. Migration không đọc current field price hoặc fabricate current/default policy.
+- **Fail-closed evidence:** payment creation kiểm tra financial provenance cần thiết; financial `LEGACY_UNKNOWN` trả `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`. Policy unknown không làm mất authoritative financial operation.
+- **Residual gate:** S1-00A không đóng final DEC-005 mandatory-policy-write invariant. R-008 residual cùng R-009 chỉ được giảm tiếp khi S2-05A cung cấp source/version/config và cutover enforce complete `NATIVE` policy snapshot.
+- **Verification:** targeted 19/19, migration 5/5, full Java 21/PostgreSQL 17/Testcontainers 167/167 và package đều PASS.
 
 ## Top risks cần xử lý trước mọi giao dịch thật
 

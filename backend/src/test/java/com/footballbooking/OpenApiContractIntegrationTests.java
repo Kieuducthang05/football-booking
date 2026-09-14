@@ -72,6 +72,14 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 		assertThat(root.path("components").path("schemas")
 				.path("BookingResponse").path("properties").has("pricingMode"))
 				.isTrue();
+		JsonNode booking = root.path("components").path("schemas").path("BookingResponse");
+		assertThat(booking.path("properties").has("bookingPrice")).isTrue();
+		assertThat(booking.path("properties").has("grossAmount")).isTrue();
+		assertThat(booking.path("properties").has("currency")).isTrue();
+		assertThat(booking.path("properties").has("financialSnapshotProvenance")).isTrue();
+		assertThat(booking.path("properties").has("cancellationPolicySnapshotProvenance"))
+				.isTrue();
+		assertThat(booking.path("properties").has("cancellationPolicySnapshot")).isTrue();
 
 		String output = System.getProperty("openapi.output");
 		if (output != null && !output.isBlank()) {

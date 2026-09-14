@@ -29,6 +29,7 @@ import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.booking.domain.SnapshotProvenance;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.field.domain.Field;
@@ -109,7 +110,14 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.startTime").value("08:15:00"))
 				.andExpect(jsonPath("$.endTime").value("09:45:00"))
 				.andExpect(jsonPath("$.unitPrice").value(120000))
-				.andExpect(jsonPath("$.totalPrice").value(180000));
+				.andExpect(jsonPath("$.totalPrice").value(180000))
+				.andExpect(jsonPath("$.bookingPrice").value(180000))
+				.andExpect(jsonPath("$.grossAmount").value(180000))
+				.andExpect(jsonPath("$.currency").value("VND"))
+				.andExpect(jsonPath("$.financialSnapshotProvenance").value("LEGACY_EXACT"))
+				.andExpect(jsonPath("$.cancellationPolicySnapshotProvenance")
+						.value("LEGACY_UNKNOWN"))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot").doesNotExist());
 
 		mockMvc.perform(get("/api/bookings/me")
 				.header("Authorization", bearer(token)))
@@ -123,6 +131,12 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 					assertThat(stored.getPricingMode()).isEqualTo(BookingPricingMode.HOURLY_LEGACY);
 					assertThat(stored.getSlotTemplate()).isNull();
 					assertThat(stored.getTotalPrice()).isEqualByComparingTo("180000.00");
+					assertThat(stored.getFinancialSnapshot().getGrossAmount())
+							.isEqualByComparingTo("180000");
+					assertThat(stored.getFinancialSnapshotProvenance())
+							.isEqualTo(SnapshotProvenance.LEGACY_EXACT);
+					assertThat(stored.getCancellationPolicySnapshotProvenance())
+							.isEqualTo(SnapshotProvenance.LEGACY_UNKNOWN);
 				});
 	}
 
@@ -206,6 +220,41 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isUnauthorized());
 		mockMvc.perform(get("/api/bookings/me").header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void financialOperationFailsClosedForLegacyUnknownFinancialSnapshot() throws Exception {
+		BookingFixture fixture = createFixture();
+		Long bookingId = jdbcTemplate.queryForObject("""
+				INSERT INTO bookings (
+				    booking_code, customer_id, field_id, booking_date,
+				    start_time, end_time, unit_price, total_price, status,
+				    contact_name, contact_phone, pricing_mode)
+				VALUES (?, ?, ?, ?, '08:00', '09:00', 100000, 100000.50,
+				        'PENDING_CONFIRMATION', ?, '+84901234567', 'HOURLY_LEGACY')
+				RETURNING id
+				""",
+				Long.class,
+				"BK-UNKNOWN-" + Long.toUnsignedString(System.nanoTime()),
+				fixture.firstCustomer().getId(),
+				fixture.field().getId(),
+				LocalDate.now(ZoneOffset.UTC).plusDays(5),
+				fixture.firstCustomer().getFullName());
+		String token = tokenService.createAccessToken(fixture.firstCustomer());
+
+		mockMvc.perform(post("/api/payments")
+				.header("Authorization", bearer(token))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "bookingId":%d,
+						  "method":"VNPAY",
+						  "amount":100000
+						}
+						""".formatted(bookingId)))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW"));
 	}
 
 	private void cleanDatabase() {

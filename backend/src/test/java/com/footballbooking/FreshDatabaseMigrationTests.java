@@ -1,6 +1,7 @@
 package com.footballbooking;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.sql.DriverManager;
 import java.util.List;
@@ -117,6 +118,89 @@ class FreshDatabaseMigrationTests {
 		}
 	}
 
+	@Test
+	void migrationBackfillsOnlyExactHistoricalVndAndNeverFabricatesPolicyOrCurrentPrice()
+			throws Exception {
+		try (PostgreSQLContainer postgres = postgres("v25_booking_snapshot_upgrade")) {
+			postgres.start();
+			migrate(postgres, "25");
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+					var statement = connection.createStatement()) {
+				statement.executeUpdate("""
+						INSERT INTO users (id, email, password_hash, full_name, role, status)
+						VALUES
+						  (8001, 'snapshot-owner@example.com', 'hash', 'Snapshot Owner', 'OWNER', 'ACTIVE'),
+						  (8002, 'snapshot-customer@example.com', 'hash', 'Snapshot Customer', 'CUSTOMER', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO stadiums (id, owner_id, name, address, city, phone, status)
+						VALUES (8101, 8001, 'Snapshot Stadium', '1 Historical Street',
+						        'Ho Chi Minh City', '+84901234567', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO fields (id, stadium_id, name, field_type, status)
+						VALUES (8201, 8101, 'Snapshot Field', 'FIVE_A_SIDE', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO field_prices (
+						    field_id, day_of_week, start_time, end_time, price_per_hour,
+						    effective_from, status)
+						VALUES (8201, 'MONDAY', '08:00', '12:00', 999999,
+						        DATE '2026-01-01', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO bookings (
+						    id, booking_code, customer_id, field_id, booking_date,
+						    start_time, end_time, unit_price, total_price, status,
+						    contact_name, contact_phone, pricing_mode)
+						VALUES
+						  (8301, 'BK-SNAPSHOT-EXACT', 8002, 8201, DATE '2026-02-02',
+						   '08:00', '09:30', 120000, 180000, 'COMPLETED',
+						   'Snapshot Customer', '+84901234567', 'HOURLY_LEGACY'),
+						  (8302, 'BK-SNAPSHOT-FRACTIONAL', 8002, 8201, DATE '2026-02-02',
+						   '10:00', '11:00', 100000, 100000.50, 'COMPLETED',
+						   'Snapshot Customer', '+84901234567', 'HOURLY_LEGACY')
+						""");
+			}
+
+			migrate(postgres, null);
+
+			assertThat(queryScalar(postgres, """
+					SELECT booking_price_amount || ':' || gross_amount || ':' || snapshot_currency
+					       || ':' || financial_snapshot_provenance
+					FROM bookings WHERE id = 8301
+					"""))
+					.isEqualTo("180000:180000:VND:LEGACY_EXACT");
+			assertThat(queryScalar(postgres, """
+					SELECT cancellation_policy_snapshot_provenance
+					FROM bookings WHERE id = 8301
+					"""))
+					.isEqualTo("LEGACY_UNKNOWN");
+			assertThat(queryScalar(postgres, """
+					SELECT financial_snapshot_provenance || ':' || total_price
+					FROM bookings WHERE id = 8302
+					"""))
+					.isEqualTo("LEGACY_UNKNOWN:100000.50");
+			assertThat(queryScalar(postgres, """
+					SELECT booking_price_amount::text FROM bookings WHERE id = 8302
+					"""))
+					.isNull();
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+				assertThatThrownBy(() -> {
+					try (var statement = connection.createStatement()) {
+						statement.executeUpdate(
+								"UPDATE bookings SET gross_amount = 999999 WHERE id = 8301");
+					}
+				})
+						.hasMessageContaining("booking snapshot columns are immutable");
+			}
+		}
+	}
+
 	private PostgreSQLContainer postgres(String databaseName) {
 		return new PostgreSQLContainer("postgres:17-alpine")
 				.withDatabaseName(databaseName)
@@ -135,7 +219,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 25);
+		assertSuccessfulMigrationCount(postgres, 26);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -153,6 +237,15 @@ class FreshDatabaseMigrationTests {
 		assertThat(columnExists(postgres, "bookings", "slot_template_id")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "slot_duration_minutes")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "fixed_slot_price")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "booking_price_amount")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "gross_amount")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "snapshot_currency")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "financial_snapshot_provenance")).isTrue();
+		assertThat(columnExists(
+				postgres,
+				"bookings",
+				"cancellation_policy_snapshot_provenance")).isTrue();
+		assertThat(tableExists(postgres, "booking_cancellation_policy_snapshot_tiers")).isTrue();
 		assertThat(indexExists(postgres, "ux_bookings_active_fixed_slot")).isTrue();
 		assertThat(columnExists(postgres, "stadiums", "google_maps_url")).isTrue();
 		assertThat(columnExists(postgres, "stadiums", "source_application_id")).isTrue();

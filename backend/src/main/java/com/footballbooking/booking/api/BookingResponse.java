@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.booking.domain.SnapshotProvenance;
 
 public record BookingResponse(
 		Long id,
@@ -22,6 +23,16 @@ public record BookingResponse(
 		Long slotTemplateId,
 		Integer durationMinutes,
 		BigDecimal fixedSlotPrice,
+		BigDecimal bookingPrice,
+		BigDecimal grossAmount,
+		String currency,
+		SnapshotProvenance financialSnapshotProvenance,
+		String financialSnapshotDerivationRule,
+		Integer financialSnapshotDerivationVersion,
+		SnapshotProvenance cancellationPolicySnapshotProvenance,
+		String cancellationPolicySnapshotDerivationRule,
+		Integer cancellationPolicySnapshotDerivationVersion,
+		CancellationPolicySnapshotResponse cancellationPolicySnapshot,
 		BookingStatus status,
 		String contactName,
 		String contactPhone,
@@ -30,6 +41,7 @@ public record BookingResponse(
 		Instant updatedAt) {
 
 	public static BookingResponse from(Booking booking) {
+		var financialSnapshot = booking.getFinancialSnapshot();
 		return new BookingResponse(
 				booking.getId(),
 				booking.getBookingCode(),
@@ -43,6 +55,16 @@ public record BookingResponse(
 				booking.getSlotTemplate() == null ? null : booking.getSlotTemplate().getId(),
 				booking.getSlotDurationMinutes(),
 				booking.getFixedSlotPrice(),
+				financialSnapshot.getBookingPrice(),
+				financialSnapshot.getGrossAmount(),
+				financialSnapshot.getCurrency(),
+				financialSnapshot.getProvenance(),
+				financialSnapshot.getDerivationRule(),
+				financialSnapshot.getDerivationVersion(),
+				booking.getCancellationPolicySnapshotProvenance(),
+				booking.getCancellationPolicySnapshotDerivationRule(),
+				booking.getCancellationPolicySnapshotDerivationVersion(),
+				CancellationPolicySnapshotResponse.from(booking.getCancellationPolicySnapshot()),
 				booking.getStatus(),
 				booking.getContactName(),
 				booking.getContactPhone(),

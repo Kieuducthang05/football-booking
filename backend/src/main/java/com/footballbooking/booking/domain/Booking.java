@@ -4,12 +4,17 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.pricing.domain.FieldSlotTemplate;
 import com.footballbooking.user.domain.User;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -19,6 +24,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -72,6 +78,35 @@ public class Booking {
 	@Column(name = "fixed_slot_price", precision = 14, scale = 2)
 	private BigDecimal fixedSlotPrice;
 
+	@Embedded
+	private BookingFinancialSnapshot financialSnapshot;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "cancellation_policy_snapshot_provenance", nullable = false, length = 30, updatable = false)
+	private SnapshotProvenance cancellationPolicySnapshotProvenance;
+
+	@Column(name = "cancellation_policy_snapshot_derivation_rule", length = 120, updatable = false)
+	private String cancellationPolicySnapshotDerivationRule;
+
+	@Column(name = "cancellation_policy_snapshot_derivation_version", updatable = false)
+	private Integer cancellationPolicySnapshotDerivationVersion;
+
+	@Column(name = "cancellation_policy_snapshot_schema_version", updatable = false)
+	private Integer cancellationPolicySnapshotSchemaVersion;
+
+	@Column(name = "cancellation_policy_id", updatable = false)
+	private Long cancellationPolicyId;
+
+	@Column(name = "cancellation_policy_version", updatable = false)
+	private Long cancellationPolicyVersion;
+
+	@ElementCollection(fetch = FetchType.LAZY)
+	@CollectionTable(
+			name = "booking_cancellation_policy_snapshot_tiers",
+			joinColumns = @JoinColumn(name = "booking_id", nullable = false))
+	@OrderColumn(name = "tier_order")
+	private List<CancellationPolicyTierSnapshot> cancellationPolicySnapshotTiers = new ArrayList<>();
+
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false, length = 30)
 	private BookingStatus status;
@@ -118,6 +153,8 @@ public class Booking {
 		this.endTime = endTime;
 		this.unitPrice = unitPrice;
 		this.totalPrice = totalPrice;
+		this.financialSnapshot = BookingFinancialSnapshot.legacyExactVnd(totalPrice, totalPrice);
+		applyCancellationPolicySnapshot(ProvenancedCancellationPolicySnapshot.legacyUnknown());
 		this.pricingMode = BookingPricingMode.HOURLY_LEGACY;
 		this.status = BookingStatus.PENDING_CONFIRMATION;
 		this.contactName = contactName;
@@ -154,6 +191,43 @@ public class Booking {
 		booking.slotTemplate = slotTemplate;
 		booking.slotDurationMinutes = durationMinutes;
 		booking.fixedSlotPrice = fixedSlotPrice;
+		booking.financialSnapshot = BookingFinancialSnapshot.nativeVnd(fixedSlotPrice);
+		return booking;
+	}
+
+	/**
+	 * Future cutover entry point for S2-05A. The policy is supplied by the
+	 * authoritative server-side policy source and is attached before the booking
+	 * is first persisted.
+	 */
+	public static Booking createFixedSlotWithPolicySnapshot(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			FieldSlotTemplate slotTemplate,
+			LocalTime startTime,
+			LocalTime endTime,
+			int durationMinutes,
+			BigDecimal fixedSlotPrice,
+			ProvenancedCancellationPolicySnapshot policySnapshot,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		Booking booking = createFixedSlot(
+				bookingCode,
+				customer,
+				field,
+				bookingDate,
+				slotTemplate,
+				startTime,
+				endTime,
+				durationMinutes,
+				fixedSlotPrice,
+				contactName,
+				contactPhone,
+				notes);
+		booking.applyCancellationPolicySnapshot(policySnapshot);
 		return booking;
 	}
 
@@ -189,6 +263,9 @@ public class Booking {
 
 	@PrePersist
 	void prePersist() {
+		if (financialSnapshot == null || cancellationPolicySnapshotProvenance == null) {
+			throw new IllegalStateException("Booking snapshot provenance is mandatory");
+		}
 		Instant now = Instant.now();
 		createdAt = now;
 		updatedAt = now;
@@ -265,6 +342,41 @@ public class Booking {
 		return fixedSlotPrice;
 	}
 
+	public BookingFinancialSnapshot getFinancialSnapshot() {
+		return financialSnapshot;
+	}
+
+	public SnapshotProvenance getFinancialSnapshotProvenance() {
+		return financialSnapshot.getProvenance();
+	}
+
+	public SnapshotProvenance getCancellationPolicySnapshotProvenance() {
+		return cancellationPolicySnapshotProvenance;
+	}
+
+	public String getCancellationPolicySnapshotDerivationRule() {
+		return cancellationPolicySnapshotDerivationRule;
+	}
+
+	public Integer getCancellationPolicySnapshotDerivationVersion() {
+		return cancellationPolicySnapshotDerivationVersion;
+	}
+
+	public CancellationPolicySnapshot getCancellationPolicySnapshot() {
+		if (!cancellationPolicySnapshotProvenance.isAuthoritative()) {
+			return null;
+		}
+		return new CancellationPolicySnapshot(
+				cancellationPolicySnapshotSchemaVersion,
+				cancellationPolicyId,
+				cancellationPolicyVersion,
+				cancellationPolicySnapshotTiers);
+	}
+
+	public boolean hasAuthoritativeFinancialSnapshot() {
+		return financialSnapshot != null && financialSnapshot.getProvenance().isAuthoritative();
+	}
+
 	public BookingStatus getStatus() {
 		return status;
 	}
@@ -291,5 +403,27 @@ public class Booking {
 
 	public long getVersion() {
 		return version;
+	}
+
+	private void applyCancellationPolicySnapshot(
+			ProvenancedCancellationPolicySnapshot policySnapshot) {
+		if (policySnapshot == null) {
+			throw new IllegalArgumentException("Policy snapshot provenance is required");
+		}
+		this.cancellationPolicySnapshotProvenance = policySnapshot.provenance();
+		this.cancellationPolicySnapshotDerivationRule = policySnapshot.derivationRule();
+		this.cancellationPolicySnapshotDerivationVersion = policySnapshot.derivationVersion();
+		this.cancellationPolicySnapshotTiers.clear();
+		CancellationPolicySnapshot snapshot = policySnapshot.snapshot();
+		if (snapshot == null) {
+			this.cancellationPolicySnapshotSchemaVersion = null;
+			this.cancellationPolicyId = null;
+			this.cancellationPolicyVersion = null;
+			return;
+		}
+		this.cancellationPolicySnapshotSchemaVersion = snapshot.schemaVersion();
+		this.cancellationPolicyId = snapshot.policyId();
+		this.cancellationPolicyVersion = snapshot.policyVersion();
+		this.cancellationPolicySnapshotTiers.addAll(snapshot.tiers());
 	}
 }

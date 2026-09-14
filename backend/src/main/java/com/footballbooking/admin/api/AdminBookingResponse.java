@@ -7,6 +7,7 @@ import java.time.LocalTime;
 
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.booking.domain.SnapshotProvenance;
 
 public record AdminBookingResponse(
 		Long id,
@@ -19,6 +20,11 @@ public record AdminBookingResponse(
 		LocalTime startTime,
 		LocalTime endTime,
 		BigDecimal totalPrice,
+		BigDecimal bookingPrice,
+		BigDecimal grossAmount,
+		String currency,
+		SnapshotProvenance financialSnapshotProvenance,
+		SnapshotProvenance cancellationPolicySnapshotProvenance,
 		BookingStatus status,
 		Instant createdAt,
 		Instant updatedAt) {
@@ -35,6 +41,11 @@ public record AdminBookingResponse(
 				booking.getStartTime(),
 				booking.getEndTime(),
 				booking.getTotalPrice(),
+				booking.getFinancialSnapshot().getBookingPrice(),
+				booking.getFinancialSnapshot().getGrossAmount(),
+				booking.getFinancialSnapshot().getCurrency(),
+				booking.getFinancialSnapshotProvenance(),
+				booking.getCancellationPolicySnapshotProvenance(),
 				booking.getStatus(),
 				booking.getCreatedAt(),
 				booking.getUpdatedAt());

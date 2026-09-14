@@ -247,18 +247,20 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-00A — Immutable booking snapshot foundation
 
+- **Status:** CLOSED 2026-09-14 — V26 additive migration, immutable financial/policy snapshot storage, component-specific provenance, server-authoritative financial write, legacy compatibility/backfill, API contract và PostgreSQL evidence đều đạt AC. Mandatory authoritative policy write vẫn mở đúng owner `S2-05A + cutover`.
 - **Stage:** 1
 - **Task ID:** S1-00A
 - **Tên task:** Persistence và compatibility cho authoritative booking snapshots
 - **Mục tiêu:** persist/freeze đúng DEC-005 và giữ legacy readable mà không bịa historical facts.
 - **Priority:** P0
-- **Scope:** schema cho `bookingPrice/grossAmount`, VND, cancellation-policy snapshot payload/version, actual Pilot-0 pricing components, provenance `NATIVE/LEGACY_EXACT/LEGACY_DERIVED_EXACT/LEGACY_UNKNOWN`; write-at-create, immutable update guard, read/API compatibility; presentation snapshots optional và không authoritative.
-- **Acceptance criteria:** booking mới không thiếu mandatory snapshot; canonical IDs không bị duplicate thành snapshot authority; mutation source không đổi booking cũ; derived legacy ghi rule/version; current price/policy không được dùng backfill; operation cần authority trên `LEGACY_UNKNOWN` fail closed vào review; historical rows vẫn đọc/audit được.
+- **Scope:** expand-compatible schema cho authoritative `bookingPrice/grossAmount`, VND, cancellation-policy snapshot payload/version/tiers, actual Pilot-0 pricing components và component-specific provenance `NATIVE/LEGACY_EXACT/LEGACY_DERIVED_EXACT/LEGACY_UNKNOWN`; financial write-at-create, immutable update guard, read/API compatibility; presentation snapshots optional và không authoritative. S1-00A không implement policy configuration/source/orchestration của S2-05A và không fabricate default/current policy.
+- **Acceptance criteria:** snapshot persistence model và future-compatible policy storage shape tồn tại; current new booking ghi immutable authoritative financial snapshot/currency với `financialSnapshotProvenance=NATIVE`; `financialSnapshotProvenance` và `cancellationPolicySnapshotProvenance` độc lập; canonical IDs không bị duplicate thành snapshot authority; mutation source không đổi booking cũ; derived component bắt buộc ghi rule/version; current price/policy không được dùng backfill; operation cần authority trên component `LEGACY_UNKNOWN` fail closed theo downstream rule; historical rows vẫn đọc/audit được. Trong expand phase, current legacy flow được phép có policy snapshot absent + policy provenance `LEGACY_UNKNOWN`; final mandatory new-flow policy write không được coi là CLOSED bởi S1-00A.
 - **Dependency:** DEC-005 final, S0-14, S0-15.
 - **Files likely affected:** booking snapshot domain/DTO/repository, migration mới, booking create assembler, compatibility readers.
 - **Migration impact:** có; additive expand/backfill/provenance, không destructive.
-- **Test cần có:** fresh/upgrade migration; source mutation; immutable write; each provenance; forbidden current-value backfill; unknown financial/cancellation fail-closed; API compatibility.
+- **Test cần có:** fresh/upgrade migration; source mutation; immutable financial write; component-specific provenance và derived rule/version; forbidden current-value policy/price backfill; unknown financial/cancellation fail-closed contract; absent policy không được coi authoritative; API compatibility.
 - **Risk nếu triển khai sai:** sai historical amount/policy, rewrite evidence hoặc cho phép money operation trên dữ liệu không authoritative.
+- **Verification:** targeted snapshot/booking/payment/API 19/19 PASS; fresh/upgrade migration 5/5 PASS trên PostgreSQL 17.10; full Java 21/Testcontainers suite 167/167 PASS, 0 failure/error/skipped; Java 21 package PASS; canonical `frontend/openapi.json` regenerated; frontend 97/97 và production build 446 modules PASS.
 
 ### S1-00B — Canonical booking timestamp persistence
 
@@ -493,7 +495,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** implement trọn S0-14 từ Owner configuration đến backend refund entitlement và customer cancellation.
 - **Priority:** P0
 - **Scope:** Owner-configurable per-stadium policy; validation/normalization/versioning; mandatory 0h tier; inclusive largest-qualified cutoff; monotonic 0–100%; snapshot integration với S1-00A; VND `HALF_UP`; cumulative target/new refund calculation; active pending reservation; customer/Owner pre-start cancellation; atomic booking `CANCELLED` + occupancy release; create refund intent qua S2-05 khi amount > 0.
-- **Acceptance criteria:** Customer chỉ cancel booking của chính mình và foreign booking bị server từ chối; frontend không phải security boundary; exact cutoff đúng; Owner cancellation trước start trả 100% nếu paid; từ `startAt` normal cancel bị từ chối; amount không nhận từ client; zero refund không tạo intent; repeated/concurrent cancel idempotent; booking/occupancy transition atomic; refund cap giữ dưới concurrency; booking mới không được nhận nếu stadium thiếu policy hợp lệ.
+- **Acceptance criteria:** authoritative versioned policy persistence/configuration/source được implement; Customer chỉ cancel booking của chính mình và foreign booking bị server từ chối; frontend không phải security boundary; exact cutoff đúng; Owner cancellation trước start trả 100% nếu paid; từ `startAt` normal cancel bị từ chối; amount không nhận từ client; zero refund không tạo intent; repeated/concurrent cancel idempotent; booking/occupancy transition atomic; refund cap giữ dưới concurrency. Cutover chỉ enable new fixed-slot production flow sau khi booking creation atomically ghi complete policy snapshot với component provenance `NATIVE`; stadium thiếu policy hợp lệ bị từ chối và database/application enforcement được verify.
 - **Dependency:** S1-00A, S1-00B, S1-04, S2-01, S2-02, S2-05.
 - **Files likely affected:** cancellation-policy domain/API/repository, booking command/authorization, snapshot assembler, refund integration, owner/customer frontend consumers.
 - **Migration impact:** có; versioned policy/tier và booking snapshot support nếu S1-00A chưa đủ.
@@ -647,4 +649,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. **Task đầu tiên là S1-00A — Immutable booking snapshot foundation.** Không task production nào được bắt đầu trong re-review này.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation` đã CLOSED ngày 2026-09-14. **Task dependency kế tiếp là S1-00B — Canonical booking timestamp persistence.** Không tự động bắt đầu task kế tiếp từ việc đóng S1-00A.

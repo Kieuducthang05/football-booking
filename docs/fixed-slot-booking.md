@@ -9,6 +9,12 @@
   bị tính lại.
 - Booking ca cố định dùng `pricingMode = FIXED_SLOT` và lưu snapshot
   `slotTemplateId`, thời lượng, giá ca và `totalPrice`.
+- Từ V26, booking mới còn lưu immutable authoritative `bookingPrice`,
+  `grossAmount`, `currency = VND` với `financialSnapshotProvenance = NATIVE`.
+  Các field cũ vẫn được giữ để backward compatibility.
+- Cancellation-policy snapshot có storage riêng và provenance độc lập. Trong
+  expand phase trước S2-05A, policy không được đoán/fabricate; booking hiện tại
+  có thể ghi `cancellationPolicySnapshotProvenance = LEGACY_UNKNOWN`.
 
 ## Vòng đời plan
 
@@ -46,18 +52,43 @@ Với ca cố định, client tạo booking bằng:
 ```
 
 Client không gửi giờ hoặc giá. Backend resolve lại plan/override, lấy giá và
-giờ hiện tại, khóa field, kiểm tra overlap rồi lưu snapshot. Partial unique
+giờ hiện tại, khóa field, kiểm tra overlap rồi lưu financial snapshot atomically.
+Payload giá bị chèn thêm không thể override giá authoritative. Partial unique
 index chỉ cho tối đa một booking còn hiệu lực trên cùng
 `bookingDate + slotTemplateId`.
 
 Khi hủy booking, ca xuất hiện lại là `AVAILABLE`. Payment, notification và
-owner booking tiếp tục dùng `booking.totalPrice` và event booking hiện có.
+owner booking tiếp tục dùng event booking hiện có. Payment creation dùng
+authoritative `grossAmount`; nếu financial provenance là `LEGACY_UNKNOWN`, nó
+fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
+
+## Immutable snapshot foundation (V26)
+
+- Financial amounts dùng `NUMERIC(19,0)`, không float/double; currency hiện chỉ
+  chấp nhận `VND`.
+- Financial và cancellation-policy provenance là hai component độc lập với các
+  giá trị `NATIVE`, `LEGACY_EXACT`, `LEGACY_DERIVED_EXACT`, `LEGACY_UNKNOWN`.
+- Derived-exact snapshot bắt buộc lưu derivation rule/version để audit.
+- Cancellation-policy payload dùng child table normalized cho ordered tiers,
+  cutoff và refund percentage, kèm snapshot schema version và optional policy
+  identity/version. Snapshot hoàn chỉnh có thể reconstruct qua read API.
+- Snapshot columns không có application update path và được bảo vệ khỏi UPDATE
+  bằng database trigger. Tier UPDATE cũng bị từ chối.
+- S2-05A vẫn sở hữu authoritative policy persistence/configuration/versioning,
+  tier validation và cancellation calculation. Tại cutover, task đó phải bắt
+  buộc complete `NATIVE` policy snapshot cho mọi booking new-flow.
 
 ## Dữ liệu giá legacy
 
 Bảng `field_prices` và migration V7 vẫn được giữ nguyên để bảo toàn dữ liệu,
 khả năng rollback và lịch sử triển khai. Không còn code runtime đọc bảng này.
 Chưa được drop bảng trong đợt dọn mã nguồn.
+
+V26 chỉ copy `total_price` lịch sử khi đó là whole-VND, non-negative evidence
+trực tiếp và gắn `LEGACY_EXACT`; không đọc current `field_prices`. Row không đủ
+evidence vẫn đọc được qua legacy columns nhưng financial snapshot là
+`LEGACY_UNKNOWN`. Historical cancellation policy không được backfill từ current
+configuration/default.
 
 Chỉ xem xét drop trong một nhiệm vụ database riêng sau khi đã audit production,
 xác nhận mọi booking cũ có snapshot đầy đủ, xác nhận reporting không truy vấn

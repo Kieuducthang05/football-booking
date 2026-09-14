@@ -1,5 +1,6 @@
 package com.footballbooking.payment.application;
 
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
@@ -116,7 +117,7 @@ public class PaymentService {
 
 		Payment payment = Payment.create(
 				booking,
-				booking.getTotalPrice(),
+				requireAuthoritativeGrossAmount(booking),
 				request.method(),
 				generateReference("PAY-", PAYMENT_REFERENCE_BYTES));
 		return toResponse(paymentRepository.saveAndFlush(payment));
@@ -373,6 +374,17 @@ public class PaymentService {
 					"BOOKING_NOT_PAYABLE",
 					"A booking in status %s cannot be paid".formatted(booking.getStatus()));
 		}
+	}
+
+	private BigDecimal requireAuthoritativeGrossAmount(Booking booking) {
+		if (!booking.hasAuthoritativeFinancialSnapshot()) {
+			throw conflict(
+					"BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW",
+					"Booking does not have an authoritative financial snapshot");
+		}
+		// Keep the current payment/check-out representation compatible while the
+		// authoritative snapshot itself remains integer VND.
+		return booking.getFinancialSnapshot().getGrossAmount().setScale(2);
 	}
 
 	private boolean isCancelledBooking(Booking booking) {

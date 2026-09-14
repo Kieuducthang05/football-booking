@@ -1,6 +1,7 @@
 package com.footballbooking.booking;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -28,7 +29,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -36,6 +39,11 @@ import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
 import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
 import com.footballbooking.booking.domain.BookingPricingMode;
+import com.footballbooking.booking.domain.Booking;
+import com.footballbooking.booking.domain.CancellationPolicySnapshot;
+import com.footballbooking.booking.domain.CancellationPolicyTierSnapshot;
+import com.footballbooking.booking.domain.ProvenancedCancellationPolicySnapshot;
+import com.footballbooking.booking.domain.SnapshotProvenance;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.field.domain.Field;
@@ -64,6 +72,9 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -153,6 +164,13 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		assertThat(created.get("durationMinutes").asInt()).isEqualTo(90);
 		assertThat(created.get("fixedSlotPrice").decimalValue()).isEqualByComparingTo("300000.00");
 		assertThat(created.get("totalPrice").decimalValue()).isEqualByComparingTo("300000.00");
+		assertThat(created.get("bookingPrice").decimalValue()).isEqualByComparingTo("300000");
+		assertThat(created.get("grossAmount").decimalValue()).isEqualByComparingTo("300000");
+		assertThat(created.get("currency").asText()).isEqualTo("VND");
+		assertThat(created.get("financialSnapshotProvenance").asText()).isEqualTo("NATIVE");
+		assertThat(created.get("cancellationPolicySnapshotProvenance").asText())
+				.isEqualTo("LEGACY_UNKNOWN");
+		assertThat(created.get("cancellationPolicySnapshot").isNull()).isTrue();
 		assertThat(bookingRepository.findById(created.get("id").asLong()))
 				.get()
 				.satisfies(booking -> {
@@ -160,6 +178,12 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 					assertThat(booking.getStartTime()).isEqualTo(LocalTime.of(6, 0));
 					assertThat(booking.getEndTime()).isEqualTo(LocalTime.of(7, 30));
 					assertThat(booking.getFixedSlotPrice()).isEqualByComparingTo("300000.00");
+					assertThat(booking.getFinancialSnapshot().getGrossAmount())
+							.isEqualByComparingTo("300000");
+					assertThat(booking.getFinancialSnapshotProvenance())
+							.isEqualTo(SnapshotProvenance.NATIVE);
+					assertThat(booking.getCancellationPolicySnapshotProvenance())
+							.isEqualTo(SnapshotProvenance.LEGACY_UNKNOWN);
 				});
 		assertThat(notificationRepository.findAll())
 				.singleElement()
@@ -189,7 +213,14 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(token)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.fixedSlotPrice").value(300000))
-				.andExpect(jsonPath("$.totalPrice").value(300000));
+				.andExpect(jsonPath("$.totalPrice").value(300000))
+				.andExpect(jsonPath("$.bookingPrice").value(300000))
+				.andExpect(jsonPath("$.grossAmount").value(300000));
+
+		assertThatThrownBy(() -> jdbcTemplate.update(
+				"UPDATE bookings SET gross_amount = 999999 WHERE id = ?",
+				created.get("id").asLong()))
+				.isInstanceOf(DataIntegrityViolationException.class);
 
 		create(token, fixture.field().getId(), date, blockedSlotId, 409);
 
@@ -203,6 +234,58 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$[0].status").value("AVAILABLE"));
 
 		create(token, fixture.field().getId(), date, availableSlotId, 201);
+	}
+
+	@Test
+	void futurePolicySourceCanPersistAndReadACompleteImmutableSnapshot() throws Exception {
+		Fixture fixture = createFixture();
+		LocalDate date = future(DayOfWeek.WEDNESDAY);
+		FieldSlotPlan plan = createPublishedPlan(fixture.field(), date);
+		var template = plan.getTemplates().getFirst();
+		CancellationPolicySnapshot policy = new CancellationPolicySnapshot(
+				1,
+				7001L,
+				4L,
+				List.of(
+						CancellationPolicyTierSnapshot.of(1440, new BigDecimal("100")),
+						CancellationPolicyTierSnapshot.of(0, new BigDecimal("25"))));
+		Booking booking = bookingRepository.saveAndFlush(Booking.createFixedSlotWithPolicySnapshot(
+				"BK-POLICY-" + Long.toUnsignedString(System.nanoTime()),
+				fixture.customer(),
+				fixture.field(),
+				date,
+				template,
+				template.getStartTime(),
+				template.getEndTime(),
+				plan.getDurationMinutes(),
+				template.getPriceAmount(),
+				ProvenancedCancellationPolicySnapshot.nativeSnapshot(policy),
+				fixture.customer().getFullName(),
+				"+84901234567",
+				null));
+		String token = tokenService.createAccessToken(fixture.customer());
+
+		mockMvc.perform(get("/api/bookings/{id}", booking.getId())
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.cancellationPolicySnapshotProvenance").value("NATIVE"))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot.schemaVersion").value(1))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot.policyId").value(7001))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot.policyVersion").value(4))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot.tiers.length()").value(2))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot.tiers[0].cutoffMinutes").value(1440))
+				.andExpect(jsonPath("$.cancellationPolicySnapshot.tiers[1].refundPercentage").value(25));
+
+		assertThat(jdbcTemplate.queryForObject(
+				"SELECT COUNT(*) FROM booking_cancellation_policy_snapshot_tiers WHERE booking_id = ?",
+				Long.class,
+				booking.getId())).isEqualTo(2L);
+		assertThatThrownBy(() -> jdbcTemplate.update("""
+				UPDATE booking_cancellation_policy_snapshot_tiers
+				SET refund_percentage = 0
+				WHERE booking_id = ? AND tier_order = 0
+				""", booking.getId()))
+				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
 	@Test
