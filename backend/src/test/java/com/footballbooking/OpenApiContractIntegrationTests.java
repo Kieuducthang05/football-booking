@@ -77,6 +77,14 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 		assertThat(booking.path("properties").has("grossAmount")).isTrue();
 		assertThat(booking.path("properties").has("currency")).isTrue();
 		assertThat(booking.path("properties").has("financialSnapshotProvenance")).isTrue();
+		assertThat(booking.path("properties").has("startAt")).isTrue();
+		assertThat(booking.path("properties").path("startAt").path("format").asText())
+				.isEqualTo("date-time");
+		assertThat(booking.path("properties").has("endAt")).isTrue();
+		assertThat(booking.path("properties").has("expiresAt")).isTrue();
+		assertThat(booking.path("properties").has("completedAt")).isTrue();
+		assertThat(booking.path("properties").has("cancelledAt")).isTrue();
+		assertThat(booking.path("properties").has("temporalSnapshotProvenance")).isTrue();
 		assertThat(booking.path("properties").has("cancellationPolicySnapshotProvenance"))
 				.isTrue();
 		assertThat(booking.path("properties").has("cancellationPolicySnapshot")).isTrue();

@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -169,7 +170,9 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(patch("/api/owner/bookings/{id}/complete", booking.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("COMPLETED"));
+				.andExpect(jsonPath("$.status").value("COMPLETED"))
+				.andExpect(jsonPath("$.completedAt").isNotEmpty())
+				.andExpect(jsonPath("$.cancelledAt").doesNotExist());
 		mockMvc.perform(patch("/api/owner/bookings/{id}/complete", cancelled.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isConflict())
@@ -182,6 +185,8 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 		assertThat(history.get(0).getNewStatus()).isEqualTo(BookingStatus.CONFIRMED);
 		assertThat(history.get(1).getOldStatus()).isEqualTo(BookingStatus.CONFIRMED);
 		assertThat(history.get(1).getNewStatus()).isEqualTo(BookingStatus.COMPLETED);
+		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getCompletedAt())
+				.isEqualTo(history.get(1).getCreatedAt());
 	}
 
 	@Test
@@ -331,11 +336,12 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 				end,
 				new BigDecimal("100000.00"),
 				new BigDecimal("100000.00"),
+				Instant.now(),
 				customer.getFullName(),
 				"+84901234567",
 				null);
 		if (status != BookingStatus.PENDING_CONFIRMATION) {
-			booking.changeStatus(status);
+			booking.changeStatus(status, Instant.now());
 		}
 		return bookingRepository.saveAndFlush(booking);
 	}

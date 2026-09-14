@@ -264,6 +264,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-00B — Canonical booking timestamp persistence
 
+- **Status:** CLOSED 2026-09-14 — V27/V28 additive migrations, canonical booking/lifecycle timestamps, deterministic HCM resolution/backfill, immutable database guards, injected-clock write paths and additive API/OpenAPI contract all meet the task AC. Expiry scheduling, unified occupancy and downstream state-machine enforcement remain outside this task.
 - **Stage:** 1
 - **Task ID:** S1-00B
 - **Tên task:** Canonical `Instant`/`TIMESTAMPTZ` booking lifecycle timestamps
@@ -276,6 +277,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** có; additive timestamp columns/indexes và bounded legacy backfill.
 - **Test cần có:** fresh/upgrade migration, HCM midnight/server-zone matrix, JSON offset/UTC, immutability, legacy exact/unknown, rollback compatibility.
 - **Risk nếu triển khai sai:** expire/cancel/complete/settle sai thời điểm hoặc thay đổi lịch sử.
+- **Verification:** targeted temporal/booking/payment/API selection 28/28 PASS; fresh/upgrade migration 6/6 PASS on PostgreSQL 17.10 for V1 and representative V14/V18/V20/V25/V26 starts through V28; full Java 21/Testcontainers suite 172/172 PASS, 0 failures/errors/skipped; Java 21 package PASS; `frontend/openapi.json` regenerated; frontend 97/97 and production build 446 modules PASS.
 
 ### S1-01 — Tạo occupancy persistence model
 
@@ -649,4 +651,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation` đã CLOSED ngày 2026-09-14. **Task dependency kế tiếp là S1-00B — Canonical booking timestamp persistence.** Không tự động bắt đầu task kế tiếp từ việc đóng S1-00A.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation` và `S1-00B — Canonical booking timestamp persistence` đã CLOSED ngày 2026-09-14. **Task dependency kế tiếp là S1-01 — Tạo occupancy persistence model.** Không tự động bắt đầu task kế tiếp từ việc đóng S1-00B.

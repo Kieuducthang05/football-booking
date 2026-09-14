@@ -2,6 +2,7 @@ package com.footballbooking.booking.application;
 
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Base64;
 import java.util.List;
@@ -17,6 +18,7 @@ import com.footballbooking.booking.api.CreateBookingRequest;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
 import com.footballbooking.booking.domain.BookingStatusHistory;
+import com.footballbooking.booking.domain.BookingTemporalSnapshot;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.exception.BusinessException;
@@ -104,6 +106,7 @@ public class BookingService {
 					HttpStatus.CONFLICT);
 		}
 
+		Instant creationInstant = clock.instant();
 		Booking booking = Booking.createFixedSlot(
 				generateBookingCode(),
 				customer,
@@ -114,6 +117,7 @@ public class BookingService {
 				slot.endTime(),
 				slot.durationMinutes(),
 				slot.priceAmount(),
+				creationInstant,
 				normalizeRequired(request.contactName()),
 				request.contactPhone(),
 				normalizeOptional(request.notes()));
@@ -171,14 +175,16 @@ public class BookingService {
 					HttpStatus.CONFLICT);
 		}
 		BookingStatus oldStatus = booking.getStatus();
-		booking.cancel();
+		Instant transitionAt = clock.instant();
+		booking.cancel(transitionAt);
 		Booking saved = bookingRepository.saveAndFlush(booking);
 		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
 				saved,
 				oldStatus,
 				BookingStatus.CANCELLED,
 				saved.getCustomer(),
-				null));
+				null,
+				transitionAt));
 		eventPublisher.publishEvent(new BookingStatusChangedEvent(
 				saved.getId(),
 				saved.getCustomer().getId(),
@@ -195,7 +201,8 @@ public class BookingService {
 	}
 
 	private void validateBookingDate(CreateBookingRequest request) {
-		if (request.bookingDate().isBefore(LocalDate.now(clock))) {
+		if (request.bookingDate().isBefore(
+				LocalDate.now(clock.withZone(BookingTemporalSnapshot.BUSINESS_ZONE)))) {
 			throw new BusinessException(
 					"INVALID_BOOKING_DATE",
 					"Booking date must be today or in the future",

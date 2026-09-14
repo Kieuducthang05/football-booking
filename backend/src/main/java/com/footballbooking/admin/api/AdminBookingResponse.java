@@ -19,6 +19,10 @@ public record AdminBookingResponse(
 		LocalDate bookingDate,
 		LocalTime startTime,
 		LocalTime endTime,
+		Instant startAt,
+		Instant endAt,
+		Instant expiresAt,
+		SnapshotProvenance temporalSnapshotProvenance,
 		BigDecimal totalPrice,
 		BigDecimal bookingPrice,
 		BigDecimal grossAmount,
@@ -26,6 +30,8 @@ public record AdminBookingResponse(
 		SnapshotProvenance financialSnapshotProvenance,
 		SnapshotProvenance cancellationPolicySnapshotProvenance,
 		BookingStatus status,
+		Instant completedAt,
+		Instant cancelledAt,
 		Instant createdAt,
 		Instant updatedAt) {
 
@@ -40,6 +46,10 @@ public record AdminBookingResponse(
 				booking.getBookingDate(),
 				booking.getStartTime(),
 				booking.getEndTime(),
+				booking.getStartAt(),
+				booking.getEndAt(),
+				booking.getExpiresAt(),
+				booking.getTemporalSnapshotProvenance(),
 				booking.getTotalPrice(),
 				booking.getFinancialSnapshot().getBookingPrice(),
 				booking.getFinancialSnapshot().getGrossAmount(),
@@ -47,6 +57,8 @@ public record AdminBookingResponse(
 				booking.getFinancialSnapshotProvenance(),
 				booking.getCancellationPolicySnapshotProvenance(),
 				booking.getStatus(),
+				booking.getCompletedAt(),
+				booking.getCancelledAt(),
 				booking.getCreatedAt(),
 				booking.getUpdatedAt());
 	}

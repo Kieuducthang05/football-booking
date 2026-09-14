@@ -78,6 +78,35 @@ fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
   tier validation và cancellation calculation. Tại cutover, task đó phải bắt
   buộc complete `NATIVE` policy snapshot cho mọi booking new-flow.
 
+## Canonical time foundation (V27/V28)
+
+- `bookingDate`, `startTime` và `endTime` vẫn tồn tại để tương thích, nhưng
+  booking mới dùng immutable `startAt/endAt` (`Instant` ↔ PostgreSQL
+  `TIMESTAMPTZ`) làm temporal source of truth.
+- Backend resolve `bookingDate + slotTemplateId` trong
+  `Asia/Ho_Chi_Minh`; client không gửi authoritative `startAt/endAt`. JVM hoặc
+  database session timezone khác không làm thay đổi instant đã persist.
+- Booking range dùng half-open interval `[startAt,endAt)`, vì vậy hai ca
+  `18:00–19:00` và `19:00–20:00` là liền kề, không overlap. Thay đổi slot
+  template sau creation không recompute lịch sử booking.
+- Online booking ở trạng thái `PENDING_PAYMENT` ghi `expiresAt` đúng bằng
+  authoritative `createdAt + 10 phút`; boundary hết hạn là `now >= expiresAt`.
+  S1-00B chỉ cung cấp timestamp/boundary foundation, không tạo scheduler hoặc
+  state transition/release job.
+- `completedAt` và `cancelledAt` là instant thực tế của transition hiện có,
+  không suy ra completion từ `endAt`. Service và history dùng cùng instant từ
+  injected `Clock` để test deterministic.
+- V27 chỉ backfill legacy range khi local date/time có đúng một HCM offset,
+  range hợp lệ và start trước end. Gap, overlap lịch sử, thiếu hoặc invalid
+  evidence giữ canonical range null với `LEGACY_UNKNOWN`; không đoán offset,
+  slot hoặc fabricate timestamp. Legacy `PENDING_PAYMENT` có range canonical
+  hợp lệ được backfill `expiresAt = createdAt + 10 phút`; unresolved row vẫn
+  không nhận partial timestamp. Rule/version của derived-exact row được lưu để
+  audit.
+- V28 bảo vệ canonical start/end/provenance khỏi UPDATE và cho phép lifecycle
+  timestamps chỉ chuyển từ null sang actual transition instant một lần. API
+  expose additive ISO-8601 offset/UTC fields; local fields cũ vẫn readable.
+
 ## Dữ liệu giá legacy
 
 Bảng `field_prices` và migration V7 vẫn được giữ nguyên để bảo toàn dữ liệu,

@@ -1,5 +1,7 @@
 package com.footballbooking.booking.application;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -31,16 +33,19 @@ public class OwnerBookingManagementService {
 	private final BookingStatusHistoryRepository statusHistoryRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final ApplicationEventPublisher eventPublisher;
+	private final Clock clock;
 
 	public OwnerBookingManagementService(
 			BookingRepository bookingRepository,
 			BookingStatusHistoryRepository statusHistoryRepository,
 			CurrentUserProvider currentUserProvider,
-			ApplicationEventPublisher eventPublisher) {
+			ApplicationEventPublisher eventPublisher,
+			Clock clock) {
 		this.bookingRepository = bookingRepository;
 		this.statusHistoryRepository = statusHistoryRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.eventPublisher = eventPublisher;
+		this.clock = clock;
 	}
 
 	@Transactional(readOnly = true)
@@ -125,14 +130,16 @@ public class OwnerBookingManagementService {
 
 		BookingStatus oldStatus = booking.getStatus();
 		User actor = booking.getField().getStadium().getOwner();
-		booking.changeStatus(targetStatus);
+		Instant transitionAt = clock.instant();
+		booking.changeStatus(targetStatus, transitionAt);
 		Booking saved = bookingRepository.saveAndFlush(booking);
 		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
 				saved,
 				oldStatus,
 				targetStatus,
 				actor,
-				reason));
+				reason,
+				transitionAt));
 		eventPublisher.publishEvent(new BookingStatusChangedEvent(
 				saved.getId(),
 				saved.getCustomer().getId(),

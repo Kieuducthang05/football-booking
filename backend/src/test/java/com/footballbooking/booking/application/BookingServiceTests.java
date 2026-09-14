@@ -35,7 +35,8 @@ class BookingServiceTests {
 		BookingConflictService conflictService = mock(BookingConflictService.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
 		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
-		Clock clock = Clock.fixed(Instant.parse("2026-07-21T00:00:00Z"), ZoneOffset.UTC);
+		// 17:30Z is already 00:30 on 2026-07-21 in the locked business timezone.
+		Clock clock = Clock.fixed(Instant.parse("2026-07-20T17:30:00Z"), ZoneOffset.UTC);
 		BookingService service = new BookingService(
 				bookingRepository,
 				historyRepository,

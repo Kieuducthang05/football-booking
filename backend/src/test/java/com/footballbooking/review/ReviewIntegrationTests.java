@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -294,10 +295,11 @@ class ReviewIntegrationTests extends PostgresIntegrationTest {
 				LocalTime.of(9, 0),
 				new BigDecimal("100000.00"),
 				new BigDecimal("100000.00"),
+				Instant.now(),
 				customer.getFullName(),
 				"+84901234567",
 				null);
-		booking.changeStatus(status);
+		booking.changeStatus(status, Instant.now());
 		return bookingRepository.saveAndFlush(booking);
 	}
 

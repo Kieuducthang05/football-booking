@@ -350,14 +350,16 @@ public class PaymentService {
 		if (oldStatus == targetStatus) {
 			return;
 		}
-		booking.changeStatus(targetStatus);
+		Instant transitionAt = clock.instant();
+		booking.changeStatus(targetStatus, transitionAt);
 		Booking saved = bookingRepository.saveAndFlush(booking);
 		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
 				saved,
 				oldStatus,
 				targetStatus,
 				changedBy,
-				reason));
+				reason,
+				transitionAt));
 		eventPublisher.publishEvent(new BookingStatusChangedEvent(
 				saved.getId(),
 				saved.getCustomer().getId(),
