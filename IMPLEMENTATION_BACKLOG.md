@@ -319,13 +319,15 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Tên task:** PostgreSQL final guard cho active slot/range
 - **Mục tiêu:** bảo đảm DB từ chối active occupancy thứ hai trên cùng fixed-slot key hoặc overlap cùng field/time range.
 - **Priority:** P0
-- **Scope:** named partial unique exact-key constraint; named GiST active-range exclusion và `btree_gist`; active predicate; SQLSTATE/constraint error mapping; chưa đổi frontend.
-- **Acceptance criteria:** đúng một transaction thành công khi race; online/offline/block/closure/full-day/legacy đều được bảo vệ; adjacent half-open slots cùng tồn tại; overlapping template IDs khác nhau bị chặn; DB direct insert không bypass; only named `23505/23P01` map HTTP 409.
+- **Status:** **CLOSED 2026-09-16** — V31 activates the two named guards only after the strict per-target S1-02 readiness precondition succeeds; negative readiness aborts transactionally before extension/index/constraint DDL and preserves quarantine/history unchanged.
+- **Scope:** strict `s1_03_ready = true` gate; named partial unique exact-key constraint; named GiST active-range exclusion và `btree_gist`; active predicate; SQLSTATE/constraint error mapping; chưa đổi frontend.
+- **Acceptance criteria:** từng target phải có readiness true; false/missing/stale-live evidence dừng an toàn trước DDL và không tự sửa legacy/quarantine; đúng một transaction thành công khi race; online/offline/block/closure/full-day/legacy đều được bảo vệ; adjacent half-open slots cùng tồn tại; overlapping template IDs khác nhau bị chặn; released rows không giữ key/range; DB direct insert không bypass; only named `23505/23P01` map HTTP 409.
 - **Dependency:** S1-02.
 - **Files likely affected:** Flyway migration, repository exception mapping, PostgreSQL integration tests.
-- **Migration impact:** có; constraint/index migration.
-- **Test cần có:** concurrent same slot, different occupancy types, neighboring slots, cancelled/expired/completed/released rows, legacy compatibility.
+- **Migration impact:** có; V31 transactional constraint/index migration. Không dùng `CREATE INDEX CONCURRENTLY` vì activation phải rollback nguyên khối khi readiness false.
+- **Test cần có:** ready=true/false và no-partial-DDL/data-mutation; concurrent same slot/different occupancy types; neighboring slots; cancelled/expired/completed/released rows; legacy compatibility; selective named-constraint HTTP mapping.
 - **Risk nếu triển khai sai:** production double booking hoặc false conflict diện rộng.
+- **Verification:** `FreshDatabaseMigrationTests` 7/7 PASS trên PostgreSQL 17.11/Testcontainers: fresh `0:0:0:true` lên V31 và fixture âm `3:3:3:false` bị reject, vẫn ở V30, không có `btree_gist`/unique/GiST và checksum/quarantine/history không đổi. `OccupancyPersistenceIntegrationTests` 7/7 PASS, gồm direct exact/range reject, adjacency/released coexistence và online-vs-owner-block race đúng một winner. `GlobalExceptionHandlerTests` 5/5 PASS cho cả named `23505`, named `23P01` và unrelated integrity violation. Full Java 21/PostgreSQL 17/Testcontainers suite 183/183 PASS; package PASS.
 
 ### S1-04 — Unified occupancy command service
 
@@ -654,4 +656,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation`, `S1-00B — Canonical booking timestamp persistence`, `S1-01 — Occupancy persistence model` và `S1-02 — Preflight và backfill occupancy legacy` đã CLOSED. **Task dependency kế tiếp là S1-03 — Bật PostgreSQL active-slot constraint.** Không tự động bắt đầu task kế tiếp từ việc đóng S1-02.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation`, `S1-00B — Canonical booking timestamp persistence`, `S1-01 — Occupancy persistence model`, `S1-02 — Preflight và backfill occupancy legacy` và `S1-03 — Bật PostgreSQL active-slot constraint` đã CLOSED. **Task dependency kế tiếp là S1-04 — Unified occupancy command service.** V31 chỉ được activate trên target có `s1_03_ready = true`; production write-path cutover vẫn chưa xảy ra.

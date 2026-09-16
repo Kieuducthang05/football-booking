@@ -8,6 +8,11 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -186,7 +191,7 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 				"UPDATE bookings SET occupancy_id = ? WHERE id = ?",
 				UUID.randomUUID(), bookingId), "fk_bookings_occupancy_source");
 
-		Fixture secondSlotFixture = withAdditionalSlot(fixture, "Source Identity Plan");
+		Fixture secondSlotFixture = createFixture();
 		long duplicateSourceBooking = insertFixedBooking(
 				secondSlotFixture, "BK-OCC-SOURCE-2", "CONFIRMED");
 		UUID stableSourceId = UUID.randomUUID();
@@ -198,8 +203,9 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 				OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, false),
 				"uk_bookings_occupancy_source_identity");
 
+		Fixture wrongTemplateFixture = createFixture();
 		assertConstraintViolation(() -> transactionTemplate.executeWithoutResult(ignored -> {
-			insertDay(fixture.fieldId(), BOOKING_DATE);
+			insertDay(wrongTemplateFixture.fieldId(), BOOKING_DATE);
 			jdbcTemplate.update("""
 					INSERT INTO field_slot_occupancies (
 					    id, field_id, booking_date, slot_plan_id, slot_template_id,
@@ -207,8 +213,8 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 					    created_actor_type, correlation_id)
 					VALUES (?, ?, ?, ?, ?, ?, ?, 'ONLINE_BOOKING', ?, ?, 'SYSTEM', ?)
 					""",
-					UUID.randomUUID(), fixture.fieldId(), BOOKING_DATE,
-					fixture.planId(), fixture.otherTemplateId(),
+					UUID.randomUUID(), wrongTemplateFixture.fieldId(), BOOKING_DATE,
+					wrongTemplateFixture.planId(), wrongTemplateFixture.otherTemplateId(),
 					sqlTimestamp(SLOT_START), sqlTimestamp(SLOT_END),
 					UUID.randomUUID(), sqlTimestamp(CREATED_AT), UUID.randomUUID());
 		}), "fk_field_slot_occupancies_template_plan");
@@ -216,12 +222,16 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 
 	@Test
 	void schemaRepresentsEveryApprovedSourceAndLegacyQuarantineMapping() {
-		Fixture fixture = createFixture();
-		Fixture offlineFixture = withAdditionalSlot(fixture, "Offline Occupancy Plan");
+		Fixture onlineFixture = createFixture();
+		Fixture offlineFixture = createFixture();
+		Fixture legacyFixture = createFixture();
+		Fixture blockFixture = createFixture();
+		Fixture closureFixture = createFixture();
+		Fixture quarantineFixture = createFixture();
 
 		linkFixedBookingOccupancy(
-				fixture,
-				insertFixedBooking(fixture, "BK-OCC-ONLINE", "CONFIRMED"),
+				onlineFixture,
+				insertFixedBooking(onlineFixture, "BK-OCC-ONLINE", "CONFIRMED"),
 				UUID.randomUUID(), UUID.randomUUID(), OccupancySourceType.ONLINE_BOOKING,
 				SLOT_START, SLOT_END, false);
 		linkFixedBookingOccupancy(
@@ -230,38 +240,39 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 				UUID.randomUUID(), UUID.randomUUID(), OccupancySourceType.OFFLINE_BOOKING,
 				SLOT_START, SLOT_END, false);
 		linkRangeBookingOccupancy(
-				fixture,
-				insertLegacyBooking(fixture, "BK-OCC-LEGACY", "PENDING_CONFIRMATION"),
+				legacyFixture,
+				insertLegacyBooking(legacyFixture, "BK-OCC-LEGACY", "PENDING_CONFIRMATION"),
 				UUID.randomUUID(), UUID.randomUUID(), OccupancySourceType.LEGACY_BOOKING,
 				SLOT_START, SLOT_END, false);
 
-		long blockId = insertOverride(fixture, "BLOCKED", "SLOT", fixture.templateId());
+		long blockId = insertOverride(
+				blockFixture, "BLOCKED", "SLOT", blockFixture.templateId());
 		linkFixedOverrideOccupancy(
-				fixture, blockId, UUID.randomUUID(), UUID.randomUUID(),
+				blockFixture, blockId, UUID.randomUUID(), UUID.randomUUID(),
 				OccupancySourceType.OWNER_BLOCK, SLOT_START, SLOT_END);
 
-		long closureId = insertOverride(fixture, "CLOSED", "FULL_DAY", null);
+		long closureId = insertOverride(closureFixture, "CLOSED", "FULL_DAY", null);
 		Instant dayStart = Instant.parse("2034-12-31T17:00:00Z");
 		Instant dayEnd = Instant.parse("2035-01-01T17:00:00Z");
 		linkRangeOverrideOccupancy(
-				fixture, closureId, UUID.randomUUID(), UUID.randomUUID(),
+				closureFixture, closureId, UUID.randomUUID(), UUID.randomUUID(),
 				OccupancySourceType.CLOSURE, dayStart, dayEnd);
 
 		long quarantinedBookingId = insertLegacyBooking(
-				fixture, "BK-OCC-QUARANTINE", "PENDING_CONFIRMATION");
+				quarantineFixture, "BK-OCC-QUARANTINE", "PENDING_CONFIRMATION");
 		UUID caseId = UUID.randomUUID();
 		UUID quarantineOccupancyId = UUID.randomUUID();
 		transactionTemplate.executeWithoutResult(ignored -> {
-			insertDay(fixture.fieldId(), BOOKING_DATE);
+			insertDay(quarantineFixture.fieldId(), BOOKING_DATE);
 			insertRangeOccupancy(
-					fixture.fieldId(), quarantineOccupancyId, caseId,
+					quarantineFixture.fieldId(), quarantineOccupancyId, caseId,
 					OccupancySourceType.LEGACY_QUARANTINE, dayStart, dayEnd);
 			jdbcTemplate.update("""
 					INSERT INTO legacy_occupancy_cases (
 					    id, occupancy_id, field_id, booking_date, case_kind,
 					    review_reference, created_at)
 					VALUES (?, ?, ?, ?, 'UNKNOWN_RANGE', ?, ?)
-					""", caseId, quarantineOccupancyId, fixture.fieldId(), BOOKING_DATE,
+					""", caseId, quarantineOccupancyId, quarantineFixture.fieldId(), BOOKING_DATE,
 					"CASE-" + caseId, sqlTimestamp(CREATED_AT));
 			jdbcTemplate.update("""
 					INSERT INTO legacy_occupancy_case_bookings (case_id, booking_id, created_at)
@@ -280,12 +291,14 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void expandPhaseStoresAdjacentAndOverlappingClaimsBeforeS1_03ConstraintActivation() {
+	void activeConstraintsRejectSameKeyAndRangeOverlapButAllowAdjacency() {
 		Fixture fixture = createFixture();
 		Fixture secondSlotFixture = withAdditionalSlot(fixture, "Overlapping Occupancy Plan");
 		long first = insertFixedBooking(fixture, "BK-OCC-OVERLAP-1", "CONFIRMED");
-		long second = insertFixedBooking(
+		long overlappingTemplate = insertFixedBooking(
 				secondSlotFixture, "BK-OCC-OVERLAP-2", "CONFIRMED");
+		long releasedDuplicateKey = insertFixedBooking(
+				fixture, "BK-OCC-RELEASED-DUPLICATE", "CANCELLED");
 		Instant adjacentStart = SLOT_END;
 		Instant adjacentEnd = Instant.parse("2035-01-01T13:00:00Z");
 		long adjacent = insertLegacyBookingRange(
@@ -295,30 +308,77 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 		linkFixedBookingOccupancy(
 				fixture, first, UUID.randomUUID(), UUID.randomUUID(),
 				OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, false);
+		assertConstraintViolation(() -> transactionTemplate.executeWithoutResult(ignored -> {
+			insertDay(fixture.fieldId(), BOOKING_DATE);
+			insertFixedOccupancy(
+					fixture, UUID.randomUUID(), UUID.randomUUID(),
+					OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, false);
+		}),
+				"ux_field_slot_occupancies_active_slot");
+		assertConstraintViolation(() -> linkFixedBookingOccupancy(
+				secondSlotFixture, overlappingTemplate, UUID.randomUUID(), UUID.randomUUID(),
+				OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, false),
+				"ex_field_slot_occupancies_active_range");
 		linkFixedBookingOccupancy(
-				secondSlotFixture, second, UUID.randomUUID(), UUID.randomUUID(),
-				OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, false);
+				fixture, releasedDuplicateKey, UUID.randomUUID(), UUID.randomUUID(),
+				OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, true);
 		linkRangeBookingOccupancy(
 				fixture, adjacent, UUID.randomUUID(), UUID.randomUUID(),
 				OccupancySourceType.LEGACY_BOOKING, adjacentStart, adjacentEnd, false);
 
 		assertThat(occupancyRepository.findByFieldIdAndBookingDateOrderByStartAt(
 				fixture.fieldId(), BOOKING_DATE)).hasSize(3);
-		assertThat(indexExists("ux_field_slot_occupancies_active_slot")).isFalse();
-		assertThat(constraintExists("ex_field_slot_occupancies_active_range")).isFalse();
+		assertThat(indexExists("ux_field_slot_occupancies_active_slot")).isTrue();
+		assertThat(constraintExists("ex_field_slot_occupancies_active_range")).isTrue();
+	}
+
+	@Test
+	void concurrentOnlineBookingAndOwnerBlockAllowExactlyOneActiveClaim() throws Exception {
+		Fixture fixture = createFixture();
+		long bookingId = insertFixedBooking(fixture, "BK-OCC-CONCURRENT", "CONFIRMED");
+		long overrideId = insertOverride(
+				fixture, "BLOCKED", "SLOT", fixture.templateId());
+		CountDownLatch ready = new CountDownLatch(2);
+		CountDownLatch start = new CountDownLatch(1);
+
+		try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
+			Future<Boolean> bookingResult = executor.submit(() -> attemptConcurrentClaim(
+					ready,
+					start,
+					() -> linkFixedBookingOccupancy(
+							fixture, bookingId, UUID.randomUUID(), UUID.randomUUID(),
+							OccupancySourceType.ONLINE_BOOKING, SLOT_START, SLOT_END, false)));
+			Future<Boolean> blockResult = executor.submit(() -> attemptConcurrentClaim(
+					ready,
+					start,
+					() -> linkFixedOverrideOccupancy(
+							fixture, overrideId, UUID.randomUUID(), UUID.randomUUID(),
+							OccupancySourceType.OWNER_BLOCK, SLOT_START, SLOT_END)));
+
+			assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+			start.countDown();
+			assertThat(bookingResult.get(20, TimeUnit.SECONDS))
+					.isNotEqualTo(blockResult.get(20, TimeUnit.SECONDS));
+		}
+
+		assertThat(jdbcTemplate.queryForObject("""
+				SELECT COUNT(*) FROM field_slot_occupancies
+				WHERE field_id = ? AND booking_date = ? AND released_at IS NULL
+				""", Integer.class, fixture.fieldId(), BOOKING_DATE)).isOne();
 	}
 
 	private Fixture createFixture() {
+		String fixtureToken = UUID.randomUUID().toString();
 		long ownerId = jdbcTemplate.queryForObject("""
 				INSERT INTO users (email, password_hash, full_name, role, status)
-				VALUES ('occupancy-owner@example.com', 'hash', 'Occupancy Owner', 'OWNER', 'ACTIVE')
+				VALUES (?, 'hash', 'Occupancy Owner', 'OWNER', 'ACTIVE')
 				RETURNING id
-				""", Long.class);
+				""", Long.class, "occupancy-owner-" + fixtureToken + "@example.com");
 		long customerId = jdbcTemplate.queryForObject("""
 				INSERT INTO users (email, password_hash, full_name, role, status)
-				VALUES ('occupancy-customer@example.com', 'hash', 'Occupancy Customer', 'CUSTOMER', 'ACTIVE')
+				VALUES (?, 'hash', 'Occupancy Customer', 'CUSTOMER', 'ACTIVE')
 				RETURNING id
-				""", Long.class);
+				""", Long.class, "occupancy-customer-" + fixtureToken + "@example.com");
 		long stadiumId = jdbcTemplate.queryForObject("""
 				INSERT INTO stadiums (owner_id, name, address, city, phone, status)
 				VALUES (?, 'Occupancy Stadium', '1 Ledger Street', 'Ho Chi Minh City',
@@ -607,20 +667,48 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 				""", Boolean.class, constraintName));
 	}
 
+	private boolean attemptConcurrentClaim(
+			CountDownLatch ready,
+			CountDownLatch start,
+			ThrowingCallable action) throws Exception {
+		ready.countDown();
+		if (!start.await(10, TimeUnit.SECONDS)) {
+			throw new IllegalStateException("Timed out waiting to start occupancy race");
+		}
+		try {
+			action.call();
+			return true;
+		} catch (Throwable exception) {
+			String constraint = postgresConstraint(exception);
+			if ("ux_field_slot_occupancies_active_slot".equals(constraint)
+					|| "ex_field_slot_occupancies_active_range".equals(constraint)) {
+				return false;
+			}
+			if (exception instanceof Exception checkedException) {
+				throw checkedException;
+			}
+			throw new AssertionError("Unexpected occupancy race failure", exception);
+		}
+	}
+
 	private void assertConstraintViolation(
 			ThrowingCallable action,
 			String expectedConstraint) {
 		Throwable thrown = catchThrowable(action);
 		assertThat(thrown).isNotNull();
+		assertThat(postgresConstraint(thrown)).isEqualTo(expectedConstraint);
+	}
+
+	private String postgresConstraint(Throwable thrown) {
 		Throwable current = thrown;
 		while (current != null && !(current instanceof PSQLException)) {
 			current = current.getCause();
 		}
-		assertThat(current).isInstanceOf(PSQLException.class);
-		PSQLException postgres = (PSQLException) current;
-		assertThat(postgres.getServerErrorMessage()).isNotNull();
-		assertThat(postgres.getServerErrorMessage().getConstraint())
-				.isEqualTo(expectedConstraint);
+		if (!(current instanceof PSQLException postgres)
+				|| postgres.getServerErrorMessage() == null) {
+			return null;
+		}
+		return postgres.getServerErrorMessage().getConstraint();
 	}
 
 	private record Fixture(

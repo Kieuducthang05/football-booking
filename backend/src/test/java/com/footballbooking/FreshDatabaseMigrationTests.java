@@ -275,7 +275,9 @@ class FreshDatabaseMigrationTests {
 						""");
 			}
 
-			migrate(postgres, null);
+			// This fixture deliberately contains unresolved legacy temporal evidence.
+			// It validates V27/V28/V30 behavior and must not cross the strict V31 gate.
+			migrate(postgres, "30");
 
 			assertThat(queryScalar(postgres, """
 					SELECT to_char(start_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS')
@@ -412,9 +414,9 @@ class FreshDatabaseMigrationTests {
 						""");
 			}
 
-			migrate(postgres, null);
+			migrate(postgres, "30");
 
-			assertCurrentSchema(postgres);
+			assertSuccessfulMigrationCount(postgres, 30);
 			assertThat(queryScalar(postgres,
 					"SELECT COUNT(*)::text FROM bookings WHERE id = 9430"))
 					.isEqualTo("1");
@@ -481,7 +483,37 @@ class FreshDatabaseMigrationTests {
 
 			String exactOccupancyId = queryScalar(postgres,
 					"SELECT occupancy_id::text FROM bookings WHERE id = 9430");
-			migrate(postgres, null);
+			String candidateChecksum = queryScalar(postgres, """
+					SELECT candidate_checksum FROM legacy_occupancy_preflight_reports
+					WHERE run_key = 'S1-02-V1'
+					""");
+			String occupancyHistoryChecksum = queryScalar(postgres, """
+					SELECT md5(string_agg(row_to_json(occupancy)::text, '|' ORDER BY occupancy.id))
+					FROM field_slot_occupancies occupancy
+					""");
+			String quarantineChecksum = queryScalar(postgres, """
+					SELECT md5(
+					  COALESCE((SELECT string_agg(row_to_json(legacy_case)::text, '|'
+					                     ORDER BY legacy_case.id)
+					            FROM legacy_occupancy_cases legacy_case), '') || '::' ||
+					  COALESCE((SELECT string_agg(row_to_json(mapping)::text, '|'
+					                     ORDER BY mapping.case_id, mapping.booking_id)
+					            FROM legacy_occupancy_case_bookings mapping), '') || '::' ||
+					  COALESCE((SELECT string_agg(row_to_json(mapping)::text, '|'
+					                     ORDER BY mapping.case_id, mapping.override_id)
+					            FROM legacy_occupancy_case_overrides mapping), ''))
+					""");
+
+			assertThatThrownBy(() -> migrate(postgres, null))
+					.hasStackTraceContaining("S1-03 readiness precondition failed")
+					.hasStackTraceContaining("recorded_open_cases=3");
+
+			assertSuccessfulMigrationCount(postgres, 30);
+			assertThat(indexExists(postgres, "ux_field_slot_occupancies_active_slot")).isFalse();
+			assertThat(constraintExists(postgres, "ex_field_slot_occupancies_active_range")).isFalse();
+			assertThat(queryScalar(postgres, """
+					SELECT count(*)::text FROM pg_extension WHERE extname = 'btree_gist'
+					""")).isEqualTo("0");
 			assertThat(queryScalar(postgres,
 					"SELECT occupancy_id::text FROM bookings WHERE id = 9430"))
 					.isEqualTo(exactOccupancyId);
@@ -491,6 +523,34 @@ class FreshDatabaseMigrationTests {
 			assertThat(queryScalar(postgres,
 					"SELECT COUNT(*)::text FROM legacy_occupancy_cases"))
 					.isEqualTo("3");
+			assertThat(queryScalar(postgres, """
+					SELECT count(*)::text FROM legacy_occupancy_cases WHERE status = 'OPEN'
+					""")).isEqualTo("3");
+			assertThat(queryScalar(postgres, """
+					SELECT candidate_checksum FROM legacy_occupancy_preflight_reports
+					WHERE run_key = 'S1-02-V1'
+					""")).isEqualTo(candidateChecksum);
+			assertThat(queryScalar(postgres, """
+					SELECT md5(string_agg(row_to_json(occupancy)::text, '|' ORDER BY occupancy.id))
+					FROM field_slot_occupancies occupancy
+					""")).isEqualTo(occupancyHistoryChecksum);
+			assertThat(queryScalar(postgres, """
+					SELECT md5(
+					  COALESCE((SELECT string_agg(row_to_json(legacy_case)::text, '|'
+					                     ORDER BY legacy_case.id)
+					            FROM legacy_occupancy_cases legacy_case), '') || '::' ||
+					  COALESCE((SELECT string_agg(row_to_json(mapping)::text, '|'
+					                     ORDER BY mapping.case_id, mapping.booking_id)
+					            FROM legacy_occupancy_case_bookings mapping), '') || '::' ||
+					  COALESCE((SELECT string_agg(row_to_json(mapping)::text, '|'
+					                     ORDER BY mapping.case_id, mapping.override_id)
+					            FROM legacy_occupancy_case_overrides mapping), ''))
+					""")).isEqualTo(quarantineChecksum);
+			assertThat(queryScalar(postgres, """
+					SELECT active_non_quarantined_rows || ':' || active_non_quarantined_represented_rows
+					       || ':' || unresolved_quarantine_cases || ':' || s1_03_ready
+					FROM legacy_occupancy_backfill_readiness WHERE run_key = 'S1-02-V1'
+					""")).isEqualTo("3:3:3:false");
 		}
 	}
 
@@ -512,7 +572,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 30);
+		assertSuccessfulMigrationCount(postgres, 31);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -565,8 +625,13 @@ class FreshDatabaseMigrationTests {
 				"uk_field_slot_overrides_occupancy_source_identity")).isTrue();
 		assertThat(constraintExists(postgres, "ck_field_slot_occupancies_range")).isTrue();
 		assertThat(constraintExists(postgres, "ux_field_slot_occupancies_source_lifecycle")).isTrue();
-		assertThat(indexExists(postgres, "ux_field_slot_occupancies_active_slot")).isFalse();
-		assertThat(constraintExists(postgres, "ex_field_slot_occupancies_active_range")).isFalse();
+		assertThat(indexExists(postgres, "ux_field_slot_occupancies_active_slot")).isTrue();
+		assertThat(constraintExists(postgres, "ex_field_slot_occupancies_active_range")).isTrue();
+		assertThat(queryScalar(postgres, """
+				SELECT active_non_quarantined_rows || ':' || active_non_quarantined_represented_rows
+				       || ':' || unresolved_quarantine_cases || ':' || s1_03_ready
+				FROM legacy_occupancy_backfill_readiness WHERE run_key = 'S1-02-V1'
+				""")).isEqualTo("0:0:0:true");
 		assertThat(columnExists(
 				postgres,
 				"bookings",

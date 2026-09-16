@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -24,6 +25,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.footballbooking.common.logging.RequestIdFilter;
 import com.footballbooking.common.ratelimit.ActivityRateLimitExceededException;
+import com.footballbooking.occupancy.infrastructure.OccupancyConstraintViolationTranslator;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -185,6 +187,29 @@ public class GlobalExceptionHandler {
 			Map<String, String> validationErrors) {
 		return ResponseEntity.status(status).body(buildErrorResponse(
 				status, code, message, request, validationErrors));
+	}
+
+	@ExceptionHandler(DataIntegrityViolationException.class)
+	public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(
+			DataIntegrityViolationException exception,
+			HttpServletRequest request) {
+		if (OccupancyConstraintViolationTranslator.isOccupancyConflict(exception)) {
+			return buildResponse(
+					HttpStatus.CONFLICT,
+					"SLOT_OCCUPANCY_CONFLICT",
+					"The requested field slot is no longer available",
+					request,
+					Map.of());
+		}
+
+		log.error("Unhandled data-integrity error while processing {}",
+				request.getRequestURI(), exception);
+		return buildResponse(
+				HttpStatus.INTERNAL_SERVER_ERROR,
+				"INTERNAL_ERROR",
+				"An unexpected error occurred",
+				request,
+				Map.of());
 	}
 
 	private ErrorResponse buildErrorResponse(
