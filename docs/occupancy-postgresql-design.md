@@ -1,11 +1,36 @@
 # S0-13 — Canonical Occupancy Matrix & PostgreSQL Design
 
-Status: **Accepted design, documentation only**  
-Date: 2026-09-12  
+Status: **Accepted design; S1-01, S1-02 and S1-03 implemented and verified; production cutover pending**
+Date: 2026-09-12; implementation evidence updated 2026-09-16
 Scope: Pilot 0 fixed-slot booking, offline booking, owner block, closure và legacy protection.  
 Source decisions: Final Master Plan, DEC-001, DEC-005, DEC-009, DEC-010, S0-16.
 
-Tài liệu này khóa design target. Nó không phải migration hoặc authorization để đổi production behavior.
+Tài liệu này khóa design target. V29 implement persistence foundation, V30 preflight/backfill legacy và V31 strict-gated active conflict constraints; production command/write paths chưa cut over.
+
+## S1-03 Implementation Boundary (V31)
+
+- Project-owner decision ngày 2026-09-16 yêu cầu `s1_03_ready = true` trên từng actual database/environment. Ready false, missing evidence, live open case hoặc active source coverage drift đều abort activation trước enforcement DDL.
+- V31 lock các bảng readiness/case/domain/occupancy liên quan trong transaction, kiểm tra persisted readiness và live evidence, sau đó mới tạo `btree_gist`, `ux_field_slot_occupancies_active_slot` và `ex_field_slot_occupancies_active_range`. Không dùng `CREATE INDEX CONCURRENTLY`; PostgreSQL/Flyway failure rollback nguyên migration, không partial activation.
+- Gate không update/delete/truncate/remap/release legacy rows, không chọn winner và không mark case resolved. Fixture `3:3:3:false` phải fail và giữ V30/quarantine/history/checksum; fresh fixture `0:0:0:true` lên V31 thành công.
+- Backend chỉ map SQLSTATE `23505` + exact unique name hoặc `23P01` + exact GiST name thành `SLOT_OCCUPANCY_CONFLICT` HTTP 409 từ PostgreSQL constraint metadata. Integrity violation khác không bị phân loại nhầm.
+- V31 existence trong repository không chứng minh production target ready. Trước production activation phải query/evaluate chính target; nếu false thì report unresolved cases và giữ blocked, không invent remediation.
+
+## S1-02 Implementation Boundary (V30)
+
+- V30 persists an `S1-02-V1` preflight report with deterministic candidate checksum and classification counts before any occupancy/domain mutation, for S1-03 readiness review.
+- Active legacy booking ranges with a proven fixed-slot identity are linked as `LEGACY_BOOKING`; proven ranges without one unambiguous source identity remain protective range claims.
+- A recursive graph covers active booking, owner block and closure ranges. Each connected overlap component becomes exactly one `LEGACY_QUARANTINE` conflict case with durable booking/override membership; no legacy record is selected as a winner.
+- Missing, invalid or ambiguous booking evidence and invalid override template ownership produce a fail-closed full-day `LEGACY_QUARANTINE` fence for the known field/date.
+- Readiness tuple format is `active_non_quarantined_rows:active_non_quarantined_represented_rows:unresolved_quarantine_cases:s1_03_ready`. Therefore `3:3:3:false` means three active non-quarantined candidates, all three represented, three unresolved quarantine cases and readiness false. It is an intentionally constructed migration fixture, not an observation of production data.
+- V30 intentionally creates no S1-03 exact-key or GiST active conflict constraint. `FreshDatabaseMigrationTests` passes 7/7 on PostgreSQL 17.11 through Testcontainers, including the V28 fixture and readiness gate.
+
+## S1-01 Implementation Boundary (V29)
+
+- `field_occupancy_days` cung cấp guard identity `(field_id, booking_date)` và repository primitive để upsert/lock deterministic.
+- `field_slot_occupancies` dùng UUID preallocated cho occupancy/source/correlation, generated stored `TSTZRANGE` theo `[start_at,end_at)`, six source types, actor metadata và one-way release history. Update identity/range/source và hard delete bị database trigger từ chối.
+- Composite plan/template ownership FKs và canonical date/range/source-shape checks enforce cấu trúc tại DB. Booking và override có nullable composite `occupancy_id/source_id/source_type` references trong expand phase; `MATCH FULL`, unique reference và deferred source/lifecycle validation ngăn partial/orphan/mismatch khi reference được gắn.
+- `legacy_occupancy_cases` cùng `legacy_occupancy_case_bookings` cung cấp durable quarantine identity/mapping. V29 không tạo case, chọn winner hoặc backfill dữ liệu lịch sử.
+- V29 chỉ có non-unique lookup indexes và source-lifecycle idempotency. Named active exact-slot partial unique và active-range GiST exclusion chưa tồn tại; S1-03 sở hữu activation sau S1-02 preflight/protection.
 
 ## 1. Final Occupancy Matrix
 
@@ -30,17 +55,17 @@ Tài liệu này khóa design target. Nó không phải migration hoặc authori
 
 `PENDING_PAYMENT`, legacy `PENDING_CONFIRMATION` và `CONFIRMED` là active booking states. `CANCELLED`, `EXPIRED`, `REJECTED`, `COMPLETED` không active. Payment/refund/settlement status không tự tạo hoặc release occupancy.
 
-## 2. Current Implementation Gap
+## 2. Current Remaining Implementation Gap
 
-- `bookings` đang lưu `booking_date + start_time + end_time`; chưa có canonical `start_at/end_at`.
+- `bookings` đã có canonical `start_at/end_at` cùng compatibility `booking_date + start_time + end_time`; production occupancy writers vẫn chưa cut over sang unified command boundary.
 - Partial unique index `ux_bookings_active_fixed_slot` chỉ bảo vệ active booking rows có cùng `slot_template_id`. Nó không giao cắt với `field_slot_overrides`, offline use case tương lai hoặc một canonical closure table.
 - Booking creation đang khóa row `fields`, chạy overlap `SELECT`, rồi insert booking. Đây giúp serialize path hiện tại nhưng không biến block/closure ở bảng khác thành cùng DB invariant.
 - Availability overlap query chỉ đọc `bookings` ở ba active status. Block/closure đến từ slot-resolution projection riêng.
 - Override uniqueness chỉ ngăn duplicate override cùng scope. Nó không ngăn active booking và active block/closure tồn tại cùng slot.
 - `FULL_DAY` override là một row với `slot_template_id = NULL`; unique index booking không thể thấy hoặc conflict với row này.
-- Cancellation/owner transition update booking status; chưa có canonical occupancy lifecycle row được release atomically.
-- Error mapping nhận diện constraint bằng cách tìm tên index trong exception message; contract này phụ thuộc message text thay vì constraint metadata/SQLSTATE.
-- Integration test hiện có chứng minh online-vs-online cùng template cho một path, chưa chứng minh cross-source, full-day, legacy hoặc release/callback races.
+- Cancellation/owner transition vẫn update booking status theo path cũ; canonical occupancy release chưa được orchestrate atomically trong production command.
+- V31 đã cài final unique/GiST guards trên ready schema và error mapping dùng constraint metadata/SQLSTATE; nullable expand references vẫn cho phép path cũ không ghi canonical occupancy cho đến cutover.
+- PostgreSQL integration đã chứng minh direct exact/range conflict, adjacency/released coexistence và online-vs-owner-block race. Full production source-pair, release/callback/expiry races còn thuộc các cutover/lifecycle task.
 
 ## 3. PostgreSQL Design Options
 
@@ -189,17 +214,18 @@ PostgreSQL deadlock vẫn có thể xảy ra do operational mistake; retry chỉ
 Áp dụng expand → preflight/protect → validate → cutover → contract:
 
 1. **Inventory/preflight:** snapshot counts/checksums; phân loại active/inactive, valid range, deterministic 1:1, multi-slot overlap, conflict group, unknown time/date/field. Persist report và migration case IDs.
-2. **Expand:** tạo canonical tables/constraints và nullable/compatible references nhưng chưa đổi production write path.
+2. **Expand:** V29 tạo canonical tables, structural/deferred consistency constraints và nullable/compatible references nhưng chưa đổi production write path. Active exact-key/GiST conflict constraints được hoãn đến sau preflight.
 3. **Clean 1:1:** tạo occupancy theo exact slot key/range và mapping deterministic.
 4. **Valid multi-slot range:** tạo một legacy range occupancy; GiST range tự chặn mọi overlapping fixed slot.
 5. **Legacy-vs-legacy conflict:** không insert các conflicting claims như các “winner”. Tạo `LEGACY_QUARANTINE` protective union cho từng connected conflict group (hoặc full-day fence khi cần conservative protection), link mọi source record vào review case, report/manual review.
 6. **Unknown range, known field/date:** tạo full-day quarantine occupancy.
 7. **Unknown field/date:** không enable fixed-slot flow cho affected rollout scope cho đến khi P0 manual review xác định được protection. Không ignore row.
 8. **Reconcile:** counts, checksums, active-source-to-protection coverage và orphan references phải bằng kỳ vọng; rerun idempotent.
-9. **Cutover:** chỉ enable new writes khi mọi active legacy row có exact/protective/quarantine coverage hoặc scope đang fail-closed. Sau đó chuyển availability/write paths sang canonical table.
-10. **Contract later:** chỉ bỏ old correctness paths sau observation window và rollback evidence; không xóa raw legacy/history.
+9. **Constraint activation:** chỉ chạy V31 trên target có persisted và live `s1_03_ready = true`, coverage đủ và không còn open quarantine case. Ready false dừng trước DDL; fail-closed quarantine không thay thế global readiness precondition.
+10. **Cutover:** sau successful V31 activation, chuyển availability/write paths sang canonical table theo S1-04..S1-08.
+11. **Contract later:** chỉ bỏ old correctness paths sau observation window và rollback evidence; không xóa raw legacy/history.
 
-Exclusion constraint không nên được tạo trên một tập dữ liệu bẩn theo kiểu “chạy và hy vọng”. Preflight phải hoàn tất trước; conflict groups được đại diện bởi quarantine protection để constraint có thể bật mà không chọn winner. Batch failure phải rollback bounded batch và để scope tiếp tục closed.
+Exclusion constraint không được tạo trên một tập dữ liệu readiness false theo kiểu “chạy và hy vọng”. Quarantine protection giữ scope fail closed trong giai đoạn review nhưng mọi open case vẫn chặn V31 toàn cục trên target. Chỉ evidence-backed manual resolution có thể làm readiness true; V31 không chọn winner hay sửa dữ liệu. Activation failure phải rollback toàn transaction và giữ schema V30 hợp lệ.
 
 ## 10. Availability Query Strategy
 
@@ -269,11 +295,11 @@ Unit tests vẫn cần cho matrix/status mapping, nhưng không thay các DB con
 - Conservative legacy quarantine có thể tạo false unavailability. Đây là fail-closed trade-off đã được owner khóa, không phải lý do tự release data.
 - Không delete active rows giữ audit tốt nhưng table/index cần retention/partition review về sau; Pilot 0 chưa cần partition nếu chưa có evidence.
 
-## 14. Files Likely Affected During Implementation
+## 14. Files Affected During Implementation
 
-Không file nào dưới đây được sửa trong S0-13 design task:
+S1-01..S1-03 đã thêm V29–V31, occupancy domain/repositories, nullable booking/override references, legacy backfill/readiness, active constraints, selective error mapping và PostgreSQL migration/integration tests. Các file/path còn lại tiếp tục được sửa bởi task downstream tương ứng:
 
-- Flyway migrations sau `backend/src/main/resources/db/migration/V25__add_stadium_diagrams.sql` cho `btree_gist`, day guards, occupancies, constraints, domain references và migration cases; V8/V19 chỉ là legacy baseline, không sửa hồi tố.
+- Flyway V29 tạo day guards/occupancies/structural constraints/domain references/case tables; V30 backfill/readiness; V31 strict-gated `btree_gist` và active constraints. V8/V19 vẫn là legacy baseline, không sửa hồi tố.
 - `booking/domain/Booking.java`, `booking/application/BookingService.java`, `OwnerBookingManagementService.java` và các expiry/completion/callback coordinators tương lai.
 - `booking/infrastructure/BookingRepository.java`, `BookingAvailabilityRepository.java` và occupancy repositories mới.
 - `field/infrastructure/FieldRepository.java` khi thay coarse field lock bằng day guard.
@@ -288,9 +314,9 @@ Không file nào dưới đây được sửa trong S0-13 design task:
 
 - **S0-09:** trace toàn bộ invariant/race/error contract trong tài liệu này sang test owner/frequency/evidence.
 - **S0-10:** formal Stage 0 gate review.
-- **S1-01:** tạo canonical persistence foundation.
-- **S1-02:** preflight, protective/quarantine backfill legacy.
-- **S1-03:** bật exact-key và range constraints.
+- **S1-01:** CLOSED 2026-09-15 — canonical persistence/deferred consistency foundation trong V29.
+- **S1-02:** CLOSED 2026-09-16 — preflight, deterministic protective/quarantine legacy backfill and readiness gate in V30.
+- **S1-03:** CLOSED 2026-09-16 — V31 strict readiness gate, exact-key/range constraints, metadata error mapping và PostgreSQL race/rollback evidence.
 - **S1-04:** unified transaction/lock command boundary.
 - **S1-05/S1-06/S1-07/S1-08:** lần lượt chuyển availability, online create, block/closure và offline booking sang canonical path.
 - **S2-03/S2-04/S2-05A/S2-06/S2-07:** verified-payment confirmation, expiry, cancellation, late callback và completion phải release/retain occupancy đúng transaction order.
@@ -298,7 +324,7 @@ Không file nào dưới đây được sửa trong S0-13 design task:
 
 ## 16. Design Conclusion
 
-- **PostgreSQL có enforce unified invariant không?** Có. Partial unique chứng minh exact fixed-slot key; GiST exclusion chứng minh không có active temporal overlap giữa mọi source.
-- **Có path online/offline/block/closure bypass constraint không?** Không trong target design: mọi domain detail bắt buộc tham chiếu canonical occupancy và mọi active claim nằm cùng table/predicate. Direct DML vi phạm bị constraint/deferred validation từ chối.
+- **PostgreSQL target có enforce unified invariant không?** Ready schema sau V31 enforce mọi claim đã ghi vào canonical ledger: partial unique chứng minh exact fixed-slot key và GiST exclusion chứng minh không có active temporal overlap. Production invariant end-to-end chỉ hoàn tất sau khi các write paths cut over và bắt buộc ghi occupancy.
+- **Có path online/offline/block/closure bypass constraint không?** Không trong target design sau cutover: mọi domain detail bắt buộc tham chiếu canonical occupancy và mọi active claim nằm cùng table/predicate. Trong expand phase hiện tại, nullable reference và production path cũ vẫn được giữ để tương thích.
 - **Legacy có fail closed không?** Có. Known range dùng protective range; unknown time dùng full-day quarantine; unknown scope chặn rollout enable.
 - **Còn decision P0 cần owner khóa trong S0-13 không?** Không. Conflict khi activation gặp active claim được reject, không auto-cancel/auto-resolve; đây là hệ quả trực tiếp của invariant đã khóa.

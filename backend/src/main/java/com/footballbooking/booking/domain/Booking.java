@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 import com.footballbooking.field.domain.Field;
+import com.footballbooking.occupancy.domain.OccupancyReference;
 import com.footballbooking.pricing.domain.FieldSlotTemplate;
 import com.footballbooking.user.domain.User;
 
@@ -72,6 +73,9 @@ public class Booking {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "slot_template_id")
 	private FieldSlotTemplate slotTemplate;
+
+	@Embedded
+	private OccupancyReference occupancyReference;
 
 	@Column(name = "slot_duration_minutes")
 	private Integer slotDurationMinutes;
@@ -373,6 +377,21 @@ public class Booking {
 
 	public FieldSlotTemplate getSlotTemplate() {
 		return slotTemplate;
+	}
+
+	public OccupancyReference getOccupancyReference() {
+		return occupancyReference;
+	}
+
+	public void attachOccupancy(OccupancyReference occupancyReference) {
+		if (this.occupancyReference != null) {
+			throw new IllegalStateException("Booking already has an occupancy claim");
+		}
+		if (occupancyReference == null
+				|| !occupancyReference.getSourceType().isBookingSource()) {
+			throw new IllegalArgumentException("Booking requires a booking occupancy source");
+		}
+		this.occupancyReference = occupancyReference;
 	}
 
 	public Integer getSlotDurationMinutes() {

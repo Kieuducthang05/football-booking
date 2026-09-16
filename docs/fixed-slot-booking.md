@@ -107,6 +107,26 @@ fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
   timestamps chỉ chuyển từ null sang actual transition instant một lần. API
   expose additive ISO-8601 offset/UTC fields; local fields cũ vẫn readable.
 
+## Occupancy persistence foundation (V29)
+
+- `field_occupancy_days` định danh và hỗ trợ lock tuần tự theo
+  `(fieldId, bookingDate)`. `field_slot_occupancies` lưu canonical field/date,
+  optional plan/template, immutable `startAt/endAt`, generated half-open
+  `TSTZRANGE`, source identity, actor/correlation và one-way release history.
+- Six source types được biểu diễn: online booking, offline booking, owner block,
+  closure, legacy booking và legacy quarantine. Source/occupancy UUID được
+  preallocate để domain row và ledger row có thể tham chiếu nhau trong cùng
+  transaction.
+- Composite foreign keys bắt buộc plan/template thuộc đúng field. Nullable
+  composite occupancy references trên booking/override là expand-compatible;
+  khi được gắn, `MATCH FULL`, unique reference và deferred commit-time triggers
+  từ chối partial/orphan/source mismatch hoặc active/inactive lifecycle drift.
+- V29 tạo durable legacy quarantine case/mapping nhưng không fabricate hoặc
+  backfill historical occupancy. S1-02 sở hữu preflight/protective backfill.
+- Production booking/override write paths chưa chuyển sang ledger. Active
+  exact-slot partial unique và GiST range exclusion chưa được bật; S1-03 sở hữu
+  hai final conflict guards sau S1-02.
+
 ## Dữ liệu giá legacy
 
 Bảng `field_prices` và migration V7 vẫn được giữ nguyên để bảo toàn dữ liệu,

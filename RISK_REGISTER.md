@@ -9,7 +9,7 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 | R-003 | Refund được ghi `REFUNDED` mà chưa có provider execution/ack | 2 | 5 | 4 | 20 | P0 | `Payment.refund()` chỉ đổi DB state và tạo random reference; target yêu cầu refund record bắt đầu `REFUND_PENDING`, failure là `REFUND_FAILED`, không persist `NONE` | Refund ledger + provider adapter + retry/reconcile; không gọi là success trước ack | Backend/payment |
 | R-004 | Late paid callback ghi refunded trước provider acknowledgement | 2 | 5 | 3 | 15 | P0 | Code `recordLatePaidAndRefunded` đổi DB ngay; DEC-002 yêu cầu auto-refund rồi chỉ review nếu fail/bất thường | Refund intent/attempt, provider ack, retry; `NEEDS_REVIEW` cho exception | Backend/payment |
 | R-005 | Chưa có expiration scheduler/state transition | 2 | 5 | 3 | 15 | P0 | S1-00B đã persist `expiresAt = createdAt + 10 phút` và test boundary `now >= expiresAt`; scheduler, atomic occupancy release và callback/expiry race vẫn chưa implement | Implement idempotent scheduler, atomic release, metrics và callback/expiry race tests | Backend |
-| R-006 | Invariant overlap chỉ chắc cho cùng fixed-slot template | 1 | 5 | 4 | 20 | P0 | S0-13 đã khóa canonical ledger + exact-key unique + active-range exclusion; schema hiện chỉ bảo vệ active booking cùng template, không hợp nhất block/closure hoặc mọi legacy range | Implement S1-01..S1-04, protective/quarantine legacy coverage và PostgreSQL concurrency gate | Backend/data |
+| R-006 | Production paths chưa cut over hoàn toàn sang unified occupancy | 1 | 5 | 4 | 20 | P0 | S1-03 CLOSED 2026-09-16: V31 strict-gates và bật canonical exact-key/GiST guards trên ready target; PostgreSQL direct/race evidence pass. Production path vẫn dùng V19 cho đến S1-04/S1-06/S1-07 | Implement unified command/write-path cutover; verify `s1_03_ready=true` trên từng actual target trước V31 activation | Backend/data |
 | R-007 | Offline booking chưa tồn tại dù semantics đã được duyệt | 1/3 | 5 | 4 | 20 | P0 | DEC-009: chỉ Owner tạo, source `CASH/OFFLINE`, payment `UNPAID -> PAID`; code hiện cho Customer chọn `CASH` | Sau occupancy foundation, implement owner-only offline booking, audit và UI | Backend/frontend |
 | R-008 | Booking snapshot foundation có thể thiếu authority tại policy cutover | 1/2 | 4 | 2 | 8 | P0 residual | S1-00A CLOSED 2026-09-14: immutable price/gross/VND, normalized policy snapshot shape, independent provenance, V26 backfill/guards và 167/167 suite đã có; current policy component chủ đích là `LEGACY_UNKNOWN` vì chưa có source | S2-05A cung cấp versioned policy source; cutover bắt buộc complete `NATIVE` policy snapshot và từ chối stadium thiếu valid policy | Backend/data |
 | R-009 | Cancellation policy đã khóa ở mức business nhưng chưa có model/implementation | 0/2 | 5 | 4 | 20 | P0 | DEC-004/S0-14 đã khóa per-stadium snapshot, tier validation và refund rules; code chỉ xét status | Implement versioned policy/snapshot và boundary/race tests | Backend/data |
@@ -53,9 +53,10 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 
 ## S0-13 design update
 
-- **R-006 decision/design blocker closed, implementation risk remains:** Option C canonical occupancy ledger đã được chọn. Exact fixed-slot key dùng named partial unique constraint; cross-source/full-day/legacy overlap dùng named GiST exclusion constraint.
+- **R-006 database enforcement implemented, cutover risk remains:** Option C canonical occupancy ledger đã được chọn. V31 cài named partial unique exact-key và named GiST cross-source/full-day/legacy exclusion chỉ sau strict readiness gate.
+- **S1-01 foundation implemented 2026-09-15:** V29 tạo day guard, immutable occupancy lifecycle/history, six source types, generated `[start,end)` `TSTZRANGE`, composite plan/template ownership FKs, expand-compatible booking/override references và durable legacy quarantine mapping. Deferred constraint triggers từ chối orphan/source mismatch và active/inactive drift tại commit.
 - **Cross-table drift risk:** domain detail phải có mandatory occupancy reference và deferred commit-time consistency validation; release và domain state transition cùng transaction. Chỉ convention ở service layer không đủ.
-- **Migration risk:** conflicting legacy rows được liên kết với `LEGACY_QUARANTINE` protective union/full-day fence, không chọn winner. Unknown scope giữ rollout closed. Constraint/cutover chỉ bật sau coverage/count/checksum reconciliation.
+- **Residual migration/conflict risk:** V30 liên kết conflicting legacy rows với `LEGACY_QUARANTINE` protection, giữ unknown scope closed và persist coverage/count/checksum/readiness. V31 yêu cầu `s1_03_ready=true` và live evidence sạch trên từng target, nếu không rollback trước mọi enforcement DDL. Domain reference vẫn nullable trong expand phase; không được suy test fixture ready thành production target ready.
 - **Operational contention/deadlock risk:** day guard được lock theo `(field_id,booking_date)` tăng dần; downstream payment paths phải giữ order `day guard -> booking -> payment/refund -> occupancy`. Constraint vẫn là correctness layer khi pre-check/Redis sai.
 
 ## S0-09 baseline update
@@ -104,6 +105,12 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 - **Clock/API evidence:** booking, cancellation, owner completion and payment-driven transitions share injected `Clock` instants with history; API/OpenAPI expose additive ISO-8601 canonical fields while legacy local fields remain compatible.
 - **Residual scope:** R-005 remains P0 until expiry scheduler/atomic release/race behavior exists. R-006 remains P0 until unified occupancy consumes canonical ranges; payment/refund/cancellation/completion/settlement orchestration remains with the named downstream tasks.
 - **Verification:** targeted 28/28, migration 6/6 on PostgreSQL 17.10, full Java 21/Testcontainers 172/172, package, frontend 97/97 and frontend build 446 modules all PASS.
+
+## S1-01 implementation update
+
+- **R-006 foundation mitigated 2026-09-15:** V29 và occupancy domain/repository mappings đã implement persistence shape của DEC-010 mà không đổi production behavior.
+- **Database evidence:** occupancy integration 7/7 kiểm tra foundation, direct unique/GiST rejection, adjacency, released-row coexistence và online-vs-owner-block race một winner. Fresh/upgrade migration 7/7 kiểm tra ready=true activation và `3:3:3:false` rollback/no mutation; full suite 183/183 PASS trên PostgreSQL 17.11/Testcontainers.
+- **Residual gate:** R-006 vẫn P0 vì S1-04 trở đi mới chuyển transaction/write paths. S1-03 đã bật named active partial unique và GiST exclusion cho ready schemas; không suy schema guard thành production cutover, và actual target readiness vẫn là operational gate bắt buộc.
 
 ## Top risks cần xử lý trước mọi giao dịch thật
 
