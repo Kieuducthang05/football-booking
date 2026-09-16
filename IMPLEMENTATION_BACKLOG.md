@@ -281,6 +281,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-01 — Tạo occupancy persistence model
 
+- **Status:** CLOSED 2026-09-15 — V29 additive foundation, Java mappings/repositories và PostgreSQL integration evidence hoàn tất; chưa bật production write path hoặc active conflict constraints.
 - **Stage:** 1
 - **Task ID:** S1-01
 - **Tên task:** Persistence foundation cho unified occupancy
@@ -293,6 +294,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** có; additive expand migration.
 - **Test cần có:** fresh migration, entity mapping, DB checks, legacy compatibility.
 - **Risk nếu triển khai sai:** mất dữ liệu, range/timezone sai, không thể rollback an toàn.
+- **Verification:** occupancy persistence integration 6/6 PASS; focused booking/temporal/fixed-slot/occupancy regression 17/17 PASS; fresh/representative upgrade migration 7/7 PASS through V29 on PostgreSQL 17.11; full Java 21/Testcontainers suite 179/179 PASS with 0 failures/errors/skipped; Java 21 package PASS. V29 chủ đích chưa có `ux_field_slot_occupancies_active_slot` hoặc `ex_field_slot_occupancies_active_range`; S1-03 sở hữu hai constraint này sau S1-02.
 
 ### S1-02 — Preflight và backfill occupancy legacy
 
@@ -301,6 +303,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Tên task:** Phát hiện conflict và backfill occupancy hiện hữu
 - **Mục tiêu:** đưa booking/override hiện có vào model mới mà không bịa historical data hoặc âm thầm bỏ conflict.
 - **Priority:** P0
+- **Status:** **CLOSED 2026-09-16** — V30 implements deterministic preflight/backfill, durable conflict quarantine and the S1-03 readiness gate; `FreshDatabaseMigrationTests` passes 7/7 through Testcontainers.
 - **Scope:** deterministic canonical-time backfill; protective occupancy cho mọi legacy range active; connected conflict-group quarantine; fail-closed field/date scope cho range không xác định; report/manual resolution; idempotent rerun.
 - **Acceptance criteria:** range hợp lệ chặn mọi slot overlap dù không map 1:1; legacy-vs-legacy conflict tạo linked quarantine protection và không chọn winner; unknown range chặn `field + bookingDate` hoặc ngăn enable flow cho phạm vi chưa xác định; cutover fail khi coverage chưa đủ; count/checksum trước-sau; rerun không nhân đôi dữ liệu.
 - **Dependency:** S1-01, S1-00A, S1-00B.
@@ -651,4 +654,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation` và `S1-00B — Canonical booking timestamp persistence` đã CLOSED ngày 2026-09-14. **Task dependency kế tiếp là S1-01 — Tạo occupancy persistence model.** Không tự động bắt đầu task kế tiếp từ việc đóng S1-00B.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation`, `S1-00B — Canonical booking timestamp persistence`, `S1-01 — Occupancy persistence model` và `S1-02 — Preflight và backfill occupancy legacy` đã CLOSED. **Task dependency kế tiếp là S1-03 — Bật PostgreSQL active-slot constraint.** Không tự động bắt đầu task kế tiếp từ việc đóng S1-02.

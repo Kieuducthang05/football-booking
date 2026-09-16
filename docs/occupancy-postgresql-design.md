@@ -1,11 +1,27 @@
 # S0-13 — Canonical Occupancy Matrix & PostgreSQL Design
 
-Status: **Accepted design, documentation only**  
-Date: 2026-09-12  
+Status: **Accepted design; S1-01 and S1-02 implemented and verified; S1-03+ pending**
+Date: 2026-09-12; implementation evidence updated 2026-09-16
 Scope: Pilot 0 fixed-slot booking, offline booking, owner block, closure và legacy protection.  
 Source decisions: Final Master Plan, DEC-001, DEC-005, DEC-009, DEC-010, S0-16.
 
-Tài liệu này khóa design target. Nó không phải migration hoặc authorization để đổi production behavior.
+Tài liệu này khóa design target. V29 đã implement phần persistence foundation của S1-01 nhưng chưa đổi production behavior, backfill legacy hoặc bật active conflict constraints.
+
+## S1-02 Implementation Boundary (V30)
+
+- V30 persists an `S1-02-V1` preflight report with deterministic candidate checksum and classification counts before any occupancy/domain mutation, for S1-03 readiness review.
+- Active legacy booking ranges with a proven fixed-slot identity are linked as `LEGACY_BOOKING`; proven ranges without one unambiguous source identity remain protective range claims.
+- A recursive graph covers active booking, owner block and closure ranges. Each connected overlap component becomes exactly one `LEGACY_QUARANTINE` conflict case with durable booking/override membership; no legacy record is selected as a winner.
+- Missing, invalid or ambiguous booking evidence and invalid override template ownership produce a fail-closed full-day `LEGACY_QUARANTINE` fence for the known field/date.
+- V30 intentionally creates no S1-03 exact-key or GiST active conflict constraint. `FreshDatabaseMigrationTests` passes 7/7 on PostgreSQL 17.11 through Testcontainers, including the V28 fixture and readiness gate.
+
+## S1-01 Implementation Boundary (V29)
+
+- `field_occupancy_days` cung cấp guard identity `(field_id, booking_date)` và repository primitive để upsert/lock deterministic.
+- `field_slot_occupancies` dùng UUID preallocated cho occupancy/source/correlation, generated stored `TSTZRANGE` theo `[start_at,end_at)`, six source types, actor metadata và one-way release history. Update identity/range/source và hard delete bị database trigger từ chối.
+- Composite plan/template ownership FKs và canonical date/range/source-shape checks enforce cấu trúc tại DB. Booking và override có nullable composite `occupancy_id/source_id/source_type` references trong expand phase; `MATCH FULL`, unique reference và deferred source/lifecycle validation ngăn partial/orphan/mismatch khi reference được gắn.
+- `legacy_occupancy_cases` cùng `legacy_occupancy_case_bookings` cung cấp durable quarantine identity/mapping. V29 không tạo case, chọn winner hoặc backfill dữ liệu lịch sử.
+- V29 chỉ có non-unique lookup indexes và source-lifecycle idempotency. Named active exact-slot partial unique và active-range GiST exclusion chưa tồn tại; S1-03 sở hữu activation sau S1-02 preflight/protection.
 
 ## 1. Final Occupancy Matrix
 
@@ -189,7 +205,7 @@ PostgreSQL deadlock vẫn có thể xảy ra do operational mistake; retry chỉ
 Áp dụng expand → preflight/protect → validate → cutover → contract:
 
 1. **Inventory/preflight:** snapshot counts/checksums; phân loại active/inactive, valid range, deterministic 1:1, multi-slot overlap, conflict group, unknown time/date/field. Persist report và migration case IDs.
-2. **Expand:** tạo canonical tables/constraints và nullable/compatible references nhưng chưa đổi production write path.
+2. **Expand:** V29 tạo canonical tables, structural/deferred consistency constraints và nullable/compatible references nhưng chưa đổi production write path. Active exact-key/GiST conflict constraints được hoãn đến sau preflight.
 3. **Clean 1:1:** tạo occupancy theo exact slot key/range và mapping deterministic.
 4. **Valid multi-slot range:** tạo một legacy range occupancy; GiST range tự chặn mọi overlapping fixed slot.
 5. **Legacy-vs-legacy conflict:** không insert các conflicting claims như các “winner”. Tạo `LEGACY_QUARANTINE` protective union cho từng connected conflict group (hoặc full-day fence khi cần conservative protection), link mọi source record vào review case, report/manual review.
@@ -269,11 +285,11 @@ Unit tests vẫn cần cho matrix/status mapping, nhưng không thay các DB con
 - Conservative legacy quarantine có thể tạo false unavailability. Đây là fail-closed trade-off đã được owner khóa, không phải lý do tự release data.
 - Không delete active rows giữ audit tốt nhưng table/index cần retention/partition review về sau; Pilot 0 chưa cần partition nếu chưa có evidence.
 
-## 14. Files Likely Affected During Implementation
+## 14. Files Affected During Implementation
 
-Không file nào dưới đây được sửa trong S0-13 design task:
+S1-01 đã thêm V29, occupancy domain/repositories, nullable booking/override references và PostgreSQL migration/integration tests. Các file/path còn lại dưới đây tiếp tục được sửa bởi task downstream tương ứng:
 
-- Flyway migrations sau `backend/src/main/resources/db/migration/V25__add_stadium_diagrams.sql` cho `btree_gist`, day guards, occupancies, constraints, domain references và migration cases; V8/V19 chỉ là legacy baseline, không sửa hồi tố.
+- Flyway migration V29 đã tạo day guards, occupancies, structural constraints, domain references và migration case tables. Migration sau V29 sẽ xử lý backfill, `btree_gist` và active conflict constraints; V8/V19 vẫn là legacy baseline, không sửa hồi tố.
 - `booking/domain/Booking.java`, `booking/application/BookingService.java`, `OwnerBookingManagementService.java` và các expiry/completion/callback coordinators tương lai.
 - `booking/infrastructure/BookingRepository.java`, `BookingAvailabilityRepository.java` và occupancy repositories mới.
 - `field/infrastructure/FieldRepository.java` khi thay coarse field lock bằng day guard.
@@ -288,8 +304,8 @@ Không file nào dưới đây được sửa trong S0-13 design task:
 
 - **S0-09:** trace toàn bộ invariant/race/error contract trong tài liệu này sang test owner/frequency/evidence.
 - **S0-10:** formal Stage 0 gate review.
-- **S1-01:** tạo canonical persistence foundation.
-- **S1-02:** preflight, protective/quarantine backfill legacy.
+- **S1-01:** CLOSED 2026-09-15 — canonical persistence/deferred consistency foundation trong V29.
+- **S1-02:** CLOSED 2026-09-16 — preflight, deterministic protective/quarantine legacy backfill and readiness gate in V30.
 - **S1-03:** bật exact-key và range constraints.
 - **S1-04:** unified transaction/lock command boundary.
 - **S1-05/S1-06/S1-07/S1-08:** lần lượt chuyển availability, online create, block/closure và offline booking sang canonical path.
@@ -298,7 +314,7 @@ Không file nào dưới đây được sửa trong S0-13 design task:
 
 ## 16. Design Conclusion
 
-- **PostgreSQL có enforce unified invariant không?** Có. Partial unique chứng minh exact fixed-slot key; GiST exclusion chứng minh không có active temporal overlap giữa mọi source.
-- **Có path online/offline/block/closure bypass constraint không?** Không trong target design: mọi domain detail bắt buộc tham chiếu canonical occupancy và mọi active claim nằm cùng table/predicate. Direct DML vi phạm bị constraint/deferred validation từ chối.
+- **PostgreSQL target có enforce unified invariant không?** Có khi S1-03 activation và các production cutover task hoàn tất. Partial unique chứng minh exact fixed-slot key; GiST exclusion chứng minh không có active temporal overlap giữa mọi source. V29 hiện chỉ enforce persistence/source/ownership/lifecycle consistency.
+- **Có path online/offline/block/closure bypass constraint không?** Không trong target design sau cutover: mọi domain detail bắt buộc tham chiếu canonical occupancy và mọi active claim nằm cùng table/predicate. Trong expand phase hiện tại, nullable reference và production path cũ vẫn được giữ để tương thích.
 - **Legacy có fail closed không?** Có. Known range dùng protective range; unknown time dùng full-day quarantine; unknown scope chặn rollout enable.
 - **Còn decision P0 cần owner khóa trong S0-13 không?** Không. Conflict khi activation gặp active claim được reject, không auto-cancel/auto-resolve; đây là hệ quả trực tiếp của invariant đã khóa.

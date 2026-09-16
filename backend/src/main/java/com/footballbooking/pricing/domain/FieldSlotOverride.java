@@ -5,8 +5,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 import com.footballbooking.field.domain.Field;
+import com.footballbooking.occupancy.domain.OccupancyReference;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -43,6 +45,9 @@ public class FieldSlotOverride {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "slot_template_id")
 	private FieldSlotTemplate slotTemplate;
+
+	@Embedded
+	private OccupancyReference occupancyReference;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "availability_status", nullable = false, length = 20)
@@ -142,6 +147,21 @@ public class FieldSlotOverride {
 
 	public FieldSlotTemplate getSlotTemplate() {
 		return slotTemplate;
+	}
+
+	public OccupancyReference getOccupancyReference() {
+		return occupancyReference;
+	}
+
+	public void attachOccupancy(OccupancyReference occupancyReference) {
+		if (this.occupancyReference != null) {
+			throw new IllegalStateException("Slot override already has an occupancy claim");
+		}
+		if (occupancyReference == null
+				|| !occupancyReference.getSourceType().isOverrideSource()) {
+			throw new IllegalArgumentException("Slot override requires an override occupancy source");
+		}
+		this.occupancyReference = occupancyReference;
 	}
 
 	public SlotAvailabilityStatus getAvailabilityStatus() {

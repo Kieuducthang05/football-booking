@@ -328,6 +328,172 @@ class FreshDatabaseMigrationTests {
 		}
 	}
 
+	@Test
+	void migrationBackfillsDeterministicLegacyOccupancyFromAV28Upgrade()
+			throws Exception {
+		try (PostgreSQLContainer postgres = postgres("v28_occupancy_foundation_upgrade")) {
+			postgres.start();
+			migrate(postgres, "28");
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+					var statement = connection.createStatement()) {
+				statement.executeUpdate("""
+						INSERT INTO users (id, email, password_hash, full_name, role, status)
+						VALUES
+						  (9401, 'occupancy-owner@example.com', 'hash', 'Occupancy Owner', 'OWNER', 'ACTIVE'),
+						  (9402, 'occupancy-customer@example.com', 'hash', 'Occupancy Customer', 'CUSTOMER', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO stadiums (id, owner_id, name, address, city, phone, status)
+						VALUES (9410, 9401, 'Occupancy Stadium', '1 Upgrade Street',
+						        'Ho Chi Minh City', '+84901234567', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO fields (id, stadium_id, name, field_type, status)
+						VALUES (9420, 9410, 'Occupancy Field', 'FIVE_A_SIDE', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO field_slot_plans (
+						    id, field_id, name, duration_minutes, break_minutes,
+						    window_start_time, window_end_time, effective_from, status)
+						VALUES (9421, 9420, 'Historical exact plan', 60, 0,
+						        TIME '18:00', TIME '19:00', DATE '2026-01-01', 'PUBLISHED')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO field_slot_templates (
+						    id, slot_plan_id, start_time, end_time, price_amount, is_bookable, display_order)
+						VALUES (9422, 9421, TIME '18:00', TIME '19:00', 100000, TRUE, 0)
+						""");
+				statement.executeUpdate("""
+						INSERT INTO bookings (
+						    id, booking_code, customer_id, field_id, booking_date,
+						    start_time, end_time, unit_price, total_price, status,
+						    contact_name, contact_phone, pricing_mode,
+						    slot_template_id, slot_duration_minutes, fixed_slot_price,
+						    start_at, end_at, temporal_snapshot_provenance)
+						VALUES (9430, 'BK-OCCUPANCY-UPGRADE', 9402, 9420, DATE '2026-10-01',
+						        TIME '18:00', TIME '19:00', 100000, 100000, 'CONFIRMED',
+						        'Occupancy Customer', '+84901234567', 'FIXED_SLOT', 9422, 60, 100000,
+						        TIMESTAMPTZ '2026-10-01 11:00:00Z', TIMESTAMPTZ '2026-10-01 12:00:00Z',
+						        'NATIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO bookings (
+						    id, booking_code, customer_id, field_id, booking_date, start_time, end_time,
+						    unit_price, total_price, status, contact_name, contact_phone, pricing_mode,
+						    start_at, end_at, temporal_snapshot_provenance)
+						VALUES
+						  (9431, 'BK-OCC-RANGE', 9402, 9420, DATE '2026-10-02', TIME '17:30', TIME '19:30',
+						   100000, 100000, 'CONFIRMED', 'Occupancy Customer', '+84901234567', 'HOURLY_LEGACY',
+						   TIMESTAMPTZ '2026-10-02 10:30:00Z', TIMESTAMPTZ '2026-10-02 12:30:00Z', 'NATIVE'),
+						  (9432, 'BK-OCC-CONFLICT-A', 9402, 9420, DATE '2026-10-03', TIME '18:00', TIME '19:00',
+						   100000, 100000, 'CONFIRMED', 'Occupancy Customer', '+84901234567', 'HOURLY_LEGACY',
+						   TIMESTAMPTZ '2026-10-03 11:00:00Z', TIMESTAMPTZ '2026-10-03 12:00:00Z', 'NATIVE'),
+						  (9433, 'BK-OCC-CONFLICT-B', 9402, 9420, DATE '2026-10-03', TIME '18:30', TIME '19:30',
+						   100000, 100000, 'CONFIRMED', 'Occupancy Customer', '+84901234567', 'HOURLY_LEGACY',
+						   TIMESTAMPTZ '2026-10-03 11:30:00Z', TIMESTAMPTZ '2026-10-03 12:30:00Z', 'NATIVE'),
+						  (9434, 'BK-OCC-UNKNOWN', 9402, 9420, DATE '2026-10-04', TIME '18:00', TIME '19:00',
+						   100000, 100000, 'CONFIRMED', 'Occupancy Customer', '+84901234567', 'HOURLY_LEGACY',
+						   NULL, NULL, 'LEGACY_UNKNOWN'),
+						  (9435, 'BK-OCC-INACTIVE', 9402, 9420, DATE '2026-10-05', TIME '18:00', TIME '19:00',
+						   100000, 100000, 'COMPLETED', 'Occupancy Customer', '+84901234567', 'HOURLY_LEGACY',
+						   TIMESTAMPTZ '2026-10-05 11:00:00Z', TIMESTAMPTZ '2026-10-05 12:00:00Z', 'NATIVE'),
+						  (9436, 'BK-OCC-CLOSURE-CONFLICT', 9402, 9420, DATE '2026-10-06', TIME '18:00', TIME '19:00',
+						   100000, 100000, 'CONFIRMED', 'Occupancy Customer', '+84901234567', 'HOURLY_LEGACY',
+						   TIMESTAMPTZ '2026-10-06 11:00:00Z', TIMESTAMPTZ '2026-10-06 12:00:00Z', 'NATIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO field_slot_overrides (
+						    id, field_id, specific_date, override_scope, slot_template_id, availability_status)
+						VALUES
+						  (9440, 9420, DATE '2026-10-06', 'FULL_DAY', NULL, 'CLOSED'),
+						  (9441, 9420, DATE '2026-10-07', 'FULL_DAY', NULL, 'CLOSED')
+						""");
+			}
+
+			migrate(postgres, null);
+
+			assertCurrentSchema(postgres);
+			assertThat(queryScalar(postgres,
+					"SELECT COUNT(*)::text FROM bookings WHERE id = 9430"))
+					.isEqualTo("1");
+			assertThat(queryScalar(postgres,
+					"SELECT occupancy_source_type FROM bookings WHERE id = 9430"))
+					.isEqualTo("LEGACY_BOOKING");
+			assertThat(queryScalar(postgres, """
+					SELECT occupancy.slot_template_id::text FROM field_slot_occupancies occupancy
+					JOIN bookings booking ON booking.occupancy_id = occupancy.id
+					WHERE booking.id = 9430
+					""")).isEqualTo("9422");
+			assertThat(queryScalar(postgres, """
+					SELECT occupancy_source_type || ':' || (occupancy.slot_template_id IS NULL)::text
+					FROM bookings booking JOIN field_slot_occupancies occupancy ON occupancy.id = booking.occupancy_id
+					WHERE booking.id = 9431
+					""")).isEqualTo("LEGACY_BOOKING:true");
+			assertThat(queryScalar(postgres, """
+					SELECT count(*)::text FROM legacy_occupancy_case_bookings mapping
+					JOIN legacy_occupancy_cases legacy_case ON legacy_case.id = mapping.case_id
+					WHERE legacy_case.case_kind = 'CONFLICT_GROUP' AND mapping.booking_id IN (9432, 9433)
+					""")).isEqualTo("2");
+			assertThat(queryScalar(postgres,
+					"SELECT occupancy_id::text FROM bookings WHERE id IN (9432, 9433) ORDER BY id LIMIT 1"))
+					.isNull();
+			assertThat(queryScalar(postgres, """
+					SELECT occupancy.source_type || ':' ||
+					       to_char(occupancy.start_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI') || ':' ||
+					       to_char(occupancy.end_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI')
+					FROM legacy_occupancy_case_bookings mapping
+					JOIN legacy_occupancy_cases legacy_case ON legacy_case.id = mapping.case_id
+					JOIN field_slot_occupancies occupancy ON occupancy.id = legacy_case.occupancy_id
+					WHERE mapping.booking_id = 9434
+					""")).isEqualTo("LEGACY_QUARANTINE:2026-10-03 17:00:2026-10-04 17:00");
+			assertThat(queryScalar(postgres,
+					"SELECT count(*)::text FROM field_slot_occupancies WHERE source_type = 'LEGACY_BOOKING'"
+				)).isEqualTo("2");
+			assertThat(queryScalar(postgres,
+					"SELECT occupancy_id::text FROM bookings WHERE id = 9435"))
+					.isNull();
+			assertThat(queryScalar(postgres, """
+					SELECT count(*)::text
+					FROM legacy_occupancy_case_bookings booking_mapping
+					JOIN legacy_occupancy_case_overrides override_mapping
+					  ON override_mapping.case_id = booking_mapping.case_id
+					WHERE booking_mapping.booking_id = 9436 AND override_mapping.override_id = 9440
+					""")).isEqualTo("1");
+			assertThat(queryScalar(postgres, """
+					SELECT occupancy.source_type FROM field_slot_overrides override_row
+					JOIN field_slot_occupancies occupancy ON occupancy.id = override_row.occupancy_id
+					WHERE override_row.id = 9441
+					""")).isEqualTo("CLOSURE");
+			assertThat(queryScalar(postgres, """
+					SELECT total_candidate_rows || ':' || exact_fixed_slot_rows || ':' || protective_range_rows
+					FROM legacy_occupancy_preflight_reports WHERE run_key = 'S1-02-V1'
+					""")).isEqualTo("9:1:4");
+			assertThat(queryScalar(postgres, """
+					SELECT active_non_quarantined_rows || ':' || active_non_quarantined_represented_rows
+					       || ':' || unresolved_quarantine_cases || ':' || s1_03_ready
+					FROM legacy_occupancy_backfill_readiness WHERE run_key = 'S1-02-V1'
+					""")).isEqualTo("3:3:3:false");
+			assertThat(queryScalar(postgres,
+					"SELECT COUNT(*)::text FROM field_slot_occupancies"))
+					.isEqualTo("6");
+
+			String exactOccupancyId = queryScalar(postgres,
+					"SELECT occupancy_id::text FROM bookings WHERE id = 9430");
+			migrate(postgres, null);
+			assertThat(queryScalar(postgres,
+					"SELECT occupancy_id::text FROM bookings WHERE id = 9430"))
+					.isEqualTo(exactOccupancyId);
+			assertThat(queryScalar(postgres,
+					"SELECT COUNT(*)::text FROM field_slot_occupancies"))
+					.isEqualTo("6");
+			assertThat(queryScalar(postgres,
+					"SELECT COUNT(*)::text FROM legacy_occupancy_cases"))
+					.isEqualTo("3");
+		}
+	}
+
 	private PostgreSQLContainer postgres(String databaseName) {
 		return new PostgreSQLContainer("postgres:17-alpine")
 				.withDatabaseName(databaseName)
@@ -346,12 +512,17 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 28);
+		assertSuccessfulMigrationCount(postgres, 30);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
 				"field_slot_templates",
-				"field_slot_overrides"))
+				"field_slot_overrides",
+				"field_occupancy_days",
+				"field_slot_occupancies",
+				"legacy_occupancy_cases",
+				"legacy_occupancy_case_bookings",
+				"legacy_occupancy_backfill_readiness"))
 				.allMatch(table -> {
 					try {
 						return tableExists(postgres, table);
@@ -374,6 +545,28 @@ class FreshDatabaseMigrationTests {
 		assertThat(columnExists(postgres, "bookings", "completed_at")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "cancelled_at")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "temporal_snapshot_provenance")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "occupancy_id")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "occupancy_source_id")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "occupancy_source_type")).isTrue();
+		assertThat(columnExists(postgres, "field_slot_overrides", "occupancy_id")).isTrue();
+		assertThat(columnExists(postgres, "field_slot_occupancies", "occupied_during")).isTrue();
+		assertThat(queryScalar(postgres, """
+				SELECT data_type FROM information_schema.columns
+				WHERE table_schema = 'public'
+				  AND table_name = 'field_slot_occupancies'
+				  AND column_name = 'occupied_during'
+				""")).isEqualTo("tstzrange");
+		assertThat(constraintExists(postgres, "fk_field_slot_occupancies_plan_field")).isTrue();
+		assertThat(constraintExists(postgres, "fk_field_slot_occupancies_template_plan")).isTrue();
+		assertThat(constraintExists(postgres, "fk_bookings_occupancy_source")).isTrue();
+		assertThat(constraintExists(postgres, "fk_field_slot_overrides_occupancy_source")).isTrue();
+		assertThat(constraintExists(postgres, "uk_bookings_occupancy_source_identity")).isTrue();
+		assertThat(constraintExists(postgres,
+				"uk_field_slot_overrides_occupancy_source_identity")).isTrue();
+		assertThat(constraintExists(postgres, "ck_field_slot_occupancies_range")).isTrue();
+		assertThat(constraintExists(postgres, "ux_field_slot_occupancies_source_lifecycle")).isTrue();
+		assertThat(indexExists(postgres, "ux_field_slot_occupancies_active_slot")).isFalse();
+		assertThat(constraintExists(postgres, "ex_field_slot_occupancies_active_range")).isFalse();
 		assertThat(columnExists(
 				postgres,
 				"bookings",
@@ -485,6 +678,25 @@ class FreshDatabaseMigrationTests {
 						)
 						""")) {
 			statement.setString(1, indexName);
+			try (var result = statement.executeQuery()) {
+				return result.next() && result.getBoolean(1);
+			}
+		}
+	}
+
+	private boolean constraintExists(
+			PostgreSQLContainer postgres,
+			String constraintName) throws Exception {
+		try (var connection = DriverManager.getConnection(
+				postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+				var statement = connection.prepareStatement("""
+						select exists (
+						  select 1
+						  from pg_constraint
+						  where conname = ?
+						)
+						""")) {
+			statement.setString(1, constraintName);
 			try (var result = statement.executeQuery()) {
 				return result.next() && result.getBoolean(1);
 			}
