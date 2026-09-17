@@ -1,6 +1,6 @@
 # S0-13 — Canonical Occupancy Matrix & PostgreSQL Design
 
-Status: **Accepted design; S1-01 through S1-04 implemented and verified; production cutover pending**
+Status: **Accepted design; S1-01 through S1-05 implemented and verified; production writer cutover pending**
 Date: 2026-09-12; implementation evidence updated 2026-09-17
 Scope: Pilot 0 fixed-slot booking, offline booking, owner block, closure và legacy protection.  
 Source decisions: Final Master Plan, DEC-001, DEC-005, DEC-009, DEC-010, S0-16.
@@ -253,6 +253,8 @@ Exclusion constraint không được tạo trên một tập dữ liệu readine
 
 ## 10. Availability Query Strategy
 
+S1-05 đã implement strategy này cho cả field và stadium availability. Candidate vẫn chỉ đến từ published/configured `SlotTemplate`; service resolve local slot time bằng canonical `Asia/Ho_Chi_Minh` rule rồi gửi toàn bộ candidate vào một set-based PostgreSQL query. Query dùng exact `(field_id, booking_date, slot_template_id)` như blocking fast path; nếu fast path không match, candidate vẫn bắt buộc qua active range `NOT EXISTS`. Vì vậy exact key không bao giờ có quyền kết luận available hoặc bypass range protection. Template bookability tiếp tục quyết định candidate eligibility; override price có thể enrich response, nhưng restrictive override status chỉ mô tả một canonical claim đang chặn và không được tự tạo unavailable verdict nếu claim đó không tồn tại.
+
 Availability là projection từ published/resolved fixed slots:
 
 ```sql
@@ -272,6 +274,13 @@ WHERE s.field_id = :field_id
 ```
 
 Exact key anti-join có thể là fast path/index aid, nhưng range anti-join là canonical read rule vì nó thấy full-day closure, legacy multi-slot và template-version overlap. `AVAILABLE` iff không có active overlapping occupancy và slot/business plan tự nó bookable. Redis cache chỉ cache projection; invalidation xảy ra after commit. Booking command luôn re-read/insert dưới transaction và dựa final constraint, không tin cache/frontend result.
+
+### S1-05 query-plan baseline (2026-09-17)
+
+- Fixture: PostgreSQL 17.11/Testcontainers, một field, ba configured hourly candidates và một active canonical claim; six-source correctness fixtures được chạy riêng để không vi phạm active GiST invariant.
+- Shape: CTE `VALUES` cho bounded candidate set, exact-key `EXISTS` short-circuit, sau đó active range `NOT EXISTS` bằng `occupied_during && tstzrange(candidate.start_at,candidate.end_at,'[)')`.
+- Evidence: `EXPLAIN` với sequential scan disabled xác nhận principal/branch queries index-eligible; range branch dùng `ex_field_slot_occupancies_active_range`. Trên fixture rất nhỏ, PostgreSQL có thể chọn GiST index cả cho exact predicate thay vì partial unique index; planner choice này không đổi semantics.
+- Không có SLA nhân tạo. Baseline chỉ chứng minh query set-based, không N+1 và tận dụng được V31 active indexes. Full backend 205/205 pass.
 
 ## 11. Database Error Contract
 
@@ -342,7 +351,8 @@ S1-01..S1-03 đã thêm V29–V31, occupancy domain/repositories, nullable booki
 - **S1-02:** CLOSED 2026-09-16 — preflight, deterministic protective/quarantine legacy backfill and readiness gate in V30.
 - **S1-03:** CLOSED 2026-09-16 — V31 strict readiness gate, exact-key/range constraints, metadata error mapping và PostgreSQL race/rollback evidence.
 - **S1-04:** CLOSED 2026-09-17 — V32 append-only generation attribution and unified transaction/lock command boundary; PostgreSQL command 10/10 and full backend 198/198 pass.
-- **S1-05/S1-06/S1-07/S1-08:** lần lượt chuyển availability, online create, block/closure và offline booking sang canonical path.
+- **S1-05:** CLOSED 2026-09-17 — field/stadium canonical active-range availability, fixed-slot candidates, transaction visibility và query-plan evidence; migration NONE.
+- **S1-06/S1-07/S1-08:** lần lượt chuyển online create, block/closure và offline booking sang canonical path.
 - **S2-03/S2-04/S2-05A/S2-06/S2-07:** verified-payment confirmation, expiry, cancellation, late callback và completion phải release/retain occupancy đúng transaction order.
 - **S3-01/S3-02:** admin recovery và final concurrency gate không được bypass canonical table.
 

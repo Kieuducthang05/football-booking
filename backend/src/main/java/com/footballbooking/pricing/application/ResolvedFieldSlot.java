@@ -11,5 +11,6 @@ public record ResolvedFieldSlot(
 		LocalTime endTime,
 		int durationMinutes,
 		BigDecimal priceAmount,
+		SlotAvailabilityStatus templateStatus,
 		SlotAvailabilityStatus businessStatus) {
 }

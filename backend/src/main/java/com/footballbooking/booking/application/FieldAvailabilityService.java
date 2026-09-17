@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,7 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.footballbooking.booking.api.AvailabilitySlotResponse;
 import com.footballbooking.booking.domain.BookingTemporalSnapshot;
-import com.footballbooking.booking.infrastructure.OccupiedBookingInterval;
+import com.footballbooking.booking.infrastructure.BookingAvailabilityRepository;
+import com.footballbooking.booking.infrastructure.FixedSlotAvailabilityCandidate;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.field.domain.Field;
@@ -28,17 +30,17 @@ public class FieldAvailabilityService {
 
 	private final FieldRepository fieldRepository;
 	private final FieldSlotResolutionService slotResolutionService;
-	private final BookingConflictService bookingConflictService;
+	private final BookingAvailabilityRepository bookingAvailabilityRepository;
 	private final Clock clock;
 
 	public FieldAvailabilityService(
 			FieldRepository fieldRepository,
 			FieldSlotResolutionService slotResolutionService,
-			BookingConflictService bookingConflictService,
+			BookingAvailabilityRepository bookingAvailabilityRepository,
 			Clock clock) {
 		this.fieldRepository = fieldRepository;
 		this.slotResolutionService = slotResolutionService;
-		this.bookingConflictService = bookingConflictService;
+		this.bookingAvailabilityRepository = bookingAvailabilityRepository;
 		this.clock = clock;
 	}
 
@@ -69,17 +71,6 @@ public class FieldAvailabilityService {
 		}
 	}
 
-	private boolean isOccupied(
-			LocalTime slotStart,
-			LocalTime slotEnd,
-			List<OccupiedBookingInterval> occupiedIntervals) {
-		return occupiedIntervals.stream().anyMatch(interval -> BookingConflictService.overlaps(
-				interval.startTime(),
-				interval.endTime(),
-				slotStart,
-				slotEnd));
-	}
-
 	private List<AvailabilitySlotResponse> fixedAvailability(
 			Long fieldId,
 			LocalDate date,
@@ -87,33 +78,38 @@ public class FieldAvailabilityService {
 		if (schedule.slots().isEmpty()) {
 			return List.of();
 		}
-		LocalTime earliest = schedule.slots().stream()
-				.map(ResolvedFieldSlot::startTime)
-				.min(LocalTime::compareTo)
-				.orElseThrow();
-		LocalTime latest = schedule.slots().stream()
-				.map(ResolvedFieldSlot::endTime)
-				.max(LocalTime::compareTo)
-				.orElseThrow();
-		List<OccupiedBookingInterval> occupied = bookingConflictService.findOccupyingIntervals(
-				fieldId,
-				date,
-				earliest,
-				latest);
+		List<FixedSlotAvailabilityCandidate> candidates = schedule.slots().stream()
+				.map(slot -> {
+					BookingTemporalSnapshot.ResolvedInterval interval =
+							BookingTemporalSnapshot.resolveFixedSlotInterval(
+									date,
+									slot.startTime(),
+									slot.endTime());
+					return new FixedSlotAvailabilityCandidate(
+							slot.slotTemplateId(),
+							interval.startAt(),
+							interval.endAt());
+				})
+				.toList();
+		Set<Long> availableTemplateIds =
+				bookingAvailabilityRepository.findAvailableCanonicalSlotTemplateIds(
+						fieldId,
+						date,
+						candidates);
 		Clock businessClock = clock.withZone(BookingTemporalSnapshot.BUSINESS_ZONE);
 		LocalDate today = LocalDate.now(businessClock);
 		LocalTime now = LocalTime.now(businessClock);
 		return schedule.slots().stream()
 				.map(slot -> {
-					SlotAvailabilityStatus status = slot.businessStatus();
+					boolean canonicallyAvailable =
+							availableTemplateIds.contains(slot.slotTemplateId());
+					SlotAvailabilityStatus status = canonicallyAvailable
+							? unoccupiedBusinessStatus(slot)
+							: occupiedPresentationStatus(slot);
 					if (status == SlotAvailabilityStatus.AVAILABLE
 							&& date.equals(today)
 							&& !slot.startTime().isAfter(now)) {
 						status = SlotAvailabilityStatus.UNAVAILABLE;
-					}
-					else if (status == SlotAvailabilityStatus.AVAILABLE
-							&& isOccupied(slot.startTime(), slot.endTime(), occupied)) {
-						status = SlotAvailabilityStatus.BOOKED;
 					}
 					return new AvailabilitySlotResponse(
 							slot.slotTemplateId(),
@@ -125,5 +121,17 @@ public class FieldAvailabilityService {
 							status);
 				})
 				.toList();
+	}
+
+	private SlotAvailabilityStatus unoccupiedBusinessStatus(ResolvedFieldSlot slot) {
+		return slot.businessStatus() == SlotAvailabilityStatus.AVAILABLE
+				? SlotAvailabilityStatus.AVAILABLE
+				: slot.templateStatus();
+	}
+
+	private SlotAvailabilityStatus occupiedPresentationStatus(ResolvedFieldSlot slot) {
+		return slot.businessStatus() == SlotAvailabilityStatus.AVAILABLE
+				? SlotAvailabilityStatus.BOOKED
+				: slot.businessStatus();
 	}
 }

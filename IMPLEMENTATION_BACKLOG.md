@@ -349,6 +349,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-05 — Chuyển availability sang unified occupancy
 
+- **Status:** **CLOSED 2026-09-17** — field/stadium availability dùng configured fixed-slot candidates và canonical PostgreSQL active-range anti-join; không có migration hoặc cache correctness dependency.
 - **Stage:** 1
 - **Task ID:** S1-05
 - **Tên task:** PostgreSQL-backed unified availability query
@@ -361,6 +362,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** none dự kiến.
 - **Test cần có:** occupancy-type matrix, boundary, cancel/reopen, query plan/performance baseline.
 - **Risk nếu triển khai sai:** UI bán slot đã bị chiếm hoặc che slot còn trống.
+- **Implementation evidence 2026-09-17:** `BookingAvailabilityRepository` nhận toàn bộ candidate `SlotTemplate` đã resolve sang canonical `Instant` trong `Asia/Ho_Chi_Minh`, dùng một set-based PostgreSQL query với exact-key blocking fast path và authoritative `occupied_during && tstzrange(..., '[)')` `NOT EXISTS`. Field và stadium endpoint cùng đi qua read path này. Template bookability vẫn quyết định candidate eligibility; override price có thể enrich response, nhưng restrictive override status chỉ là presentation cho canonical occupancy tương ứng và không tự chặn slot nếu canonical claim không tồn tại. PostgreSQL targeted regression 51/51 PASS; S1-05 canonical suite 6/6 chứng minh six-source matrix, full-day/quarantine, legacy multi-slot range, different-template overlap, adjacency, released history, release/replace visibility trước/sau commit và rollback, cùng EXPLAIN index eligibility; field/stadium API suite 4/4 gồm orphan legacy override protection. Full backend 205/205 và Java 21 package PASS; migration NONE. S1-06/S1-07 vẫn chưa bắt đầu.
 
 ### S1-06 — Chuyển online booking create sang occupancy boundary
 
@@ -659,4 +661,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation`, `S1-00B — Canonical booking timestamp persistence`, `S1-01 — Occupancy persistence model`, `S1-02 — Preflight và backfill occupancy legacy`, `S1-03 — Bật PostgreSQL active-slot constraint` và `S1-04 — Unified occupancy command service` đã CLOSED. Các dependency kế tiếp là S1-05/S1-06/S1-07 nhưng chưa được bắt đầu trong lần đóng S1-04 này. V31 chỉ được activate trên target có `s1_03_ready = true`; production write-path cutover vẫn chưa xảy ra.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-05` đã CLOSED; availability hiện đọc canonical PostgreSQL occupancy nhưng production writer cutover vẫn chưa xảy ra. Dependency kế tiếp là S1-06/S1-07 và chưa được bắt đầu trong lần đóng S1-05 này. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.

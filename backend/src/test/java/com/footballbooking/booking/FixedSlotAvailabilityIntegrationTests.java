@@ -5,13 +5,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,15 +25,17 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.footballbooking.PostgresIntegrationTest;
-import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
-import com.footballbooking.booking.infrastructure.BookingRepository;
+import com.footballbooking.booking.domain.BookingTemporalSnapshot;
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
+import com.footballbooking.occupancy.domain.OccupancySourceType;
 import com.footballbooking.pricing.domain.FieldSlotOverride;
 import com.footballbooking.pricing.domain.FieldSlotPlan;
+import com.footballbooking.pricing.domain.FieldSlotTemplate;
 import com.footballbooking.pricing.domain.FieldSlotPlan.TemplateDefinition;
 import com.footballbooking.pricing.domain.SlotAvailabilityStatus;
 import com.footballbooking.pricing.domain.SlotOverrideScope;
@@ -53,9 +58,6 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 	private FieldSlotOverrideRepository overrideRepository;
 
 	@Autowired
-	private BookingRepository bookingRepository;
-
-	@Autowired
 	private FieldSlotPlanRepository planRepository;
 
 	@Autowired
@@ -63,9 +65,6 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private StadiumRepository stadiumRepository;
-
-	@Autowired
-	private RefreshTokenRepository refreshTokenRepository;
 
 	@Autowired
 	private UserRepository userRepository;
@@ -76,16 +75,13 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
+	@Autowired
+	private TransactionTemplate transactionTemplate;
+
 	@BeforeEach
 	@AfterEach
 	void cleanDatabase() {
-		overrideRepository.deleteAllInBatch();
-		bookingRepository.deleteAllInBatch();
-		planRepository.deleteAllInBatch();
-		fieldRepository.deleteAllInBatch();
-		stadiumRepository.deleteAllInBatch();
-		refreshTokenRepository.deleteAllInBatch();
-		userRepository.deleteAllInBatch();
+		jdbcTemplate.execute("TRUNCATE TABLE users CASCADE");
 	}
 
 	@Test
@@ -97,7 +93,7 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 		long secondSlotId = plan.getTemplates().get(1).getId();
 		insertFixedBooking(fixture.customer(), fixture.field(), date, firstSlotId);
 
-		overrideRepository.saveAndFlush(FieldSlotOverride.create(
+		FieldSlotOverride maintenance = overrideRepository.saveAndFlush(FieldSlotOverride.create(
 				fixture.field(),
 				date,
 				SlotOverrideScope.SLOT,
@@ -105,6 +101,7 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 				SlotAvailabilityStatus.MAINTENANCE,
 				new BigDecimal("450000"),
 				"Annual maintenance"));
+		linkFixedOverrideOccupancy(maintenance, plan, date, OccupancySourceType.OWNER_BLOCK);
 
 		mockMvc.perform(get("/api/fields/{fieldId}/availability", fixture.field().getId())
 				.param("date", date.toString()))
@@ -120,11 +117,35 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void restrictiveLegacyOverrideWithoutCanonicalOccupancyDoesNotBlockTheSlot() throws Exception {
+		Fixture fixture = createFixture();
+		LocalDate date = future(DayOfWeek.WEDNESDAY);
+		FieldSlotPlan plan = createPublishedPlan(fixture.field(), date);
+		long secondSlotId = plan.getTemplates().get(1).getId();
+		overrideRepository.saveAndFlush(FieldSlotOverride.create(
+				fixture.field(),
+				date,
+				SlotOverrideScope.SLOT,
+				plan.getTemplates().get(1),
+				SlotAvailabilityStatus.MAINTENANCE,
+				new BigDecimal("450000"),
+				"Legacy override without canonical occupancy"));
+
+		mockMvc.perform(get("/api/fields/{fieldId}/availability", fixture.field().getId())
+				.param("date", date.toString()))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[1].slotTemplateId").value(secondSlotId))
+				.andExpect(jsonPath("$[1].status").value("AVAILABLE"))
+				.andExpect(jsonPath("$[1].priceAmount").value(450000))
+				.andExpect(jsonPath("$[2].status").value("BLOCKED"));
+	}
+
+	@Test
 	void fullDayOverrideTakesPriorityAndDatesWithoutAPlanReturnNoSlots() throws Exception {
 		Fixture fixture = createFixture();
 		LocalDate date = future(DayOfWeek.TUESDAY);
 		FieldSlotPlan plan = createPublishedPlan(fixture.field(), date);
-		overrideRepository.saveAndFlush(FieldSlotOverride.create(
+		FieldSlotOverride closure = overrideRepository.saveAndFlush(FieldSlotOverride.create(
 				fixture.field(),
 				date,
 				SlotOverrideScope.FULL_DAY,
@@ -132,6 +153,7 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 				SlotAvailabilityStatus.CLOSED,
 				null,
 				"Private event"));
+		linkFullDayOverrideOccupancy(closure, date);
 
 		mockMvc.perform(get("/api/fields/{fieldId}/availability", fixture.field().getId())
 				.param("date", date.toString()))
@@ -203,20 +225,122 @@ class FixedSlotAvailabilityIntegrationTests extends PostgresIntegrationTest {
 			Field field,
 			LocalDate date,
 			long slotTemplateId) {
-		jdbcTemplate.update("""
-				INSERT INTO bookings (
-				    booking_code, customer_id, field_id, booking_date, start_time, end_time,
-				    unit_price, total_price, pricing_mode, slot_template_id,
-				    slot_duration_minutes, fixed_slot_price, status, contact_name, contact_phone
-				)
-				VALUES (?, ?, ?, ?, '06:00', '07:30', 300000, 300000, 'FIXED_SLOT', ?,
-				        90, 300000, 'PENDING_CONFIRMATION', 'Test Customer', '+84901234567')
-				""",
-				"BK-" + Long.toUnsignedString(System.nanoTime()),
-				customer.getId(),
-				field.getId(),
-				date,
-				slotTemplateId);
+		long planId = jdbcTemplate.queryForObject("""
+				SELECT slot_plan_id FROM field_slot_templates WHERE id = ?
+				""", Long.class, slotTemplateId);
+		BookingTemporalSnapshot.ResolvedInterval interval =
+				BookingTemporalSnapshot.resolveFixedSlotInterval(
+						date, LocalTime.of(6, 0), LocalTime.of(7, 30));
+		Instant createdAt = Instant.now().minusSeconds(60);
+		UUID occupancyId = UUID.randomUUID();
+		UUID sourceId = UUID.randomUUID();
+		transactionTemplate.executeWithoutResult(ignored -> {
+			long bookingId = jdbcTemplate.queryForObject("""
+					INSERT INTO bookings (
+					    booking_code, customer_id, field_id, booking_date, start_time, end_time,
+					    unit_price, total_price, pricing_mode, slot_template_id,
+					    slot_duration_minutes, fixed_slot_price, status,
+					    contact_name, contact_phone, booking_price_amount, gross_amount,
+					    snapshot_currency, financial_snapshot_provenance,
+					    cancellation_policy_snapshot_provenance, start_at, end_at,
+					    temporal_snapshot_provenance, created_at, updated_at)
+					VALUES (?, ?, ?, ?, '06:00', '07:30', 300000, 300000, 'FIXED_SLOT', ?,
+					        90, 300000, 'PENDING_CONFIRMATION', 'Test Customer', '+84901234567',
+					        300000, 300000, 'VND', 'NATIVE', 'LEGACY_UNKNOWN', ?, ?, 'NATIVE', ?, ?)
+					RETURNING id
+					""", Long.class,
+					"BK-" + Long.toUnsignedString(System.nanoTime()), customer.getId(),
+					field.getId(), date, slotTemplateId,
+					Timestamp.from(interval.startAt()), Timestamp.from(interval.endAt()),
+					Timestamp.from(createdAt), Timestamp.from(createdAt));
+			jdbcTemplate.update("""
+					INSERT INTO field_occupancy_days (field_id, booking_date, created_at)
+					VALUES (?, ?, ?) ON CONFLICT DO NOTHING
+					""", field.getId(), date, Timestamp.from(createdAt));
+			jdbcTemplate.update("""
+					INSERT INTO field_slot_occupancies (
+					    id, field_id, booking_date, slot_plan_id, slot_template_id,
+					    start_at, end_at, source_type, source_id, created_at,
+					    created_actor_type, correlation_id)
+					VALUES (?, ?, ?, ?, ?, ?, ?, 'LEGACY_BOOKING', ?, ?, 'MIGRATION', ?)
+					""", occupancyId, field.getId(), date, planId, slotTemplateId,
+					Timestamp.from(interval.startAt()), Timestamp.from(interval.endAt()),
+					sourceId, Timestamp.from(createdAt), UUID.randomUUID());
+			jdbcTemplate.update("""
+					INSERT INTO occupancy_source_generations (
+					    occupancy_id, source_id, source_type, generation_number,
+					    booking_id, created_at)
+					VALUES (?, ?, 'LEGACY_BOOKING', 1, ?, ?)
+					""", occupancyId, sourceId, bookingId, Timestamp.from(createdAt));
+			jdbcTemplate.update("""
+					UPDATE bookings
+					SET occupancy_id = ?, occupancy_source_id = ?,
+					    occupancy_source_type = 'LEGACY_BOOKING'
+					WHERE id = ?
+					""", occupancyId, sourceId, bookingId);
+		});
+	}
+
+	private void linkFixedOverrideOccupancy(
+			FieldSlotOverride override,
+			FieldSlotPlan plan,
+			LocalDate date,
+			OccupancySourceType sourceType) {
+		FieldSlotTemplate template = override.getSlotTemplate();
+		BookingTemporalSnapshot.ResolvedInterval interval =
+				BookingTemporalSnapshot.resolveFixedSlotInterval(
+						date, template.getStartTime(), template.getEndTime());
+		linkOverrideOccupancy(
+				override, date, plan.getId(), template.getId(), interval.startAt(), interval.endAt(),
+				sourceType);
+	}
+
+	private void linkFullDayOverrideOccupancy(FieldSlotOverride override, LocalDate date) {
+		Instant startAt = date.atStartOfDay(BookingTemporalSnapshot.BUSINESS_ZONE).toInstant();
+		Instant endAt = date.plusDays(1)
+				.atStartOfDay(BookingTemporalSnapshot.BUSINESS_ZONE).toInstant();
+		linkOverrideOccupancy(
+				override, date, null, null, startAt, endAt, OccupancySourceType.CLOSURE);
+	}
+
+	private void linkOverrideOccupancy(
+			FieldSlotOverride override,
+			LocalDate date,
+			Long planId,
+			Long templateId,
+			Instant startAt,
+			Instant endAt,
+			OccupancySourceType sourceType) {
+		Instant createdAt = Instant.now().minusSeconds(60);
+		UUID occupancyId = UUID.randomUUID();
+		UUID sourceId = UUID.randomUUID();
+		transactionTemplate.executeWithoutResult(ignored -> {
+			jdbcTemplate.update("""
+					INSERT INTO field_occupancy_days (field_id, booking_date, created_at)
+					VALUES (?, ?, ?) ON CONFLICT DO NOTHING
+					""", override.getField().getId(), date, Timestamp.from(createdAt));
+			jdbcTemplate.update("""
+					INSERT INTO field_slot_occupancies (
+					    id, field_id, booking_date, slot_plan_id, slot_template_id,
+					    start_at, end_at, source_type, source_id, created_at,
+					    created_actor_type, correlation_id)
+					VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'SYSTEM', ?)
+					""", occupancyId, override.getField().getId(), date, planId, templateId,
+					Timestamp.from(startAt), Timestamp.from(endAt), sourceType.name(), sourceId,
+					Timestamp.from(createdAt), UUID.randomUUID());
+			jdbcTemplate.update("""
+					INSERT INTO occupancy_source_generations (
+					    occupancy_id, source_id, source_type, generation_number,
+					    field_slot_override_id, created_at)
+					VALUES (?, ?, ?, 1, ?, ?)
+					""", occupancyId, sourceId, sourceType.name(), override.getId(),
+					Timestamp.from(createdAt));
+			jdbcTemplate.update("""
+					UPDATE field_slot_overrides
+					SET occupancy_id = ?, occupancy_source_id = ?, occupancy_source_type = ?
+					WHERE id = ?
+					""", occupancyId, sourceId, sourceType.name(), override.getId());
+		});
 	}
 
 	private Fixture createFixture() {

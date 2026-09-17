@@ -78,6 +78,13 @@ public class BookingTemporalSnapshot {
 				null);
 	}
 
+	public static ResolvedInterval resolveFixedSlotInterval(
+			LocalDate bookingDate,
+			LocalTime startTime,
+			LocalTime endTime) {
+		return resolveStrict(bookingDate, startTime, endTime);
+	}
+
 	public static BookingTemporalSnapshot legacyDerivedExact(
 			LocalDate bookingDate,
 			LocalTime startTime,
@@ -204,6 +211,6 @@ public class BookingTemporalSnapshot {
 		return derivationVersion;
 	}
 
-	private record ResolvedInterval(Instant startAt, Instant endAt) {
+	public record ResolvedInterval(Instant startAt, Instant endAt) {
 	}
 }

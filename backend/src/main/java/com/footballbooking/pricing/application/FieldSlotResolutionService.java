@@ -74,9 +74,10 @@ public class FieldSlotResolutionService {
 			FieldSlotTemplate template,
 			FieldSlotOverride fullDay,
 			FieldSlotOverride slotOverride) {
-		SlotAvailabilityStatus status = template.isBookable()
+		SlotAvailabilityStatus templateStatus = template.isBookable()
 				? SlotAvailabilityStatus.AVAILABLE
 				: SlotAvailabilityStatus.BLOCKED;
+		SlotAvailabilityStatus status = templateStatus;
 		BigDecimal price = template.getPriceAmount();
 
 		FieldSlotOverride selectedOverride = fullDay != null ? fullDay : slotOverride;
@@ -92,6 +93,7 @@ public class FieldSlotResolutionService {
 				template.getEndTime(),
 				template.getPlan().getDurationMinutes(),
 				price,
+				templateStatus,
 				status);
 	}
 }
