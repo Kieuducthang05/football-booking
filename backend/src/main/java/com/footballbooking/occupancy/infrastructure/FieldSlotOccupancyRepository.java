@@ -21,6 +21,21 @@ public interface FieldSlotOccupancyRepository extends JpaRepository<FieldSlotOcc
 	@Query("SELECT occupancy FROM FieldSlotOccupancy occupancy WHERE occupancy.id = :id")
 	Optional<FieldSlotOccupancy> findByIdForUpdate(@Param("id") UUID id);
 
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			SELECT occupancy FROM FieldSlotOccupancy occupancy
+			WHERE occupancy.id IN :ids
+			ORDER BY occupancy.id
+			""")
+	List<FieldSlotOccupancy> findAllByIdForUpdate(@Param("ids") List<UUID> ids);
+
+	@Query(value = """
+			SELECT field_id AS fieldId, booking_date AS bookingDate
+			FROM field_slot_occupancies
+			WHERE id = :id
+			""", nativeQuery = true)
+	Optional<OccupancyScopeProjection> findScopeById(@Param("id") UUID id);
+
 	List<FieldSlotOccupancy> findByFieldIdAndBookingDateOrderByStartAt(
 			long fieldId,
 			LocalDate bookingDate);

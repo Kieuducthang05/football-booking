@@ -3,6 +3,7 @@ package com.footballbooking.pricing.domain;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.occupancy.domain.OccupancyReference;
@@ -162,6 +163,25 @@ public class FieldSlotOverride {
 			throw new IllegalArgumentException("Slot override requires an override occupancy source");
 		}
 		this.occupancyReference = occupancyReference;
+	}
+
+	public void replaceOccupancy(
+			UUID expectedOccupancyId,
+			OccupancyReference replacement) {
+		if (occupancyReference == null
+				|| !occupancyReference.getOccupancyId().equals(expectedOccupancyId)) {
+			throw new IllegalStateException(
+					"Slot override no longer references the expected occupancy claim");
+		}
+		if (replacement == null || !replacement.getSourceType().isOverrideSource()) {
+			throw new IllegalArgumentException(
+					"Slot override requires an override occupancy source");
+		}
+		if (!occupancyReference.getSourceId().equals(replacement.getSourceId())) {
+			throw new IllegalArgumentException(
+					"Slot override replacement must preserve source identity");
+		}
+		this.occupancyReference = replacement;
 	}
 
 	public SlotAvailabilityStatus getAvailabilityStatus() {

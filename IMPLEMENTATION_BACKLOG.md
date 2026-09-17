@@ -331,18 +331,21 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-04 — Unified occupancy command service
 
+- **Status:** **CLOSED 2026-09-17** — additive V32 source-generation history, unified transaction/lock boundary và PostgreSQL concurrency/rollback evidence đều đạt acceptance criteria; production adapter cutover vẫn thuộc S1-06/S1-07.
 - **Stage:** 1
 - **Task ID:** S1-04
 - **Tên task:** Một write boundary cho reserve/release
 - **Mục tiêu:** mọi use case dùng cùng transaction/lock order và DB error mapping.
 - **Priority:** P0
+- **Project-owner decision 2026-09-16:** replace/update giữ nguyên booking/override identity. Một domain aggregate có thể có nhiều occupancy generation; generation cũ được release nhưng không bị xóa hoặc mất source attribution. Không được giả lập replace bằng cách tạo booking/override business identity mới.
 - **Scope:** reserve, release, replace/update; day-guard upsert/lock; global order `day -> booking/domain -> payment/refund -> occupancy`; atomic history/state/release; idempotent command contract.
 - **Acceptance criteria:** multi-key locks sort `(field,date)`; mọi command re-read sau lock; không service nào tự ghi active occupancy ngoài boundary; rollback giữ domain/occupancy nhất quán; PostgreSQL violation trả domain conflict ổn định; không phụ thuộc Redis/frontend.
 - **Dependency:** S1-03.
 - **Files likely affected:** booking application/infrastructure, override service, transaction tests.
-- **Migration impact:** none dự kiến.
+- **Migration impact:** **có, additive tối thiểu.** Assumption “none dự kiến” bị invalidated vì V29 chỉ cho domain row giữ một `occupancy_id`, trong khi deferred source-consistency trigger yêu cầu mọi occupancy lịch sử vẫn được domain source nhận diện và occupancy identity/range lại immutable. V32 phải thêm source→occupancy generation history, backfill current links, giữ current reference tương thích và không redesign model.
 - **Test cần có:** unit guards; concurrent reserve/release/update; deadlock/timeout mapping.
 - **Risk nếu triển khai sai:** bypass constraint workflow, deadlock hoặc release nhầm reservation.
+- **Implementation evidence 2026-09-17:** V32 fresh/V31-upgrade migration 8/8 PASS; unified-command PostgreSQL transaction/concurrency suite 10/10 PASS, gồm B100 `O1 ACTIVE -> O1 RELEASED + O2 ACTIVE` và aggregate-create-after-day-lock; unit guards/error classification 4/4, occupancy persistence 7/7, selective mapping 5/5 và full backend clean suite 198/198 PASS. Reserve work trả aggregate identity sau callback nên S1-06/S1-07 có thể persist domain row sau day lock trong cùng transaction, không pre-create shell. Static audit xác nhận chỉ `UnifiedOccupancyCommandService` inject `FieldSlotOccupancyRepository`; legacy `BookingService`/`FieldSlotOverrideService` chưa ghi ledger và cutover vẫn do S1-06/S1-07 sở hữu. Java 21 package và final diff check PASS.
 
 ### S1-05 — Chuyển availability sang unified occupancy
 
@@ -656,4 +659,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation`, `S1-00B — Canonical booking timestamp persistence`, `S1-01 — Occupancy persistence model`, `S1-02 — Preflight và backfill occupancy legacy` và `S1-03 — Bật PostgreSQL active-slot constraint` đã CLOSED. **Task dependency kế tiếp là S1-04 — Unified occupancy command service.** V31 chỉ được activate trên target có `s1_03_ready = true`; production write-path cutover vẫn chưa xảy ra.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A — Immutable booking snapshot foundation`, `S1-00B — Canonical booking timestamp persistence`, `S1-01 — Occupancy persistence model`, `S1-02 — Preflight và backfill occupancy legacy`, `S1-03 — Bật PostgreSQL active-slot constraint` và `S1-04 — Unified occupancy command service` đã CLOSED. Các dependency kế tiếp là S1-05/S1-06/S1-07 nhưng chưa được bắt đầu trong lần đóng S1-04 này. V31 chỉ được activate trên target có `s1_03_ready = true`; production write-path cutover vẫn chưa xảy ra.

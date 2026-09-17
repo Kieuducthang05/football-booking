@@ -521,6 +521,7 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 			insertDay(fixture.fieldId(), BOOKING_DATE);
 			insertFixedOccupancy(
 					fixture, occupancyId, sourceId, sourceType, startAt, endAt, released);
+			insertBookingGeneration(bookingId, occupancyId, sourceId, sourceType);
 			jdbcTemplate.update("""
 					UPDATE bookings
 					SET occupancy_id = ?, occupancy_source_id = ?, occupancy_source_type = ?
@@ -550,6 +551,7 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 						WHERE id = ?
 						""", sqlTimestamp(CREATED_AT.plusSeconds(60)), UUID.randomUUID(), occupancyId);
 			}
+			insertBookingGeneration(bookingId, occupancyId, sourceId, sourceType);
 			jdbcTemplate.update("""
 					UPDATE bookings
 					SET occupancy_id = ?, occupancy_source_id = ?, occupancy_source_type = ?
@@ -603,6 +605,7 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 			insertDay(fixture.fieldId(), BOOKING_DATE);
 			insertFixedOccupancy(
 					fixture, occupancyId, sourceId, sourceType, startAt, endAt, false);
+			insertOverrideGeneration(overrideId, occupancyId, sourceId, sourceType);
 			jdbcTemplate.update("""
 					UPDATE field_slot_overrides
 					SET occupancy_id = ?, occupancy_source_id = ?, occupancy_source_type = ?
@@ -623,12 +626,41 @@ class OccupancyPersistenceIntegrationTests extends PostgresIntegrationTest {
 			insertDay(fixture.fieldId(), BOOKING_DATE);
 			insertRangeOccupancy(
 					fixture.fieldId(), occupancyId, sourceId, sourceType, startAt, endAt);
+			insertOverrideGeneration(overrideId, occupancyId, sourceId, sourceType);
 			jdbcTemplate.update("""
 					UPDATE field_slot_overrides
 					SET occupancy_id = ?, occupancy_source_id = ?, occupancy_source_type = ?
 					WHERE id = ?
 					""", occupancyId, sourceId, sourceType.name(), overrideId);
 		});
+	}
+
+	private void insertBookingGeneration(
+			long bookingId,
+			UUID occupancyId,
+			UUID sourceId,
+			OccupancySourceType sourceType) {
+		jdbcTemplate.update("""
+				INSERT INTO occupancy_source_generations (
+				    occupancy_id, source_id, source_type, generation_number,
+				    booking_id, created_at)
+				VALUES (?, ?, ?, 1, ?, ?)
+				""", occupancyId, sourceId, sourceType.name(), bookingId,
+				sqlTimestamp(CREATED_AT));
+	}
+
+	private void insertOverrideGeneration(
+			long overrideId,
+			UUID occupancyId,
+			UUID sourceId,
+			OccupancySourceType sourceType) {
+		jdbcTemplate.update("""
+				INSERT INTO occupancy_source_generations (
+				    occupancy_id, source_id, source_type, generation_number,
+				    field_slot_override_id, created_at)
+				VALUES (?, ?, ?, 1, ?, ?)
+				""", occupancyId, sourceId, sourceType.name(), overrideId,
+				sqlTimestamp(CREATED_AT));
 	}
 
 	private void insertRangeOccupancy(

@@ -1,7 +1,7 @@
 # S0-13 — Canonical Occupancy Matrix & PostgreSQL Design
 
-Status: **Accepted design; S1-01, S1-02 and S1-03 implemented and verified; production cutover pending**
-Date: 2026-09-12; implementation evidence updated 2026-09-16
+Status: **Accepted design; S1-01 through S1-04 implemented and verified; production cutover pending**
+Date: 2026-09-12; implementation evidence updated 2026-09-17
 Scope: Pilot 0 fixed-slot booking, offline booking, owner block, closure và legacy protection.  
 Source decisions: Final Master Plan, DEC-001, DEC-005, DEC-009, DEC-010, S0-16.
 
@@ -143,6 +143,18 @@ Checks/FKs:
 
 Không delete occupancy row khi release. `released_at/reason/actor/correlation` giữ lifecycle; booking/status history vẫn giữ business transition. Reactivation tạo occupancy row mới. Nếu payload audit lớn, có thể bổ sung immutable occupancy event table, nhưng không thay source-of-truth row.
 
+S1-04 làm rõ rằng một booking/override identity có thể có nhiều occupancy generation khi replace/update. Assumption ban đầu rằng command boundary không cần migration không còn đúng: V29 chỉ lưu một current `occupancy_id` trên domain row, đồng thời deferred validation yêu cầu từng occupancy tìm được source bằng chính ID đó. Repoint sang generation mới vì vậy sẽ làm generation cũ mất attribution.
+
+V32 bổ sung duy nhất source→occupancy generation history cần thiết, theo các invariant:
+
+1. Mỗi occupancy booking/override có đúng một immutable generation link tới đúng domain aggregate.
+2. `source_id` ổn định qua mọi generation của cùng aggregate; không dùng mutable UI data làm idempotency/source identity.
+3. Domain row tiếp tục giữ current occupancy reference để tương thích và để lock/re-read nhanh.
+4. Generation không current bắt buộc đã release; generation current active/inactive phải khớp domain status như trước.
+5. Generation number tăng đơn điệu trong từng aggregate và unique; occupancy ID chỉ xuất hiện một lần trong history.
+6. Replace cùng transaction: lock mọi day key đã sort → lock domain → lock old occupancy → release old → insert/link new generation → đổi domain current reference → commit. Bất kỳ failure nào rollback toàn bộ.
+7. History link không update/delete. Upgrade backfill mọi booking/override current link thành generation 1; không sửa occupancy identity/range/source hoặc legacy quarantine mapping.
+
 ## 6. Constraint / Invariant Design
 
 Canonical constraints có stable names:
@@ -191,6 +203,18 @@ Operation mapping:
 | Legacy migration | Lock day keys sorted → write resolved/protective/quarantine occupancy + mapping/report atomically per bounded batch |
 
 Release và state transition phải cùng commit. Rollback phục hồi cả hai; không publish availability invalidation trước commit.
+
+### S1-04 command boundary implementation
+
+`UnifiedOccupancyCommandService` là write boundary duy nhất hiện có quyền ghi `field_slot_occupancies`. Boundary sở hữu transaction commit để deferred source/lifecycle validation và named PostgreSQL occupancy constraints được quan sát, phân loại ngay trong command. Domain adapter chỉ được ghi qua callback của cùng transaction, sau khi day guard đã lock; callback reserve có thể persist aggregate mới hoặc lock/re-read aggregate hiện có rồi mới trả database identity, claim và current reference cho boundary. Vì vậy S1-06/S1-07 không cần pre-create booking/override ngoài transaction để có ID.
+
+- `reserve`: upsert/lock day keys đã sort, create hoặc lock/re-read aggregate, lấy aggregate identity authoritative, lock current/replay occupancy, validate correlation intent, insert occupancy + generation link và attach current reference trong một commit.
+- `release`: resolve immutable day key, lock day → aggregate → expected occupancy, re-read current reference, apply domain transition và release one-way. Retry cùng release correlation trả `REPLAYED`; correlation khác là stale command và không mutate history.
+- `replace`: lock union old/new day keys theo `(field_id, booking_date)`, lock/re-read aggregate và occupancy IDs theo thứ tự ổn định, release generation cũ, insert generation mới với cùng `source_id`, repoint current reference. Conflict/failure rollback cả old release, new generation và domain update.
+- Idempotency dùng explicit occupancy ID + stable source identity + correlation ID; replay phải khớp field/date/plan/template/range, không suy ra từ UI state mutable.
+- Chỉ named `23505`/`23P01` của active occupancy được map thành `SLOT_OCCUPANCY_CONFLICT`; `40P01` và `55P03` được phân loại riêng là deadlock/lock timeout và không auto-retry mù.
+
+S1-04 cung cấp boundary và chứng minh nó với booking/override adapters trong PostgreSQL integration tests. Production `BookingService` vẫn dùng V19 và `FieldSlotOverrideService` vẫn ghi legacy domain rows không có occupancy; S1-06 và S1-07 sở hữu hai cutover này. Không production class nào ngoài boundary inject/ghi `FieldSlotOccupancyRepository`; điều này không được suy thành production cutover đã hoàn tất.
 
 ## 8. Race-Condition Analysis
 
@@ -317,7 +341,7 @@ S1-01..S1-03 đã thêm V29–V31, occupancy domain/repositories, nullable booki
 - **S1-01:** CLOSED 2026-09-15 — canonical persistence/deferred consistency foundation trong V29.
 - **S1-02:** CLOSED 2026-09-16 — preflight, deterministic protective/quarantine legacy backfill and readiness gate in V30.
 - **S1-03:** CLOSED 2026-09-16 — V31 strict readiness gate, exact-key/range constraints, metadata error mapping và PostgreSQL race/rollback evidence.
-- **S1-04:** unified transaction/lock command boundary.
+- **S1-04:** CLOSED 2026-09-17 — V32 append-only generation attribution and unified transaction/lock command boundary; PostgreSQL command 10/10 and full backend 198/198 pass.
 - **S1-05/S1-06/S1-07/S1-08:** lần lượt chuyển availability, online create, block/closure và offline booking sang canonical path.
 - **S2-03/S2-04/S2-05A/S2-06/S2-07:** verified-payment confirmation, expiry, cancellation, late callback và completion phải release/retain occupancy đúng transaction order.
 - **S3-01/S3-02:** admin recovery và final concurrency gate không được bypass canonical table.

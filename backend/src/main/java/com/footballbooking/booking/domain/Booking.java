@@ -7,6 +7,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.occupancy.domain.OccupancyReference;
@@ -392,6 +393,24 @@ public class Booking {
 			throw new IllegalArgumentException("Booking requires a booking occupancy source");
 		}
 		this.occupancyReference = occupancyReference;
+	}
+
+	public void replaceOccupancy(
+			UUID expectedOccupancyId,
+			OccupancyReference replacement) {
+		if (occupancyReference == null
+				|| !occupancyReference.getOccupancyId().equals(expectedOccupancyId)) {
+			throw new IllegalStateException(
+					"Booking no longer references the expected occupancy claim");
+		}
+		if (replacement == null || !replacement.getSourceType().isBookingSource()) {
+			throw new IllegalArgumentException("Booking requires a booking occupancy source");
+		}
+		if (!occupancyReference.getSourceId().equals(replacement.getSourceId())) {
+			throw new IllegalArgumentException(
+					"Booking occupancy replacement must preserve source identity");
+		}
+		this.occupancyReference = replacement;
 	}
 
 	public Integer getSlotDurationMinutes() {

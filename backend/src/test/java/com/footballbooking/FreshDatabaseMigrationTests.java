@@ -53,6 +53,112 @@ class FreshDatabaseMigrationTests {
 	}
 
 	@Test
+	void v32BackfillsCurrentSourceGenerationWithoutRewritingExistingIdentity()
+			throws Exception {
+		try (PostgreSQLContainer postgres = postgres("v31_source_generation_upgrade")) {
+			postgres.start();
+			migrate(postgres, "31");
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+				connection.setAutoCommit(false);
+				try (var statement = connection.createStatement()) {
+					statement.executeUpdate("""
+							INSERT INTO users (id, email, password_hash, full_name, role, status)
+							VALUES (7501, 'generation-owner@example.com', 'hash',
+							        'Generation Owner', 'OWNER', 'ACTIVE')
+							""");
+					statement.executeUpdate("""
+							INSERT INTO stadiums (id, owner_id, name, address, city, phone, status)
+							VALUES (7510, 7501, 'Generation Stadium', '1 History Street',
+							        'Ho Chi Minh City', '+84901234567', 'ACTIVE')
+							""");
+					statement.executeUpdate("""
+							INSERT INTO fields (id, stadium_id, name, field_type, status)
+							VALUES (7520, 7510, 'Generation Field', 'FIVE_A_SIDE', 'ACTIVE')
+							""");
+					statement.executeUpdate("""
+							INSERT INTO field_occupancy_days (field_id, booking_date, created_at)
+							VALUES (7520, DATE '2036-01-02', TIMESTAMPTZ '2035-12-01 00:00:00Z')
+							""");
+					statement.executeUpdate("""
+							INSERT INTO field_slot_overrides (
+							    id, field_id, specific_date, override_scope, slot_template_id,
+							    availability_status, reason, occupancy_id,
+							    occupancy_source_id, occupancy_source_type)
+							VALUES (
+							    7530, 7520, DATE '2036-01-02', 'FULL_DAY', NULL,
+							    'CLOSED', 'V31 upgrade fixture',
+							    '10000000-0000-0000-0000-000000000001',
+							    '20000000-0000-0000-0000-000000000001', 'CLOSURE')
+							""");
+					statement.executeUpdate("""
+							INSERT INTO field_slot_occupancies (
+							    id, field_id, booking_date, slot_plan_id, slot_template_id,
+							    start_at, end_at, source_type, source_id, created_at,
+							    created_actor_type, created_by, correlation_id)
+							VALUES (
+							    '10000000-0000-0000-0000-000000000001',
+							    7520, DATE '2036-01-02', NULL, NULL,
+							    TIMESTAMPTZ '2036-01-01 17:00:00Z',
+							    TIMESTAMPTZ '2036-01-02 17:00:00Z',
+							    'CLOSURE', '20000000-0000-0000-0000-000000000001',
+							    TIMESTAMPTZ '2035-12-01 00:00:00Z',
+							    'SYSTEM', NULL, '30000000-0000-0000-0000-000000000001')
+							""");
+				}
+				connection.commit();
+			}
+
+			String occupancyBefore = queryScalar(postgres, """
+					SELECT row_to_json(occupancy)::text
+					FROM field_slot_occupancies occupancy
+					WHERE id = '10000000-0000-0000-0000-000000000001'
+					""");
+			String overrideBefore = queryScalar(postgres, """
+					SELECT occupancy_id::text || ':' || occupancy_source_id::text
+					       || ':' || occupancy_source_type
+					FROM field_slot_overrides WHERE id = 7530
+					""");
+
+			migrate(postgres, null);
+
+			assertSuccessfulMigrationCount(postgres, 32);
+			assertThat(queryScalar(postgres, """
+					SELECT generation_number || ':' || field_slot_override_id || ':'
+					       || source_id::text || ':' || source_type
+					FROM occupancy_source_generations
+					WHERE occupancy_id = '10000000-0000-0000-0000-000000000001'
+					""")).isEqualTo(
+					"1:7530:20000000-0000-0000-0000-000000000001:CLOSURE");
+			assertThat(queryScalar(postgres, """
+					SELECT row_to_json(occupancy)::text
+					FROM field_slot_occupancies occupancy
+					WHERE id = '10000000-0000-0000-0000-000000000001'
+					""")).isEqualTo(occupancyBefore);
+			assertThat(queryScalar(postgres, """
+					SELECT occupancy_id::text || ':' || occupancy_source_id::text
+					       || ':' || occupancy_source_type
+					FROM field_slot_overrides WHERE id = 7530
+					""")).isEqualTo(overrideBefore);
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+				assertThatThrownBy(() -> {
+					try (var statement = connection.createStatement()) {
+						statement.executeUpdate("""
+								UPDATE occupancy_source_generations
+								SET generation_number = 2
+								WHERE occupancy_id = '10000000-0000-0000-0000-000000000001'
+								""");
+					}
+				})
+						.hasMessageContaining("occupancy source generation history is immutable");
+			}
+		}
+	}
+
+	@Test
 	void migrationRenamesV20DataWithoutLosingApplicationLinksOrFilePurpose() throws Exception {
 		try (PostgreSQLContainer postgres = postgres("v20_stadium_application_data_upgrade")) {
 			postgres.start();
@@ -572,7 +678,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 31);
+		assertSuccessfulMigrationCount(postgres, 32);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -580,6 +686,7 @@ class FreshDatabaseMigrationTests {
 				"field_slot_overrides",
 				"field_occupancy_days",
 				"field_slot_occupancies",
+				"occupancy_source_generations",
 				"legacy_occupancy_cases",
 				"legacy_occupancy_case_bookings",
 				"legacy_occupancy_backfill_readiness"))

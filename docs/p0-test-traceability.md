@@ -1,8 +1,8 @@
 # S0-09 — P0 Test Traceability & Build Baseline
 
-Status: **S0-09 CLOSED; M0-01 CLOSED; S0-10 GATE OPEN; S1-00A/S1-00B/S1-01 CLOSED**
-Baseline date: 2026-09-13; latest implementation evidence update: 2026-09-15
-Scope: traceability/baseline plus immutable booking snapshot, canonical time and S1-01..S1-03 occupancy persistence/backfill/constraint evidence.
+Status: **S0-09 CLOSED; M0-01 CLOSED; S0-10 GATE OPEN; S1-00A through S1-04 CLOSED**
+Baseline date: 2026-09-13; latest implementation evidence update: 2026-09-17
+Scope: traceability/baseline plus immutable booking snapshot, canonical time and S1-01..S1-04 occupancy persistence/backfill/constraint/command-boundary evidence.
 
 ## 1. Baseline Summary
 
@@ -20,7 +20,7 @@ Scope: traceability/baseline plus immutable booking snapshot, canonical time and
 - There is no lint script in `frontend/package.json`; typecheck is part of `npm run build`.
 - Official baseline runtime is Temurin Java 21.0.12.1 at `C:\Program Files\Eclipse Adoptium\jdk-21.0.12.101-hotspot`; Maven 3.9.11 uses that same runtime. Docker Client/Server 28.0.4 and Docker Desktop 4.40.0 are reachable in the host execution context.
 
-Result: the runtime baseline is trustworthy for the current implementation. Testcontainers smoke, fresh/upgrade migrations, strict ready/not-ready activation, PostgreSQL direct/race constraints and full-suite execution have runtime evidence. S1-01 persistence, S1-02 legacy protection and S1-03 active cross-source database guards are implemented; production command/write-path cutover is not. Formal S0-10 re-review is complete; S1-00A, S1-00B, S1-01, S1-02 and S1-03 are closed, and S1-04 is the next dependency task.
+Result: the runtime baseline is trustworthy through closed S1-04. V32 adds append-only source-generation history and the unified reserve/release/replace command boundary passes fresh/V31-upgrade migration 8/8, command PostgreSQL 10/10, occupancy persistence 7/7, error mapping 5/5 and full backend 198/198. The suite explicitly proves B100 O1→O2 attribution and aggregate creation after the day lock. Production booking/override cutover remains S1-06/S1-07 and no production/staging activation is claimed.
 
 ## 2. Commands and Results
 
@@ -61,7 +61,7 @@ Result: the runtime baseline is trustworthy for the current implementation. Test
 | B. Payment state machine | One payment aggregate with `PENDING/PAID/FAILED/CANCELLED/REFUNDED`; generic HMAC callback | `PaymentIntegrationTests`, `PaymentServiceTests` | Current service and PostgreSQL integration tests pass; target states remain unimplemented | `UNPAID/PENDING/PAID/FAILED/NEEDS_REVIEW`, official provider evidence, no downgrade, concurrent/out-of-order callbacks | Incorrect monetary truth | S2-01, S2-02, S2-02A, S2-04 |
 | C. Refund state machine | Refund mutates payment to `REFUNDED`; no refund record/attempt/ack | Payment owner-reject/late-paid tests assert current DB-only refund | Current PostgreSQL tests pass but encode obsolete refund semantics | Separate refund lifecycle, provider acknowledgement, unknown/failure/retry, idempotency and concurrency | False refund success/double refund | S2-01, S2-02A, S2-05, S2-06 |
 | D. Cancellation policy/refund arithmetic | `Booking.isCancellable()` checks status only; before S1-00A no policy snapshot/partial ledger | Booking cancel tests and frontend cancel visibility | S1-00A owns expand-compatible snapshot storage and independent provenance; S2-05A owns authoritative versioned policy source and cutover enforcement | S1-00A storage/immutability/provenance; S2-05A tier validation/boundaries, mandatory policy write, VND HALF_UP and cancellation authorization; S2-05 cumulative invariant | Wrong entitlement/amount or treating absent policy as valid | S1-00A → **S2-05A + cutover**, S2-05 |
-| E. Fixed-slot occupancy invariant | V29 canonical ledger/day guard/consistency, V30 legacy coverage, V31 strict-gated active unique/GiST guards; production path still uses V19 until cutover | `FreshDatabaseMigrationTests`, `OccupancyPersistenceIntegrationTests`, `GlobalExceptionHandlerTests`, current booking concurrency tests | Ready/not-ready migration, direct conflict, adjacency/released and online-vs-owner-block race pass; named error mapping pass | S1-04 atomic command/release/rollback and S1-06..08 source cutover | Old production paths can bypass ledger until downstream cutover | **S1-03 CLOSED 2026-09-16**, then S1-04/S1-06..08, S3-02 |
+| E. Fixed-slot occupancy invariant | V29 canonical ledger/day guard/consistency, V30 legacy coverage, V31 strict-gated active unique/GiST guards, V32 source-generation history and S1-04 command boundary; production paths still use legacy services until cutover | `FreshDatabaseMigrationTests`, `OccupancyPersistenceIntegrationTests`, `UnifiedOccupancyCommandIntegrationTests`, `UnifiedOccupancyCommandServiceTests`, `GlobalExceptionHandlerTests` | V32 migration 8/8, command concurrency/lifecycle 10/10, sorting/classification 4/4, mapping 5/5, direct constraints 7/7 and full backend 198/198 pass | S1-06..08 source cutover | Old production paths can bypass ledger until downstream cutover | **S1-04 CLOSED 2026-09-17**; then S1-06..08, S3-02 |
 | F. Online/offline/block/closure concurrency | Online path locks `fields`; no offline path; overrides have separate uniqueness | Online-vs-online source; availability/override projection tests | Source-only | Every cross-source pair, full-day race, removal/release race using independent connections | Different tables bypass each other | S1-06, S1-07, S1-08, S3-02 |
 | G. Payment expiry 10 minutes | S1-00B persists `expiresAt = createdAt + 10 minutes` for online pending-payment bookings and defines inclusive expiry | `BookingTemporalSnapshotTests`, `FixedSlotBookingIntegrationTests` | Exact offset and `now >= expiresAt` boundary pass; no worker runs yet | PAID-before-expiry, expiry-before-late-PAID, concurrent new booking, idempotent scheduler/release | Slot held forever or released incorrectly | S2-04, S3-02 |
 | H. Late payment | Current code immediately marks late paid cancellation as refunded | `PaymentIntegrationTests.cancelsPendingPaymentAndRefundsAValidLatePaidCallback` | Current PostgreSQL test passes; assertion is obsolete | Keep booking cancelled/expired, payment PAID, refund pending then ack; duplicate/out-of-order/reconcile | Revived slot or fake refund | S2-06, S2-05 |
@@ -78,7 +78,7 @@ Result: the runtime baseline is trustworthy for the current implementation. Test
 | Scenario | Existing evidence | Baseline classification |
 |---|---|---|
 | Online vs online same slot | `FixedSlotBookingIntegrationTests.concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable` uses two executor workers/latches and independent transactional requests | PASS on PostgreSQL 17.10: exactly 201+409 and one booking persists |
-| Current PostgreSQL locking / independent connections | Two simultaneous MockMvc worker threads enter separate Spring transactions against Hikari/PostgreSQL; current booking path locks the field row. S1-01 separately verifies day-guard upsert and pessimistic lock behavior | PASS for current online path and day-guard repository primitive; unified command boundary remains S1-04 |
+| Current PostgreSQL locking / independent connections | S1-04 runs simultaneous independent transactions through the unified boundary for reserve/reserve, reserve/release, reserve/replace, opposite-order multi-key replace and booking-vs-owner-block. Day keys are sorted before upsert/lock | Targeted PASS 10/10 and full backend PASS 198/198. Production adapters remain S1-06/S1-07 |
 | Current constraint-conflict mapping | V31 unique/GiST use stable names; translator inspects PostgreSQL SQLSTATE + constraint metadata | PASS: both named violations map to `SLOT_OCCUPANCY_CONFLICT` 409; unrelated `23505` is not misclassified |
 | Online vs offline | None; offline use case absent | Missing |
 | Online vs block | No concurrent test | Missing |
@@ -122,7 +122,7 @@ Every item is mandatory before merge of the named implementation task; S3-02 rer
 | Occupancy persistence shape, source/domain reference, ownership and deferred lifecycle consistency | Fresh/upgrade migration + JPA + direct SQL | S1-01 — CLOSED 2026-09-15 | Yes — occupancy 6/6, migration 7/7, full 179/179 |
 | Exact-slot unique + GiST active-range exclusion | Fresh migration + direct SQL + multi-connection | S1-03 — CLOSED 2026-09-16 | Yes — migration 7/7, occupancy 7/7, mapping 5/5, full 183/183 |
 | All online/offline/block/closure race pairs | PostgreSQL multi-connection/API | S1-06/S1-07/S1-08 | Yes |
-| Atomic release vs create and rollback | PostgreSQL multi-connection | S1-04 and releasing task | Yes |
+| Atomic release vs create and rollback | PostgreSQL multi-connection | S1-04 boundary targeted PASS: concurrent reserve/release, replacement-conflict rollback and injected post-domain-write rollback; lifecycle-specific production adapters remain downstream | Yes |
 | Expiry/callback/new-booking order matrix | PostgreSQL multi-connection | S2-04/S2-06 | Yes |
 | Late PAID refund intent/ack/reconcile without revive | PostgreSQL + provider adapter contract | S2-02A/S2-05/S2-06 | Yes |
 | Admin recovery reason/audit/guard/replay | API + PostgreSQL | S3-01 | Yes |
@@ -137,7 +137,7 @@ Every item is mandatory before merge of the named implementation task; S3-02 rer
 
 - Java 21 environment is resolved: Temurin 21.0.12.1 is used by both `java` and Maven.
 - Docker environment is resolved in host execution context: Client/Server 28.0.4 and Docker Desktop 4.40.0. Testcontainers 2.0.5 starts/connects/cleans PostgreSQL normally.
-- Fresh and representative ready upgrades pass through V31 on PostgreSQL 17.11. The current 31 migrations include S1-00A snapshots, S1-00B canonical timestamps, S1-01 occupancy foundation, S1-02 legacy protection/readiness and S1-03 active constraints. The intentional readiness-false fixture remains at V30 with atomic rollback.
+- Fresh and representative upgrades pass through V32 on PostgreSQL 17.11. The current 32 migrations add S1-04 source-generation history without rewriting a V31 occupancy/domain fixture. The intentional readiness-false fixture remains at V30 with atomic rollback and cannot bypass V31.
 - `btree_gist` and both named constraints are now verified in V31 on PostgreSQL 17.11, including direct conflicts, adjacency, released rows and concurrent cross-source claims.
 - Former full-suite failure classification: **B — existing integration defect**, deterministic, now resolved by M0-01. Root cause was test-side access to lazy `Stadium.evidences` after the repository transaction returned a detached entity. The assertion now runs inside a narrow transaction; production code and LAZY mapping are unchanged.
 - CI workflow runs backend `./mvnw -B clean test`, but current audit previously found the Windows wrapper broken and no remote CI run/evidence is linked here.
@@ -163,7 +163,7 @@ For every downstream P0 task, merge requires all applicable items:
 
 ## 9. Remaining Risks
 
-- R-012 environment gate is resolved: Java 21, Docker/Testcontainers, PostgreSQL smoke, migrations and capability probes pass. R-025 is closed by M0-01; the current post-S1-03 full suite is 183/183.
+- R-012 environment gate remains resolved for Java 21 and Docker/Testcontainers. S1-04 targeted PostgreSQL suites and the clean full backend suite pass; current complete-suite evidence is 198/198.
 - R-023 no longer blocks S0-09 because both observed outcomes are classified. Mocked Playwright still does not prove backend/gateway E2E and remains downstream coverage work.
 - Current passing frontend tests include obsolete booking-owner actions; green status confirms current UI behavior only.
 - Current backend suite covers S1-01 persistence, populated S1-02 quarantine/readiness and S1-03 active cross-source constraints. It does not cover production occupancy orchestration/cutover, refund, settlement or payout models because those remain downstream.
@@ -177,4 +177,4 @@ For every downstream P0 task, merge requires all applicable items:
 - **Migration/database capability blocker?** Không. PostgreSQL 17.10, fresh/upgrade migrations, `btree_gist` 1.7 and GiST exclusion behavior are verified.
 - **S0-09 đóng được chưa?** Có — CLOSED ngày 2026-09-13 theo exit criteria; known deterministic defect được ghi rõ, không waive.
 - **S0-10 planning/decision blockers:** resolved trong documentation ngày 2026-09-13. D → S1-00A/S2-05A; M → S1-00B; VNPay → S2-02A; customer cancellation auth → S2-05A; S1-08 phụ thuộc S2-01; DEC-005 Accepted. M0-01 đạt 160/160.
-- **Trạng thái hiện tại:** formal S0-10 re-review giữ **GATE OPEN**. S1-00A, S1-00B, S1-01, S1-02 và S1-03 đã CLOSED bằng implementation/runtime evidence; task dependency kế tiếp là S1-04. Authoritative policy source và mandatory new-flow policy enforcement vẫn thuộc S2-05A + cutover.
+- **Trạng thái hiện tại:** formal S0-10 re-review giữ **GATE OPEN**. S1-00A, S1-00B, S1-01, S1-02, S1-03 và S1-04 đã CLOSED. S1-05 chưa được bắt đầu. Authoritative policy source và mandatory new-flow policy enforcement vẫn thuộc S2-05A + cutover.
