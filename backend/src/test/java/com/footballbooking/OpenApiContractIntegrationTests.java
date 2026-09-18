@@ -62,6 +62,12 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 		assertThat(createBooking.path("properties").has("startTime")).isFalse();
 		assertThat(createBooking.path("properties").has("endTime")).isFalse();
 		assertThat(createBooking.path("required").toString()).contains("slotTemplateId");
+		JsonNode createBookingOperation = root.path("paths").path("/api/bookings").path("post");
+		assertThat(createBookingOperation.path("parameters").toString())
+				.contains("Idempotency-Key")
+				.contains("\"required\":true");
+		assertThat(createBookingOperation.path("responses").has("200")).isTrue();
+		assertThat(createBookingOperation.path("responses").has("201")).isTrue();
 
 		JsonNode availability = root.path("components").path("schemas")
 				.path("AvailabilitySlotResponse");

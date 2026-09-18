@@ -4,12 +4,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
@@ -20,6 +23,7 @@ import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.field.infrastructure.FieldRepository;
+import com.footballbooking.occupancy.application.UnifiedOccupancyCommandService;
 import com.footballbooking.pricing.application.FixedSlotBookingResolver;
 import com.footballbooking.user.infrastructure.UserRepository;
 
@@ -32,7 +36,10 @@ class BookingServiceTests {
 		FieldRepository fieldRepository = mock(FieldRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FixedSlotBookingResolver slotResolver = mock(FixedSlotBookingResolver.class);
-		BookingConflictService conflictService = mock(BookingConflictService.class);
+		UnifiedOccupancyCommandService occupancyCommandService =
+				mock(UnifiedOccupancyCommandService.class);
+		OnlineBookingCancellationPolicyGate policyGate =
+				mock(OnlineBookingCancellationPolicyGate.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
 		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 		// 17:30Z is already 00:30 on 2026-07-21 in the locked business timezone.
@@ -43,7 +50,8 @@ class BookingServiceTests {
 				fieldRepository,
 				userRepository,
 				slotResolver,
-				conflictService,
+				occupancyCommandService,
+				policyGate,
 				currentUserProvider,
 				eventPublisher,
 				new SecureRandom(),
@@ -55,20 +63,23 @@ class BookingServiceTests {
 				"Customer",
 				"+84901234567",
 				null);
+		UUID commandKey = UUID.randomUUID();
+		when(currentUserProvider.requireUserId()).thenReturn(99L);
+		when(bookingRepository.findByCustomerIdAndCreateCommandKey(99L, commandKey))
+				.thenReturn(Optional.empty());
 
 		BusinessException exception = catchThrowableOfType(
-				() -> service.create(request),
+				() -> service.create(commandKey, request),
 				BusinessException.class);
 
 		assertThat(exception.getCode()).isEqualTo("INVALID_BOOKING_DATE");
 		verifyNoInteractions(
-				bookingRepository,
 				historyRepository,
 				fieldRepository,
 				userRepository,
 				slotResolver,
-				conflictService,
-				currentUserProvider,
+				occupancyCommandService,
+				policyGate,
 				eventPublisher);
 	}
 }

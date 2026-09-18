@@ -5,10 +5,12 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +29,15 @@ import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldStatus;
 import com.footballbooking.field.infrastructure.FieldRepository;
+import com.footballbooking.occupancy.application.OccupancyClaim;
+import com.footballbooking.occupancy.application.OccupancyKey;
+import com.footballbooking.occupancy.application.ReserveOccupancyCommand;
+import com.footballbooking.occupancy.application.ReserveOccupancyWork;
+import com.footballbooking.occupancy.application.UnifiedOccupancyCommandService;
+import com.footballbooking.occupancy.domain.OccupancyActorType;
+import com.footballbooking.occupancy.domain.OccupancyReference;
+import com.footballbooking.occupancy.domain.OccupancySourceAggregate;
+import com.footballbooking.occupancy.domain.OccupancySourceType;
 import com.footballbooking.pricing.application.FixedSlotBookingResolver;
 import com.footballbooking.pricing.application.FixedSlotBookingSnapshot;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -43,7 +54,8 @@ public class BookingService {
 	private final FieldRepository fieldRepository;
 	private final UserRepository userRepository;
 	private final FixedSlotBookingResolver fixedSlotBookingResolver;
-	private final BookingConflictService bookingConflictService;
+	private final UnifiedOccupancyCommandService occupancyCommandService;
+	private final OnlineBookingCancellationPolicyGate cancellationPolicyGate;
 	private final CurrentUserProvider currentUserProvider;
 	private final ApplicationEventPublisher eventPublisher;
 	private final SecureRandom secureRandom;
@@ -55,7 +67,8 @@ public class BookingService {
 			FieldRepository fieldRepository,
 			UserRepository userRepository,
 			FixedSlotBookingResolver fixedSlotBookingResolver,
-			BookingConflictService bookingConflictService,
+			UnifiedOccupancyCommandService occupancyCommandService,
+			OnlineBookingCancellationPolicyGate cancellationPolicyGate,
 			CurrentUserProvider currentUserProvider,
 			ApplicationEventPublisher eventPublisher,
 			SecureRandom secureRandom,
@@ -65,81 +78,50 @@ public class BookingService {
 		this.fieldRepository = fieldRepository;
 		this.userRepository = userRepository;
 		this.fixedSlotBookingResolver = fixedSlotBookingResolver;
-		this.bookingConflictService = bookingConflictService;
+		this.occupancyCommandService = occupancyCommandService;
+		this.cancellationPolicyGate = cancellationPolicyGate;
 		this.currentUserProvider = currentUserProvider;
 		this.eventPublisher = eventPublisher;
 		this.secureRandom = secureRandom;
 		this.clock = clock;
 	}
 
-	@Transactional
-	public BookingResponse create(CreateBookingRequest request) {
-		validateBookingDate(request);
+	public OnlineBookingCreateResult create(
+			UUID commandKey,
+			CreateBookingRequest request) {
+		OnlineBookingCreateIntent intent = OnlineBookingCreateIntent.from(request);
+		String fingerprint = intent.fingerprint();
 		Long customerId = currentUserProvider.requireUserId();
-		User customer = userRepository.findById(customerId)
-				.orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
-
-		// Serialize booking creation for this field so the final overlap query sees
-		// any earlier concurrent request after that request commits.
-		Field field = fieldRepository.findByIdForUpdate(request.fieldId())
-				.orElseThrow(() -> new ResourceNotFoundException("Field not found"));
-		if (field.getStatus() != FieldStatus.ACTIVE
-				|| field.getStadium().getStatus() != StadiumStatus.ACTIVE) {
-			throw new BusinessException(
-					"FIELD_NOT_AVAILABLE",
-					"The requested field is not available for booking",
-					HttpStatus.CONFLICT);
+		Optional<Booking> committed = bookingRepository
+				.findByCustomerIdAndCreateCommandKey(customerId, commandKey);
+		if (committed.isPresent()) {
+			return replay(committed.get(), fingerprint);
 		}
+		validateBookingDate(intent.bookingDate());
 
-		FixedSlotBookingSnapshot slot = fixedSlotBookingResolver.resolve(
-				field.getId(),
-				request.bookingDate(),
-				request.slotTemplateId());
-		if (!bookingConflictService.findOccupyingIntervals(
-				field.getId(),
-				request.bookingDate(),
-				slot.startTime(),
-				slot.endTime()).isEmpty()) {
-			throw new BusinessException(
-					"SLOT_ALREADY_BOOKED",
-					"The requested booking time is no longer available",
-					HttpStatus.CONFLICT);
-		}
-
-		Instant creationInstant = clock.instant();
-		Booking booking = Booking.createFixedSlot(
-				generateBookingCode(),
-				customer,
-				field,
-				request.bookingDate(),
-				slot.slotTemplate(),
-				slot.startTime(),
-				slot.endTime(),
-				slot.durationMinutes(),
-				slot.priceAmount(),
-				creationInstant,
-				normalizeRequired(request.contactName()),
-				request.contactPhone(),
-				normalizeOptional(request.notes()));
-		Booking saved;
+		ReserveOccupancyCommand command = new ReserveOccupancyCommand(
+				UUID.randomUUID(),
+				UUID.randomUUID(),
+				OccupancySourceType.ONLINE_BOOKING,
+				OccupancyActorType.USER,
+				customerId,
+				commandKey);
 		try {
-			saved = bookingRepository.saveAndFlush(booking);
+			BookingResponse created = occupancyCommandService.reserve(
+					command,
+					new OnlineBookingReserveWork(
+							customerId, commandKey, fingerprint, intent))
+					.domainResult();
+			return OnlineBookingCreateResult.created(created);
 		}
-		catch (DataIntegrityViolationException exception) {
-			if (isFixedSlotUniqueViolation(exception)) {
-				throw new BusinessException(
-						"SLOT_ALREADY_BOOKED",
-						"The requested slot was just booked by another customer",
-						HttpStatus.CONFLICT);
+		catch (RuntimeException exception) {
+			Optional<Booking> winner = bookingRepository
+					.findByCustomerIdAndCreateCommandKey(customerId, commandKey);
+			if (winner.isPresent()) {
+				return replay(winner.get(), fingerprint);
 			}
 			throw exception;
 		}
-		eventPublisher.publishEvent(new BookingCreatedEvent(
-				saved.getId(),
-				saved.getBookingCode(),
-				saved.getCustomer().getId(),
-				saved.getField().getStadium().getOwner().getId()));
-		return BookingResponse.from(saved);
 	}
 
 	@Transactional(readOnly = true)
@@ -200,8 +182,8 @@ public class BookingService {
 		return BookingResponse.from(saved);
 	}
 
-	private void validateBookingDate(CreateBookingRequest request) {
-		if (request.bookingDate().isBefore(
+	private void validateBookingDate(LocalDate bookingDate) {
+		if (bookingDate.isBefore(
 				LocalDate.now(clock.withZone(BookingTemporalSnapshot.BUSINESS_ZONE)))) {
 			throw new BusinessException(
 					"INVALID_BOOKING_DATE",
@@ -210,27 +192,147 @@ public class BookingService {
 		}
 	}
 
-	private boolean isFixedSlotUniqueViolation(DataIntegrityViolationException exception) {
-		Throwable cause = exception.getMostSpecificCause();
-		return cause != null
-				&& cause.getMessage() != null
-				&& cause.getMessage().contains("ux_bookings_active_fixed_slot");
-	}
-
 	private String generateBookingCode() {
 		byte[] bytes = new byte[BOOKING_CODE_RANDOM_BYTES];
 		secureRandom.nextBytes(bytes);
 		return "BK-" + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
 
-	private String normalizeRequired(String value) {
-		return value.trim().replaceAll("\\s+", " ");
+	private OnlineBookingCreateResult replay(Booking booking, String fingerprint) {
+		if (!fingerprint.equals(booking.getCreateCommandFingerprint())) {
+			throw new BusinessException(
+					"IDEMPOTENCY_KEY_REUSE_CONFLICT",
+					"The idempotency key was already used for a different booking intent",
+					HttpStatus.CONFLICT);
+		}
+		return OnlineBookingCreateResult.replayed(BookingResponse.from(booking));
 	}
 
-	private String normalizeOptional(String value) {
-		if (value == null || value.isBlank()) {
-			return null;
+	private final class OnlineBookingReserveWork
+			implements ReserveOccupancyWork<BookingResponse> {
+
+		private final Long customerId;
+		private final UUID commandKey;
+		private final String fingerprint;
+		private final OnlineBookingCreateIntent intent;
+		private Booking booking;
+		private OccupancyClaim claim;
+		private BookingResponse result;
+
+		private OnlineBookingReserveWork(
+				Long customerId,
+				UUID commandKey,
+				String fingerprint,
+				OnlineBookingCreateIntent intent) {
+			this.customerId = customerId;
+			this.commandKey = commandKey;
+			this.fingerprint = fingerprint;
+			this.intent = intent;
 		}
-		return value.trim();
+
+		@Override
+		public Collection<OccupancyKey> lockKeys() {
+			return List.of(new OccupancyKey(intent.fieldId(), intent.bookingDate()));
+		}
+
+		@Override
+		public void lockAndReread() {
+			Optional<Booking> existing = bookingRepository
+					.findByCustomerIdAndCreateCommandKeyForUpdate(customerId, commandKey);
+			if (existing.isPresent()) {
+				if (!fingerprint.equals(existing.get().getCreateCommandFingerprint())) {
+					throw new BusinessException(
+							"IDEMPOTENCY_KEY_REUSE_CONFLICT",
+							"The idempotency key was already used for a different booking intent",
+							HttpStatus.CONFLICT);
+				}
+				throw new CommittedOnlineBookingReplay();
+			}
+
+			User customer = userRepository.findById(customerId)
+					.orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+			Field field = fieldRepository.findByIdForUpdate(intent.fieldId())
+					.orElseThrow(() -> new ResourceNotFoundException("Field not found"));
+			if (field.getStatus() != FieldStatus.ACTIVE
+					|| field.getStadium().getStatus() != StadiumStatus.ACTIVE) {
+				throw new BusinessException(
+						"FIELD_NOT_AVAILABLE",
+						"The requested field is not available for booking",
+						HttpStatus.CONFLICT);
+			}
+
+			FixedSlotBookingSnapshot slot = fixedSlotBookingResolver.resolve(
+					field.getId(), intent.bookingDate(), intent.slotTemplateId());
+			var policySnapshot = cancellationPolicyGate.requireValidSnapshot(field.getStadium());
+			Instant creationInstant = clock.instant();
+			booking = Booking.createOnlineFixedSlot(
+					generateBookingCode(),
+					customer,
+					field,
+					intent.bookingDate(),
+					slot.slotTemplate(),
+					slot.startTime(),
+					slot.endTime(),
+					slot.durationMinutes(),
+					slot.priceAmount(),
+					policySnapshot,
+					commandKey,
+					fingerprint,
+					creationInstant,
+					intent.contactName(),
+					intent.contactPhone(),
+					intent.notes());
+			booking = bookingRepository.saveAndFlush(booking);
+			claim = new OccupancyClaim(
+					field.getId(),
+					intent.bookingDate(),
+					slot.slotTemplate().getPlan().getId(),
+					slot.slotTemplate().getId(),
+					booking.getStartAt(),
+					booking.getEndAt());
+		}
+
+		@Override
+		public OccupancySourceAggregate sourceAggregate() {
+			return OccupancySourceAggregate.booking(booking.getId());
+		}
+
+		@Override
+		public Optional<UUID> currentOccupancyId() {
+			return Optional.empty();
+		}
+
+		@Override
+		public OccupancyClaim authoritativeClaim() {
+			return claim;
+		}
+
+		@Override
+		public void apply(OccupancyReference occupancyReference) {
+			booking.attachOccupancy(occupancyReference);
+			Booking saved = bookingRepository.saveAndFlush(booking);
+			statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
+					saved,
+					BookingStatus.PENDING_CONFIRMATION,
+					BookingStatus.PENDING_PAYMENT,
+					saved.getCustomer(),
+					"ONLINE_BOOKING_CREATED",
+					saved.getCreatedAt()));
+			eventPublisher.publishEvent(new BookingCreatedEvent(
+					saved.getId(),
+					saved.getBookingCode(),
+					saved.getCustomer().getId(),
+					saved.getField().getStadium().getOwner().getId()));
+			result = BookingResponse.from(saved);
+		}
+
+		@Override
+		public BookingResponse result() {
+			return result;
+		}
+	}
+
+	private static final class CommittedOnlineBookingReplay extends RuntimeException {
+		private static final long serialVersionUID = 1L;
 	}
 }

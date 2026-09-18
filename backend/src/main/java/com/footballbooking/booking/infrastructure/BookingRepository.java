@@ -3,9 +3,11 @@ package com.footballbooking.booking.infrastructure;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
@@ -18,6 +20,43 @@ import com.footballbooking.booking.domain.BookingStatus;
 import jakarta.persistence.LockModeType;
 
 public interface BookingRepository extends JpaRepository<Booking, Long>, JpaSpecificationExecutor<Booking> {
+
+	@EntityGraph(attributePaths = {
+			"customer",
+			"field",
+			"field.stadium",
+			"field.stadium.owner",
+			"slotTemplate",
+			"cancellationPolicySnapshotTiers"
+	})
+	@Query("""
+			select distinct booking
+			from Booking booking
+			where booking.customer.id = :customerId
+			  and booking.createCommandKey = :commandKey
+			""")
+	Optional<Booking> findByCustomerIdAndCreateCommandKey(
+			@Param("customerId") Long customerId,
+			@Param("commandKey") UUID commandKey);
+
+	@EntityGraph(attributePaths = {
+			"customer",
+			"field",
+			"field.stadium",
+			"field.stadium.owner",
+			"slotTemplate",
+			"cancellationPolicySnapshotTiers"
+	})
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			select distinct booking
+			from Booking booking
+			where booking.customer.id = :customerId
+			  and booking.createCommandKey = :commandKey
+			""")
+	Optional<Booking> findByCustomerIdAndCreateCommandKeyForUpdate(
+			@Param("customerId") Long customerId,
+			@Param("commandKey") UUID commandKey);
 
 	List<Booking> findAllByCustomerIdOrderByCreatedAtDesc(Long customerId);
 

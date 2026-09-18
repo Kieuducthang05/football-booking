@@ -1,6 +1,6 @@
 # Frontend API map
 
-Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-07-28. Snapshot hiện có 96 path, 119 operation và 105 schema.
+Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-09-18. Snapshot hiện có 109 path, 136 operation và 122 schema.
 
 ## Quy ước
 
@@ -33,7 +33,7 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | owner | GET | `/api/stadiums/{id}/operating-hours` | Public | - | path `id` | `List<OperatingHoursResponse>` | 200 | REQ; NF |
 | reviews | GET | `/api/stadiums/{id}/reviews` | Public | - | path `id`; query `page,size` | `PageResponse<ReviewResponse>` | 200 | REQ; NF |
 | availability | GET | `/api/fields/{fieldId}/availability` | Public | - | path `fieldId`; query `date` bắt buộc | `List<AvailabilitySlotResponse>` | 200 | REQ; NF; `INVALID_AVAILABILITY_DATE` (400) |
-| bookings | POST | `/api/bookings` | Protected | `CUSTOMER` | `CreateBookingRequest` (`fieldId`, `bookingDate`, `slotTemplateId`, liên hệ) | `BookingResponse` | 201 | AUTH; REQ; NF; `INVALID_BOOKING_DATE` (400); `FIELD_NOT_AVAILABLE`, `SLOT_ALREADY_BOOKED`, `SLOT_BLOCKED`, `SLOT_MAINTENANCE`, `SLOT_CLOSED`, `SLOT_NOT_AVAILABLE`, `SLOT_PLAN_NOT_ACTIVE` (409) |
+| bookings | POST | `/api/bookings` | Protected | `CUSTOMER` | Header UUID `Idempotency-Key` bắt buộc; `CreateBookingRequest` (`fieldId`, `bookingDate`, `slotTemplateId`, liên hệ) | `BookingResponse` | 201 create / 200 replay | AUTH; REQ; NF; `IDEMPOTENCY_KEY_REQUIRED`, `INVALID_IDEMPOTENCY_KEY`, `INVALID_BOOKING_DATE` (400); `IDEMPOTENCY_KEY_REUSE_CONFLICT`, `CANCELLATION_POLICY_REQUIRED`, `FIELD_NOT_AVAILABLE`, `SLOT_OCCUPANCY_CONFLICT`, `SLOT_ALREADY_BOOKED`, `SLOT_BLOCKED`, `SLOT_MAINTENANCE`, `SLOT_CLOSED`, `SLOT_NOT_AVAILABLE`, `SLOT_PLAN_NOT_ACTIVE` (409) |
 | bookings | GET | `/api/bookings/me` | Protected | `CUSTOMER` | - | `List<BookingResponse>` | 200 | AUTH |
 | bookings | GET | `/api/bookings/{id}` | Protected | `CUSTOMER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
 | bookings | PATCH | `/api/bookings/{id}/cancel` | Protected | `CUSTOMER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_CANNOT_BE_CANCELLED` (409) |

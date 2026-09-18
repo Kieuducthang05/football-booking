@@ -146,7 +146,7 @@ public class NotificationService {
 				requireUser(event.ownerId()),
 				NotificationType.BOOKING_CREATED,
 				"New booking",
-				"A new booking is awaiting confirmation: " + event.bookingCode(),
+				"A new booking is awaiting payment: " + event.bookingCode(),
 				"BOOKING",
 				event.bookingId());
 	}

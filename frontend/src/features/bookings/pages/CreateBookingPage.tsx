@@ -31,6 +31,7 @@ import {
   useStadiumAvailability,
 } from '../hooks/useBooking'
 import type { AvailabilitySlot, AvailableFieldSlot, StadiumAvailabilitySlot } from '../types/booking'
+import type { CreateBookingRequest } from '../types/booking'
 import type { BookingSuccessLocationState } from './BookingSuccessPage'
 
 function parsePositiveId(value: string | null) {
@@ -65,6 +66,11 @@ interface SelectedFieldIdentity {
   slotTemplateId: number
 }
 
+interface PendingCreateCommand {
+  intent: string
+  idempotencyKey: string
+}
+
 export function CreateBookingPage() {
   const queryClient = useQueryClient()
   const { isAuthenticated, isLoading: isAuthLoading, user } = useAuth()
@@ -82,6 +88,7 @@ export function CreateBookingPage() {
   const [selectedFieldIdentity, setSelectedFieldIdentity] = useState<SelectedFieldIdentity | null>(null)
   const [submissionError, setSubmissionError] = useState<string | null>(null)
   const submitLockRef = useRef(false)
+  const pendingCreateCommandRef = useRef<PendingCreateCommand | null>(null)
   const stadiumQuery = useStadium(requestedStadiumId ?? 0)
   const availabilityQuery = useStadiumAvailability(requestedStadiumId ?? undefined, bookingDate)
   const createBookingMutation = useCreateBooking()
@@ -236,15 +243,29 @@ export function CreateBookingPage() {
     setSubmissionError(null)
     createBookingMutation.reset()
 
+    const request: CreateBookingRequest = {
+      fieldId: selectedField.fieldId,
+      bookingDate,
+      slotTemplateId: selectedField.slotTemplateId,
+      contactName: values.contactName,
+      contactPhone: values.contactPhone,
+      notes: values.notes || undefined,
+    }
+    const intent = JSON.stringify(request)
+    if (pendingCreateCommandRef.current?.intent !== intent) {
+      pendingCreateCommandRef.current = {
+        intent,
+        idempotencyKey: crypto.randomUUID(),
+      }
+    }
+
     try {
       const booking = await createBookingMutation.mutateAsync({
-        fieldId: selectedField.fieldId,
-        bookingDate,
-        slotTemplateId: selectedField.slotTemplateId,
-        contactName: values.contactName,
-        contactPhone: values.contactPhone,
-        notes: values.notes || undefined,
+        request,
+        idempotencyKey: pendingCreateCommandRef.current.idempotencyKey,
       })
+
+      pendingCreateCommandRef.current = null
 
       await queryClient.invalidateQueries({
         queryKey: availabilityQueryKeys.stadium(stadium.id, bookingDate),
@@ -257,6 +278,9 @@ export function CreateBookingPage() {
       }
       navigate('/booking/success', { replace: true, state: successState })
     } catch (error) {
+      if (error instanceof ApiError && error.status !== undefined) {
+        pendingCreateCommandRef.current = null
+      }
       if (error instanceof ApiError && error.status === 409) {
         clearSelectedField()
         await queryClient.invalidateQueries({

@@ -12,6 +12,8 @@ public final class OccupancyConstraintViolationTranslator {
 			"ux_field_slot_occupancies_active_slot";
 	public static final String ACTIVE_RANGE_CONSTRAINT =
 			"ex_field_slot_occupancies_active_range";
+	public static final String LEGACY_BOOKING_ACTIVE_SLOT_CONSTRAINT =
+			"ux_bookings_active_fixed_slot";
 
 	private OccupancyConstraintViolationTranslator() {
 	}
@@ -24,7 +26,9 @@ public final class OccupancyConstraintViolationTranslator {
 					&& postgresException.getServerErrorMessage() != null) {
 				String sqlState = postgresException.getSQLState();
 				String constraint = postgresException.getServerErrorMessage().getConstraint();
-				return ("23505".equals(sqlState) && ACTIVE_SLOT_CONSTRAINT.equals(constraint))
+				return ("23505".equals(sqlState)
+						&& (ACTIVE_SLOT_CONSTRAINT.equals(constraint)
+								|| LEGACY_BOOKING_ACTIVE_SLOT_CONSTRAINT.equals(constraint)))
 						|| ("23P01".equals(sqlState)
 								&& ACTIVE_RANGE_CONSTRAINT.equals(constraint));
 			}

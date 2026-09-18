@@ -30,8 +30,15 @@ export async function getStadiumAvailability(stadiumId: number, date: string) {
   return response.data
 }
 
-export async function createBooking(request: CreateBookingRequest) {
-  const response = await apiClient.post<Booking>('/api/bookings', request)
+export interface CreateBookingCommand {
+  request: CreateBookingRequest
+  idempotencyKey: string
+}
+
+export async function createBooking(command: CreateBookingCommand) {
+  const response = await apiClient.post<Booking>('/api/bookings', command.request, {
+    headers: { 'Idempotency-Key': command.idempotencyKey },
+  })
 
   return response.data
 }

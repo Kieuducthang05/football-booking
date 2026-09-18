@@ -54,6 +54,16 @@ class GlobalExceptionHandlerTests {
 	}
 
 	@Test
+	void transitionalLegacyBookingSlotIndexUsesStableConflictContract() throws Exception {
+		controller.dataIntegrityException = postgresViolation(
+				"23505", "ux_bookings_active_fixed_slot");
+
+		mockMvc.perform(get("/test/data-integrity"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("SLOT_OCCUPANCY_CONFLICT"));
+	}
+
+	@Test
 	void unrelatedDataIntegrityViolationIsNotMisclassifiedAsSlotConflict() throws Exception {
 		controller.dataIntegrityException = postgresViolation("23505", "uk_users_email");
 

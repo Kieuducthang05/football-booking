@@ -116,6 +116,18 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - **S1-04 source-history clarification (project owner, 2026-09-16):** replace/update không tạo booking/override business identity mới. Cùng một aggregate giữ stable source identity và có thể sở hữu nhiều occupancy generation. Aggregate trỏ tới generation current; mọi generation trước vẫn được link bất biến tới cùng aggregate, phải ở trạng thái released và không được rewrite/delete. Replacement atomically release generation cũ, tạo/link generation mới và đổi current reference; conflict rollback giữ generation cũ active/current. Quyết định này cho phép additive migration tối thiểu dù backlog ban đầu dự kiến không có migration, vì single current FK của V29 không đủ biểu diễn lịch sử nhiều generation.
 - **Design reference:** `docs/occupancy-postgresql-design.md` là source of truth chi tiết cho matrix, schema shape, migration quarantine, availability query và downstream PostgreSQL test matrix.
 
+### DEC-011 Online booking create idempotency
+
+- **Status:** Accepted bởi project owner ngày 2026-09-17 cho S1-06.
+- **Command identity:** production `POST /api/bookings` bắt buộc header `Idempotency-Key` là UUID canonical. `X-Request-ID` chỉ dùng logging/tracing và không phải command identity. Client tạo key mới cho mỗi logical create command và reuse đúng key đó khi retry; key không được derive từ field/date/template hoặc UI state mutable.
+- **Uniqueness:** `(authenticated customer, ONLINE_BOOKING_CREATE, Idempotency-Key)`; với booking-specific persistence, `(customer_id, create_command_key)` là representation được chấp thuận. Cùng UUID của customer khác không được replay hoặc lộ booking của nhau.
+- **Replay:** first committed execution trả `201 Created`. Same customer + same key + same normalized client intent sau commit trả `200 OK` với canonical current `BookingResponse` của cùng booking, không tạo lại booking, occupancy, history/event hoặc snapshot. Rolled-back attempt không consume key.
+- **Mismatch/error:** same customer + same key + different normalized intent trả `409 IDEMPOTENCY_KEY_REUSE_CONFLICT`. Missing key trả `400 IDEMPOTENCY_KEY_REQUIRED`; malformed/non-UUID key trả `400 INVALID_IDEMPOTENCY_KEY`.
+- **Intent fingerprint:** persist deterministic fingerprint của normalized accepted `CreateBookingRequest` fields để phát hiện key reuse khác intent. Không include server-derived price/status/time/policy/availability. Fingerprint không phải identity; key mới với cùng business fields vẫn là command mới.
+- **Persistence:** một additive S1-06 compatibility migration được authorise để thêm nullable legacy-compatible `create_command_key` và `create_command_fingerprint`, pair-consistency constraint và stable customer-scoped uniqueness. New S1-06 online bookings bắt buộc ghi cả hai; legacy rows được giữ `NULL/NULL`.
+- **Occupancy correlation:** command key có thể làm S1-04 `correlationId`, nhưng không được overload thành `occupancyId` hoặc canonical domain `sourceId`.
+- **Policy gate:** quyết định này không nới S0-14/S2-05A. Stadium thiếu authoritative valid cancellation policy vẫn fail closed; S1-06 không tạo default/fabricated policy hoặc implement S2-05A.
+
 ### DEC-008 Pilot operating envelope
 
 - **Status:** Proposed — BLOCKER Stage 4.

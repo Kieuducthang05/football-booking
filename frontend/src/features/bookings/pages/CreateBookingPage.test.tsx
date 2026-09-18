@@ -176,12 +176,17 @@ describe('CreateBookingPage', () => {
     await waitFor(() => {
       expect(mockedGetStadiumAvailability).toHaveBeenCalledWith(10, '2099-08-01')
       expect(mockedCreateBooking.mock.calls[0]?.[0]).toEqual({
-        fieldId: 21,
-        bookingDate: '2099-08-01',
-        slotTemplateId: 501,
-        contactName: 'Nguyễn Văn A',
-        contactPhone: '+84901234567',
-        notes: undefined,
+        request: {
+          fieldId: 21,
+          bookingDate: '2099-08-01',
+          slotTemplateId: 501,
+          contactName: 'Nguyễn Văn A',
+          contactPhone: '+84901234567',
+          notes: undefined,
+        },
+        idempotencyKey: expect.stringMatching(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+        ),
       })
     })
     expect(await screen.findByText('BK-REAL-001')).toBeInTheDocument()
@@ -274,6 +279,25 @@ describe('CreateBookingPage', () => {
     expect(screen.getByRole('button', { name: 'Đang tạo booking...' })).toBeDisabled()
 
     resolveBooking(booking)
+    expect(await screen.findByText('BK-REAL-001')).toBeInTheDocument()
+  })
+
+  it('reuses the idempotency key when retrying after an unknown network outcome', async () => {
+    const user = userEvent.setup()
+    mockedCreateBooking
+      .mockRejectedValueOnce(new ApiError('Network unavailable', { code: 'NETWORK_ERROR' }))
+      .mockResolvedValueOnce(booking)
+    renderBookingPage()
+
+    await user.click(await screen.findByRole('button', { name: /18:00.*19:00/ }))
+    await user.click(screen.getByRole('radio', { name: /Sân A/ }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
+    await screen.findByText('Network unavailable')
+    await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
+
+    await waitFor(() => expect(mockedCreateBooking).toHaveBeenCalledTimes(2))
+    expect(mockedCreateBooking.mock.calls[1]?.[0].idempotencyKey)
+      .toBe(mockedCreateBooking.mock.calls[0]?.[0].idempotencyKey)
     expect(await screen.findByText('BK-REAL-001')).toBeInTheDocument()
   })
 

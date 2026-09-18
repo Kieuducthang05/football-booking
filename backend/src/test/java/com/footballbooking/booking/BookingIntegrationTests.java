@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -148,6 +149,7 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 
 		mockMvc.perform(post("/api/bookings")
 				.header("Authorization", bearer(token))
+				.header("Idempotency-Key", UUID.randomUUID())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""
 						{

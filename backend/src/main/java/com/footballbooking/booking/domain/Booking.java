@@ -78,6 +78,12 @@ public class Booking {
 	@Embedded
 	private OccupancyReference occupancyReference;
 
+	@Column(name = "create_command_key", updatable = false)
+	private UUID createCommandKey;
+
+	@Column(name = "create_command_fingerprint", length = 64, updatable = false)
+	private String createCommandFingerprint;
+
 	@Column(name = "slot_duration_minutes")
 	private Integer slotDurationMinutes;
 
@@ -260,6 +266,46 @@ public class Booking {
 		return booking;
 	}
 
+	public static Booking createOnlineFixedSlot(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			FieldSlotTemplate slotTemplate,
+			LocalTime startTime,
+			LocalTime endTime,
+			int durationMinutes,
+			BigDecimal fixedSlotPrice,
+			ProvenancedCancellationPolicySnapshot policySnapshot,
+			UUID createCommandKey,
+			String createCommandFingerprint,
+			Instant creationInstant,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		Booking booking = createFixedSlotWithPolicySnapshot(
+				bookingCode,
+				customer,
+				field,
+				bookingDate,
+				slotTemplate,
+				startTime,
+				endTime,
+				durationMinutes,
+				fixedSlotPrice,
+				policySnapshot,
+				creationInstant,
+				contactName,
+				contactPhone,
+				notes);
+		booking.status = BookingStatus.PENDING_PAYMENT;
+		booking.createCommandKey = Objects.requireNonNull(
+				createCommandKey, "createCommandKey");
+		booking.createCommandFingerprint = Objects.requireNonNull(
+				createCommandFingerprint, "createCommandFingerprint");
+		return booking;
+	}
+
 	/**
 	 * Builds historical booking fixtures with the snapshots used before fixed
 	 * slots. New booking requests must use {@link #createFixedSlot}.
@@ -301,6 +347,10 @@ public class Booking {
 		if (financialSnapshot == null || temporalSnapshot == null
 				|| cancellationPolicySnapshotProvenance == null) {
 			throw new IllegalStateException("Booking snapshot provenance is mandatory");
+		}
+		if ((createCommandKey == null) != (createCommandFingerprint == null)) {
+			throw new IllegalStateException(
+					"Booking create command key and fingerprint must be stored together");
 		}
 		if (createdAt == null || updatedAt == null) {
 			throw new IllegalStateException("Booking creation timestamps are mandatory");
@@ -382,6 +432,14 @@ public class Booking {
 
 	public OccupancyReference getOccupancyReference() {
 		return occupancyReference;
+	}
+
+	public UUID getCreateCommandKey() {
+		return createCommandKey;
+	}
+
+	public String getCreateCommandFingerprint() {
+		return createCommandFingerprint;
 	}
 
 	public void attachOccupancy(OccupancyReference occupancyReference) {

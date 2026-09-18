@@ -12,9 +12,9 @@
 - Từ V26, booking mới còn lưu immutable authoritative `bookingPrice`,
   `grossAmount`, `currency = VND` với `financialSnapshotProvenance = NATIVE`.
   Các field cũ vẫn được giữ để backward compatibility.
-- Cancellation-policy snapshot có storage riêng và provenance độc lập. Trong
-  expand phase trước S2-05A, policy không được đoán/fabricate; booking hiện tại
-  có thể ghi `cancellationPolicySnapshotProvenance = LEGACY_UNKNOWN`.
+- Cancellation-policy snapshot có storage riêng và provenance độc lập. S1-06
+  không đoán/fabricate policy: production online create fail closed cho tới khi
+  S2-05A cung cấp một policy hợp lệ; valid-policy path ghi snapshot `NATIVE`.
 
 ## Vòng đời plan
 
@@ -39,7 +39,8 @@ thể khóa/mở ca, đánh dấu bảo trì/đóng cửa hoặc thay giá. Over
 cùng `slotTemplateId`, giờ bắt đầu/kết thúc, thời lượng, giá trọn ca và status.
 Chỉ `AVAILABLE` được chọn.
 
-Với ca cố định, client tạo booking bằng:
+Với ca cố định, client tạo booking bằng request body dưới đây và header bắt buộc
+`Idempotency-Key: <UUID>`:
 
 ```json
 {
@@ -51,11 +52,16 @@ Với ca cố định, client tạo booking bằng:
 }
 ```
 
-Client không gửi giờ hoặc giá. Backend resolve lại plan/override, lấy giá và
-giờ hiện tại, khóa field, kiểm tra overlap rồi lưu financial snapshot atomically.
-Payload giá bị chèn thêm không thể override giá authoritative. Partial unique
-index chỉ cho tối đa một booking còn hiệu lực trên cùng
-`bookingDate + slotTemplateId`.
+Client không gửi giờ, giá hoặc status. Backend resolve lại plan/override, lấy
+giá/giờ/status authoritative, rồi dùng `UnifiedOccupancyCommandService` để ghi
+booking `PENDING_PAYMENT`, occupancy, source generation, history và event trong
+cùng transaction. Payload tampering không thể override snapshot. Partial unique
+exact-slot index và GiST active-range exclusion là lớp bảo vệ cuối cùng.
+
+Idempotency được scope theo customer. First commit trả `201`; cùng key và cùng
+normalized intent trả `200` với cùng booking; cùng key nhưng khác intent trả
+`409 IDEMPOTENCY_KEY_REUSE_CONFLICT`. Thiếu/sai UUID trả stable `400`. Attempt
+rollback không consume key, nên client phải reuse key sau timeout/network error.
 
 Khi hủy booking, ca xuất hiện lại là `AVAILABLE`. Payment, notification và
 owner booking tiếp tục dùng event booking hiện có. Payment creation dùng

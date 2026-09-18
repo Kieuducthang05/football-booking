@@ -123,7 +123,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 32);
+			assertSuccessfulMigrationCount(postgres, 33);
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -678,7 +678,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 32);
+		assertSuccessfulMigrationCount(postgres, 33);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -715,6 +715,12 @@ class FreshDatabaseMigrationTests {
 		assertThat(columnExists(postgres, "bookings", "occupancy_id")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "occupancy_source_id")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "occupancy_source_type")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "create_command_key")).isTrue();
+		assertThat(columnExists(postgres, "bookings", "create_command_fingerprint")).isTrue();
+		assertThat(constraintExists(postgres, "ck_bookings_create_command_identity_pair")).isTrue();
+		assertThat(constraintExists(postgres,
+				"ck_bookings_create_command_fingerprint_sha256")).isTrue();
+		assertThat(indexExists(postgres, "ux_bookings_customer_create_command_key")).isTrue();
 		assertThat(columnExists(postgres, "field_slot_overrides", "occupancy_id")).isTrue();
 		assertThat(columnExists(postgres, "field_slot_occupancies", "occupied_during")).isTrue();
 		assertThat(queryScalar(postgres, """

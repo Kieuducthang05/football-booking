@@ -1,6 +1,6 @@
 # S0-13 — Canonical Occupancy Matrix & PostgreSQL Design
 
-Status: **Accepted design; S1-01 through S1-05 implemented and verified; production writer cutover pending**
+Status: **Accepted design; S1-01 through S1-06 implemented and verified; remaining production writer cutover pending**
 Date: 2026-09-12; implementation evidence updated 2026-09-17
 Scope: Pilot 0 fixed-slot booking, offline booking, owner block, closure và legacy protection.  
 Source decisions: Final Master Plan, DEC-001, DEC-005, DEC-009, DEC-010, S0-16.
@@ -352,13 +352,14 @@ S1-01..S1-03 đã thêm V29–V31, occupancy domain/repositories, nullable booki
 - **S1-03:** CLOSED 2026-09-16 — V31 strict readiness gate, exact-key/range constraints, metadata error mapping và PostgreSQL race/rollback evidence.
 - **S1-04:** CLOSED 2026-09-17 — V32 append-only generation attribution and unified transaction/lock command boundary; PostgreSQL command 10/10 and full backend 198/198 pass.
 - **S1-05:** CLOSED 2026-09-17 — field/stadium canonical active-range availability, fixed-slot candidates, transaction visibility và query-plan evidence; migration NONE.
-- **S1-06/S1-07/S1-08:** lần lượt chuyển online create, block/closure và offline booking sang canonical path.
+- **S1-06:** CLOSED 2026-09-18 — online create atomically persists booking, occupancy/source generation, history and event; DEC-011 replay and rollback semantics are PostgreSQL-proven; production acceptance remains policy-gated.
+- **S1-07/S1-08:** lần lượt chuyển block/closure và offline booking sang canonical path.
 - **S2-03/S2-04/S2-05A/S2-06/S2-07:** verified-payment confirmation, expiry, cancellation, late callback và completion phải release/retain occupancy đúng transaction order.
 - **S3-01/S3-02:** admin recovery và final concurrency gate không được bypass canonical table.
 
 ## 16. Design Conclusion
 
 - **PostgreSQL target có enforce unified invariant không?** Ready schema sau V31 enforce mọi claim đã ghi vào canonical ledger: partial unique chứng minh exact fixed-slot key và GiST exclusion chứng minh không có active temporal overlap. Production invariant end-to-end chỉ hoàn tất sau khi các write paths cut over và bắt buộc ghi occupancy.
-- **Có path online/offline/block/closure bypass constraint không?** Không trong target design sau cutover: mọi domain detail bắt buộc tham chiếu canonical occupancy và mọi active claim nằm cùng table/predicate. Trong expand phase hiện tại, nullable reference và production path cũ vẫn được giữ để tương thích.
+- **Có path online/offline/block/closure bypass constraint không?** Online create không còn bypass sau S1-06: nó bắt buộc có canonical reference trong cùng transaction. Override/offline paths vẫn là downstream S1-07/S1-08; vì vậy invariant toàn production chỉ hoàn tất sau các cutover đó.
 - **Legacy có fail closed không?** Có. Known range dùng protective range; unknown time dùng full-day quarantine; unknown scope chặn rollout enable.
 - **Còn decision P0 cần owner khóa trong S0-13 không?** Không. Conflict khi activation gặp active claim được reject, không auto-cancel/auto-resolve; đây là hệ quả trực tiếp của invariant đã khóa.

@@ -366,6 +366,8 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-06 — Chuyển online booking create sang occupancy boundary
 
+- **Status:** **CLOSED 2026-09-18** — online create đi qua unified occupancy boundary trong một transaction; production endpoint fail closed cho tới khi S2-05A cung cấp cancellation policy hợp lệ.
+- **Project-owner P0 decision 2026-09-17:** DEC-011 khóa online-create idempotency: required UUID `Idempotency-Key`; uniqueness theo `(customer_id, create_command_key)`; normalized client-intent fingerprint; `201` first commit, `200` committed replay, `409 IDEMPOTENCY_KEY_REUSE_CONFLICT`, stable `400` cho missing/malformed key; rolled-back attempt không consume key. Key có thể là occupancy correlation nhưng không phải occupancy/source identity.
 - **Stage:** 1
 - **Task ID:** S1-06
 - **Tên task:** Online booking atomic reserve
@@ -375,9 +377,10 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Acceptance criteria:** booking không commit nếu reserve thất bại và ngược lại; client không quyết định amount/status; concurrent overlap có một success.
 - **Dependency:** S1-04, S0-11, S1-00A, S1-00B. Production cutover không được nhận online booking khi stadium chưa có cancellation policy hợp lệ theo S0-14/S2-05A.
 - **Files likely affected:** `BookingService`, booking domain/repository, API error handling, tests.
-- **Migration impact:** none hoặc compatibility migration nếu S0-11 yêu cầu field mới.
+- **Migration impact:** có; project owner authorise một additive compatibility migration tối thiểu cho nullable legacy `create_command_key` + `create_command_fingerprint`, pair consistency và customer-scoped unique command key. Assumption “none dự kiến” bị DEC-011 invalidated; không thêm schema ngoài contract này.
 - **Test cần có:** same-slot race, overlapping template/range, retry, rollback after intermediate failure.
 - **Risk nếu triển khai sai:** orphan occupancy, booking không có slot hoặc double booking.
+- **Implementation evidence 2026-09-18:** `BookingService` resolve fixed slot/price/status/policy server-side rồi tạo booking `PENDING_PAYMENT`, canonical occupancy, source generation, creation history và synchronous event trong transaction `UnifiedOccupancyCommandService`. V33 thêm đúng compatibility metadata/constraint/index của DEC-011; frontend gửi UUID header và reuse key cho retry không có phản hồi. PostgreSQL tests chứng minh first/replay `201/200`, concurrent same key cùng booking, customer-scoped key không cross-replay, same-slot và overlapping-range đúng một winner, block/closure/full-day/quarantine fail closed, rollback sau booking persistence và sau occupancy mutation không để lại booking/occupancy/history/event, client không điều khiển time/price/status, field/template mismatch bị từ chối, production policy gate trả `CANCELLATION_POLICY_REQUIRED`. Targeted S1-06 18/18, migration/OpenAPI/unit 10/10, full backend 215/215, Java 21 package, frontend booking 6/6, full frontend 98/98 và production build đều PASS. Production online booking vẫn cố ý disabled bởi policy gate đến S2-05A; S1-07 không nằm trong scope.
 
 ### S1-07 — Chuyển owner block và closure sang occupancy boundary
 
@@ -655,10 +658,10 @@ P0 business/design decision gates đã khóa: `DEC-005`, `S0-11`, `S0-12`, `S0-1
 
 S0-09 và M0-01 đã CLOSED. Planning/decision blockers tìm thấy bởi S0-10 đã được resolve và formal re-review ngày 2026-09-13 kết luận **GATE OPEN**.
 
-Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01` phải trước `S1-08`. `S1-06` có thể merge sau occupancy foundations, nhưng production cutover của booking mới còn phụ thuộc policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02.
+Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01` phải trước `S1-08`. S1-06 đã merge atomic online path nhưng production acceptance vẫn fail closed cho tới policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02.
 
 Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` theo dependency chi tiết.
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-05` đã CLOSED; availability hiện đọc canonical PostgreSQL occupancy nhưng production writer cutover vẫn chưa xảy ra. Dependency kế tiếp là S1-06/S1-07 và chưa được bắt đầu trong lần đóng S1-05 này. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-06` đã CLOSED; availability và online create hiện cùng dùng canonical PostgreSQL occupancy. Dependency kế tiếp là S1-07; production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
