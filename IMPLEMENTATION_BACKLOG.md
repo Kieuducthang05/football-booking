@@ -384,6 +384,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-07 — Chuyển owner block và closure sang occupancy boundary
 
+- **Status:** **CLOSED 2026-09-18** — production owner override create/update/delete đã cut over sang unified occupancy; V34 tombstone giữ immutable generation history.
 - **Stage:** 1
 - **Task ID:** S1-07
 - **Tên task:** Atomic owner block/closure
@@ -396,6 +397,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** phụ thuộc occupancy mapping; không thêm ngoài S1-01..03 nếu đủ.
 - **Test cần có:** block-vs-book race, full-day closure, update/delete race, object authorization.
 - **Risk nếu triển khai sai:** closure đè booking hoặc booking xuyên qua block.
+- **Implementation evidence 2026-09-18/19:** `FieldSlotOverrideService` resolve slot/full-day range ở server và dùng `UnifiedOccupancyCommandService` cho active block/maintenance/closure reserve, replace và release; lock order là sorted day guard → persisted owner/domain re-read → occupancy. Booking/block/closure/quarantine cùng matrix conflict 409, không source precedence hay silent booking mutation. Full-day closure dùng `[startOfDay(D),startOfDay(D+1))` tại `Asia/Ho_Chi_Minh`; S1-05 phản ánh block/closure và reopen chỉ sau commit. V34 thêm `deleted_at`, active-only override uniqueness và lifecycle validation: delete giữ row + V32 generation history, release atomically, repeated delete `204`, retired update `404`, recreate tạo identity mới. PostgreSQL S1-07 suite 7/7 và cross-cutting targeted regression 38/38 chứng minh object authorization, block-vs-book và full-day-closure-vs-book one-winner, existing-booking/full-day/legacy/quarantine conflict, adjacency, replace rollback, update/delete race, delete rollback/idempotency/history, migration/unified-boundary/S1-05/S1-06 regressions và availability. Full backend clean suite 222/222 và Java 21 package PASS. Frontend/API contract không đổi; S1-08 chưa bắt đầu.
 
 ### S1-08 — Owner-only offline/cash booking create
 
@@ -664,4 +666,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-06` đã CLOSED; availability và online create hiện cùng dùng canonical PostgreSQL occupancy. Dependency kế tiếp là S1-07; production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-07` đã CLOSED; availability, online create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy. Dependency kế tiếp trước S1-08 là S2-01; production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.

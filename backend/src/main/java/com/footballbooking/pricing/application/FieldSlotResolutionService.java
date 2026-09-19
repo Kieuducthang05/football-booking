@@ -53,7 +53,8 @@ public class FieldSlotResolutionService {
 
 		FieldSlotPlan plan = plans.getFirst();
 		List<FieldSlotOverride> overrides = overrideRepository
-				.findAllByFieldIdAndSpecificDateOrderByIdAsc(fieldId, date);
+				.findAllByFieldIdAndSpecificDateAndDeletedAtIsNullOrderByIdAsc(
+						fieldId, date);
 		FieldSlotOverride fullDay = overrides.stream()
 				.filter(override -> override.getScope() == SlotOverrideScope.FULL_DAY)
 				.findFirst()

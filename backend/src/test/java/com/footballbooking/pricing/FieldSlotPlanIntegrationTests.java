@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -50,6 +51,9 @@ class FieldSlotPlanIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private MockMvc mockMvc;
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -87,14 +91,7 @@ class FieldSlotPlanIntegrationTests extends PostgresIntegrationTest {
 	@BeforeEach
 	@AfterEach
 	void cleanDatabase() {
-		overrideRepository.deleteAllInBatch();
-		bookingRepository.deleteAllInBatch();
-		planRepository.deleteAllInBatch();
-		operatingHoursRepository.deleteAllInBatch();
-		fieldRepository.deleteAllInBatch();
-		stadiumRepository.deleteAllInBatch();
-		refreshTokenRepository.deleteAllInBatch();
-		userRepository.deleteAllInBatch();
+		jdbcTemplate.execute("TRUNCATE TABLE users CASCADE");
 	}
 
 	@Test

@@ -1,6 +1,6 @@
 # S0-13 — Canonical Occupancy Matrix & PostgreSQL Design
 
-Status: **Accepted design; S1-01 through S1-06 implemented and verified; remaining production writer cutover pending**
+Status: **Accepted design; S1-01 through S1-07 implemented and verified; offline writer cutover remains S1-08**
 Date: 2026-09-12; implementation evidence updated 2026-09-17
 Scope: Pilot 0 fixed-slot booking, offline booking, owner block, closure và legacy protection.  
 Source decisions: Final Master Plan, DEC-001, DEC-005, DEC-009, DEC-010, S0-16.
@@ -214,7 +214,15 @@ Release và state transition phải cùng commit. Rollback phục hồi cả hai
 - Idempotency dùng explicit occupancy ID + stable source identity + correlation ID; replay phải khớp field/date/plan/template/range, không suy ra từ UI state mutable.
 - Chỉ named `23505`/`23P01` của active occupancy được map thành `SLOT_OCCUPANCY_CONFLICT`; `40P01` và `55P03` được phân loại riêng là deadlock/lock timeout và không auto-retry mù.
 
-S1-04 cung cấp boundary và chứng minh nó với booking/override adapters trong PostgreSQL integration tests. Production `BookingService` vẫn dùng V19 và `FieldSlotOverrideService` vẫn ghi legacy domain rows không có occupancy; S1-06 và S1-07 sở hữu hai cutover này. Không production class nào ngoài boundary inject/ghi `FieldSlotOccupancyRepository`; điều này không được suy thành production cutover đã hoàn tất.
+S1-04 cung cấp boundary và chứng minh nó với booking/override adapters trong PostgreSQL integration tests. S1-06 đã cut over production `BookingService`; S1-07 đã cut over production `FieldSlotOverrideService` cho active block/maintenance/closure. Không production class nào ngoài boundary inject/ghi `FieldSlotOccupancyRepository`. Offline booking vẫn là source downstream S1-08 và chưa được suy là đã cut over.
+
+### S1-07 owner override lifecycle
+
+- `BLOCKED`/`MAINTENANCE` slot override claim `OWNER_BLOCK`; slot/full-day `CLOSED` claim `CLOSURE`. Partial shape luôn resolve từ authoritative `SlotTemplate`; full-day range là `[startOfDay(D),startOfDay(D+1))` trong `Asia/Ho_Chi_Minh`.
+- Matrix không có source precedence: booking, block, slot closure, full-day closure, legacy range và quarantine đều conflict khi overlap. Owner command không cancel/release/rewrite booking; named unique/GiST violation trả `SLOT_OCCUPANCY_CONFLICT` 409.
+- Create persist override rồi reserve occupancy/generation trong cùng callback transaction sau day lock. Replace lock union old/new day keys đã sort, giữ stable source identity, release generation cũ và tạo generation mới atomically. Conflict rollback giữ domain/current generation cũ.
+- V34 thêm `field_slot_overrides.deleted_at`. `AVAILABLE` vẫn là active business override, không phải delete. DELETE đúng owner tombstone domain và release đúng current generation trong cùng transaction; retry trả no-op `204`, history không nhân đôi. Retired rows bị loại khỏi active list/uniqueness, không update/resurrect; recreate cùng business key tạo aggregate/source identity mới.
+- Tombstone là compatibility bắt buộc với V32 append-only `occupancy_source_generations.field_slot_override_id ... ON DELETE RESTRICT`; không hard-delete/reassign generation hoặc xóa occupancy history.
 
 ## 8. Race-Condition Analysis
 
@@ -353,13 +361,14 @@ S1-01..S1-03 đã thêm V29–V31, occupancy domain/repositories, nullable booki
 - **S1-04:** CLOSED 2026-09-17 — V32 append-only generation attribution and unified transaction/lock command boundary; PostgreSQL command 10/10 and full backend 198/198 pass.
 - **S1-05:** CLOSED 2026-09-17 — field/stadium canonical active-range availability, fixed-slot candidates, transaction visibility và query-plan evidence; migration NONE.
 - **S1-06:** CLOSED 2026-09-18 — online create atomically persists booking, occupancy/source generation, history and event; DEC-011 replay and rollback semantics are PostgreSQL-proven; production acceptance remains policy-gated.
-- **S1-07/S1-08:** lần lượt chuyển block/closure và offline booking sang canonical path.
+- **S1-07:** CLOSED 2026-09-18, verified 2026-09-19 — owner block/closure create/update/delete dùng unified boundary; V34 tombstone lifecycle giữ generation history; PostgreSQL owner suite 7/7, cross-cutting regression 38/38, full backend 222/222 và Java 21 package pass.
+- **S1-08:** chuyển offline booking sang canonical path sau dependency S2-01.
 - **S2-03/S2-04/S2-05A/S2-06/S2-07:** verified-payment confirmation, expiry, cancellation, late callback và completion phải release/retain occupancy đúng transaction order.
 - **S3-01/S3-02:** admin recovery và final concurrency gate không được bypass canonical table.
 
 ## 16. Design Conclusion
 
 - **PostgreSQL target có enforce unified invariant không?** Ready schema sau V31 enforce mọi claim đã ghi vào canonical ledger: partial unique chứng minh exact fixed-slot key và GiST exclusion chứng minh không có active temporal overlap. Production invariant end-to-end chỉ hoàn tất sau khi các write paths cut over và bắt buộc ghi occupancy.
-- **Có path online/offline/block/closure bypass constraint không?** Online create không còn bypass sau S1-06: nó bắt buộc có canonical reference trong cùng transaction. Override/offline paths vẫn là downstream S1-07/S1-08; vì vậy invariant toàn production chỉ hoàn tất sau các cutover đó.
+- **Có path online/offline/block/closure bypass constraint không?** Online create và owner block/closure không còn bypass sau S1-06/S1-07: chúng bắt buộc có canonical reference trong cùng transaction. Offline path chưa tồn tại/cut over và vẫn là downstream S1-08; vì vậy planned source set chỉ hoàn tất sau task đó.
 - **Legacy có fail closed không?** Có. Known range dùng protective range; unknown time dùng full-day quarantine; unknown scope chặn rollout enable.
 - **Còn decision P0 cần owner khóa trong S0-13 không?** Không. Conflict khi activation gặp active claim được reject, không auto-cancel/auto-resolve; đây là hệ quả trực tiếp của invariant đã khóa.

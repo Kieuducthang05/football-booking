@@ -66,6 +66,9 @@ public class FieldSlotOverride {
 	@Column(name = "updated_at", nullable = false)
 	private Instant updatedAt;
 
+	@Column(name = "deleted_at")
+	private Instant deletedAt;
+
 	@Version
 	@Column(nullable = false)
 	private long version;
@@ -110,6 +113,9 @@ public class FieldSlotOverride {
 			SlotAvailabilityStatus availabilityStatus,
 			BigDecimal overridePrice,
 			String reason) {
+		if (deletedAt != null) {
+			throw new IllegalStateException("Retired slot override cannot be updated");
+		}
 		this.specificDate = specificDate;
 		this.scope = scope;
 		this.slotTemplate = slotTemplate;
@@ -155,6 +161,7 @@ public class FieldSlotOverride {
 	}
 
 	public void attachOccupancy(OccupancyReference occupancyReference) {
+		requireActive();
 		if (this.occupancyReference != null) {
 			throw new IllegalStateException("Slot override already has an occupancy claim");
 		}
@@ -165,9 +172,30 @@ public class FieldSlotOverride {
 		this.occupancyReference = occupancyReference;
 	}
 
+	public void reactivateOccupancy(
+			UUID expectedOccupancyId,
+			OccupancyReference replacement) {
+		requireActive();
+		if (occupancyReference == null
+				|| !occupancyReference.getOccupancyId().equals(expectedOccupancyId)) {
+			throw new IllegalStateException(
+					"Slot override no longer references the expected occupancy claim");
+		}
+		if (replacement == null || !replacement.getSourceType().isOverrideSource()) {
+			throw new IllegalArgumentException(
+					"Slot override requires an override occupancy source");
+		}
+		if (!occupancyReference.getSourceId().equals(replacement.getSourceId())) {
+			throw new IllegalArgumentException(
+					"Slot override reactivation must preserve source identity");
+		}
+		this.occupancyReference = replacement;
+	}
+
 	public void replaceOccupancy(
 			UUID expectedOccupancyId,
 			OccupancyReference replacement) {
+		requireActive();
 		if (occupancyReference == null
 				|| !occupancyReference.getOccupancyId().equals(expectedOccupancyId)) {
 			throw new IllegalStateException(
@@ -182,6 +210,25 @@ public class FieldSlotOverride {
 					"Slot override replacement must preserve source identity");
 		}
 		this.occupancyReference = replacement;
+	}
+
+	public void retire(Instant deletedAt) {
+		if (this.deletedAt != null) {
+			return;
+		}
+		Instant retirementTime = java.util.Objects.requireNonNull(
+				deletedAt, "deletedAt");
+		if (createdAt != null && retirementTime.isBefore(createdAt)) {
+			throw new IllegalArgumentException(
+					"Slot override retirement cannot precede creation");
+		}
+		this.deletedAt = retirementTime;
+	}
+
+	private void requireActive() {
+		if (deletedAt != null) {
+			throw new IllegalStateException("Retired slot override cannot change occupancy");
+		}
 	}
 
 	public SlotAvailabilityStatus getAvailabilityStatus() {
@@ -202,6 +249,14 @@ public class FieldSlotOverride {
 
 	public Instant getUpdatedAt() {
 		return updatedAt;
+	}
+
+	public Instant getDeletedAt() {
+		return deletedAt;
+	}
+
+	public boolean isDeleted() {
+		return deletedAt != null;
 	}
 
 	public long getVersion() {

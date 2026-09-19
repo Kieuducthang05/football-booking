@@ -123,7 +123,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 33);
+			assertSuccessfulMigrationCount(postgres, 34);
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -678,7 +678,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 33);
+		assertSuccessfulMigrationCount(postgres, 34);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -722,6 +722,15 @@ class FreshDatabaseMigrationTests {
 				"ck_bookings_create_command_fingerprint_sha256")).isTrue();
 		assertThat(indexExists(postgres, "ux_bookings_customer_create_command_key")).isTrue();
 		assertThat(columnExists(postgres, "field_slot_overrides", "occupancy_id")).isTrue();
+		assertThat(columnExists(postgres, "field_slot_overrides", "deleted_at")).isTrue();
+		assertThat(queryScalar(postgres, """
+				SELECT indexdef FROM pg_indexes
+				WHERE schemaname = 'public' AND indexname = 'ux_field_slot_overrides_slot'
+				""")).contains("deleted_at IS NULL");
+		assertThat(queryScalar(postgres, """
+				SELECT indexdef FROM pg_indexes
+				WHERE schemaname = 'public' AND indexname = 'ux_field_slot_overrides_full_day'
+				""")).contains("deleted_at IS NULL");
 		assertThat(columnExists(postgres, "field_slot_occupancies", "occupied_during")).isTrue();
 		assertThat(queryScalar(postgres, """
 				SELECT data_type FROM information_schema.columns

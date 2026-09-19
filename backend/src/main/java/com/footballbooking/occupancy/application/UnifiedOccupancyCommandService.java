@@ -81,7 +81,9 @@ public class UnifiedOccupancyCommandService {
 		Objects.requireNonNull(command, "command");
 		Objects.requireNonNull(work, "work");
 		OccupancyKey existingKey = preReadKey(command.occupancyId());
-		return execute(() -> releaseInTransaction(command, work, existingKey));
+		List<OccupancyKey> requestedKeys = new ArrayList<>(work.lockKeys());
+		requestedKeys.add(existingKey);
+		return execute(() -> releaseInTransaction(command, work, requestedKeys));
 	}
 
 	public <R> OccupancyCommandResult<R> replace(
@@ -157,8 +159,8 @@ public class UnifiedOccupancyCommandService {
 	private <R> OccupancyCommandResult<R> releaseInTransaction(
 			ReleaseOccupancyCommand command,
 			ReleaseOccupancyWork<R> work,
-			OccupancyKey existingKey) {
-		lockDays(List.of(existingKey));
+			Collection<OccupancyKey> requestedKeys) {
+		lockDays(requestedKeys);
 		work.lockAndReread();
 		FieldSlotOccupancy occupancy = occupancyRepository
 				.findByIdForUpdate(command.occupancyId())
