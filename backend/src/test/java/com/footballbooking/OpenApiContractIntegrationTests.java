@@ -95,6 +95,19 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 				.isTrue();
 		assertThat(booking.path("properties").has("cancellationPolicySnapshot")).isTrue();
 
+		JsonNode payment = root.path("components").path("schemas").path("PaymentResponse");
+		assertThat(payment.path("properties").path("status").path("enum").toString())
+				.isEqualTo("[\"UNPAID\",\"PENDING\",\"PAID\",\"FAILED\",\"NEEDS_REVIEW\"]");
+		assertThat(payment.path("properties").has("refunds")).isTrue();
+		assertThat(payment.path("properties").has("version")).isTrue();
+		JsonNode refund = root.path("components").path("schemas").path("RefundResponse");
+		assertThat(refund.path("properties").path("status").path("enum").toString())
+				.isEqualTo(
+						"[\"REFUND_PENDING\",\"REFUNDED\",\"REFUND_FAILED\",\"NEEDS_REVIEW\"]");
+		assertThat(refund.path("properties").has("attemptReference")).isTrue();
+		assertThat(refund.path("properties").has("amount")).isTrue();
+		assertThat(refund.path("properties").has("version")).isTrue();
+
 		String output = System.getProperty("openapi.output");
 		if (output != null && !output.isBlank()) {
 			Path outputPath = Path.of(output).toAbsolutePath().normalize();

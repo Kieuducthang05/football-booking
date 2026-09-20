@@ -25,11 +25,11 @@ const paymentMethodLabels: Record<PaymentMethod, string> = {
 }
 
 const paymentStatusLabels: Record<PaymentStatus, string> = {
+  UNPAID: 'Chưa thanh toán',
   PENDING: 'Đang chờ thanh toán',
   PAID: 'Thanh toán thành công',
   FAILED: 'Thanh toán thất bại',
-  CANCELLED: 'Đã hủy',
-  REFUNDED: 'Đã hoàn tiền',
+  NEEDS_REVIEW: 'Cần kiểm tra',
 }
 
 function formatPaymentAmount(amount: number) {
@@ -48,6 +48,24 @@ function formatPaymentTime(value: string) {
 }
 
 function getPaymentMessage(payment: Payment) {
+  const latestRefund = payment.refunds?.[0]
+  if (latestRefund?.status === 'REFUND_PENDING') {
+    return `Yêu cầu hoàn ${formatPaymentAmount(latestRefund.amount)} đang chờ xử lý.`
+  }
+  if (latestRefund?.status === 'REFUNDED') {
+    return `Đã hoàn ${formatPaymentAmount(latestRefund.amount)}; thanh toán gốc vẫn được ghi nhận PAID.`
+  }
+  if (latestRefund?.status === 'REFUND_FAILED') {
+    return latestRefund.failureReason || 'Yêu cầu hoàn tiền đã thất bại.'
+  }
+  if (latestRefund?.status === 'NEEDS_REVIEW') {
+    return latestRefund.reviewReason || 'Yêu cầu hoàn tiền cần được kiểm tra.'
+  }
+
+  if (payment.status === 'UNPAID') {
+    return 'Khoản thanh toán chưa được thu.'
+  }
+
   if (payment.status === 'PENDING') {
     return payment.method === 'CASH'
       ? 'Vui lòng thanh toán tại sân. Chủ sân sẽ xác nhận sau khi nhận tiền.'
@@ -62,11 +80,8 @@ function getPaymentMessage(payment: Payment) {
     return payment.failedReason || 'Cổng thanh toán báo giao dịch không thành công.'
   }
 
-  if (payment.status === 'REFUNDED') {
-    return payment.refundReason || 'Khoản thanh toán đã được hoàn lại.'
-  }
 
-  return 'Giao dịch này đã bị hủy.'
+  return 'Trạng thái giao dịch cần được kiểm tra.'
 }
 
 function PaymentResult({ payment }: { payment: Payment }) {
@@ -111,7 +126,10 @@ export function BookingPaymentPanel({
   const payments = paymentsQuery.data ?? []
   const latestPayment = payments[0]
   const hasActivePayment = payments.some((payment) => (
-    payment.status === 'PENDING' || payment.status === 'PAID'
+    payment.status === 'UNPAID'
+    || payment.status === 'PENDING'
+    || payment.status === 'PAID'
+    || payment.status === 'NEEDS_REVIEW'
   ))
   const canCreatePayment = payableBookingStatuses.includes(bookingStatus)
     && !hasActivePayment

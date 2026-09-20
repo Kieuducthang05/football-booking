@@ -19,12 +19,14 @@ import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.payment.api.PaymentCallbackRequest;
 import com.footballbooking.payment.api.PaymentCallbackStatus;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
+import com.footballbooking.payment.infrastructure.RefundRepository;
 
 class PaymentServiceTests {
 
 	@Test
 	void rejectsUnknownProviderBeforeSignatureOrDatabaseWork() {
 		PaymentRepository paymentRepository = mock(PaymentRepository.class);
+		RefundRepository refundRepository = mock(RefundRepository.class);
 		BookingRepository bookingRepository = mock(BookingRepository.class);
 		BookingStatusHistoryRepository historyRepository = mock(BookingStatusHistoryRepository.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
@@ -33,6 +35,7 @@ class PaymentServiceTests {
 		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 		PaymentService service = new PaymentService(
 				paymentRepository,
+				refundRepository,
 				bookingRepository,
 				historyRepository,
 				currentUserProvider,
@@ -55,6 +58,7 @@ class PaymentServiceTests {
 		assertThat(exception.getCode()).isEqualTo("UNSUPPORTED_PAYMENT_PROVIDER");
 		verifyNoInteractions(
 				paymentRepository,
+				refundRepository,
 				bookingRepository,
 				historyRepository,
 				currentUserProvider,

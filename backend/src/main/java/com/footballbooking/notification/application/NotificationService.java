@@ -338,19 +338,12 @@ public class NotificationService {
 					NotificationType.PAYMENT_PAID,
 					"Payment completed",
 					"A booking payment has been completed.");
-			case REFUNDED -> new NotificationTemplate(
-					NotificationType.PAYMENT_REFUNDED,
-					"Payment refunded",
-					"A booking payment has been refunded.");
 			case FAILED -> new NotificationTemplate(
 					NotificationType.PAYMENT_FAILED,
 					"Payment failed",
 					"A booking payment has failed.");
-			case CANCELLED -> new NotificationTemplate(
-					NotificationType.PAYMENT_CANCELLED,
-					"Payment cancelled",
-					"A booking payment has been cancelled.");
-			case PENDING -> throw new IllegalArgumentException("Pending payments are not notified");
+			case UNPAID, PENDING, NEEDS_REVIEW -> throw new IllegalArgumentException(
+					"Non-final payment states are not notified");
 		};
 	}
 

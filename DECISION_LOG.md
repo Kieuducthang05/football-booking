@@ -45,6 +45,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - **Decision:** late payment sau booking đã hết hạn hoặc bị hủy phải tự động gửi refund sau khi gateway xác nhận payment thành công. Booking không được chiếm lại slot. Chỉ chuyển sang `NEEDS_REVIEW` khi refund thất bại hoặc giao dịch có trạng thái bất thường.
 - **Consequence:** payment và refund không dùng chung một status column/lifecycle. `REFUND_FAILED` không dùng chung tên `FAILED` của payment. `NONE` không được persist: khi chưa có refund intent thì không có refund record. Refund record chỉ được tạo khi có refund intent, bắt đầu ở `REFUND_PENDING`, và chỉ thành `REFUNDED` sau provider acknowledgement. Payment offline/cash dùng `UNPAID` rồi `PAID`; provenance nằm ở field source/method riêng như `CASH`, `OFFLINE`, `VNPAY`, không encode trong status.
 - **Chi tiết còn cần khóa:** thời gian retention của raw callback/IPN đã redacted; đây là operational/data-retention decision, không được tự mặc định khi implement event log.
+- **Implementation evidence S2-01 — CLOSED 2026-09-20:** V35 và payment/refund domain đã tách persistence theo đúng hai tập status, tạo refund intent ở `REFUND_PENDING`, yêu cầu acknowledgement/evidence trước `REFUNDED`, giữ method/provider riêng và dùng optimistic version. Legacy `REFUNDED/CANCELLED` được chuyển fail closed, giữ evidence cũ nhưng không suy diễn provider success. Expand/migrate/contract boundary và phần còn lại của S2-02A/S2-05 được ghi tại `docs/payment-refund-persistence.md`.
 
 ### DEC-003 Money flow
 

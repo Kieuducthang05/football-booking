@@ -123,7 +123,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 34);
+			assertSuccessfulMigrationCount(postgres, 35);
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -678,7 +678,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 34);
+		assertSuccessfulMigrationCount(postgres, 35);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -689,7 +689,8 @@ class FreshDatabaseMigrationTests {
 				"occupancy_source_generations",
 				"legacy_occupancy_cases",
 				"legacy_occupancy_case_bookings",
-				"legacy_occupancy_backfill_readiness"))
+				"legacy_occupancy_backfill_readiness",
+				"refunds"))
 				.allMatch(table -> {
 					try {
 						return tableExists(postgres, table);
@@ -717,6 +718,11 @@ class FreshDatabaseMigrationTests {
 		assertThat(columnExists(postgres, "bookings", "occupancy_source_type")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "create_command_key")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "create_command_fingerprint")).isTrue();
+		assertThat(constraintExists(postgres, "ck_payments_status")).isTrue();
+		assertThat(constraintExists(postgres, "ck_payments_amount_whole_vnd")).isTrue();
+		assertThat(constraintExists(postgres, "ck_refunds_status")).isTrue();
+		assertThat(constraintExists(postgres, "ck_refunds_refunded_evidence")).isTrue();
+		assertThat(indexExists(postgres, "uk_refunds_attempt_reference")).isTrue();
 		assertThat(constraintExists(postgres, "ck_bookings_create_command_identity_pair")).isTrue();
 		assertThat(constraintExists(postgres,
 				"ck_bookings_create_command_fingerprint_sha256")).isTrue();

@@ -32,7 +32,7 @@ public class Payment {
 	@JoinColumn(name = "booking_id", nullable = false)
 	private Booking booking;
 
-	@Column(nullable = false, precision = 14, scale = 2)
+	@Column(nullable = false, precision = 14, scale = 2, updatable = false)
 	private BigDecimal amount;
 
 	@Enumerated(EnumType.STRING)
@@ -88,9 +88,11 @@ public class Payment {
 			PaymentProvider provider,
 			String paymentReference) {
 		this.booking = booking;
-		this.amount = amount;
+		this.amount = requireWholeVnd(amount);
 		this.method = method;
-		this.status = PaymentStatus.PENDING;
+		this.status = method == PaymentMethod.CASH
+				? PaymentStatus.UNPAID
+				: PaymentStatus.PENDING;
 		this.provider = provider;
 		this.paymentReference = paymentReference;
 	}
@@ -116,7 +118,10 @@ public class Payment {
 	}
 
 	public void markPaid(String transactionId, Instant paidAt) {
-		requireStatus(PaymentStatus.PENDING);
+		if (status != PaymentStatus.PENDING && status != PaymentStatus.UNPAID) {
+			throw new IllegalStateException(
+					"Payment cannot transition from %s to PAID".formatted(status));
+		}
 		this.status = PaymentStatus.PAID;
 		this.providerTransactionId = transactionId;
 		this.paidAt = paidAt;
@@ -130,38 +135,18 @@ public class Payment {
 		this.failedReason = reason;
 	}
 
-	public void cancel() {
-		requireStatus(PaymentStatus.PENDING);
-		this.status = PaymentStatus.CANCELLED;
-	}
-
-	public void refund(String refundReference, String reason, Instant refundedAt) {
-		requireStatus(PaymentStatus.PAID);
-		this.status = PaymentStatus.REFUNDED;
-		this.refundReference = refundReference;
-		this.refundReason = reason;
-		this.refundedAt = refundedAt;
-	}
-
-	public void recordLatePaidAndRefunded(
-			String transactionId,
-			String refundReference,
-			String reason,
-			Instant occurredAt) {
-		requireStatus(PaymentStatus.CANCELLED);
-		this.status = PaymentStatus.REFUNDED;
-		this.providerTransactionId = transactionId;
-		this.paidAt = occurredAt;
-		this.refundReference = refundReference;
-		this.refundReason = reason;
-		this.refundedAt = occurredAt;
-	}
-
 	private void requireStatus(PaymentStatus required) {
 		if (status != required) {
 			throw new IllegalStateException(
 					"Payment cannot transition from %s; expected %s".formatted(status, required));
 		}
+	}
+
+	private static BigDecimal requireWholeVnd(BigDecimal amount) {
+		if (amount == null || amount.signum() < 0 || amount.stripTrailingZeros().scale() > 0) {
+			throw new IllegalArgumentException("Payment amount must be non-negative whole VND");
+		}
+		return amount;
 	}
 
 	public Long getId() {

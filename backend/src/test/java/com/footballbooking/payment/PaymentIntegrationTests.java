@@ -41,7 +41,10 @@ import com.footballbooking.payment.domain.Payment;
 import com.footballbooking.payment.domain.PaymentMethod;
 import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.domain.PaymentStatus;
+import com.footballbooking.payment.domain.Refund;
+import com.footballbooking.payment.domain.RefundStatus;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
+import com.footballbooking.payment.infrastructure.RefundRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.stadium.infrastructure.StadiumRepository;
@@ -66,6 +69,9 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private PaymentRepository paymentRepository;
+
+	@Autowired
+	private RefundRepository refundRepository;
 
 	@Autowired
 	private BookingRepository bookingRepository;
@@ -241,7 +247,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void refundsPaidPaymentWhenOwnerRejectsAndRefundIsCommittedWithBookingChange()
+	void keepsPaidPaymentAndCreatesPendingRefundIntentWhenOwnerRejects()
 			throws Exception {
 		Fixture fixture = createFixture();
 		Booking booking = createBooking(fixture.customer(), fixture.field(), LocalTime.of(8, 0));
@@ -264,19 +270,28 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("REJECTED"));
 
-		Payment refunded = payment(created);
-		assertThat(refunded.getStatus()).isEqualTo(PaymentStatus.REFUNDED);
-		assertThat(refunded.getRefundReference()).startsWith("RF-");
-		assertThat(refunded.getRefundReason()).isEqualTo("Heavy rain");
-		assertThat(refunded.getRefundedAt()).isNotNull();
+		Payment paidPayment = payment(created);
+		assertThat(paidPayment.getStatus()).isEqualTo(PaymentStatus.PAID);
+		assertThat(paidPayment.getRefundReference()).isNull();
+		Refund refund = refundRepository
+				.findAllByPaymentIdOrderByCreatedAtDescIdDesc(paidPayment.getId())
+				.getFirst();
+		assertThat(refund.getStatus()).isEqualTo(RefundStatus.REFUND_PENDING);
+		assertThat(refund.getAttemptReference()).startsWith("RF-COMPAT-");
+		assertThat(refund.getAmount()).isEqualByComparingTo(BOOKING_TOTAL);
+		assertThat(refund.getReason()).isEqualTo("Heavy rain");
+		assertThat(refund.getAcknowledgedAt()).isNull();
 		mockMvc.perform(get("/api/owner/bookings/{id}/payments", booking.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].status").value("REFUNDED"));
+				.andExpect(jsonPath("$[0].status").value("PAID"))
+				.andExpect(jsonPath("$[0].refunds[0].status").value("REFUND_PENDING"))
+				.andExpect(jsonPath("$[0].refunds[0].amount").value(150000.00));
 	}
 
 	@Test
-	void cancelsPendingPaymentAndRefundsAValidLatePaidCallback() throws Exception {
+	void cancellationLeavesPaymentPendingAndLatePaidCreatesPendingRefundWithoutRevive()
+			throws Exception {
 		Fixture fixture = createFixture();
 		Booking booking = createBooking(fixture.customer(), fixture.field(), LocalTime.of(8, 0));
 		String token = tokenService.createAccessToken(fixture.customer());
@@ -286,7 +301,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(token)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("CANCELLED"));
-		assertThat(payment(created).getStatus()).isEqualTo(PaymentStatus.CANCELLED);
+		assertThat(payment(created).getStatus()).isEqualTo(PaymentStatus.PENDING);
 
 		PaymentCallbackRequest latePaid = callback(
 				created.get("paymentReference").asText(),
@@ -295,10 +310,16 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				PaymentCallbackStatus.PAID,
 				null);
 		performSignedCallback(PaymentProvider.VNPAY, latePaid, 200)
-				.andExpect(jsonPath("$.status").value("REFUNDED"))
-				.andExpect(jsonPath("$.refundReference").isNotEmpty());
+				.andExpect(jsonPath("$.status").value("PAID"))
+				.andExpect(jsonPath("$.refunds[0].status").value("REFUND_PENDING"))
+				.andExpect(jsonPath("$.refunds[0].attemptReference").isNotEmpty());
 		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
 				.isEqualTo(BookingStatus.CANCELLED);
+		assertThat(refundRepository.findAllByPaymentIdOrderByCreatedAtDescIdDesc(
+				created.get("id").asLong()))
+				.singleElement()
+				.extracting(Refund::getStatus)
+				.isEqualTo(RefundStatus.REFUND_PENDING);
 	}
 
 	@Test
@@ -311,6 +332,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 		JsonNode created = createPayment(customerToken, booking.getId(), PaymentMethod.CASH, "", 201);
 
 		assertThat(created.get("paymentUrl").isNull()).isTrue();
+		assertThat(created.get("status").asText()).isEqualTo("UNPAID");
 		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
 				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 		mockMvc.perform(patch("/api/owner/payments/{id}/paid", created.get("id").asLong())
@@ -381,6 +403,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private void cleanDatabase() {
+		refundRepository.deleteAllInBatch();
 		paymentRepository.deleteAllInBatch();
 		statusHistoryRepository.deleteAllInBatch();
 		bookingRepository.deleteAllInBatch();

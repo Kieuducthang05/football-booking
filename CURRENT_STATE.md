@@ -1,12 +1,12 @@
 # Current State của Football Booking
 
-Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-09-18
+Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-09-20
 Nguồn chỉ đạo: Football Booking Final Master Plan v1.0 ngày 2026-09-09  
 Phạm vi: kiểm tra tĩnh repository và chạy build/test có thể thực hiện trong môi trường hiện tại. Tài liệu này không coi sự hiện diện của entity, controller hoặc UI là bằng chứng hoàn thành.
 
 ## Kết luận điều hành
 
-Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-18, S0-09, M0-01 và `S1-00A` through `S1-07` đã CLOSED. Online create và owner block/closure create/update/delete đều đi qua `UnifiedOccupancyCommandService`; canonical occupancy/source generation và domain transition commit/rollback cùng nhau. V34 tombstone giữ override/generation history, tách active `AVAILABLE` khỏi retired override và cho phép recreate bằng identity mới. Backend có 34 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
+Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-19, S0-09, M0-01, `S1-00A` through `S1-07` và `S2-01` đã CLOSED. Online create và owner block/closure dùng canonical occupancy boundary; V35 đã tách payment/refund persistence, enforce exact status/evidence/amount contract và giữ legacy evidence fail closed. Backend có 35 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source; provider execution, expiry, refund aggregate reservation và late-callback orchestration vẫn là downstream. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
 
 ## Project structure
 
@@ -14,7 +14,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 |---|---|---|
 | `frontend/` | React SPA theo feature | React 19, TypeScript 5.9, Vite 7, React Router, TanStack Query, Axios, React Hook Form, Zod; Vitest và Playwright |
 | `backend/` | Spring Boot modular monolith | Java 21 target, Spring Boot 4.1, MVC, Security, JPA, Flyway, WebSocket, Actuator, Prometheus |
-| `backend/src/main/resources/db/migration/` | Schema PostgreSQL | 34 migration Flyway, gồm immutable snapshots, canonical timestamps, occupancy persistence/backfill/constraints/source generations, online-create idempotency và owner-override tombstone lifecycle |
+| `backend/src/main/resources/db/migration/` | Schema PostgreSQL | 35 migration Flyway, gồm immutable snapshots, canonical timestamps, occupancy persistence/backfill/constraints/source generations, online-create idempotency, owner-override tombstones và payment/refund lifecycle tách biệt |
 | `backend/deploy/` | Tài liệu và cấu hình deploy | Docker, Caddy, staging/production/rollback, chat load test |
 | `.github/workflows/ci.yml` | CI | Workflow tồn tại; cần đối chiếu kết quả thực tế trên remote CI trước khi dùng làm gate |
 | `docs/` | Contract và kế hoạch kỹ thuật hiện có | WebSocket contract, fixed-slot booking, frontend API map, production scale plan |
@@ -34,7 +34,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | `auth`, `user`, `config/security` | đăng ký, đăng nhập, refresh token, Google login, reset password, profile, role guard, rate limit | Có unit/integration test; full Java 21/PostgreSQL suite đã chạy trong S0-09 runtime baseline |
 | `owner`, `stadium`, `field`, `pricing` | đăng ký owner/location, sân/field, opening hours, fixed-slot plan/template/override | Có service, migration, UI và integration test |
 | `booking` | availability, tạo fixed-slot, list/detail/cancel, owner confirm/reject/complete, history | Có implementation; concurrency được thiết kế bằng lock + partial unique index và có integration test nguồn |
-| `payment` | create payment, callback HMAC, amount/provider/reference validation, cash-paid, internal refund state | Chưa phải real gateway E2E; chưa có provider client, expiry, partial refund, reconciliation hoặc `NEEDS_REVIEW` |
+| `payment` | canonical payment/refund entities, V35 constraints/migration, create/callback prototype, amount/provider/reference validation, cash-paid | S2-01 persistence đã CLOSED; chưa có official provider client/E2E, expiry, cumulative refund reservation hoặc reconciliation |
 | `admin`, `notification`, `review` | quản trị user/booking, audit một số action, notification, review | Có implementation/test nhưng chưa có operational recovery/timeline hợp nhất theo Master Plan |
 | `file`, `storage`, `safety`, `community`, `chat` | upload, moderation, forum, direct chat, WebSocket | Phạm vi rộng hơn core booking; không được dùng để suy ra gate Stage 0–3 đã đạt |
 
@@ -65,6 +65,10 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | S1-07 cross-cutting PostgreSQL regression | PASS 2026-09-19 | 38/38: V34 fresh/upgrade, S1-04 unified boundary, S1-05 canonical availability, slot-plan cleanup và S1-06 fixed-slot/policy gate |
 | `mvn clean test` sau S1-07 | PASS 2026-09-19 | Java 21/PostgreSQL 17/Testcontainers: 222/222, 0 failures, 0 errors, 0 skipped |
 | `mvn -DskipTests package` sau S1-07 | PASS 2026-09-19 | Java 21 compile/test-compile và Spring Boot executable JAR/repackage pass |
+| S2-01 migration/persistence/payment/OpenAPI targeted | PASS 2026-09-19 | V34→V35 1/1; constraints/concurrency 5/5; payment integration 6/6; OpenAPI 1/1; fresh/representative migration 8/8 trên PostgreSQL 17.11 |
+| `mvn.cmd clean test` sau S2-01 | PASS 2026-09-20 | Java 21/PostgreSQL 17.11/Testcontainers: 228/228, 0 failures, 0 errors, 0 skipped |
+| `mvn.cmd -DskipTests package` sau S2-01 | PASS 2026-09-20 | Java 21 compile/test-compile và Spring Boot executable JAR/repackage pass |
+| S2-01 frontend/OpenAPI | PASS 2026-09-19 | Canonical `frontend/openapi.json` regenerated; 31/31 test files, 98/98 tests; TypeScript/Vite build, 446 modules transformed |
 | Current fixed-slot concurrent booking | PASS 2026-09-13 | Hai request đồng thời trả 201+409, một booking persist; adjacent slot vẫn thành công |
 | `backend/mvnw.cmd test` | Không chạy được | Wrapper script lỗi `Cannot index into a null array`; Maven cài sẵn được dùng để kiểm tra thay thế |
 | `npm.cmd run test:e2e` | Default command chưa xanh; đã triage 2026-09-12 | Customer `/account` assertion obsolete vì current route chủ đích là `/fields`; owner test body pass 1/1 trong 39.3s trên prebuilt preview, stall do build ~77s vượt web-server startup window. Hai spec mock API nên không chứng minh backend/gateway |
@@ -117,39 +121,27 @@ Khoảng trống:
 - Chưa có authoritative cancellation-policy persistence/configuration/source. S1-06 đã enforce bằng fail-closed production gate; online booking chỉ được nhận sau khi S2-05A cung cấp complete valid policy snapshot.
 - Chưa có staging E2E được xác nhận trong audit này.
 
-### Stage 2 Payment Cancellation Refund — Prototype nội bộ, chưa đạt
+### Stage 2 Payment Cancellation Refund — S2-01 persistence CLOSED, orchestration còn mở
 
 Đã có bằng chứng:
 
-- Callback HMAC-SHA256, constant-time comparison, provider/amount/reference/transaction validation.
-- Unique payment reference, provider transaction, refund reference và một active payment/booking.
-- Duplicate callback cùng transaction là idempotent trong service; test nguồn mô tả các case success/fail/late/refund.
-- Backend quản lý payment state; frontend chỉ gọi API.
+- V35 tách canonical `refunds` khỏi payment. Payment chỉ persist `UNPAID/PENDING/PAID/FAILED/NEEDS_REVIEW`; refund chỉ persist `REFUND_PENDING/REFUNDED/REFUND_FAILED/NEEDS_REVIEW`; không có persisted `NONE`.
+- Refund giữ attempt reference, amount/original amount, method/provider, evidence/acknowledgement, timestamps và optimistic version. Payment cũng giữ optimistic version.
+- Refund intent mới luôn bắt đầu `REFUND_PENDING`; domain và DB cấm `REFUNDED` thiếu acknowledgement/evidence, và provider refund còn bắt buộc provider reference.
+- Whole-VND/per-row amount constraints đã có. Legacy `REFUNDED` exact được giữ thành payment `PAID` + refund `NEEDS_REVIEW`; ambiguous/cancelled được fail closed; không dựng provider evidence giả và không xóa legacy refund columns.
+- Booking cancellation/rejection không còn ghi payment-level `CANCELLED/REFUNDED`. Late `PAID` giữ payment `PAID` và tạo refund intent riêng; cash payment bắt đầu `UNPAID`.
+- API/OpenAPI trả refund collection và versions theo kiểu additive; frontend hiểu status canonical. Expand/migrate/contract plan nằm tại `docs/payment-refund-persistence.md`.
 
-Khoảng trống P0:
+Khoảng trống P0 còn lại:
 
-- `PaymentCheckoutUrlFactory`/callback là contract chung; không thấy SDK/client hoặc sandbox E2E của gateway thật.
-- Payment/refund state hiện tại không khớp tập status đích đã khóa: thiếu payment `UNPAID`, `NEEDS_REVIEW`; chưa có refund lifecycle riêng `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`, `NEEDS_REVIEW`.
-- `expiresAt` canonical đã được persist cho online pending-payment booking; scheduler expiration và idempotent occupancy release job vẫn chưa có.
-- Late paid callback sau cancel được đánh dấu ngay `REFUNDED`, trái decision mới yêu cầu giữ booking `CANCELLED/EXPIRED`, tạo refund `REFUND_PENDING` rồi chỉ `REFUNDED` sau provider acknowledgement; implementation hiện chỉ cập nhật DB, không có provider call/ack/retry.
-- Chưa có CancellationPolicy source/configuration riêng; S1-00A chỉ cung cấp immutable snapshot storage. `Booking.isCancellable()` vẫn chỉ kiểm tra status và không xét thời gian/phí/actor.
-- Không có refundable amount ledger, partial refund, refund attempt hoặc tổng refund constraint.
-- Không có reconciliation job/report hoặc admin recheck mismatch.
-- Booking hiện được owner confirm từ `PENDING_CONFIRMATION` mà không có guard kiểm tra payment hợp lệ; cash/offline semantics đã được duyệt trong DEC-009 nhưng chưa được triển khai.
+- `PaymentCheckoutUrlFactory`/callback vẫn là contract chung; official VNPay merchant/signature/IPN identity, durable provider event và sandbox E2E thuộc S2-02A.
+- Cumulative invariant `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` chưa được serialize dưới payment lock. V35 chỉ enforce từng row; S2-05 sở hữu reservation, provider execution, retry/reconcile và concurrent over-refund proof.
+- `expiresAt` đã persist nhưng scheduler expiration, atomic occupancy release và callback-vs-expiry race thuộc S2-04/S2-06.
+- Central booking transition vẫn còn legacy `PENDING_CONFIRMATION`/Owner confirmation; S2-02/S2-03 phải cut over verified online payment sang `CONFIRMED`.
+- Cancellation-policy authoritative source/calculation/customer authorization thuộc S2-05A. Offline owner-only create và guarded cash mark-paid thuộc S1-08/S2-08; S2-01 không mở các flow này.
+- Settlement, payout, adjustment và admin recovery vẫn chưa triển khai; thuộc S2-09–S2-12/S3-01.
 
-Quyết định mới yêu cầu online payment verified tự động `CONFIRMED`; chỉ Owner được tạo cash/offline booking; cash/offline dùng payment status `UNPAID -> PAID` và không đi qua gateway. Provenance `CASH/OFFLINE` phải được lưu riêng. Implementation hiện tại chưa đáp ứng các quyết định này.
-
-Payment status đích đã khóa là `UNPAID`, `PENDING`, `PAID`, `FAILED`, `NEEDS_REVIEW`. Refund là lifecycle riêng: `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`, `NEEDS_REVIEW`. `NONE` không được persist; chưa có refund intent đồng nghĩa chưa có refund record. Enum/schema hiện tại vẫn dùng `PENDING`, `PAID`, `FAILED`, `CANCELLED`, `REFUNDED` trên cùng payment aggregate.
-
-System phải auto-complete booking còn `CONFIRMED` khi `now >= endAt`; Owner chỉ được complete thủ công booking offline/cash sau `endAt`. Financial/recovery issues không giữ booking ở `CONFIRMED`, nhưng phải giữ settlement `BLOCKED` và cấm `AVAILABLE_FOR_PAYOUT` đến khi resolve. Admin recovery bắt buộc reason/audit và không được bypass payment/refund hoặc slot integrity. Hiện chưa có completion job, settlement blocker evaluator hay Admin booking recovery command.
-
-S0-14 đã khóa cancellation/refund calculation: policy theo stadium được snapshot; boundary `remainingTime >= cutoff`; customer và Owner chỉ normal-cancel trước `startAt`; cash refund cần Owner acknowledgement; refund intent phải thỏa `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount`. Code hiện tại chưa có policy/tier/snapshot/refund ledger hoặc các guard này.
-
-Booking và payment là hai state machine độc lập: cancel/expire booking release slot nhưng payment `PENDING` vẫn giữ nguyên cho đến callback/reconciliation. Implementation hiện tại đang cancel payment `PENDING` đồng thời với booking qua event listener, trái decision mới.
-
-S0-15 đã khóa money arithmetic và settlement/payout: integer VND, `HALF_UP`, platform fee 0, gateway fee là platform expense, settlement hold 24 giờ, explicit settlement/payout/adjustment state machines, Owner Adjustment Ledger và serialized FIFO allocation. Schema hiện tại chỉ có payment `amount/refund_reference`; chưa có receivable, settlement, payout, adjustment hoặc allocation ledger, nên implementation gap vẫn là P0.
-
-S0-16 canonical-time foundation đã được implement bởi S1-00B: `bookingDate` là local date trong `Asia/Ho_Chi_Minh`; backend derive và snapshot immutable `startAt/endAt` từ fixed slot; PostgreSQL dùng `TIMESTAMPTZ`; online `expiresAt = createdAt + 10 phút`; range là `[startAt,endAt)`; server `Clock` authoritative. V29 tiêu thụ contract này cho occupancy date/range validation. Legacy gap/overlap hoặc thiếu evidence vẫn không được đoán. R-020 đã giảm còn residual; R-005/R-006 vẫn mở vì scheduler/state transition, legacy protection, active conflict guards và production cutover thuộc task downstream.
+S0-15 money arithmetic vẫn authoritative: integer VND, `HALF_UP`, platform fee 0, gateway fee là platform expense, hold 24 giờ và ledger-derived payout. S2-01 chỉ hoàn thành payment/refund persistence foundation; không tuyên bố provider execution, settlement hoặc Pilot readiness.
 
 ### Stage 3 Owner và Admin Operational MVP — Một phần, chưa đạt
 

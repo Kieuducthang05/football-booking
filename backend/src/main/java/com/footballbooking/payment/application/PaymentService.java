@@ -5,10 +5,8 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
@@ -34,23 +32,27 @@ import com.footballbooking.payment.domain.Payment;
 import com.footballbooking.payment.domain.PaymentMethod;
 import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.domain.PaymentStatus;
+import com.footballbooking.payment.domain.Refund;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
+import com.footballbooking.payment.infrastructure.RefundRepository;
 import com.footballbooking.user.domain.User;
 
 @Service
 public class PaymentService {
 
 	private static final int PAYMENT_REFERENCE_BYTES = 24;
-	private static final int REFUND_REFERENCE_BYTES = 18;
 	private static final List<PaymentStatus> ACTIVE_STATUSES = List.of(
+			PaymentStatus.UNPAID,
 			PaymentStatus.PENDING,
-			PaymentStatus.PAID);
+			PaymentStatus.PAID,
+			PaymentStatus.NEEDS_REVIEW);
 	private static final List<BookingStatus> PAYABLE_BOOKING_STATUSES = List.of(
 			BookingStatus.PENDING_PAYMENT,
 			BookingStatus.PENDING_CONFIRMATION,
 			BookingStatus.CONFIRMED);
 
 	private final PaymentRepository paymentRepository;
+	private final RefundRepository refundRepository;
 	private final BookingRepository bookingRepository;
 	private final BookingStatusHistoryRepository statusHistoryRepository;
 	private final CurrentUserProvider currentUserProvider;
@@ -62,6 +64,7 @@ public class PaymentService {
 
 	public PaymentService(
 			PaymentRepository paymentRepository,
+			RefundRepository refundRepository,
 			BookingRepository bookingRepository,
 			BookingStatusHistoryRepository statusHistoryRepository,
 			CurrentUserProvider currentUserProvider,
@@ -71,6 +74,7 @@ public class PaymentService {
 			SecureRandom secureRandom,
 			Clock clock) {
 		this.paymentRepository = paymentRepository;
+		this.refundRepository = refundRepository;
 		this.bookingRepository = bookingRepository;
 		this.statusHistoryRepository = statusHistoryRepository;
 		this.currentUserProvider = currentUserProvider;
@@ -169,7 +173,7 @@ public class PaymentService {
 		if (payment.getStatus() == PaymentStatus.PAID) {
 			return toResponse(payment);
 		}
-		if (payment.getStatus() != PaymentStatus.PENDING) {
+		if (payment.getStatus() != PaymentStatus.UNPAID) {
 			throw paymentFinalized(payment);
 		}
 		if (isCancelledBooking(booking)) {
@@ -228,26 +232,13 @@ public class PaymentService {
 			return;
 		}
 
-		Instant now = Instant.now(clock);
-		Map<Long, PaymentStatus> oldStatuses = new HashMap<>();
 		String reason = normalizeReason(
 				event.reason(),
 				"Booking was cancelled or rejected");
 		for (Payment payment : payments) {
-			oldStatuses.put(payment.getId(), payment.getStatus());
-			if (payment.getStatus() == PaymentStatus.PENDING) {
-				payment.cancel();
+			if (payment.getStatus() == PaymentStatus.PAID) {
+				createCompatibilityRefundIntent(payment, reason);
 			}
-			else if (payment.getStatus() == PaymentStatus.PAID) {
-				payment.refund(
-						generateReference("RF-", REFUND_REFERENCE_BYTES),
-						reason,
-						now);
-			}
-		}
-		paymentRepository.saveAllAndFlush(payments);
-		for (Payment payment : payments) {
-			publishStatusChanged(payment, oldStatuses.get(payment.getId()));
 		}
 	}
 
@@ -279,31 +270,25 @@ public class PaymentService {
 			Payment payment,
 			Booking booking,
 			String transactionId) {
-		if (payment.getStatus() == PaymentStatus.PAID
-				|| payment.getStatus() == PaymentStatus.REFUNDED) {
+		if (payment.getStatus() == PaymentStatus.PAID) {
 			requireSameTransaction(payment, transactionId);
+			if (isCancelledBooking(booking)) {
+				createCompatibilityRefundIntent(
+						payment,
+						"Payment completed after booking cancellation");
+			}
 			return;
 		}
-		if (payment.getStatus() == PaymentStatus.FAILED) {
+		if (payment.getStatus() != PaymentStatus.PENDING) {
 			throw paymentFinalized(payment);
 		}
 
 		Instant now = Instant.now(clock);
-		if (payment.getStatus() == PaymentStatus.CANCELLED) {
-			payment.recordLatePaidAndRefunded(
-					transactionId,
-					generateReference("RF-", REFUND_REFERENCE_BYTES),
-					"Payment completed after booking cancellation",
-					now);
-			return;
-		}
-
 		payment.markPaid(transactionId, now);
 		if (isCancelledBooking(booking)) {
-			payment.refund(
-					generateReference("RF-", REFUND_REFERENCE_BYTES),
-					"Payment completed after booking cancellation",
-					now);
+			createCompatibilityRefundIntent(
+					payment,
+					"Payment completed after booking cancellation");
 		}
 		else if (booking.getStatus() == BookingStatus.PENDING_PAYMENT) {
 			transitionBooking(
@@ -319,13 +304,12 @@ public class PaymentService {
 			requireSameTransaction(payment, request.providerTransactionId());
 			return;
 		}
-		if (payment.getStatus() == PaymentStatus.PAID
-				|| payment.getStatus() == PaymentStatus.REFUNDED) {
+		if (payment.getStatus() == PaymentStatus.PAID) {
 			requireSameTransaction(payment, request.providerTransactionId());
 			return;
 		}
-		if (payment.getStatus() == PaymentStatus.CANCELLED) {
-			return;
+		if (payment.getStatus() != PaymentStatus.PENDING) {
+			throw paymentFinalized(payment);
 		}
 		payment.markFailed(
 				request.providerTransactionId(),
@@ -421,7 +405,23 @@ public class PaymentService {
 	}
 
 	private PaymentResponse toResponse(Payment payment) {
-		return PaymentResponse.from(payment, checkoutUrlFactory.create(payment));
+		return PaymentResponse.from(
+				payment,
+				checkoutUrlFactory.create(payment),
+				refundRepository.findAllByPaymentIdOrderByCreatedAtDescIdDesc(payment.getId()));
+	}
+
+	private void createCompatibilityRefundIntent(Payment payment, String reason) {
+		String attemptReference = "RF-COMPAT-" + payment.getPaymentReference();
+		if (refundRepository.findByAttemptReference(attemptReference).isPresent()) {
+			return;
+		}
+		refundRepository.saveAndFlush(Refund.createPending(
+				payment,
+				payment.getAmount(),
+				attemptReference,
+				reason,
+				Instant.now(clock)));
 	}
 
 	private void publishStatusChanged(Payment payment, PaymentStatus oldStatus) {

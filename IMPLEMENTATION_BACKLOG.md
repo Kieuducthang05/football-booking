@@ -416,6 +416,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S2-01 — Payment/refund schema theo status đã khóa
 
+- **Status:** CLOSED 2026-09-20
 - **Stage:** 2
 - **Task ID:** S2-01
 - **Tên task:** Tách payment và refund lifecycle persistence
@@ -428,6 +429,9 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** có; nhiều phase, không destructive trong expand.
 - **Test cần có:** migration compatibility, status checks, refund amount constraints, concurrent update.
 - **Risk nếu triển khai sai:** mất payment history hoặc báo sai trạng thái tiền.
+- **Implementation:** V35 tạo canonical `refunds`, exact payment/refund checks, provider evidence guard, whole-VND/amount bounds, optimistic version và additive API/read compatibility. Legacy payment `REFUNDED/CANCELLED` được migrate fail closed, không dựng provider acknowledgement giả; legacy refund columns được giữ cho contract phase. Chi tiết expand/migrate/contract tại `docs/payment-refund-persistence.md`.
+- **Verification:** V34→V35 compatibility 1/1; refund/payment persistence constraints và optimistic concurrency 5/5; fresh/representative migration 8/8; payment integration 6/6; OpenAPI 1/1; full Java 21/PostgreSQL 17.11 suite 228/228, frontend 31 files/98 tests, backend package và frontend production build đều PASS.
+- **Residual ownership:** cumulative multi-refund reservation/concurrency thuộc S2-05; provider identity/execution/reconcile thuộc S2-02A/S2-05; không bắt đầu S1-08 hoặc S2-02A trong task này.
 
 ### S2-02 — Central booking transition guard
 
@@ -666,4 +670,4 @@ Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-07` đã CLOSED; availability, online create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy. Dependency kế tiếp trước S1-08 là S2-01; production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-07` và `S2-01` đã CLOSED; availability, online create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy, payment/refund persistence đã tách theo DEC-002. Schema prerequisite cho S1-08 đã đáp ứng nhưng S1-08 chưa bắt đầu; production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.

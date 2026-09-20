@@ -2,11 +2,13 @@ package com.footballbooking.payment.api;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import com.footballbooking.payment.domain.Payment;
 import com.footballbooking.payment.domain.PaymentMethod;
 import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.domain.PaymentStatus;
+import com.footballbooking.payment.domain.Refund;
 
 public record PaymentResponse(
 		Long id,
@@ -24,9 +26,15 @@ public record PaymentResponse(
 		String failedReason,
 		String refundReason,
 		Instant createdAt,
-		Instant updatedAt) {
+		Instant updatedAt,
+		long version,
+		List<RefundResponse> refunds) {
 
-	public static PaymentResponse from(Payment payment, String paymentUrl) {
+	public static PaymentResponse from(
+			Payment payment,
+			String paymentUrl,
+			List<Refund> refunds) {
+		Refund latestRefund = refunds.isEmpty() ? null : refunds.getFirst();
 		return new PaymentResponse(
 				payment.getId(),
 				payment.getBooking().getId(),
@@ -37,12 +45,14 @@ public record PaymentResponse(
 				payment.getPaymentReference(),
 				paymentUrl,
 				payment.getProviderTransactionId(),
-				payment.getRefundReference(),
+				latestRefund == null ? payment.getRefundReference() : latestRefund.getAttemptReference(),
 				payment.getPaidAt(),
-				payment.getRefundedAt(),
+				latestRefund == null ? payment.getRefundedAt() : latestRefund.getAcknowledgedAt(),
 				payment.getFailedReason(),
-				payment.getRefundReason(),
+				latestRefund == null ? payment.getRefundReason() : latestRefund.getReason(),
 				payment.getCreatedAt(),
-				payment.getUpdatedAt());
+				payment.getUpdatedAt(),
+				payment.getVersion(),
+				refunds.stream().map(RefundResponse::from).toList());
 	}
 }
