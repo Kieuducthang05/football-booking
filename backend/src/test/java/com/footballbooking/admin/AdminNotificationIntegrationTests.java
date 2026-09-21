@@ -50,6 +50,10 @@ import com.footballbooking.notification.domain.NotificationType;
 import com.footballbooking.notification.infrastructure.NotificationRepository;
 import com.footballbooking.owner.infrastructure.StadiumApplicationRepository;
 import com.footballbooking.payment.domain.PaymentStatus;
+import com.footballbooking.payment.api.PaymentCallbackRequest;
+import com.footballbooking.payment.api.PaymentCallbackStatus;
+import com.footballbooking.payment.application.PaymentSignatureService;
+import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -92,7 +96,10 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	private BookingStatusHistoryRepository statusHistoryRepository;
 
 	@Autowired
-	private PaymentRepository paymentRepository;
+        private PaymentRepository paymentRepository;
+
+        @Autowired
+        private PaymentSignatureService paymentSignatureService;
 
 	@Autowired
 	private NotificationRepository notificationRepository;
@@ -222,33 +229,41 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		String customerToken = tokenService.createAccessToken(customer);
 		String otherToken = tokenService.createAccessToken(other);
 
-		mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", confirmed.getId())
-				.header("Authorization", bearer(ownerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("CONFIRMED"));
-		mockMvc.perform(patch("/api/owner/bookings/{id}/reject", rejected.getId())
-				.header("Authorization", bearer(ownerToken))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"reason\":\"Weather warning\"}"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("REJECTED"));
+                MvcResult paymentResult = mockMvc.perform(post("/api/payments")
+                                .header("Authorization", bearer(customerToken))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"bookingId\":" + confirmed.getId() + ",\"method\":\"VNPAY\"}"))
+                                .andExpect(status().isCreated())
+                                .andReturn();
+                JsonNode paymentJson = objectMapper.readTree(
+                                paymentResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
+                long paymentId = paymentJson.get("id").asLong();
+                PaymentCallbackRequest paidCallback = new PaymentCallbackRequest(
+                                paymentJson.get("paymentReference").asText(),
+                                "VNPAY-NOTIFY-0001",
+                                new BigDecimal("150000.00"),
+                                PaymentCallbackStatus.PAID,
+                                null);
 
-		MvcResult paymentResult = mockMvc.perform(post("/api/payments")
-				.header("Authorization", bearer(customerToken))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"bookingId\":" + confirmed.getId() + ",\"method\":\"CASH\"}"))
-				.andExpect(status().isCreated())
-				.andReturn();
-		long paymentId = objectMapper.readTree(
-				paymentResult.getResponse().getContentAsString(StandardCharsets.UTF_8))
-				.get("id").asLong();
-
-		// The configured sender always throws. A successful response and committed state
-		// prove that email delivery is isolated until after the business transaction commits.
-		mockMvc.perform(patch("/api/owner/payments/{id}/paid", paymentId)
-				.header("Authorization", bearer(ownerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("PAID"));
+                // The configured sender always throws. A successful response and committed state
+                // prove that email delivery is isolated until after the business transaction commits.
+                mockMvc.perform(post("/api/payments/callbacks/{provider}", PaymentProvider.VNPAY)
+                                .header("X-Payment-Signature",
+                                                paymentSignatureService.sign(PaymentProvider.VNPAY, paidCallback))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(objectMapper.writeValueAsString(paidCallback)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.status").value("PAID"));
+                mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", confirmed.getId())
+                                .header("Authorization", bearer(ownerToken)))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.status").value("CONFIRMED"));
+                mockMvc.perform(patch("/api/owner/bookings/{id}/reject", rejected.getId())
+                                .header("Authorization", bearer(ownerToken))
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"reason\":\"Weather warning\"}"))
+                                .andExpect(status().isOk())
+                                .andExpect(jsonPath("$.status").value("REJECTED"));
 		assertThat(bookingRepository.findById(confirmed.getId()).orElseThrow().getStatus())
 				.isEqualTo(BookingStatus.CONFIRMED);
 		assertThat(paymentRepository.findById(paymentId).orElseThrow().getStatus())

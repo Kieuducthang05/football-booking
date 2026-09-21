@@ -1,6 +1,7 @@
 import { apiClient } from '../../../api/apiClient'
 import type { PageResponse } from '../../stadiums/types/stadium'
 import type {
+  CreateOwnerOfflineBookingRequest,
   OwnerBooking,
   OwnerBookingCatalog,
   OwnerBookingFilters,
@@ -22,6 +23,17 @@ export async function getOwnerBookings(filters: OwnerBookingFilters) {
 export async function getOwnerBooking(bookingId: number) {
   const response = await apiClient.get<OwnerBooking>(
     `/api/owner/bookings/${bookingId}`,
+  )
+
+  return response.data
+}
+
+export async function createOwnerOfflineBooking(
+  request: CreateOwnerOfflineBookingRequest,
+) {
+  const response = await apiClient.post<OwnerBooking>(
+    '/api/owner/bookings',
+    request,
   )
 
   return response.data

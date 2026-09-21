@@ -1,6 +1,6 @@
 # Frontend API map
 
-Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-09-18. Snapshot hiện có 109 path, 136 operation và 122 schema.
+Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-09-21. Snapshot hiện có 109 path, 137 operation và 124 schema.
 
 ## Quy ước
 
@@ -63,12 +63,13 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | owner | PATCH | `/api/owner/fields/{fieldId}/slot-plans/{planId}/slots/{slotId}` | Protected | `OWNER` | `UpdateSlotTemplateRequest` | `FieldSlotTemplateResponse` | 200 | AUTH; REQ; NF |
 | owner | GET/POST | `/api/owner/fields/{fieldId}/slot-overrides` | Protected | `OWNER` | query khoảng ngày / `UpsertFieldSlotOverrideRequest` | danh sách/detail override | 200/201 | AUTH; REQ; NF |
 | owner | PUT/DELETE | `/api/owner/fields/{fieldId}/slot-overrides/{overrideId}` | Protected | `OWNER` | cập nhật bằng `UpsertFieldSlotOverrideRequest` | `FieldSlotOverrideResponse` / - | 200/204 | AUTH; REQ; NF |
+| owner | POST | `/api/owner/bookings` | Protected | `OWNER` | `CreateOwnerOfflineBookingRequest` (`customerId`, `fieldId`, `bookingDate`, `slotTemplateId`, liên hệ, ghi chú); giá/giờ/source/status do server quyết định | `BookingResponse` | 201 | AUTH; REQ; NF; `INVALID_BOOKING_DATE` (400); `FIELD_NOT_AVAILABLE` và xung đột slot/occupancy (409) |
 | owner | GET | `/api/owner/bookings` | Protected | `OWNER` | query `stadiumId,fieldId,date,status,page,size` | `PageResponse<BookingResponse>` | 200 | AUTH; REQ |
 | owner | GET | `/api/owner/bookings/{id}` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
 | owner | PATCH | `/api/owner/bookings/{id}/confirm` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
 | owner | PATCH | `/api/owner/bookings/{id}/reject` | Protected | `OWNER` | `RejectBookingRequest` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
 | owner | PATCH | `/api/owner/bookings/{id}/complete` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
-| payments | POST | `/api/payments` | Protected | `CUSTOMER` | `CreatePaymentRequest` | `PaymentResponse` | 201 | AUTH; REQ; NF; `BOOKING_ALREADY_PAID`, `PAYMENT_ALREADY_IN_PROGRESS`, `BOOKING_NOT_PAYABLE` (409) |
+| payments | POST | `/api/payments` | Protected | `CUSTOMER` | `CreatePaymentRequest`; method chỉ `BANK_TRANSFER`, `VNPAY`, `MOMO` | `PaymentResponse` | 201 | AUTH; REQ; NF; `CASH_PAYMENT_OWNER_ONLY` (403); `BOOKING_ALREADY_PAID`, `PAYMENT_ALREADY_IN_PROGRESS`, `BOOKING_NOT_PAYABLE` (409) |
 | payments | GET | `/api/payments?bookingId={id}` | Protected | `CUSTOMER` | query `bookingId` bắt buộc | `List<PaymentResponse>` | 200 | AUTH; REQ; NF |
 | payments | GET | `/api/payments/{id}` | Protected | `CUSTOMER` | path `id` | `PaymentResponse` | 200 | AUTH; REQ; NF |
 | payments | POST | `/api/payments/callbacks/{provider}` | Public | cổng thanh toán | path `provider`; header `X-Payment-Signature`; `PaymentCallbackRequest` | `PaymentResponse` | 200 | REQ; NF; `UNSUPPORTED_PAYMENT_PROVIDER` (400); `INVALID_PAYMENT_SIGNATURE` (401); `PAYMENT_PROVIDER_MISMATCH`, `PAYMENT_AMOUNT_MISMATCH`, `PROVIDER_TRANSACTION_ALREADY_USED`, `PAYMENT_CALLBACK_CONFLICT`, `PAYMENT_ALREADY_FINALIZED` (409) |
@@ -169,7 +170,8 @@ quyền. `clientMessageId` là UUID bắt buộc, idempotent theo sender. `Messa
 - `StadiumStatus`: `DRAFT`, `PENDING_APPROVAL`, `ACTIVE`, `INACTIVE`, `REJECTED`.
 - `FieldType`: `FIVE_A_SIDE`, `SEVEN_A_SIDE`, `ELEVEN_A_SIDE`; `FieldStatus`: `ACTIVE`, `INACTIVE`.
 - `BookingStatus`: `PENDING_PAYMENT`, `PENDING_CONFIRMATION`, `CONFIRMED`, `COMPLETED`, `CANCELLED`, `REJECTED`, `EXPIRED`.
-- `PaymentMethod`: `CASH`, `BANK_TRANSFER`, `VNPAY`, `MOMO`; `PaymentStatus`: `PENDING`, `PAID`, `FAILED`, `CANCELLED`, `REFUNDED`.
+- `PaymentMethod` ở response/domain: `CASH`, `BANK_TRANSFER`, `VNPAY`, `MOMO`; request tạo payment của Customer chỉ nhận `BANK_TRANSFER`, `VNPAY`, `MOMO`. `PaymentStatus`: `UNPAID`, `PENDING`, `PAID`, `FAILED`, `NEEDS_REVIEW`.
+- `OccupancySourceType`: `ONLINE_BOOKING`, `OFFLINE_BOOKING`, `OWNER_BLOCK`, `MAINTENANCE`, `FULL_DAY_CLOSURE`, `QUARANTINE`; booking cũ chưa có occupancy có thể trả `source=null`.
 - `OwnerRequestStatus`: `PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`; `ReviewStatus`: `PUBLISHED`, `HIDDEN`, `DELETED`.
 - `DayOfWeek`: `MONDAY` đến `SUNDAY`.
 

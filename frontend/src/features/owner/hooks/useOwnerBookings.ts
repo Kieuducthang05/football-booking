@@ -7,12 +7,14 @@ import {
 import {
   completeOwnerBooking,
   confirmOwnerBooking,
+  createOwnerOfflineBooking,
   getOwnerBooking,
   getOwnerBookingCatalog,
   getOwnerBookings,
   rejectOwnerBooking,
 } from '../api/ownerBookingApi'
 import type {
+  CreateOwnerOfflineBookingRequest,
   OwnerBookingFilters,
   OwnerBookingStatusActionRequest,
 } from '../types/ownerBooking'
@@ -53,6 +55,29 @@ export function useOwnerBookingCatalog() {
   return useQuery({
     queryKey: ownerBookingQueryKeys.catalog(),
     queryFn: getOwnerBookingCatalog,
+  })
+}
+
+export function useCreateOwnerOfflineBooking() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (request: CreateOwnerOfflineBookingRequest) => (
+      createOwnerOfflineBooking(request)
+    ),
+    onSuccess: async (booking) => {
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ownerBookingQueryKeys.lists(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['owner-dashboard'],
+        }),
+        queryClient.invalidateQueries({
+          queryKey: ['field-availability', booking.fieldId, booking.bookingDate],
+        }),
+      ])
+    },
   })
 }
 

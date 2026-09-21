@@ -55,6 +55,7 @@ export type BookingStatus =
 
 export interface Booking {
   id: number
+  customerId?: number
   bookingCode: string
   fieldId: number
   bookingDate: string
@@ -66,6 +67,7 @@ export interface Booking {
   slotTemplateId: number | null
   durationMinutes: number | null
   fixedSlotPrice: number | null
+  source?: 'ONLINE_BOOKING' | 'OFFLINE_BOOKING' | null
   status: BookingStatus
   contactName: string
   contactPhone: string

@@ -22,6 +22,7 @@ import {
   formatBookingTime,
 } from '../../bookings/components'
 import type { BookingStatus } from '../../bookings/types/booking'
+import { OwnerOfflineBookingForm } from '../components/OwnerOfflineBookingForm'
 import {
   useOwnerBookingCatalog,
   useOwnerBookings,
@@ -151,6 +152,11 @@ export function OwnerBookingListPage() {
           </span>
         )}
       </header>
+
+      <OwnerOfflineBookingForm
+        catalog={catalog}
+        catalogLoading={catalogQuery.isPending}
+      />
 
       <section className="owner-booking-filters" aria-label="Bộ lọc booking">
         <label>

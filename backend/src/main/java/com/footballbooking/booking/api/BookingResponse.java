@@ -9,10 +9,12 @@ import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.BookingStatus;
 import com.footballbooking.booking.domain.SnapshotProvenance;
+import com.footballbooking.occupancy.domain.OccupancySourceType;
 
 public record BookingResponse(
 		Long id,
 		String bookingCode,
+		Long customerId,
 		Long fieldId,
 		LocalDate bookingDate,
 		LocalTime startTime,
@@ -39,6 +41,7 @@ public record BookingResponse(
 		String cancellationPolicySnapshotDerivationRule,
 		Integer cancellationPolicySnapshotDerivationVersion,
 		CancellationPolicySnapshotResponse cancellationPolicySnapshot,
+		OccupancySourceType source,
 		BookingStatus status,
 		String contactName,
 		String contactPhone,
@@ -54,6 +57,7 @@ public record BookingResponse(
 		return new BookingResponse(
 				booking.getId(),
 				booking.getBookingCode(),
+				booking.getCustomer().getId(),
 				booking.getField().getId(),
 				booking.getBookingDate(),
 				booking.getStartTime(),
@@ -80,6 +84,9 @@ public record BookingResponse(
 				booking.getCancellationPolicySnapshotDerivationRule(),
 				booking.getCancellationPolicySnapshotDerivationVersion(),
 				CancellationPolicySnapshotResponse.from(booking.getCancellationPolicySnapshot()),
+				booking.getOccupancyReference() == null
+						? null
+						: booking.getOccupancyReference().getSourceType(),
 				booking.getStatus(),
 				booking.getContactName(),
 				booking.getContactPhone(),

@@ -88,6 +88,12 @@ public class PaymentService {
 	@Transactional
 	public PaymentResponse create(CreatePaymentRequest request) {
 		Long customerId = currentUserProvider.requireUserId();
+		if (request.method() == PaymentMethod.CASH) {
+			throw new BusinessException(
+					"CASH_PAYMENT_OWNER_ONLY",
+					"Cash payments can only be created by the Owner offline booking flow",
+					HttpStatus.FORBIDDEN);
+		}
 		Booking booking = bookingRepository.findOwnedByIdForUpdate(request.bookingId(), customerId)
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 		ensureBookingIsPayable(booking);
@@ -110,15 +116,6 @@ public class PaymentService {
 					booking.getCustomer(),
 					"Online payment initiated");
 		}
-		else if (request.method() == PaymentMethod.CASH
-				&& booking.getStatus() == BookingStatus.PENDING_PAYMENT) {
-			transitionBooking(
-					booking,
-					BookingStatus.PENDING_CONFIRMATION,
-					booking.getCustomer(),
-					"Cash payment selected");
-		}
-
 		Payment payment = Payment.create(
 				booking,
 				requireAuthoritativeGrossAmount(booking),

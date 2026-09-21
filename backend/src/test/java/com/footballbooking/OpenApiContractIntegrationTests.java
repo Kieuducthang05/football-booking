@@ -68,6 +68,20 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 				.contains("\"required\":true");
 		assertThat(createBookingOperation.path("responses").has("200")).isTrue();
 		assertThat(createBookingOperation.path("responses").has("201")).isTrue();
+		JsonNode createOfflineBooking = root.path("components").path("schemas")
+				.path("CreateOwnerOfflineBookingRequest");
+		assertThat(root.path("paths").path("/api/owner/bookings").has("post")).isTrue();
+		assertThat(createOfflineBooking.path("properties").has("customerId")).isTrue();
+		assertThat(createOfflineBooking.path("properties").has("fieldId")).isTrue();
+		assertThat(createOfflineBooking.path("properties").has("bookingDate")).isTrue();
+		assertThat(createOfflineBooking.path("properties").has("slotTemplateId")).isTrue();
+		assertThat(createOfflineBooking.path("properties").has("totalPrice")).isFalse();
+		assertThat(createOfflineBooking.path("properties").has("status")).isFalse();
+		assertThat(createOfflineBooking.path("properties").has("source")).isFalse();
+		JsonNode createPaymentRequest = root.path("components").path("schemas")
+				.path("CreatePaymentRequest");
+		assertThat(createPaymentRequest.path("properties").path("method").path("enum").toString())
+				.isEqualTo("[\"BANK_TRANSFER\",\"VNPAY\",\"MOMO\"]");
 
 		JsonNode availability = root.path("components").path("schemas")
 				.path("AvailabilitySlotResponse");
@@ -94,6 +108,9 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 		assertThat(booking.path("properties").has("cancellationPolicySnapshotProvenance"))
 				.isTrue();
 		assertThat(booking.path("properties").has("cancellationPolicySnapshot")).isTrue();
+		assertThat(booking.path("properties").has("customerId")).isTrue();
+		assertThat(booking.path("properties").path("source").path("enum").toString())
+				.contains("OFFLINE_BOOKING");
 
 		JsonNode payment = root.path("components").path("schemas").path("PaymentResponse");
 		assertThat(payment.path("properties").path("status").path("enum").toString())

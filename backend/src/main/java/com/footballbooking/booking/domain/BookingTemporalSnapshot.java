@@ -78,6 +78,20 @@ public class BookingTemporalSnapshot {
 				null);
 	}
 
+	public static BookingTemporalSnapshot nativeOfflineFixedSlot(
+			LocalDate bookingDate,
+			LocalTime startTime,
+			LocalTime endTime) {
+		ResolvedInterval interval = resolveStrict(bookingDate, startTime, endTime);
+		return new BookingTemporalSnapshot(
+				interval.startAt(),
+				interval.endAt(),
+				null,
+				SnapshotProvenance.NATIVE,
+				null,
+				null);
+	}
+
 	public static ResolvedInterval resolveFixedSlotInterval(
 			LocalDate bookingDate,
 			LocalTime startTime,

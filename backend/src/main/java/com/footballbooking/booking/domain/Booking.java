@@ -306,6 +306,44 @@ public class Booking {
 		return booking;
 	}
 
+	public static Booking createOfflineFixedSlot(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			FieldSlotTemplate slotTemplate,
+			LocalTime startTime,
+			LocalTime endTime,
+			int durationMinutes,
+			BigDecimal fixedSlotPrice,
+			Instant creationInstant,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		Booking booking = new Booking(
+				bookingCode,
+				customer,
+				field,
+				bookingDate,
+				startTime,
+				endTime,
+				fixedSlotPrice,
+				fixedSlotPrice,
+				BookingTemporalSnapshot.nativeOfflineFixedSlot(
+						bookingDate, startTime, endTime),
+				creationInstant,
+				contactName,
+				contactPhone,
+				notes);
+		booking.pricingMode = BookingPricingMode.FIXED_SLOT;
+		booking.slotTemplate = slotTemplate;
+		booking.slotDurationMinutes = durationMinutes;
+		booking.fixedSlotPrice = fixedSlotPrice;
+		booking.financialSnapshot = BookingFinancialSnapshot.nativeVnd(fixedSlotPrice);
+		booking.status = BookingStatus.CONFIRMED;
+		return booking;
+	}
+
 	/**
 	 * Builds historical booking fixtures with the snapshots used before fixed
 	 * slots. New booking requests must use {@link #createFixedSlot}.

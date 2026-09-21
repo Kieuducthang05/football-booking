@@ -3666,6 +3666,10 @@
 .owner-section-heading h2 { margin-bottom: var(--space-1); }
 .owner-recent-bookings > .empty-state { margin: var(--space-5); }
 .owner-booking-table-wrap { overflow-x: auto; }
+.owner-offline-booking { display: grid; gap: var(--space-5); }
+.owner-offline-booking__form { display: grid; gap: var(--space-5); }
+.owner-offline-booking__slots { display: grid; gap: var(--space-3); }
+.owner-offline-booking__slots h3 { margin: 0; font-size: var(--font-size-base); }
 
 .owner-booking-table {
   width: 100%;

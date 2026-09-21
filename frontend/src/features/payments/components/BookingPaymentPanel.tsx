@@ -4,7 +4,12 @@ import { ApiError } from '../../../api/apiError'
 import { ErrorMessage, LoadingSpinner } from '../../../components/ui'
 import type { BookingStatus } from '../../bookings/types/booking'
 import { useBookingPayments, useCreatePayment } from '../hooks/usePayments'
-import type { Payment, PaymentMethod, PaymentStatus } from '../types/payment'
+import type {
+  OnlinePaymentMethod,
+  Payment,
+  PaymentMethod,
+  PaymentStatus,
+} from '../types/payment'
 
 interface BookingPaymentPanelProps {
   bookingId: number
@@ -22,6 +27,12 @@ const paymentMethodLabels: Record<PaymentMethod, string> = {
   BANK_TRANSFER: 'Chuyển khoản ngân hàng',
   VNPAY: 'VNPay',
   MOMO: 'MoMo',
+}
+
+const onlinePaymentMethodLabels: Record<OnlinePaymentMethod, string> = {
+  BANK_TRANSFER: paymentMethodLabels.BANK_TRANSFER,
+  VNPAY: paymentMethodLabels.VNPAY,
+  MOMO: paymentMethodLabels.MOMO,
 }
 
 const paymentStatusLabels: Record<PaymentStatus, string> = {
@@ -120,7 +131,7 @@ export function BookingPaymentPanel({
 }: BookingPaymentPanelProps) {
   const paymentsQuery = useBookingPayments(bookingId)
   const createPaymentMutation = useCreatePayment()
-  const [method, setMethod] = useState<PaymentMethod>('VNPAY')
+  const [method, setMethod] = useState<OnlinePaymentMethod>('VNPAY')
   const [submitError, setSubmitError] = useState<string>()
 
   const payments = paymentsQuery.data ?? []
@@ -198,9 +209,9 @@ export function BookingPaymentPanel({
                   id="payment-method"
                   value={method}
                   disabled={createPaymentMutation.isPending}
-                  onChange={(event) => setMethod(event.target.value as PaymentMethod)}
+                  onChange={(event) => setMethod(event.target.value as OnlinePaymentMethod)}
                 >
-                  {Object.entries(paymentMethodLabels).map(([value, label]) => (
+                  {Object.entries(onlinePaymentMethodLabels).map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
                   ))}
                 </select>

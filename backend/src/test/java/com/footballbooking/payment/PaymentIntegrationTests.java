@@ -323,29 +323,18 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void ownerCanRecordCashPaidIdempotentlyAndForeignOwnerCannot() throws Exception {
+	void customerCannotCreateCashPaymentOutsideOwnerOfflineBookingFlow() throws Exception {
 		Fixture fixture = createFixture();
 		Booking booking = createBooking(fixture.customer(), fixture.field(), LocalTime.of(8, 0));
 		String customerToken = tokenService.createAccessToken(fixture.customer());
-		String ownerToken = tokenService.createAccessToken(fixture.owner());
-		String foreignOwnerToken = tokenService.createAccessToken(fixture.foreignOwner());
-		JsonNode created = createPayment(customerToken, booking.getId(), PaymentMethod.CASH, "", 201);
+		JsonNode rejected = createPayment(
+				customerToken, booking.getId(), PaymentMethod.CASH, "", 403);
 
-		assertThat(created.get("paymentUrl").isNull()).isTrue();
-		assertThat(created.get("status").asText()).isEqualTo("UNPAID");
+		assertThat(rejected.get("code").asText()).isEqualTo("CASH_PAYMENT_OWNER_ONLY");
+		assertThat(paymentRepository.findAllByBookingIdOrderByCreatedAtDescIdDesc(
+				booking.getId())).isEmpty();
 		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
 				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
-		mockMvc.perform(patch("/api/owner/payments/{id}/paid", created.get("id").asLong())
-				.header("Authorization", bearer(foreignOwnerToken)))
-				.andExpect(status().isNotFound());
-		mockMvc.perform(patch("/api/owner/payments/{id}/paid", created.get("id").asLong())
-				.header("Authorization", bearer(ownerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("PAID"));
-		mockMvc.perform(patch("/api/owner/payments/{id}/paid", created.get("id").asLong())
-				.header("Authorization", bearer(ownerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("PAID"));
 	}
 
 	private JsonNode createPayment(

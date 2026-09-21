@@ -28,4 +28,14 @@ export interface OwnerBookingStatusActionRequest {
   reason?: string
 }
 
+export interface CreateOwnerOfflineBookingRequest {
+  customerId: number
+  fieldId: number
+  bookingDate: string
+  slotTemplateId: number
+  contactName: string
+  contactPhone: string
+  notes?: string
+}
+
 export type OwnerBooking = Booking

@@ -25,10 +25,12 @@ import {
 } from 'vitest'
 
 import { ApiError } from '../../api/apiError'
+import { getFieldAvailability } from '../bookings/api/bookingApi'
 import type { Booking } from '../bookings/types/booking'
 import {
   completeOwnerBooking,
   confirmOwnerBooking,
+  createOwnerOfflineBooking,
   getOwnerBooking,
   getOwnerBookingCatalog,
   getOwnerBookings,
@@ -48,10 +50,15 @@ import type {
 vi.mock('./api/ownerBookingApi', () => ({
   completeOwnerBooking: vi.fn(),
   confirmOwnerBooking: vi.fn(),
+  createOwnerOfflineBooking: vi.fn(),
   getOwnerBooking: vi.fn(),
   getOwnerBookingCatalog: vi.fn(),
   getOwnerBookings: vi.fn(),
   rejectOwnerBooking: vi.fn(),
+}))
+
+vi.mock('../bookings/api/bookingApi', () => ({
+  getFieldAvailability: vi.fn(),
 }))
 
 const pendingBooking: Booking = {
@@ -170,10 +177,140 @@ describe('owner booking status rules', () => {
 
 describe('owner booking list', () => {
   beforeEach(() => {
+    vi.mocked(createOwnerOfflineBooking).mockReset()
+    vi.mocked(getFieldAvailability).mockReset()
     vi.mocked(getOwnerBookingCatalog).mockReset().mockResolvedValue(catalog)
     vi.mocked(getOwnerBookings).mockReset().mockImplementation(
       async (filters) => pageResponse(filters),
     )
+  })
+
+  it('creates an offline cash booking from an authoritative available slot', async () => {
+    const user = userEvent.setup()
+    vi.mocked(getFieldAvailability).mockResolvedValue([{
+      slotTemplateId: 81,
+      bookingDate: '2099-08-02',
+      startTime: '18:00:00',
+      endTime: '20:00:00',
+      durationMinutes: 120,
+      priceAmount: 400_000,
+      status: 'AVAILABLE',
+    }])
+    vi.mocked(createOwnerOfflineBooking).mockResolvedValue({
+      ...pendingBooking,
+      id: 202,
+      bookingCode: 'BK-OFFLINE-202',
+      customerId: 41,
+      bookingDate: '2099-08-02',
+      pricingMode: 'FIXED_SLOT',
+      slotTemplateId: 81,
+      durationMinutes: 120,
+      fixedSlotPrice: 400_000,
+      status: 'CONFIRMED',
+      source: 'OFFLINE_BOOKING',
+    })
+
+    renderOwnerRoute(
+      '/owner/bookings',
+      '/owner/bookings',
+      <OwnerBookingListPage />,
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Tạo booking offline' }))
+    fireEvent.change(screen.getByLabelText('Mã khách hàng *'), {
+      target: { value: '41' },
+    })
+    await user.selectOptions(screen.getByLabelText('Sân *'), '31')
+    fireEvent.change(screen.getByLabelText('Ngày sử dụng *'), {
+      target: { value: '2099-08-02' },
+    })
+    fireEvent.change(screen.getByLabelText('Tên liên hệ *'), {
+      target: { value: 'Nguyễn Văn An' },
+    })
+    fireEvent.change(screen.getByLabelText('Số điện thoại liên hệ *'), {
+      target: { value: '+84901234567' },
+    })
+    fireEvent.change(screen.getByLabelText('Ghi chú'), {
+      target: { value: 'Thu tiền tại sân' },
+    })
+
+    await waitFor(() => {
+      expect(getFieldAvailability).toHaveBeenCalledWith(31, '2099-08-02')
+    })
+    await user.click(await screen.findByRole('button', {
+      name: /18:00.*20:00.*400\.000/,
+    }))
+    await user.click(screen.getByRole('button', {
+      name: 'Tạo booking chưa thanh toán',
+    }))
+
+    await waitFor(() => {
+      expect(createOwnerOfflineBooking).toHaveBeenCalledWith({
+        customerId: 41,
+        fieldId: 31,
+        bookingDate: '2099-08-02',
+        slotTemplateId: 81,
+        contactName: 'Nguyễn Văn An',
+        contactPhone: '+84901234567',
+        notes: 'Thu tiền tại sân',
+      })
+    })
+    expect(await screen.findByText(/BK-OFFLINE-202/)).toBeInTheDocument()
+  })
+
+  it('clears and reloads a slot when another writer wins the race', async () => {
+    const user = userEvent.setup()
+    const slot = {
+      slotTemplateId: 81,
+      bookingDate: '2099-08-02',
+      startTime: '18:00:00',
+      endTime: '20:00:00',
+      durationMinutes: 120,
+      priceAmount: 400_000,
+      status: 'AVAILABLE' as const,
+    }
+    vi.mocked(getFieldAvailability)
+      .mockResolvedValueOnce([slot])
+      .mockResolvedValue([])
+    vi.mocked(createOwnerOfflineBooking).mockRejectedValue(new ApiError(
+      'Slot is no longer available',
+      { status: 409, code: 'OCCUPANCY_CONFLICT' },
+    ))
+
+    renderOwnerRoute(
+      '/owner/bookings',
+      '/owner/bookings',
+      <OwnerBookingListPage />,
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Tạo booking offline' }))
+    fireEvent.change(screen.getByLabelText('Mã khách hàng *'), {
+      target: { value: '41' },
+    })
+    await user.selectOptions(screen.getByLabelText('Sân *'), '31')
+    fireEvent.change(screen.getByLabelText('Ngày sử dụng *'), {
+      target: { value: '2099-08-02' },
+    })
+    fireEvent.change(screen.getByLabelText('Tên liên hệ *'), {
+      target: { value: 'Nguyễn Văn An' },
+    })
+    fireEvent.change(screen.getByLabelText('Số điện thoại liên hệ *'), {
+      target: { value: '+84901234567' },
+    })
+    await user.click(await screen.findByRole('button', {
+      name: /18:00.*20:00.*400\.000/,
+    }))
+    await user.click(screen.getByRole('button', {
+      name: 'Tạo booking chưa thanh toán',
+    }))
+
+    expect(await screen.findByText(
+      'Ca vừa được giữ bởi booking khác. Lịch trống đã được làm mới.',
+    )).toBeInTheDocument()
+    await waitFor(() => expect(getFieldAvailability).toHaveBeenCalledTimes(2))
+    expect(screen.getByRole('button', {
+      name: 'Tạo booking chưa thanh toán',
+    })).toBeDisabled()
   })
 
   it('sends backend filters and zero-based pagination from the URL', async () => {

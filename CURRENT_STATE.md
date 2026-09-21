@@ -1,12 +1,12 @@
 # Current State của Football Booking
 
-Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-09-20
+Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-09-21
 Nguồn chỉ đạo: Football Booking Final Master Plan v1.0 ngày 2026-09-09  
 Phạm vi: kiểm tra tĩnh repository và chạy build/test có thể thực hiện trong môi trường hiện tại. Tài liệu này không coi sự hiện diện của entity, controller hoặc UI là bằng chứng hoàn thành.
 
 ## Kết luận điều hành
 
-Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-19, S0-09, M0-01, `S1-00A` through `S1-07` và `S2-01` đã CLOSED. Online create và owner block/closure dùng canonical occupancy boundary; V35 đã tách payment/refund persistence, enforce exact status/evidence/amount contract và giữ legacy evidence fail closed. Backend có 35 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source; provider execution, expiry, refund aggregate reservation và late-callback orchestration vẫn là downstream. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
+Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-21, S0-09, M0-01, `S1-00A` through `S1-08` và `S2-01` đã CLOSED. Online create, owner block/closure và owner offline create dùng canonical occupancy boundary; V35 đã tách payment/refund persistence, enforce exact status/evidence/amount contract và giữ legacy evidence fail closed. Backend có 35 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source; provider execution, expiry, refund aggregate reservation và late-callback orchestration vẫn là downstream. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
 
 ## Project structure
 
@@ -69,6 +69,9 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | `mvn.cmd clean test` sau S2-01 | PASS 2026-09-20 | Java 21/PostgreSQL 17.11/Testcontainers: 228/228, 0 failures, 0 errors, 0 skipped |
 | `mvn.cmd -DskipTests package` sau S2-01 | PASS 2026-09-20 | Java 21 compile/test-compile và Spring Boot executable JAR/repackage pass |
 | S2-01 frontend/OpenAPI | PASS 2026-09-19 | Canonical `frontend/openapi.json` regenerated; 31/31 test files, 98/98 tests; TypeScript/Vite build, 446 modules transformed |
+| `mvn.cmd clean test` sau S1-08 | PASS 2026-09-21 | Java 21/PostgreSQL 17/Testcontainers: 233/233, 0 failures, 0 errors, 0 skipped; fresh/upgrade migration 8/8 |
+| `mvn.cmd -DskipTests package` sau S1-08 | PASS 2026-09-21 | Java 21 compile/test-compile và Spring Boot executable JAR/repackage pass |
+| S1-08 frontend/OpenAPI | PASS 2026-09-21 | Snapshot 109 paths/137 operations/124 schemas; 32/32 test files, 101/101 tests; TypeScript/Vite production build, 447 modules transformed |
 | Current fixed-slot concurrent booking | PASS 2026-09-13 | Hai request đồng thời trả 201+409, một booking persist; adjacent slot vẫn thành công |
 | `backend/mvnw.cmd test` | Không chạy được | Wrapper script lỗi `Cannot index into a null array`; Maven cài sẵn được dùng để kiểm tra thay thế |
 | `npm.cmd run test:e2e` | Default command chưa xanh; đã triage 2026-09-12 | Customer `/account` assertion obsolete vì current route chủ đích là `/fields`; owner test body pass 1/1 trong 39.3s trên prebuilt preview, stall do build ~77s vượt web-server startup window. Hai spec mock API nên không chứng minh backend/gateway |
@@ -93,8 +96,9 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 - `S1-05` đã CLOSED ngày 2026-09-17. Field và stadium availability giữ candidate fixed-slot từ published `SlotTemplate`, resolve `[startAt,endAt)` bằng `Asia/Ho_Chi_Minh`, rồi dùng một batch PostgreSQL query trên active `field_slot_occupancies`. Exact `(field,date,template)` chỉ short-circuit sang unavailable; range overlap vẫn authoritative cho closure/full-day/legacy/quarantine và different-template ranges. Template bookability quyết định candidate eligibility, nhưng restrictive override không có canonical claim không được tự chặn slot; override price vẫn enrich response. Release/replace chỉ đổi projection sau commit; rollback giữ projection cũ. Không Redis/frontend correctness, không migration.
 - `S1-06` đã CLOSED ngày 2026-09-18. Online create dùng sorted day guard và unified reserve transaction, resolve slot/time/price/status/policy ở server, ghi immutable booking snapshot + occupancy/source generation + history + synchronous event atomically. DEC-011 replay trả cùng booking mà không nhân effect; V33 giữ key/fingerprint nullable cho legacy và unique theo customer. Same-slot/range overlap, block/closure/quarantine, rollback trước/sau occupancy và tampering đều có PostgreSQL evidence. Do S2-05A chưa tồn tại, production gate không fabricate policy và từ chối mọi online create; test-only valid policy seam chỉ chứng minh future valid path.
 - `S1-07` đã CLOSED ngày 2026-09-18. Owner block/maintenance/closure dùng unified reserve/replace/release với sorted day guards và post-lock ownership/domain re-read. Slot override giữ fixed-slot; full-day closure dùng HCM day range; booking/block/closure/quarantine conflict không có precedence và trả stable 409. V34 thêm active-only tombstone lifecycle để delete atomically release nhưng giữ V32 generation history; repeated delete idempotent, retired update bị từ chối và recreate dùng identity mới. PostgreSQL suite chứng minh authorization, block-vs-book one-winner, closure/full-day conflict, adjacency, legacy/quarantine, replace rollback, update/delete race, delete rollback và S1-05 availability.
+- `S1-08` đã CLOSED ngày 2026-09-21. `POST /api/owner/bookings` và owner UI chỉ gửi customer/field/date/fixed-slot/contact/notes; backend khóa day, re-read ownership/customer, resolve time/price, rồi ghi booking `CONFIRMED`, payment `CASH/UNPAID`, `OFFLINE_BOOKING` occupancy và owner audit atomically. Customer không còn tự chọn CASH. Online-vs-offline race có đúng một success; conflict/rollback/source/amount có PostgreSQL evidence. Full backend 233/233, frontend 101/101 và cả hai production package/build đều xanh. Mark-paid không thuộc slice này và vẫn do S2-08 sở hữu.
 
-### Stage 1 Availability và Core Booking — Implementation được phép, stage chưa hoàn tất
+### Stage 1 Availability và Core Booking — Các writer S1-05..S1-08 đã hoàn tất; online enablement còn policy-gated
 
 Đã có bằng chứng:
 
@@ -108,14 +112,14 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 - Booking mới persist immutable `startAt/endAt` resolved từ local slot trong `Asia/Ho_Chi_Minh`; online pending-payment booking persist `expiresAt = createdAt + 10 phút`; completion/cancellation hiện có ghi actual transition instant. API expose các timestamp canonical bằng ISO-8601 và write paths dùng injected `Clock`.
 - V29 tạo `field_occupancy_days` và `field_slot_occupancies`, lưu source/domain identity preallocated, audit/correlation và release history bất biến. Booking/override có nullable composite occupancy reference cho expand phase; DB từ chối orphan, sai field/plan/template, sai date/range/source hoặc active/inactive lifecycle drift tại commit.
 
-Khoảng trống:
+Contract và giới hạn còn lại:
 
-- Không có offline booking entity/use case/UI; override chỉ block/close slot, không lưu khách/offline reservation.
-- Production `BookingService` và `FieldSlotOverrideService` đã cut over sang unified occupancy cho online booking và active owner block/closure. Offline booking writer vẫn chưa tồn tại/cut over và thuộc S1-08, nên toàn bộ planned source set chưa hoàn tất.
+- Offline booking dùng cùng `Booking` aggregate và canonical occupancy thay vì entity song song. Owner create API/UI đã có; schema hiện hành yêu cầu registered active CUSTOMER cùng immutable contact snapshot. Guest/walk-in không có customer account không nằm trong contract đã duyệt.
+- Production `BookingService`, `OwnerOfflineBookingService` và `FieldSlotOverrideService` đã cut over sang unified occupancy cho online booking, offline booking và active owner block/closure. Các source khác và lifecycle release vẫn theo task downstream tương ứng.
 - Production availability không còn dựng occupancy từ `bookings` hoặc cache/frontend; cả field và stadium read cùng canonical ledger. Online create cũng dùng ledger này và không còn dựa vào legacy conflict pre-check làm correctness boundary.
-- DEC-010 đã khóa rằng online booking, offline booking, owner block và closure phải dùng chung occupancy rule. V29 có canonical ledger/consistency layer; V30 preflight/backfill; V31 cài active exact-slot/GiST overlap guards khi readiness true; V32 giữ attribution qua nhiều generation. Không production class nào ngoài unified boundary inject `FieldSlotOccupancyRepository`, nhưng legacy services chưa bắt buộc tạo occupancy cho tới các cutover task.
+- DEC-010 đã khóa rằng online booking, offline booking, owner block và closure phải dùng chung occupancy rule. V29 có canonical ledger/consistency layer; V30 preflight/backfill; V31 cài active exact-slot/GiST overlap guards khi readiness true; V32 giữ attribution qua nhiều generation. Các writer Stage 1 hiện đều đi qua unified boundary; lifecycle release còn theo các task Stage 2.
 - Target mới là fixed-slot-only: occupancy key `field + booking_date + slot`; frontend không được gửi arbitrary time range. Full-day closure chặn mọi slot trong ngày. Legacy active range phải chặn mọi fixed slot overlap; record không xác định được range phải fail closed bằng cách chặn `field + bookingDate` hoặc giữ flow disabled cho phạm vi chưa xác định đến khi P0 review hoàn tất.
-- S0-13 target design dùng `field_slot_occupancies` làm canonical lifecycle/history table và `field_occupancy_days` làm deterministic lock guard; V32 thêm generation attribution và S1-04 boundary implement atomic orchestration primitive. S1-06 đã wire online create, S1-07 đã wire owner block/closure; S1-08 và lifecycle tasks còn lại vẫn phải dùng cùng boundary.
+- S0-13 target design dùng `field_slot_occupancies` làm canonical lifecycle/history table và `field_occupancy_days` làm deterministic lock guard; V32 thêm generation attribution và S1-04 boundary implement atomic orchestration primitive. S1-06/S1-07/S1-08 đã wire online, owner block/closure và offline create; lifecycle tasks còn lại vẫn phải dùng cùng boundary.
 - Booking đã có authoritative immutable financial snapshot và expand-compatible cancellation-policy snapshot storage. Tên sân, tên field và địa chỉ vẫn dereference quan hệ hiện tại; presentation snapshots không thuộc S1-00A bắt buộc.
 - Legacy `bookingDate/startTime/endTime` vẫn được giữ để compatibility; canonical timestamps, occupancy foundation, V30 protective/quarantine backfill và V31 gated constraints đã tồn tại, nhưng production/lifecycle workers chưa chuyển sang model mới.
 - Chưa có authoritative cancellation-policy persistence/configuration/source. S1-06 đã enforce bằng fail-closed production gate; online booking chỉ được nhận sau khi S2-05A cung cấp complete valid policy snapshot.
@@ -138,23 +142,23 @@ Khoảng trống P0 còn lại:
 - Cumulative invariant `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` chưa được serialize dưới payment lock. V35 chỉ enforce từng row; S2-05 sở hữu reservation, provider execution, retry/reconcile và concurrent over-refund proof.
 - `expiresAt` đã persist nhưng scheduler expiration, atomic occupancy release và callback-vs-expiry race thuộc S2-04/S2-06.
 - Central booking transition vẫn còn legacy `PENDING_CONFIRMATION`/Owner confirmation; S2-02/S2-03 phải cut over verified online payment sang `CONFIRMED`.
-- Cancellation-policy authoritative source/calculation/customer authorization thuộc S2-05A. Offline owner-only create và guarded cash mark-paid thuộc S1-08/S2-08; S2-01 không mở các flow này.
+- Cancellation-policy authoritative source/calculation/customer authorization thuộc S2-05A. Offline owner-only create đã đóng ở S1-08; guarded cash mark-paid vẫn thuộc S2-08. Offline create không fabricate policy snapshot trong lúc S2-05A chưa tồn tại.
 - Settlement, payout, adjustment và admin recovery vẫn chưa triển khai; thuộc S2-09–S2-12/S3-01.
 
 S0-15 money arithmetic vẫn authoritative: integer VND, `HALF_UP`, platform fee 0, gateway fee là platform expense, hold 24 giờ và ledger-derived payout. S2-01 chỉ hoàn thành payment/refund persistence foundation; không tuyên bố provider execution, settlement hoặc Pilot readiness.
 
 ### Stage 3 Owner và Admin Operational MVP — Một phần, chưa đạt
 
-- Owner có list/filter/detail booking và action confirm/reject/complete; có schedule/slot plan UI và override.
+- Owner có list/filter/detail booking, quick action tạo offline cash booking từ canonical availability và các action confirm/reject/complete legacy hiện hành; có schedule/slot plan UI và override.
 - Chưa có calendar day/week hợp nhất online/offline/block/closed/payment.
-- Chưa có quick action tạo offline booking.
+- Chưa có customer search/autocomplete cho quick action; contract hiện nhận registered customer ID. Mark-paid và source/time guard cho completion thuộc S2-08.
 - Admin có các màn quản trị nhưng chưa thấy lookup hợp nhất bằng gateway reference, timeline booking/payment/refund, recovery command có preview/guard/reason/audit.
 - Có email reset password, notification nội bộ, Actuator/Prometheus và một số alert gợi ý cho chat; chưa đủ bảy alert tối thiểu tập trung booking/payment/availability.
 - Có backup/restore scripts và runbook, nhưng chưa có bằng chứng restore drill, RPO/RTO hoặc contact list.
 
 ### Stage 4 Controlled Pilot 0 — Chưa đủ điều kiện vào
 
-Stage 0–3 chưa đạt và còn P0 về money integrity, offline reservation, snapshot, late callback/recovery. Production configuration có nền móng nhưng chưa có bằng chứng gateway thật, alert trực, backup gần nhất hay rehearsal.
+Stage 0–3 chưa đạt và còn P0 về money integrity, policy snapshot cutover, late callback/recovery và lifecycle release. Offline reservation create đã có; production configuration vẫn chưa có bằng chứng gateway thật, alert trực, backup gần nhất hay rehearsal.
 
 ### Stage 5 Production Hardening — Có nền móng, chưa đạt
 
@@ -170,9 +174,9 @@ Chưa chốt geography/capacity/support/SLO/launch owner; chưa có launch rehea
 
 ## Bằng chứng không được diễn giải quá mức
 
-- Current online-vs-online fixed-slot concurrency có runtime PASS trên PostgreSQL 17.10. Target ledger persistence/deferred consistency đã có PostgreSQL evidence trong S1-01; cross-source runtime orchestration và active exact-slot/GiST conflict invariant vẫn là downstream work.
+- Online-vs-online và online-vs-offline fixed-slot concurrency có runtime PASS trên PostgreSQL; target ledger persistence/deferred consistency, cross-source runtime orchestration và active exact-slot/GiST conflict đều có evidence cho các writer Stage 1 đã cut over. Final lifecycle matrix vẫn thuộc S3-02.
 - Playwright outcomes đã được giải thích nhưng default command chưa xanh và chỉ mock API; không được dùng làm bằng chứng E2E backend/payment dù test body pass.
-- UI owner schedules không chứng minh offline booking hoặc unified calendar.
+- Quick action owner chứng minh create offline qua API/component tests; UI schedules vẫn không phải unified calendar online/offline/block/payment.
 - DB field `refund_reference` không chứng minh tiền đã được gateway hoàn.
 - Tài liệu backup không chứng minh restore đã được diễn tập.
 - Payment callback HMAC chung không chứng minh tích hợp chuẩn chữ ký/IPN của VNPay, MoMo hoặc ngân hàng cụ thể.

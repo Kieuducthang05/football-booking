@@ -1,4 +1,5 @@
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO'
+export type OnlinePaymentMethod = Exclude<PaymentMethod, 'CASH'>
 
 export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'NEEDS_REVIEW'
 
@@ -49,5 +50,5 @@ export interface Payment {
 
 export interface CreatePaymentRequest {
   bookingId: number
-  method: PaymentMethod
+  method: OnlinePaymentMethod
 }

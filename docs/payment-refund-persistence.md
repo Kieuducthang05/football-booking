@@ -15,7 +15,7 @@ Trạng thái: **CLOSED 2026-09-20**. Tài liệu này mô tả boundary persist
 
 V34 lưu refund bằng payment status `REFUNDED` cùng các cột `refund_reference`, `refunded_at`, `refund_reason`; payment còn có `CANCELLED`. Refund reference được ứng dụng tự sinh nên chỉ là local marker, không phải provider acknowledgement. Payment đã có `method`, `provider`, provider transaction/reference và optimistic `version`, nhưng chưa có refund aggregate/version riêng. Amount dùng `NUMERIC(14,2)` dù quyết định canonical là whole VND.
 
-Không có `PAID_OFFLINE` trong enum, DB CHECK hoặc write path lịch sử được hỗ trợ; V35 không thêm hay giữ status này. Offline/cash sau này được biểu diễn bằng payment `UNPAID/PAID` cộng method `CASH`, còn booking source/provenance thuộc S1-08.
+Không có `PAID_OFFLINE` trong enum, DB CHECK hoặc write path lịch sử được hỗ trợ; V35 không thêm hay giữ status này. S1-08 hiện tạo offline/cash bằng payment `UNPAID` cộng method `CASH`, còn source `OFFLINE_BOOKING` nằm ở canonical occupancy reference. Transition `UNPAID -> PAID` vẫn chỉ thuộc guarded S2-08; create flow không tự đánh dấu đã thu tiền.
 
 ## V35 expand/migrate
 

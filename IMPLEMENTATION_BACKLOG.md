@@ -401,6 +401,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S1-08 — Owner-only offline/cash booking create
 
+- **Status:** **CLOSED 2026-09-20** — owner API/UI tạo fixed-slot offline booking, cash payment `UNPAID` và canonical occupancy trong một unified transaction.
 - **Stage:** 1
 - **Task ID:** S1-08
 - **Tên task:** Tạo offline booking với payment `UNPAID`
@@ -413,6 +414,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** dùng schema payment/occupancy mới; có thể cần additive booking-source fields.
 - **Test cần có:** role/object auth, same-slot online/offline race, rollback, server amount/source.
 - **Risk nếu triển khai sai:** user tự tạo cash flow, sai tiền hoặc double booking.
+- **Implementation evidence 2026-09-21:** `POST /api/owner/bookings` chỉ nhận customer/field/date/template/contact/notes; Security chặn non-Owner, service re-read field ownership và active CUSTOMER sau day lock. Backend resolve slot/time/price, tạo booking `CONFIRMED`, payment `CASH/UNPAID`, source `OFFLINE_BOOKING`, occupancy reference và owner-attributed status history trong cùng `UnifiedOccupancyCommandService` transaction; customer cash-create cũ trả `CASH_PAYMENT_OWNER_ONLY` 403. Không thêm migration vì V29–V35 đã đủ; source được persist qua canonical occupancy reference và payment method/status giữ tách biệt. PostgreSQL S1-08 suite 5/5 chứng minh server authority, role/object auth, online-vs-offline exactly-one-success, block/closure/legacy-quarantine conflict và rollback tại payment/post-occupancy failure. Cross-cutting targeted suite 41/41 và contract selection 12/12 PASS; full Java 21/PostgreSQL/Testcontainers suite 233/233, fresh/upgrade migration 8/8 và backend package PASS. OpenAPI snapshot là 109 paths/137 operations/124 schemas; frontend 32/32 files, 101/101 tests và production build 447 modules PASS. Mark-paid vẫn ngoài scope và thuộc S2-08.
 
 ### S2-01 — Payment/refund schema theo status đã khóa
 
@@ -664,10 +666,10 @@ P0 business/design decision gates đã khóa: `DEC-005`, `S0-11`, `S0-12`, `S0-1
 
 S0-09 và M0-01 đã CLOSED. Planning/decision blockers tìm thấy bởi S0-10 đã được resolve và formal re-review ngày 2026-09-13 kết luận **GATE OPEN**.
 
-Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01` phải trước `S1-08`. S1-06 đã merge atomic online path nhưng production acceptance vẫn fail closed cho tới policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02.
+Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01 -> S1-08` đã hoàn tất. S1-06 online path vẫn fail closed cho tới policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02. Offline owner flow không đi qua online policy gate và giữ policy provenance legacy-unknown cho tới task policy cutover, không fabricate snapshot.
 
 Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` theo dependency chi tiết.
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-07` và `S2-01` đã CLOSED; availability, online create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy, payment/refund persistence đã tách theo DEC-002. Schema prerequisite cho S1-08 đã đáp ứng nhưng S1-08 chưa bắt đầu; production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-08` và `S2-01` đã CLOSED; availability, online/offline create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy, payment/refund persistence đã tách theo DEC-002. Production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
