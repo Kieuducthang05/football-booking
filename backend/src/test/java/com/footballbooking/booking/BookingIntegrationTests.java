@@ -31,6 +31,8 @@ import com.footballbooking.auth.infrastructure.RefreshTokenRepository;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.BookingStatus;
+import com.footballbooking.booking.domain.BookingTransitionActor;
+import com.footballbooking.booking.domain.BookingTransitionSource;
 import com.footballbooking.booking.domain.SnapshotProvenance;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
@@ -173,7 +175,7 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void customerCanOnlyViewAndCancelOwnedLegacyBookings() throws Exception {
+	void customerCanOnlyCancelOwnedPendingPaymentBookingAndAuditIsComplete() throws Exception {
 		BookingFixture fixture = createFixture();
 		LocalDate date = LocalDate.now(ZoneOffset.UTC).plusDays(5);
 		Booking first = createLegacyBooking(
@@ -182,6 +184,9 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 		Booking second = createLegacyBooking(
 				fixture.secondCustomer(), fixture.field(), date,
 				LocalTime.of(9, 0), LocalTime.of(10, 0), "100000.00", "100000.00");
+		jdbcTemplate.update(
+				"UPDATE bookings SET status = 'PENDING_PAYMENT' WHERE id IN (?, ?)",
+				first.getId(), second.getId());
 		String firstToken = tokenService.createAccessToken(fixture.firstCustomer());
 
 		mockMvc.perform(get("/api/bookings/{id}", second.getId())
@@ -195,12 +200,22 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(firstToken)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("CANCELLED"));
-		assertThat(statusHistoryRepository.findAllByBookingIdOrderByCreatedAtAscIdAsc(first.getId()))
-				.singleElement()
-				.satisfies(history -> {
-					assertThat(history.getOldStatus()).isEqualTo(BookingStatus.PENDING_CONFIRMATION);
-					assertThat(history.getNewStatus()).isEqualTo(BookingStatus.CANCELLED);
-				});
+
+		Booking cancelled = bookingRepository.findById(first.getId()).orElseThrow();
+		var history = statusHistoryRepository
+				.findAllByBookingIdOrderByCreatedAtAscIdAsc(first.getId());
+		assertThat(cancelled.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+		assertThat(cancelled.getCancelledAt()).isNotNull();
+		assertThat(history).singleElement().satisfies(entry -> {
+			assertThat(entry.getOldStatus()).isEqualTo(BookingStatus.PENDING_PAYMENT);
+			assertThat(entry.getNewStatus()).isEqualTo(BookingStatus.CANCELLED);
+			assertThat(entry.getActorType()).isEqualTo(BookingTransitionActor.CUSTOMER);
+			assertThat(entry.getChangedBy().getId()).isEqualTo(fixture.firstCustomer().getId());
+			assertThat(entry.getSource()).isEqualTo(BookingTransitionSource.CUSTOMER_CANCEL);
+			assertThat(entry.getReason()).isEqualTo("CUSTOMER_CANCELLED_PENDING_PAYMENT");
+			assertThat(entry.getCorrelationId()).isNotBlank();
+			assertThat(entry.getCreatedAt()).isEqualTo(cancelled.getCancelledAt());
+		});
 
 		Booking completed = createLegacyBooking(
 				fixture.firstCustomer(), fixture.field(), date,
@@ -209,7 +224,7 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(patch("/api/bookings/{id}/cancel", completed.getId())
 				.header("Authorization", bearer(firstToken)))
 				.andExpect(status().isConflict())
-				.andExpect(jsonPath("$.code").value("BOOKING_CANNOT_BE_CANCELLED"));
+				.andExpect(jsonPath("$.code").value("BOOKING_STATUS_TRANSITION_NOT_ALLOWED"));
 	}
 
 	@Test
@@ -223,6 +238,59 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isUnauthorized());
 		mockMvc.perform(get("/api/bookings/me").header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isForbidden());
+		mockMvc.perform(patch("/api/bookings/{id}/cancel", 999999)
+				.header("Authorization", bearer(ownerToken)))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void historyInsertFailureRollsBackBookingTransition() throws Exception {
+		BookingFixture fixture = createFixture();
+		Booking booking = createLegacyBooking(
+				fixture.firstCustomer(),
+				fixture.field(),
+				LocalDate.now(ZoneOffset.UTC).plusDays(5),
+				LocalTime.of(8, 0),
+				LocalTime.of(9, 0),
+				"100000.00",
+				"100000.00");
+		jdbcTemplate.update(
+				"UPDATE bookings SET status = 'PENDING_PAYMENT' WHERE id = ?",
+				booking.getId());
+		String token = tokenService.createAccessToken(fixture.firstCustomer());
+
+		jdbcTemplate.execute("""
+				CREATE OR REPLACE FUNCTION fail_booking_history_insert()
+				RETURNS trigger LANGUAGE plpgsql AS $$
+				BEGIN
+				  RAISE EXCEPTION 'forced booking history failure';
+				END
+				$$
+				""");
+		jdbcTemplate.execute("""
+				CREATE TRIGGER trg_test_fail_booking_history_insert
+				BEFORE INSERT ON booking_status_history
+				FOR EACH ROW EXECUTE FUNCTION fail_booking_history_insert()
+				""");
+		try {
+			mockMvc.perform(patch("/api/bookings/{id}/cancel", booking.getId())
+					.header("Authorization", bearer(token)))
+					.andExpect(status().isInternalServerError())
+					.andExpect(jsonPath("$.code").value("INTERNAL_ERROR"));
+		}
+		finally {
+			jdbcTemplate.execute("""
+					DROP TRIGGER IF EXISTS trg_test_fail_booking_history_insert
+					ON booking_status_history
+					""");
+			jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_booking_history_insert()");
+		}
+
+		Booking unchanged = bookingRepository.findById(booking.getId()).orElseThrow();
+		assertThat(unchanged.getStatus()).isEqualTo(BookingStatus.PENDING_PAYMENT);
+		assertThat(unchanged.getCancelledAt()).isNull();
+		assertThat(statusHistoryRepository
+				.findAllByBookingIdOrderByCreatedAtAscIdAsc(booking.getId())).isEmpty();
 	}
 
 	@Test
@@ -261,6 +329,11 @@ class BookingIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private void cleanDatabase() {
+		jdbcTemplate.execute("""
+				DROP TRIGGER IF EXISTS trg_test_fail_booking_history_insert
+				ON booking_status_history
+				""");
+		jdbcTemplate.execute("DROP FUNCTION IF EXISTS fail_booking_history_insert()");
 		statusHistoryRepository.deleteAllInBatch();
 		bookingRepository.deleteAllInBatch();
 		fieldRepository.deleteAllInBatch();

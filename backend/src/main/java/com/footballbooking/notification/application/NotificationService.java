@@ -155,7 +155,8 @@ public class NotificationService {
 	@Transactional
 	public void onBookingStatusChanged(BookingStatusChangedEvent event) {
 		NotificationTemplate template = bookingTemplate(event.newStatus(), event.reason());
-		Long recipientId = event.changedByUserId().equals(event.customerId())
+		Long recipientId = event.changedByUserId() != null
+				&& event.changedByUserId().equals(event.customerId())
 				? event.ownerId()
 				: event.customerId();
 		create(

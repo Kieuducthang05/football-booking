@@ -123,7 +123,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 35);
+			assertSuccessfulMigrationCount(postgres, 36);
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -660,6 +660,104 @@ class FreshDatabaseMigrationTests {
 		}
 	}
 
+	@Test
+	void v36PreservesLegacyHistoryWithoutFabricatingActorMetadata() throws Exception {
+		try (PostgreSQLContainer postgres = postgres("v35_booking_history_upgrade")) {
+			postgres.start();
+			migrate(postgres, "9");
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+					var statement = connection.createStatement()) {
+				statement.executeUpdate("""
+						INSERT INTO users (id, email, password_hash, full_name, role, status)
+						VALUES
+						  (9701, 'history-owner@example.com', 'hash', 'History Owner', 'OWNER', 'ACTIVE'),
+						  (9702, 'history-customer@example.com', 'hash', 'History Customer', 'CUSTOMER', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO stadiums (
+						    id, owner_id, name, address, district, city, latitude, longitude,
+						    phone, status)
+						VALUES (
+						    9710, 9701, 'History Stadium', '1 Audit Street', 'District 1',
+						    'Ho Chi Minh City', 10.77, 106.70, '+84901234567', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO fields (id, stadium_id, name, field_type, status)
+						VALUES (9720, 9710, 'History Field', 'FIVE_A_SIDE', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO bookings (
+						    id, booking_code, customer_id, field_id, booking_date,
+						    start_time, end_time, unit_price, total_price, status,
+						    contact_name, contact_phone)
+						VALUES (
+						    9730, 'BK-HISTORY-UPGRADE', 9702, 9720, DATE '2026-07-02',
+						    TIME '10:00', TIME '11:00', 150000, 150000, 'COMPLETED',
+						    'History Customer', '+84907654321')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO booking_status_history (
+						    id, booking_id, old_status, new_status, changed_by, reason, created_at)
+						VALUES (
+						    9740, 9730, 'CONFIRMED', 'COMPLETED', 9701,
+						    'Historical completion', TIMESTAMPTZ '2026-07-02 04:00:00Z')
+						""");
+			}
+
+			migrate(postgres, null);
+
+			assertSuccessfulMigrationCount(postgres, 36);
+			assertThat(queryScalar(postgres, """
+					SELECT old_status || ':' || new_status || ':' || changed_by || ':' || reason
+					FROM booking_status_history WHERE id = 9740
+					""")).isEqualTo(
+						"CONFIRMED:COMPLETED:9701:Historical completion");
+			assertThat(queryScalar(postgres, """
+					SELECT actor_type FROM booking_status_history WHERE id = 9740
+					""")).isNull();
+			assertThat(queryScalar(postgres, """
+					SELECT transition_source FROM booking_status_history WHERE id = 9740
+					""")).isNull();
+			assertThat(queryScalar(postgres, """
+					SELECT correlation_id FROM booking_status_history WHERE id = 9740
+					""")).isNull();
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+					var statement = connection.createStatement()) {
+				statement.executeUpdate("""
+						INSERT INTO booking_status_history (
+						    booking_id, old_status, new_status, changed_by, actor_type,
+						    transition_source, correlation_id, reason, created_at)
+						VALUES (
+						    9730, NULL, 'COMPLETED', NULL, 'SYSTEM', 'SYSTEM_COMPLETION',
+						    'scheduler-9730', 'System audit fixture',
+						    TIMESTAMPTZ '2026-07-02 04:00:01Z')
+						""");
+			}
+			assertThat(queryScalar(postgres, """
+					SELECT actor_type || ':' || transition_source || ':' || correlation_id
+					FROM booking_status_history WHERE correlation_id = 'scheduler-9730'
+					""")).isEqualTo("SYSTEM:SYSTEM_COMPLETION:scheduler-9730");
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+				assertThatThrownBy(() -> {
+					try (var statement = connection.createStatement()) {
+						statement.executeUpdate("""
+								INSERT INTO booking_status_history (
+								    booking_id, old_status, new_status, changed_by, reason)
+								VALUES (9730, 'CONFIRMED', 'COMPLETED', 9701, 'Missing V36 metadata')
+								""");
+					}
+				})
+						.hasMessageContaining("ck_booking_status_history_actor_identity");
+			}
+		}
+	}
+
 	private PostgreSQLContainer postgres(String databaseName) {
 		return new PostgreSQLContainer("postgres:17-alpine")
 				.withDatabaseName(databaseName)
@@ -678,7 +776,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 35);
+		assertSuccessfulMigrationCount(postgres, 36);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -722,6 +820,14 @@ class FreshDatabaseMigrationTests {
 		assertThat(constraintExists(postgres, "ck_payments_amount_whole_vnd")).isTrue();
 		assertThat(constraintExists(postgres, "ck_refunds_status")).isTrue();
 		assertThat(constraintExists(postgres, "ck_refunds_refunded_evidence")).isTrue();
+		assertThat(columnExists(postgres, "booking_status_history", "actor_type")).isTrue();
+		assertThat(columnExists(postgres, "booking_status_history", "transition_source")).isTrue();
+		assertThat(columnExists(postgres, "booking_status_history", "correlation_id")).isTrue();
+		assertThat(constraintExists(postgres,
+				"ck_booking_status_history_actor_identity")).isTrue();
+		assertThat(constraintExists(postgres,
+				"ck_booking_status_history_new_audit_complete")).isTrue();
+		assertThat(indexExists(postgres, "ix_booking_status_history_correlation")).isTrue();
 		assertThat(indexExists(postgres, "uk_refunds_attempt_reference")).isTrue();
 		assertThat(constraintExists(postgres, "ck_bookings_create_command_identity_pair")).isTrue();
 		assertThat(constraintExists(postgres,

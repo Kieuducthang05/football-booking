@@ -21,6 +21,8 @@ import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
 import com.footballbooking.booking.domain.BookingStatusHistory;
 import com.footballbooking.booking.domain.BookingTemporalSnapshot;
+import com.footballbooking.booking.domain.BookingTransitionActor;
+import com.footballbooking.booking.domain.BookingTransitionSource;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.exception.BusinessException;
@@ -51,6 +53,7 @@ public class BookingService {
 
 	private final BookingRepository bookingRepository;
 	private final BookingStatusHistoryRepository statusHistoryRepository;
+	private final BookingTransitionService transitionService;
 	private final FieldRepository fieldRepository;
 	private final UserRepository userRepository;
 	private final FixedSlotBookingResolver fixedSlotBookingResolver;
@@ -64,6 +67,7 @@ public class BookingService {
 	public BookingService(
 			BookingRepository bookingRepository,
 			BookingStatusHistoryRepository statusHistoryRepository,
+			BookingTransitionService transitionService,
 			FieldRepository fieldRepository,
 			UserRepository userRepository,
 			FixedSlotBookingResolver fixedSlotBookingResolver,
@@ -75,6 +79,7 @@ public class BookingService {
 			Clock clock) {
 		this.bookingRepository = bookingRepository;
 		this.statusHistoryRepository = statusHistoryRepository;
+		this.transitionService = transitionService;
 		this.fieldRepository = fieldRepository;
 		this.userRepository = userRepository;
 		this.fixedSlotBookingResolver = fixedSlotBookingResolver;
@@ -141,45 +146,11 @@ public class BookingService {
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found")));
 	}
 
-	@Transactional
 	public BookingResponse cancel(Long bookingId) {
-		Booking booking = bookingRepository.findOwnedByIdForUpdate(
+		return BookingResponse.from(transitionService.cancelPendingPaymentByCustomer(
 				bookingId,
-				currentUserProvider.requireUserId())
-				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
-		if (booking.getStatus() == BookingStatus.CANCELLED) {
-			return BookingResponse.from(booking);
-		}
-		if (!booking.isCancellable()) {
-			throw new BusinessException(
-					"BOOKING_CANNOT_BE_CANCELLED",
-					"A booking in status %s cannot be cancelled".formatted(booking.getStatus()),
-					HttpStatus.CONFLICT);
-		}
-		BookingStatus oldStatus = booking.getStatus();
-		Instant transitionAt = clock.instant();
-		booking.cancel(transitionAt);
-		Booking saved = bookingRepository.saveAndFlush(booking);
-		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
-				saved,
-				oldStatus,
-				BookingStatus.CANCELLED,
-				saved.getCustomer(),
-				null,
-				transitionAt));
-		eventPublisher.publishEvent(new BookingStatusChangedEvent(
-				saved.getId(),
-				saved.getCustomer().getId(),
-				saved.getField().getStadium().getOwner().getId(),
-				oldStatus,
-				BookingStatus.CANCELLED,
-				saved.getCustomer().getId(),
-				null));
-		eventPublisher.publishEvent(new PaidBookingRefundRequestedEvent(
-				saved.getId(),
-				saved.getCustomer().getId(),
-				"Cancelled by customer"));
-		return BookingResponse.from(saved);
+				currentUserProvider.requireUserId(),
+				UUID.randomUUID().toString()));
 	}
 
 	private void validateBookingDate(LocalDate bookingDate) {
@@ -311,12 +282,14 @@ public class BookingService {
 		public void apply(OccupancyReference occupancyReference) {
 			booking.attachOccupancy(occupancyReference);
 			Booking saved = bookingRepository.saveAndFlush(booking);
-			statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
+			statusHistoryRepository.saveAndFlush(BookingStatusHistory.initialState(
 					saved,
-					BookingStatus.PENDING_CONFIRMATION,
 					BookingStatus.PENDING_PAYMENT,
 					saved.getCustomer(),
+					BookingTransitionActor.CUSTOMER,
+					BookingTransitionSource.ONLINE_BOOKING_CREATE,
 					"ONLINE_BOOKING_CREATED",
+					commandKey.toString(),
 					saved.getCreatedAt()));
 			eventPublisher.publishEvent(new BookingCreatedEvent(
 					saved.getId(),

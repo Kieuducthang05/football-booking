@@ -134,14 +134,10 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 		assertThat(created.get("paymentUrl").asText())
 				.contains("provider=VNPAY", "paymentReference=", "amount=150000.00");
 		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
-				.isEqualTo(BookingStatus.PENDING_PAYMENT);
+				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 		assertThat(statusHistoryRepository
 				.findAllByBookingIdOrderByCreatedAtAscIdAsc(booking.getId()))
-				.singleElement()
-				.satisfies(change -> {
-					assertThat(change.getOldStatus()).isEqualTo(BookingStatus.PENDING_CONFIRMATION);
-					assertThat(change.getNewStatus()).isEqualTo(BookingStatus.PENDING_PAYMENT);
-				});
+				.isEmpty();
 
 		createPayment(customerToken, booking.getId(), PaymentMethod.MOMO, "", 409);
 		mockMvc.perform(get("/api/payments/{id}", created.get("id").asLong())
@@ -188,7 +184,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.code").value("PAYMENT_AMOUNT_MISMATCH"));
 		assertThat(payment(first).getStatus()).isEqualTo(PaymentStatus.PENDING);
 		assertThat(bookingRepository.findById(firstBooking.getId()).orElseThrow().getStatus())
-				.isEqualTo(BookingStatus.PENDING_PAYMENT);
+				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 
 		performSignedCallback(PaymentProvider.VNPAY, valid, 200)
 				.andExpect(jsonPath("$.status").value("PAID"))
@@ -237,7 +233,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 		performSignedCallback(PaymentProvider.MOMO, failed, 200)
 				.andExpect(jsonPath("$.status").value("FAILED"));
 		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
-				.isEqualTo(BookingStatus.PENDING_PAYMENT);
+				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 
 		JsonNode retry = createPayment(token, booking.getId(), PaymentMethod.VNPAY, "", 201);
 		assertThat(retry.get("status").asText()).isEqualTo("PENDING");
@@ -247,7 +243,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void keepsPaidPaymentAndCreatesPendingRefundIntentWhenOwnerRejects()
+	void legacyOwnerRejectIsFailClosedAndDoesNotCreateRefundIntent()
 			throws Exception {
 		Fixture fixture = createFixture();
 		Booking booking = createBooking(fixture.customer(), fixture.field(), LocalTime.of(8, 0));
@@ -267,26 +263,23 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(ownerToken))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"reason\":\"Heavy rain\"}"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("REJECTED"));
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_LEGACY_TRANSITION_UNAVAILABLE"));
 
 		Payment paidPayment = payment(created);
 		assertThat(paidPayment.getStatus()).isEqualTo(PaymentStatus.PAID);
 		assertThat(paidPayment.getRefundReference()).isNull();
-		Refund refund = refundRepository
-				.findAllByPaymentIdOrderByCreatedAtDescIdDesc(paidPayment.getId())
-				.getFirst();
-		assertThat(refund.getStatus()).isEqualTo(RefundStatus.REFUND_PENDING);
-		assertThat(refund.getAttemptReference()).startsWith("RF-COMPAT-");
-		assertThat(refund.getAmount()).isEqualByComparingTo(BOOKING_TOTAL);
-		assertThat(refund.getReason()).isEqualTo("Heavy rain");
-		assertThat(refund.getAcknowledgedAt()).isNull();
+		assertThat(refundRepository
+				.findAllByPaymentIdOrderByCreatedAtDescIdDesc(paidPayment.getId()))
+				.isEmpty();
+		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getStatus())
+				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 		mockMvc.perform(get("/api/owner/bookings/{id}/payments", booking.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].status").value("PAID"))
-				.andExpect(jsonPath("$[0].refunds[0].status").value("REFUND_PENDING"))
-				.andExpect(jsonPath("$[0].refunds[0].amount").value(150000.00));
+				.andExpect(jsonPath("$[0].refunds.length()").value(0));
 	}
 
 	@Test
@@ -294,6 +287,8 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 			throws Exception {
 		Fixture fixture = createFixture();
 		Booking booking = createBooking(fixture.customer(), fixture.field(), LocalTime.of(8, 0));
+		booking.applyGuardedTransition(BookingStatus.PENDING_PAYMENT, Instant.now());
+		bookingRepository.saveAndFlush(booking);
 		String token = tokenService.createAccessToken(fixture.customer());
 		JsonNode created = createPayment(token, booking.getId(), PaymentMethod.VNPAY, "", 201);
 

@@ -38,6 +38,9 @@ import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository
 import com.footballbooking.field.domain.Field;
 import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
+import com.footballbooking.payment.domain.Payment;
+import com.footballbooking.payment.domain.PaymentMethod;
+import com.footballbooking.payment.infrastructure.PaymentRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.stadium.infrastructure.StadiumRepository;
@@ -58,6 +61,9 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
 	private BookingStatusHistoryRepository statusHistoryRepository;
+
+	@Autowired
+	private PaymentRepository paymentRepository;
 
 	@Autowired
 	private BookingAvailabilityRepository bookingAvailabilityRepository;
@@ -142,32 +148,39 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void confirmAndCompleteEnforceTransitionsAndRecordEveryChange() throws Exception {
+	void legacyConfirmIsFailClosedAndOfflineCompletionUsesCentralGuard() throws Exception {
 		Fixture fixture = createFixture();
-		Booking booking = createBooking(
+		Booking legacy = createBooking(
 				fixture.customer(), fixture.firstField(),
 				LocalDate.now(ZoneOffset.UTC).plusDays(2),
 				LocalTime.of(8, 0), LocalTime.of(9, 0), BookingStatus.PENDING_CONFIRMATION);
+		Booking offline = createBooking(
+				fixture.customer(), fixture.firstField(),
+				LocalDate.now(ZoneOffset.UTC).minusDays(1),
+				LocalTime.of(8, 0), LocalTime.of(9, 0), BookingStatus.CONFIRMED);
+		paymentRepository.saveAndFlush(Payment.create(
+				offline,
+				new BigDecimal("100000.00"),
+				PaymentMethod.CASH,
+				"PAY-OFFLINE-COMPLETE"));
 		Booking cancelled = createBooking(
 				fixture.customer(), fixture.firstField(),
 				LocalDate.now(ZoneOffset.UTC).plusDays(3),
 				LocalTime.of(8, 0), LocalTime.of(9, 0), BookingStatus.CANCELLED);
 		String ownerToken = tokenService.createAccessToken(fixture.owner());
 
-		mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", booking.getId())
-				.header("Authorization", bearer(ownerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("CONFIRMED"));
-		mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", booking.getId())
+		mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", legacy.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isConflict())
-				.andExpect(jsonPath("$.code").value("BOOKING_STATUS_TRANSITION_NOT_ALLOWED"));
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_LEGACY_TRANSITION_UNAVAILABLE"));
 		mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", cancelled.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isConflict())
-				.andExpect(jsonPath("$.code").value("BOOKING_STATUS_TRANSITION_NOT_ALLOWED"));
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_LEGACY_TRANSITION_UNAVAILABLE"));
 
-		mockMvc.perform(patch("/api/owner/bookings/{id}/complete", booking.getId())
+		mockMvc.perform(patch("/api/owner/bookings/{id}/complete", offline.getId())
 				.header("Authorization", bearer(ownerToken)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("COMPLETED"))
@@ -179,18 +192,21 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.code").value("BOOKING_STATUS_TRANSITION_NOT_ALLOWED"));
 
 		List<BookingStatusHistory> history = statusHistoryRepository
-				.findAllByBookingIdOrderByCreatedAtAscIdAsc(booking.getId());
-		assertThat(history).hasSize(2);
-		assertThat(history.get(0).getOldStatus()).isEqualTo(BookingStatus.PENDING_CONFIRMATION);
-		assertThat(history.get(0).getNewStatus()).isEqualTo(BookingStatus.CONFIRMED);
-		assertThat(history.get(1).getOldStatus()).isEqualTo(BookingStatus.CONFIRMED);
-		assertThat(history.get(1).getNewStatus()).isEqualTo(BookingStatus.COMPLETED);
-		assertThat(bookingRepository.findById(booking.getId()).orElseThrow().getCompletedAt())
-				.isEqualTo(history.get(1).getCreatedAt());
+				.findAllByBookingIdOrderByCreatedAtAscIdAsc(offline.getId());
+		assertThat(history).singleElement().satisfies(change -> {
+			assertThat(change.getOldStatus()).isEqualTo(BookingStatus.CONFIRMED);
+			assertThat(change.getNewStatus()).isEqualTo(BookingStatus.COMPLETED);
+			assertThat(change.getActorType().name()).isEqualTo("OWNER");
+			assertThat(change.getSource().name()).isEqualTo("OWNER_OFFLINE_COMPLETION");
+			assertThat(change.getReason()).isEqualTo("OWNER_COMPLETED_OFFLINE_BOOKING");
+			assertThat(change.getCorrelationId()).isNotBlank();
+		});
+		assertThat(bookingRepository.findById(offline.getId()).orElseThrow().getCompletedAt())
+				.isEqualTo(history.getFirst().getCreatedAt());
 	}
 
 	@Test
-	void rejectRequiresReasonRecordsHistoryReleasesSlotAndRequestsPaidRefund() throws Exception {
+	void legacyRejectValidatesRequestThenFailsClosedWithoutMutation() throws Exception {
 		Fixture fixture = createFixture();
 		LocalDate date = LocalDate.now(ZoneOffset.UTC).plusDays(2);
 		LocalTime start = LocalTime.of(8, 0);
@@ -213,25 +229,18 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(ownerToken))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"reason\":\"  Maintenance   issue  \"}"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("REJECTED"));
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_LEGACY_TRANSITION_UNAVAILABLE"));
 
 		assertThat(bookingAvailabilityRepository.findOccupyingIntervals(
-				fixture.firstField().getId(), date, start, end)).isEmpty();
+				fixture.firstField().getId(), date, start, end)).hasSize(1);
 		List<BookingStatusHistory> history = statusHistoryRepository
 				.findAllByBookingIdOrderByCreatedAtAscIdAsc(booking.getId());
-		assertThat(history).singleElement().satisfies(change -> {
-			assertThat(change.getOldStatus()).isEqualTo(BookingStatus.PENDING_CONFIRMATION);
-			assertThat(change.getNewStatus()).isEqualTo(BookingStatus.REJECTED);
-			assertThat(change.getReason()).isEqualTo("Maintenance issue");
-		});
+		assertThat(history).isEmpty();
 		assertThat(applicationEvents.stream(PaidBookingRefundRequestedEvent.class)
 				.filter(event -> event.bookingId().equals(booking.getId())))
-				.singleElement()
-				.satisfies(event -> {
-					assertThat(event.customerId()).isEqualTo(fixture.customer().getId());
-					assertThat(event.reason()).isEqualTo("Maintenance issue");
-				});
+				.isEmpty();
 	}
 
 	@Test
@@ -260,6 +269,7 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 
 	private void cleanDatabase() {
 		statusHistoryRepository.deleteAllInBatch();
+		paymentRepository.deleteAllInBatch();
 		bookingRepository.deleteAllInBatch();
 		fieldRepository.deleteAllInBatch();
 		stadiumRepository.deleteAllInBatch();
@@ -341,7 +351,7 @@ class OwnerBookingManagementIntegrationTests extends PostgresIntegrationTest {
 				"+84901234567",
 				null);
 		if (status != BookingStatus.PENDING_CONFIRMATION) {
-			booking.changeStatus(status, Instant.now());
+			booking.applyGuardedTransition(status, Instant.now());
 		}
 		return bookingRepository.saveAndFlush(booking);
 	}

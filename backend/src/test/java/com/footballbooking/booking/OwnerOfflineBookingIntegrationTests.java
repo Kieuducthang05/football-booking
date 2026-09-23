@@ -158,8 +158,11 @@ class OwnerOfflineBookingIntegrationTests extends PostgresIntegrationTest {
 				""", Long.class, fixture.field().getId(), date, slotId)).isOne();
 		assertThat(jdbcTemplate.queryForObject("""
 				SELECT count(*) FROM booking_status_history
-				WHERE booking_id = ? AND old_status = 'PENDING_CONFIRMATION'
+				WHERE booking_id = ? AND old_status IS NULL
 				  AND new_status = 'CONFIRMED' AND changed_by = ?
+				  AND actor_type = 'OWNER'
+				  AND transition_source = 'OWNER_OFFLINE_BOOKING_CREATE'
+				  AND correlation_id IS NOT NULL
 				  AND reason = 'OWNER_OFFLINE_BOOKING_CREATED_PAYMENT_UNPAID_CASH_OCCUPANCY_RESERVED'
 				""", Long.class, bookingId, fixture.owner().getId())).isOne();
 		assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM refunds", Long.class)).isZero();

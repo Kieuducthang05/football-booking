@@ -14,13 +14,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.footballbooking.booking.application.BookingStatusChangedEvent;
 import com.footballbooking.booking.application.PaidBookingRefundRequestedEvent;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
-import com.footballbooking.booking.domain.BookingStatusHistory;
 import com.footballbooking.booking.infrastructure.BookingRepository;
-import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
@@ -35,7 +32,6 @@ import com.footballbooking.payment.domain.PaymentStatus;
 import com.footballbooking.payment.domain.Refund;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
 import com.footballbooking.payment.infrastructure.RefundRepository;
-import com.footballbooking.user.domain.User;
 
 @Service
 public class PaymentService {
@@ -54,7 +50,6 @@ public class PaymentService {
 	private final PaymentRepository paymentRepository;
 	private final RefundRepository refundRepository;
 	private final BookingRepository bookingRepository;
-	private final BookingStatusHistoryRepository statusHistoryRepository;
 	private final CurrentUserProvider currentUserProvider;
 	private final PaymentSignatureService signatureService;
 	private final PaymentCheckoutUrlFactory checkoutUrlFactory;
@@ -66,7 +61,6 @@ public class PaymentService {
 			PaymentRepository paymentRepository,
 			RefundRepository refundRepository,
 			BookingRepository bookingRepository,
-			BookingStatusHistoryRepository statusHistoryRepository,
 			CurrentUserProvider currentUserProvider,
 			PaymentSignatureService signatureService,
 			PaymentCheckoutUrlFactory checkoutUrlFactory,
@@ -76,7 +70,6 @@ public class PaymentService {
 		this.paymentRepository = paymentRepository;
 		this.refundRepository = refundRepository;
 		this.bookingRepository = bookingRepository;
-		this.statusHistoryRepository = statusHistoryRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.signatureService = signatureService;
 		this.checkoutUrlFactory = checkoutUrlFactory;
@@ -108,14 +101,6 @@ public class PaymentService {
 			throw conflict(code, "Booking already has an active payment");
 		}
 
-		if (request.method().isOnline()
-				&& booking.getStatus() == BookingStatus.PENDING_CONFIRMATION) {
-			transitionBooking(
-					booking,
-					BookingStatus.PENDING_PAYMENT,
-					booking.getCustomer(),
-					"Online payment initiated");
-		}
 		Payment payment = Payment.create(
 				booking,
 				requireAuthoritativeGrossAmount(booking),
@@ -287,13 +272,10 @@ public class PaymentService {
 					payment,
 					"Payment completed after booking cancellation");
 		}
-		else if (booking.getStatus() == BookingStatus.PENDING_PAYMENT) {
-			transitionBooking(
-					booking,
-					BookingStatus.PENDING_CONFIRMATION,
-					booking.getCustomer(),
-					"Online payment completed");
-		}
+		// S2-02 intentionally does not confirm the booking here. The official
+		// provider adapter and atomic paid-to-confirmed orchestration are owned by
+		// S2-02A/S2-03 and must invoke BookingTransitionService with verified
+		// provider evidence.
 	}
 
 	private void applyFailedCallback(Payment payment, PaymentCallbackRequest request) {
@@ -320,35 +302,6 @@ public class PaymentService {
 					"PAYMENT_CALLBACK_CONFLICT",
 					"Payment was already finalized by another provider transaction");
 		}
-	}
-
-	private void transitionBooking(
-			Booking booking,
-			BookingStatus targetStatus,
-			User changedBy,
-			String reason) {
-		BookingStatus oldStatus = booking.getStatus();
-		if (oldStatus == targetStatus) {
-			return;
-		}
-		Instant transitionAt = clock.instant();
-		booking.changeStatus(targetStatus, transitionAt);
-		Booking saved = bookingRepository.saveAndFlush(booking);
-		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
-				saved,
-				oldStatus,
-				targetStatus,
-				changedBy,
-				reason,
-				transitionAt));
-		eventPublisher.publishEvent(new BookingStatusChangedEvent(
-				saved.getId(),
-				saved.getCustomer().getId(),
-				saved.getField().getStadium().getOwner().getId(),
-				oldStatus,
-				targetStatus,
-				changedBy.getId(),
-				reason));
 	}
 
 	private void ensureBookingIsPayable(Booking booking) {

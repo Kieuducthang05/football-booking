@@ -402,17 +402,11 @@ public class Booking {
 		}
 	}
 
-	public boolean isCancellable() {
-		return status == BookingStatus.PENDING_PAYMENT
-				|| status == BookingStatus.PENDING_CONFIRMATION
-				|| status == BookingStatus.CONFIRMED;
-	}
-
-	public void cancel(Instant transitionAt) {
-		changeStatus(BookingStatus.CANCELLED, transitionAt);
-	}
-
-	public void changeStatus(BookingStatus status, Instant transitionAt) {
+	/**
+	 * Mutation hook reserved for BookingTransitionService after policy validation.
+	 * Production callers must never invoke this method directly.
+	 */
+	public void applyGuardedTransition(BookingStatus status, Instant transitionAt) {
 		Instant occurredAt = Objects.requireNonNull(transitionAt, "transitionAt");
 		this.status = Objects.requireNonNull(status, "status");
 		if (status == BookingStatus.COMPLETED && completedAt == null) {

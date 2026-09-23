@@ -437,6 +437,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S2-02 — Central booking transition guard
 
+- **Status:** CLOSED 2026-09-23
 - **Stage:** 2
 - **Task ID:** S2-02
 - **Tên task:** Enforce booking state machine tại backend
@@ -449,6 +450,9 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** có thể cần history actor/correlation/source fields.
 - **Test cần có:** exhaustive transition table unit tests và API authorization tests.
 - **Risk nếu triển khai sai:** bypass payment, complete/cancel sai hoặc mất audit trail.
+- **Implementation:** `BookingTransitionPolicy` khóa allow-list theo DEC-001; `BookingTransitionService` là production mutation boundary và gắn trusted actor/source/reason/correlation. Payment prototype không còn tự đổi booking; legacy `PENDING_CONFIRMATION/REJECTED` chỉ đọc và fail closed. V36 mở rộng history theo kiểu legacy-safe, giữ metadata cũ là `NULL` nhưng dùng `NOT VALID` checks để bắt buộc audit đầy đủ cho mọi row mới. Chi tiết tại `docs/booking-transition-guard.md`.
+- **Verification:** exhaustive matrix 49/49 pairs; transition policy/service unit 61/61; PostgreSQL migration 9/9; booking API authorization/rollback 6/6; targeted booking/payment/owner regressions 20/20; OpenAPI 1/1; full Java 21/PostgreSQL 17.11/Testcontainers suite 296/296 và backend executable package PASS. Frontend không chạy lại vì API/schema không đổi.
+- **Residual ownership:** official VNPay evidence/event thuộc S2-02A; atomic paid-to-confirmed thuộc S2-03; expiry/release thuộc S2-04; cancellation policy/refund/release thuộc S2-05/S2-05A; system completion và offline lifecycle orchestration thuộc S2-07/S2-08; Admin recovery thuộc S3-01.
 
 ### S2-02A — Official VNPay adapter and idempotent event foundation
 

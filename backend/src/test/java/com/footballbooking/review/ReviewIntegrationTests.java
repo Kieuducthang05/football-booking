@@ -299,7 +299,7 @@ class ReviewIntegrationTests extends PostgresIntegrationTest {
 				customer.getFullName(),
 				"+84901234567",
 				null);
-		booking.changeStatus(status, Instant.now());
+		booking.applyGuardedTransition(status, Instant.now());
 		return bookingRepository.saveAndFlush(booking);
 	}
 

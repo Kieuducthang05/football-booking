@@ -217,78 +217,83 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void bookingAndPaidPaymentCreateOwnedNotificationsWithUnreadAndMarkRead() throws Exception {
+	void paidPaymentCreatesOwnedNotificationsAndLegacyBookingActionsFailClosed() throws Exception {
 		User owner = createUser("owner-notify@example.com", "Owner", UserRole.OWNER);
 		User customer = createUser("customer-notify@example.com", "Customer", UserRole.CUSTOMER);
 		User other = createUser("other-notify@example.com", "Other", UserRole.CUSTOMER);
 		Stadium stadium = createStadium(owner, "Notification Arena", StadiumStatus.ACTIVE);
 		Field field = createField(stadium, "Notification Field");
-		Booking confirmed = createBooking(customer, field, BookingStatus.PENDING_CONFIRMATION, 8);
-		Booking rejected = createBooking(customer, field, BookingStatus.PENDING_CONFIRMATION, 10);
+		Booking legacyPaymentBooking = createBooking(
+				customer, field, BookingStatus.PENDING_CONFIRMATION, 8);
+		Booking legacyRejectedBooking = createBooking(
+				customer, field, BookingStatus.PENDING_CONFIRMATION, 10);
 		String ownerToken = tokenService.createAccessToken(owner);
 		String customerToken = tokenService.createAccessToken(customer);
 		String otherToken = tokenService.createAccessToken(other);
 
-                MvcResult paymentResult = mockMvc.perform(post("/api/payments")
-                                .header("Authorization", bearer(customerToken))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"bookingId\":" + confirmed.getId() + ",\"method\":\"VNPAY\"}"))
-                                .andExpect(status().isCreated())
-                                .andReturn();
-                JsonNode paymentJson = objectMapper.readTree(
-                                paymentResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
-                long paymentId = paymentJson.get("id").asLong();
-                PaymentCallbackRequest paidCallback = new PaymentCallbackRequest(
-                                paymentJson.get("paymentReference").asText(),
-                                "VNPAY-NOTIFY-0001",
-                                new BigDecimal("150000.00"),
-                                PaymentCallbackStatus.PAID,
-                                null);
+		MvcResult paymentResult = mockMvc.perform(post("/api/payments")
+				.header("Authorization", bearer(customerToken))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"bookingId\":" + legacyPaymentBooking.getId()
+						+ ",\"method\":\"VNPAY\"}"))
+				.andExpect(status().isCreated())
+				.andReturn();
+		JsonNode paymentJson = objectMapper.readTree(
+				paymentResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
+		long paymentId = paymentJson.get("id").asLong();
+		PaymentCallbackRequest paidCallback = new PaymentCallbackRequest(
+				paymentJson.get("paymentReference").asText(),
+				"VNPAY-NOTIFY-0001",
+				new BigDecimal("150000.00"),
+				PaymentCallbackStatus.PAID,
+				null);
 
-                // The configured sender always throws. A successful response and committed state
-                // prove that email delivery is isolated until after the business transaction commits.
-                mockMvc.perform(post("/api/payments/callbacks/{provider}", PaymentProvider.VNPAY)
-                                .header("X-Payment-Signature",
-                                                paymentSignatureService.sign(PaymentProvider.VNPAY, paidCallback))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content(objectMapper.writeValueAsString(paidCallback)))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.status").value("PAID"));
-                mockMvc.perform(patch("/api/owner/bookings/{id}/confirm", confirmed.getId())
-                                .header("Authorization", bearer(ownerToken)))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.status").value("CONFIRMED"));
-                mockMvc.perform(patch("/api/owner/bookings/{id}/reject", rejected.getId())
-                                .header("Authorization", bearer(ownerToken))
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("{\"reason\":\"Weather warning\"}"))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.status").value("REJECTED"));
-		assertThat(bookingRepository.findById(confirmed.getId()).orElseThrow().getStatus())
-				.isEqualTo(BookingStatus.CONFIRMED);
+		// The configured sender always throws. A successful response and committed state
+		// prove that email delivery is isolated until after the business transaction commits.
+		mockMvc.perform(post("/api/payments/callbacks/{provider}", PaymentProvider.VNPAY)
+				.header("X-Payment-Signature",
+						paymentSignatureService.sign(PaymentProvider.VNPAY, paidCallback))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(paidCallback)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("PAID"));
+		mockMvc.perform(patch(
+				"/api/owner/bookings/{id}/confirm", legacyPaymentBooking.getId())
+				.header("Authorization", bearer(ownerToken)))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_LEGACY_TRANSITION_UNAVAILABLE"));
+		mockMvc.perform(patch(
+				"/api/owner/bookings/{id}/reject", legacyRejectedBooking.getId())
+				.header("Authorization", bearer(ownerToken))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"reason\":\"Weather warning\"}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code")
+						.value("BOOKING_LEGACY_TRANSITION_UNAVAILABLE"));
+		assertThat(bookingRepository.findById(
+				legacyPaymentBooking.getId()).orElseThrow().getStatus())
+				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 		assertThat(paymentRepository.findById(paymentId).orElseThrow().getStatus())
 				.isEqualTo(PaymentStatus.PAID);
 
 		MvcResult notificationsResult = mockMvc.perform(get("/api/notifications")
 				.header("Authorization", bearer(customerToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content.length()").value(3))
-				.andExpect(jsonPath("$.totalElements").value(3))
+				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.totalElements").value(1))
 				.andReturn();
 		JsonNode notifications = objectMapper.readTree(
 				notificationsResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
 		assertThat(notifications.get("content").valueStream()
 				.map(item -> item.get("type").asText()).toList())
-				.containsExactlyInAnyOrder(
-						"BOOKING_CONFIRMED",
-						"BOOKING_REJECTED",
-						"PAYMENT_PAID");
+				.containsExactly("PAYMENT_PAID");
 		long customerNotificationId = notifications.get("content").get(0).get("id").asLong();
 
 		mockMvc.perform(get("/api/notifications/unread-count")
 				.header("Authorization", bearer(customerToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.unreadCount").value(3));
+				.andExpect(jsonPath("$.unreadCount").value(1));
 		mockMvc.perform(get("/api/notifications")
 				.header("Authorization", bearer(otherToken)))
 				.andExpect(status().isOk())
@@ -304,7 +309,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		mockMvc.perform(patch("/api/notifications/read-all")
 				.header("Authorization", bearer(customerToken)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.updatedCount").value(2));
+				.andExpect(jsonPath("$.updatedCount").value(0));
 		mockMvc.perform(get("/api/notifications/unread-count")
 				.header("Authorization", bearer(customerToken)))
 				.andExpect(status().isOk())
@@ -420,7 +425,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 				"+84901234567",
 				null);
 		if (status != BookingStatus.PENDING_CONFIRMATION) {
-			booking.changeStatus(status, Instant.now());
+			booking.applyGuardedTransition(status, Instant.now());
 		}
 		return bookingRepository.saveAndFlush(booking);
 	}

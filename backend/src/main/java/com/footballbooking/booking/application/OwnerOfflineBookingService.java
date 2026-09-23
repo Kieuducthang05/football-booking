@@ -20,6 +20,8 @@ import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
 import com.footballbooking.booking.domain.BookingStatusHistory;
 import com.footballbooking.booking.domain.BookingTemporalSnapshot;
+import com.footballbooking.booking.domain.BookingTransitionActor;
+import com.footballbooking.booking.domain.BookingTransitionSource;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.exception.BusinessException;
@@ -102,7 +104,7 @@ public class OwnerOfflineBookingService {
 				UUID.randomUUID());
 		return occupancyCommandService.reserve(
 				command,
-				new OfflineBookingReserveWork(ownerId, request))
+				new OfflineBookingReserveWork(ownerId, request, command.correlationId()))
 				.domainResult();
 	}
 
@@ -127,6 +129,7 @@ public class OwnerOfflineBookingService {
 
 		private final Long ownerId;
 		private final CreateOwnerOfflineBookingRequest request;
+		private final UUID correlationId;
 		private User owner;
 		private Booking booking;
 		private OccupancyClaim claim;
@@ -134,9 +137,11 @@ public class OwnerOfflineBookingService {
 
 		private OfflineBookingReserveWork(
 				Long ownerId,
-				CreateOwnerOfflineBookingRequest request) {
+				CreateOwnerOfflineBookingRequest request,
+				UUID correlationId) {
 			this.ownerId = ownerId;
 			this.request = request;
+			this.correlationId = correlationId;
 		}
 
 		@Override
@@ -212,12 +217,14 @@ public class OwnerOfflineBookingService {
 		public void apply(OccupancyReference occupancyReference) {
 			booking.attachOccupancy(occupancyReference);
 			Booking saved = bookingRepository.saveAndFlush(booking);
-			statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
+			statusHistoryRepository.saveAndFlush(BookingStatusHistory.initialState(
 					saved,
-					BookingStatus.PENDING_CONFIRMATION,
 					BookingStatus.CONFIRMED,
 					owner,
+					BookingTransitionActor.OWNER,
+					BookingTransitionSource.OWNER_OFFLINE_BOOKING_CREATE,
 					"OWNER_OFFLINE_BOOKING_CREATED_PAYMENT_UNPAID_CASH_OCCUPANCY_RESERVED",
+					correlationId.toString(),
 					saved.getCreatedAt()));
 			eventPublisher.publishEvent(new BookingCreatedEvent(
 					saved.getId(),

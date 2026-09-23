@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.footballbooking.booking.infrastructure.BookingRepository;
-import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.payment.api.PaymentCallbackRequest;
@@ -28,7 +27,6 @@ class PaymentServiceTests {
 		PaymentRepository paymentRepository = mock(PaymentRepository.class);
 		RefundRepository refundRepository = mock(RefundRepository.class);
 		BookingRepository bookingRepository = mock(BookingRepository.class);
-		BookingStatusHistoryRepository historyRepository = mock(BookingStatusHistoryRepository.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
 		PaymentSignatureService signatureService = mock(PaymentSignatureService.class);
 		PaymentCheckoutUrlFactory checkoutUrlFactory = mock(PaymentCheckoutUrlFactory.class);
@@ -37,7 +35,6 @@ class PaymentServiceTests {
 				paymentRepository,
 				refundRepository,
 				bookingRepository,
-				historyRepository,
 				currentUserProvider,
 				signatureService,
 				checkoutUrlFactory,
@@ -60,7 +57,6 @@ class PaymentServiceTests {
 				paymentRepository,
 				refundRepository,
 				bookingRepository,
-				historyRepository,
 				currentUserProvider,
 				signatureService,
 				checkoutUrlFactory,

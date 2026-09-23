@@ -33,6 +33,7 @@ class BookingServiceTests {
 	void rejectsPastBookingBeforeReadingUserOrFieldData() {
 		BookingRepository bookingRepository = mock(BookingRepository.class);
 		BookingStatusHistoryRepository historyRepository = mock(BookingStatusHistoryRepository.class);
+		BookingTransitionService transitionService = mock(BookingTransitionService.class);
 		FieldRepository fieldRepository = mock(FieldRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FixedSlotBookingResolver slotResolver = mock(FixedSlotBookingResolver.class);
@@ -47,6 +48,7 @@ class BookingServiceTests {
 		BookingService service = new BookingService(
 				bookingRepository,
 				historyRepository,
+				transitionService,
 				fieldRepository,
 				userRepository,
 				slotResolver,
@@ -75,6 +77,8 @@ class BookingServiceTests {
 		assertThat(exception.getCode()).isEqualTo("INVALID_BOOKING_DATE");
 		verifyNoInteractions(
 				historyRepository,
+				transitionService,
+				transitionService,
 				fieldRepository,
 				userRepository,
 				slotResolver,

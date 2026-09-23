@@ -1,10 +1,8 @@
 package com.footballbooking.booking.application;
 
-import java.time.Clock;
-import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -15,14 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.footballbooking.booking.api.BookingResponse;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingStatus;
-import com.footballbooking.booking.domain.BookingStatusHistory;
 import com.footballbooking.booking.infrastructure.BookingRepository;
-import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
 import com.footballbooking.common.api.PageResponse;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
-import com.footballbooking.user.domain.User;
 
 @Service
 public class OwnerBookingManagementService {
@@ -30,22 +25,16 @@ public class OwnerBookingManagementService {
 	private static final int MAXIMUM_PAGE_SIZE = 100;
 
 	private final BookingRepository bookingRepository;
-	private final BookingStatusHistoryRepository statusHistoryRepository;
 	private final CurrentUserProvider currentUserProvider;
-	private final ApplicationEventPublisher eventPublisher;
-	private final Clock clock;
+	private final BookingTransitionService transitionService;
 
 	public OwnerBookingManagementService(
 			BookingRepository bookingRepository,
-			BookingStatusHistoryRepository statusHistoryRepository,
 			CurrentUserProvider currentUserProvider,
-			ApplicationEventPublisher eventPublisher,
-			Clock clock) {
+			BookingTransitionService transitionService) {
 		this.bookingRepository = bookingRepository;
-		this.statusHistoryRepository = statusHistoryRepository;
 		this.currentUserProvider = currentUserProvider;
-		this.eventPublisher = eventPublisher;
-		this.clock = clock;
+		this.transitionService = transitionService;
 	}
 
 	@Transactional(readOnly = true)
@@ -85,70 +74,21 @@ public class OwnerBookingManagementService {
 
 	@Transactional
 	public BookingResponse confirm(Long bookingId) {
-		return transition(
-				bookingId,
-				BookingStatus.PENDING_CONFIRMATION,
-				BookingStatus.CONFIRMED,
-				null).response();
+		requireOwnedForUpdate(bookingId);
+		throw legacyTransitionUnavailable();
 	}
 
 	@Transactional
 	public BookingResponse reject(Long bookingId, String rejectionReason) {
-		String reason = rejectionReason.trim().replaceAll("\\s+", " ");
-		TransitionResult result = transition(
-				bookingId,
-				BookingStatus.PENDING_CONFIRMATION,
-				BookingStatus.REJECTED,
-				reason);
-		eventPublisher.publishEvent(new PaidBookingRefundRequestedEvent(
-				result.response().id(),
-				result.customerId(),
-				reason));
-		return result.response();
+		requireOwnedForUpdate(bookingId);
+		throw legacyTransitionUnavailable();
 	}
 
-	@Transactional
 	public BookingResponse complete(Long bookingId) {
-		return transition(
+		return BookingResponse.from(transitionService.completeOfflineByOwner(
 				bookingId,
-				BookingStatus.CONFIRMED,
-				BookingStatus.COMPLETED,
-				null).response();
-	}
-
-	private TransitionResult transition(
-			Long bookingId,
-			BookingStatus requiredStatus,
-			BookingStatus targetStatus,
-			String reason) {
-		Long ownerId = currentUserProvider.requireUserId();
-		Booking booking = bookingRepository.findOwnerOwnedByIdForUpdate(bookingId, ownerId)
-				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
-		if (booking.getStatus() != requiredStatus) {
-			throw transitionNotAllowed(booking.getStatus(), targetStatus);
-		}
-
-		BookingStatus oldStatus = booking.getStatus();
-		User actor = booking.getField().getStadium().getOwner();
-		Instant transitionAt = clock.instant();
-		booking.changeStatus(targetStatus, transitionAt);
-		Booking saved = bookingRepository.saveAndFlush(booking);
-		statusHistoryRepository.saveAndFlush(BookingStatusHistory.record(
-				saved,
-				oldStatus,
-				targetStatus,
-				actor,
-				reason,
-				transitionAt));
-		eventPublisher.publishEvent(new BookingStatusChangedEvent(
-				saved.getId(),
-				saved.getCustomer().getId(),
-				ownerId,
-				oldStatus,
-				targetStatus,
-				actor.getId(),
-				reason));
-		return new TransitionResult(BookingResponse.from(saved), saved.getCustomer().getId());
+				currentUserProvider.requireUserId(),
+				UUID.randomUUID().toString()));
 	}
 
 	private void validateListParameters(Long stadiumId, Long fieldId, int page, int size) {
@@ -166,19 +106,22 @@ public class OwnerBookingManagementService {
 		}
 	}
 
-	private BusinessException transitionNotAllowed(
-			BookingStatus currentStatus,
-			BookingStatus targetStatus) {
+	private BusinessException legacyTransitionUnavailable() {
 		return new BusinessException(
-				"BOOKING_STATUS_TRANSITION_NOT_ALLOWED",
-				"Booking cannot transition from %s to %s".formatted(currentStatus, targetStatus),
+				"BOOKING_LEGACY_TRANSITION_UNAVAILABLE",
+				"Legacy PENDING_CONFIRMATION/REJECTED transitions are read-only until an explicit migration decision",
 				HttpStatus.CONFLICT);
+	}
+
+	private void requireOwnedForUpdate(Long bookingId) {
+		bookingRepository.findOwnerOwnedByIdForUpdate(
+				bookingId,
+				currentUserProvider.requireUserId())
+				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 	}
 
 	private BusinessException validationError(String message) {
 		return new BusinessException("VALIDATION_ERROR", message, HttpStatus.BAD_REQUEST);
 	}
 
-	private record TransitionResult(BookingResponse response, Long customerId) {
-	}
 }

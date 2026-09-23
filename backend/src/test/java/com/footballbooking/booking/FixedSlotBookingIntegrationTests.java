@@ -238,8 +238,7 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				created.get("id").asLong()))
 				.singleElement()
 				.satisfies(history -> {
-					assertThat(history.getOldStatus()).isEqualTo(
-							com.footballbooking.booking.domain.BookingStatus.PENDING_CONFIRMATION);
+					assertThat(history.getOldStatus()).isNull();
 					assertThat(history.getNewStatus()).isEqualTo(
 							com.footballbooking.booking.domain.BookingStatus.PENDING_PAYMENT);
 					assertThat(history.getReason()).isEqualTo("ONLINE_BOOKING_CREATED");
