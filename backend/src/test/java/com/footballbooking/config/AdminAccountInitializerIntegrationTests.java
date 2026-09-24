@@ -39,8 +39,8 @@ import tools.jackson.databind.ObjectMapper;
 @ExtendWith(OutputCaptureExtension.class)
 class AdminAccountInitializerIntegrationTests extends PostgresIntegrationTest {
 
-	private static final String ADMIN_EMAIL = "admin@thang.com";
-	private static final String ADMIN_PASSWORD = "02072005";
+	private static final String ADMIN_EMAIL = "bootstrap-admin@example.com";
+	private static final String ADMIN_PASSWORD = "BootstrapAdminPassphrase2026!";
 
 	@Autowired
 	private AdminAccountInitializer initializer;
@@ -62,7 +62,8 @@ class AdminAccountInitializerIntegrationTests extends PostgresIntegrationTest {
 
 	@DynamicPropertySource
 	static void configureDefaultAdmin(DynamicPropertyRegistry registry) {
-		registry.add("app.admin.email", () -> "  Admin@Thang.COM  ");
+		registry.add("app.admin.bootstrap-enabled", () -> true);
+		registry.add("app.admin.email", () -> "  Bootstrap-Admin@Example.COM  ");
 		registry.add("app.admin.password", () -> ADMIN_PASSWORD);
 	}
 
