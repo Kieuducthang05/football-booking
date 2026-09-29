@@ -1,3 +1,9 @@
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 app:
   payment:
     checkout-base-url: ${PAYMENT_CHECKOUT_BASE_URL:http://localhost:8080/payment-checkout}
