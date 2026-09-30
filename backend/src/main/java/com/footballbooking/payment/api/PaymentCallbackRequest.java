@@ -1,6 +1,7 @@
 package com.footballbooking.payment.api;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -13,5 +14,6 @@ public record PaymentCallbackRequest(
 		@NotBlank @Size(max = 128) String providerTransactionId,
 		@NotNull @DecimalMin("0.00") @Digits(integer = 12, fraction = 2) BigDecimal amount,
 		@NotNull PaymentCallbackStatus status,
+		@NotNull Instant timestamp,
 		@Size(max = 1000) String failureReason) {
 }

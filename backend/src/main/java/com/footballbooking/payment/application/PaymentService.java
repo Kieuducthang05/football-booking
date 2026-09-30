@@ -3,6 +3,7 @@ package com.footballbooking.payment.application;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
@@ -35,6 +36,8 @@ import com.footballbooking.payment.infrastructure.RefundRepository;
 
 @Service
 public class PaymentService {
+	private static final Duration CALLBACK_MAX_AGE = Duration.ofMinutes(5);
+	private static final Duration CALLBACK_MAX_CLOCK_SKEW = Duration.ofMinutes(1);
 
 	private static final int PAYMENT_REFERENCE_BYTES = 24;
 	private static final List<PaymentStatus> ACTIVE_STATUSES = List.of(
@@ -181,6 +184,7 @@ public class PaymentService {
 					"Payment callback signature is invalid",
 					HttpStatus.UNAUTHORIZED);
 		}
+		validateCallbackTimestamp(request.timestamp());
 
 		Payment observed = paymentRepository.findByPaymentReference(request.paymentReference())
 				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
@@ -202,6 +206,17 @@ public class PaymentService {
 			publishStatusChanged(saved, oldStatus);
 		}
 		return toResponse(saved);
+	}
+
+	private void validateCallbackTimestamp(Instant timestamp) {
+		Instant now = clock.instant();
+		if (timestamp.isBefore(now.minus(CALLBACK_MAX_AGE))
+				|| timestamp.isAfter(now.plus(CALLBACK_MAX_CLOCK_SKEW))) {
+			throw new BusinessException(
+					"PAYMENT_CALLBACK_EXPIRED",
+					"Payment callback timestamp is outside the accepted window",
+					HttpStatus.UNAUTHORIZED);
+		}
 	}
 
 	@EventListener

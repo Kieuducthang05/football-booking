@@ -68,8 +68,9 @@ logging:
 
 app:
   admin:
-    email: ${ADMIN_EMAIL:admin@thang.com}
-    password: ${ADMIN_PASSWORD:02072005}
+    bootstrap-enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
   auth:
     jwt-secret: ${JWT_SECRET}
     issuer: ${JWT_ISSUER:football-booking-api}
@@ -111,6 +112,27 @@ app:
       enabled: ${LOGIN_RATE_LIMIT_ENABLED:true}
       max-requests: ${LOGIN_RATE_LIMIT_MAX_REQUESTS:20}
       window: ${LOGIN_RATE_LIMIT_WINDOW:1m}
+    auth-rate-limit:
+      enabled: ${AUTH_RATE_LIMIT_ENABLED:true}
+      max-tracked-keys: ${AUTH_RATE_LIMIT_MAX_TRACKED_KEYS:50000}
+      register:
+        max-requests: ${REGISTER_RATE_LIMIT_MAX_REQUESTS:10}
+        window: ${REGISTER_RATE_LIMIT_WINDOW:1m}
+      google-login:
+        max-requests: ${GOOGLE_LOGIN_RATE_LIMIT_MAX_REQUESTS:20}
+        window: ${GOOGLE_LOGIN_RATE_LIMIT_WINDOW:1m}
+      forgot-password:
+        max-requests: ${FORGOT_PASSWORD_RATE_LIMIT_MAX_REQUESTS:5}
+        window: ${FORGOT_PASSWORD_RATE_LIMIT_WINDOW:15m}
+      reset-password:
+        max-requests: ${RESET_PASSWORD_RATE_LIMIT_MAX_REQUESTS:10}
+        window: ${RESET_PASSWORD_RATE_LIMIT_WINDOW:15m}
+      refresh-token:
+        max-requests: ${REFRESH_TOKEN_RATE_LIMIT_MAX_REQUESTS:60}
+        window: ${REFRESH_TOKEN_RATE_LIMIT_WINDOW:1m}
+      logout:
+        max-requests: ${LOGOUT_RATE_LIMIT_MAX_REQUESTS:60}
+        window: ${LOGOUT_RATE_LIMIT_WINDOW:1m}
     activity-rate-limit:
       enabled: ${ACTIVITY_RATE_LIMIT_ENABLED:true}
       max-tracked-keys: ${ACTIVITY_RATE_LIMIT_MAX_TRACKED_KEYS:50000}

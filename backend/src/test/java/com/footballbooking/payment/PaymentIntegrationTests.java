@@ -379,6 +379,7 @@ class PaymentIntegrationTests extends PostgresIntegrationTest {
 				transactionId,
 				amount,
 				status,
+				java.time.Instant.now(),
 				failureReason);
 	}
 

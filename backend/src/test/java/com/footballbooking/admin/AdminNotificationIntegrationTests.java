@@ -246,6 +246,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 				"VNPAY-NOTIFY-0001",
 				new BigDecimal("150000.00"),
 				PaymentCallbackStatus.PAID,
+				java.time.Instant.now(),
 				null);
 
 		// The configured sender always throws. A successful response and committed state

@@ -45,6 +45,7 @@ import com.footballbooking.common.ratelimit.ActivityRateLimitProperties;
 		AuthProperties.class,
 		CorsProperties.class,
 		LoginRateLimitProperties.class,
+		AuthRateLimitProperties.class,
 		ActivityRateLimitProperties.class,
 		MailProperties.class,
 		FileStorageProperties.class

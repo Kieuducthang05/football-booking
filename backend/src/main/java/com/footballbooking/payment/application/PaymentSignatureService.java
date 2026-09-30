@@ -73,6 +73,7 @@ public class PaymentSignatureService {
 				request.providerTransactionId(),
 				canonicalAmount(request.amount()),
 				request.status().name(),
+				request.timestamp().toString(),
 				request.failureReason() == null ? "" : request.failureReason());
 	}
 

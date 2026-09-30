@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +16,10 @@ import com.footballbooking.user.domain.UserRole;
 import com.footballbooking.user.infrastructure.UserRepository;
 
 @Component
+@ConditionalOnProperty(
+		prefix = "app.admin",
+		name = "bootstrap-enabled",
+		havingValue = "true")
 @EnableConfigurationProperties(AdminAccountProperties.class)
 public class AdminAccountInitializer implements ApplicationRunner {
 
