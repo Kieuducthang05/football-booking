@@ -1,10 +1,21 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import { apiClient } from '../../../api/apiClient'
 import { StadiumCard } from './StadiumCard'
 
 describe('StadiumCard', () => {
+  const originalApiBaseUrl = apiClient.defaults.baseURL
+
+  beforeEach(() => {
+    apiClient.defaults.baseURL = 'http://localhost:8080'
+  })
+
+  afterEach(() => {
+    apiClient.defaults.baseURL = originalApiBaseUrl
+  })
+
   it('renders the stadium cover image returned by the search API', () => {
     render(
       <MemoryRouter>

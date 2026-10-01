@@ -36,6 +36,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.footballbooking.storage.FileStorageProperties;
+import com.footballbooking.auth.application.AuthDataCleanupProperties;
 import com.footballbooking.auth.application.MailProperties;
 import com.footballbooking.common.ratelimit.ActivityRateLimitProperties;
 
@@ -43,6 +44,7 @@ import com.footballbooking.common.ratelimit.ActivityRateLimitProperties;
 @EnableMethodSecurity
 @EnableConfigurationProperties({
 		AuthProperties.class,
+		AuthDataCleanupProperties.class,
 		CorsProperties.class,
 		LoginRateLimitProperties.class,
 		AuthRateLimitProperties.class,

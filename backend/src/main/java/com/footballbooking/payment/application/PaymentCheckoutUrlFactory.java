@@ -17,11 +17,32 @@ class PaymentCheckoutUrlFactory {
 		if (properties.checkoutBaseUrl() == null || properties.checkoutBaseUrl().isBlank()) {
 			throw new IllegalStateException("Payment checkout base URL must not be blank");
 		}
-		URI configuredUri = URI.create(properties.checkoutBaseUrl());
-		if (!configuredUri.isAbsolute()) {
-			throw new IllegalStateException("Payment checkout base URL must be absolute");
+		URI configuredUri;
+		try {
+			configuredUri = URI.create(properties.checkoutBaseUrl());
+		}
+		catch (IllegalArgumentException exception) {
+			throw new IllegalStateException("Payment checkout base URL must be a valid URI", exception);
+		}
+		String host = configuredUri.getHost();
+		boolean https = "https".equalsIgnoreCase(configuredUri.getScheme());
+		boolean localHttp = "http".equalsIgnoreCase(configuredUri.getScheme()) && isLoopbackHost(host);
+		if (!configuredUri.isAbsolute()
+				|| host == null
+				|| configuredUri.getUserInfo() != null
+				|| configuredUri.getFragment() != null
+				|| (!https && !localHttp)) {
+			throw new IllegalStateException(
+					"Payment checkout base URL must use HTTPS; HTTP is allowed only for loopback hosts");
 		}
 		this.checkoutBaseUrl = properties.checkoutBaseUrl();
+	}
+
+	private boolean isLoopbackHost(String host) {
+		return "localhost".equalsIgnoreCase(host)
+				|| "127.0.0.1".equals(host)
+				|| "::1".equals(host)
+				|| "[::1]".equals(host);
 	}
 
 	String create(Payment payment) {

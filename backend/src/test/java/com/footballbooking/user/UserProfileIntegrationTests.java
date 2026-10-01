@@ -225,6 +225,8 @@ class UserProfileIntegrationTests extends PostgresIntegrationTest {
 		for (String payload : new String[] {
 				"{\"fullName\":\" \"}",
 				"{\"phone\":\"not-a-phone\"}",
+				"{\"avatarUrl\":\"http://cdn.example.com/avatar.png\"}",
+				"{\"avatarUrl\":\"https://user@cdn.example.com/avatar.png\"}",
 				"{\"avatarUrl\":\"javascript:alert(1)\"}"
 		}) {
 			mockMvc.perform(patch("/api/users/me")

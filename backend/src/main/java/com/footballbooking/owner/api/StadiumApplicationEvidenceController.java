@@ -1,6 +1,7 @@
 package com.footballbooking.owner.api;
 
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -59,6 +60,8 @@ public class StadiumApplicationEvidenceController {
 		var content = evidenceService.load(id);
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentDisposition(ContentDisposition.attachment().filename(content.fileName()).build());
+		headers.setCacheControl(CacheControl.noStore());
+		headers.set("X-Content-Type-Options", "nosniff");
 		MediaType mediaType;
 		try {
 			mediaType = MediaType.parseMediaType(content.contentType());

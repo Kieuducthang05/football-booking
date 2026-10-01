@@ -156,12 +156,12 @@ public class UserProfileService {
 		try {
 			URI uri = new URI(normalized);
 			String scheme = uri.getScheme();
-			if (uri.getHost() == null || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) {
-				throw validationError("Avatar URL must be an absolute HTTP or HTTPS URL");
+			if (uri.getHost() == null || uri.getUserInfo() != null || !"https".equalsIgnoreCase(scheme)) {
+				throw validationError("Avatar URL must be an absolute HTTPS URL without user information");
 			}
 		}
 		catch (URISyntaxException exception) {
-			throw validationError("Avatar URL must be an absolute HTTP or HTTPS URL");
+			throw validationError("Avatar URL must be an absolute HTTPS URL without user information");
 		}
 		return normalized;
 	}

@@ -13,6 +13,6 @@ public class LoggingNotificationEmailSender implements NotificationEmailSender {
 
 	@Override
 	public void send(String recipientEmail, String subject, String message) {
-		log.info("Email notification queued for {} with subject '{}'", recipientEmail, subject);
+		log.info("Email notification queued");
 	}
 }

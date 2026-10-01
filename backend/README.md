@@ -68,6 +68,11 @@ Chức năng quên mật khẩu gửi mã OTP 6 số qua SMTP. Với Gmail, dùn
 `MAIL_FROM` thường đặt bằng `MAIL_USERNAME`. Mặc định mã hết hạn sau 10 phút, chỉ được thử sai
 5 lần và cần chờ 1 phút trước khi yêu cầu gửi lại.
 
+Dữ liệu xác thực hết hạn được dọn theo lịch mỗi giờ. Mặc định refresh token đã hết hạn được giữ
+thêm 7 ngày để hỗ trợ điều tra sự cố, còn mã đặt lại mật khẩu được giữ thêm 1 ngày. Có thể điều
+chỉnh bằng `AUTH_DATA_CLEANUP_DELAY_MS`, `AUTH_REFRESH_TOKEN_RETENTION` và
+`AUTH_PASSWORD_RESET_CODE_RETENTION`.
+
 ```powershell
 $env:MAIL_HOST = "smtp.gmail.com"
 $env:MAIL_PORT = "587"
