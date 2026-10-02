@@ -3,6 +3,7 @@ package com.footballbooking.common.ratelimit;
 public enum ActivityRateLimitAction {
 	CREATE_POST,
 	UPDATE_POST,
+	SHARE_POST,
 	COMMENT,
 	REACTION,
 	REPORT,

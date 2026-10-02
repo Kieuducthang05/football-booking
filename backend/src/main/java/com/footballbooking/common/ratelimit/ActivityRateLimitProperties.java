@@ -10,6 +10,7 @@ public record ActivityRateLimitProperties(
 		int maxTrackedKeys,
 		Limit createPost,
 		Limit updatePost,
+		Limit sharePost,
 		Limit comment,
 		Limit reaction,
 		Limit report,
@@ -25,6 +26,7 @@ public record ActivityRateLimitProperties(
 		}
 		requireLimit(createPost, "create-post");
 		requireLimit(updatePost, "update-post");
+		requireLimit(sharePost, "share-post");
 		requireLimit(comment, "comment");
 		requireLimit(reaction, "reaction");
 		requireLimit(report, "report");
@@ -39,6 +41,7 @@ public record ActivityRateLimitProperties(
 		return switch (action) {
 			case CREATE_POST -> createPost;
 			case UPDATE_POST -> updatePost;
+			case SHARE_POST -> sharePost;
 			case COMMENT -> comment;
 			case REACTION -> reaction;
 			case REPORT -> report;

@@ -145,6 +145,9 @@ app:
       update-post:
         max-requests: ${UPDATE_POST_RATE_LIMIT_MAX_REQUESTS:30}
         window: ${UPDATE_POST_RATE_LIMIT_WINDOW:1h}
+      share-post:
+        max-requests: ${SHARE_POST_RATE_LIMIT_MAX_REQUESTS:30}
+        window: ${SHARE_POST_RATE_LIMIT_WINDOW:1h}
       comment:
         max-requests: ${COMMENT_RATE_LIMIT_MAX_REQUESTS:60}
         window: ${COMMENT_RATE_LIMIT_WINDOW:1h}

@@ -68,7 +68,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests(authorize -> authorize
 						.requestMatchers(HttpMethod.GET, "/api/stadiums", "/api/stadiums/")
 						.authenticated()
-						.requestMatchers(
+						.requestMatchers(HttpMethod.GET,
 								"/v3/api-docs/**",
 								"/swagger-ui.html",
 								"/swagger-ui/**",
@@ -77,10 +77,12 @@ public class SecurityConfig {
 								"/api/public/stadiums/**",
 								"/actuator/health",
 								"/actuator/health/**",
-								"/ws",
-								"/ws/**",
 								"/api/fields/*/availability",
-								"/api/stadiums/**",
+								"/api/stadiums/**")
+						.permitAll()
+						.requestMatchers("/ws", "/ws/**")
+						.permitAll()
+						.requestMatchers(HttpMethod.POST,
 								"/api/payments/callbacks/**",
 								"/api/auth/register",
 								"/api/auth/login",

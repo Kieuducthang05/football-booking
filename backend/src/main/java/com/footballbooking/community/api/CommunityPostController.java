@@ -87,6 +87,7 @@ public class CommunityPostController {
 	public PostResponse share(
 			@PathVariable Long postId,
 			@Valid @RequestBody CreateShareRequest request) {
+		rateLimitService.check(ActivityRateLimitAction.SHARE_POST);
 		return shareService.share(postId, request);
 	}
 }

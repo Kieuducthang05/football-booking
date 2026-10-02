@@ -17,6 +17,31 @@ import com.footballbooking.config.security.CurrentUserProvider;
 class ActivityRateLimitServiceTests {
 
 	@Test
+	void mapsSharePostToItsDedicatedLimit() {
+		ActivityRateLimitProperties.Limit defaultLimit =
+				new ActivityRateLimitProperties.Limit(10, Duration.ofMinutes(1));
+		ActivityRateLimitProperties.Limit shareLimit =
+				new ActivityRateLimitProperties.Limit(3, Duration.ofHours(1));
+		ActivityRateLimitProperties properties = new ActivityRateLimitProperties(
+				true,
+				100,
+				defaultLimit,
+				defaultLimit,
+				shareLimit,
+				defaultLimit,
+				defaultLimit,
+				defaultLimit,
+				defaultLimit,
+				defaultLimit,
+				defaultLimit,
+				defaultLimit,
+				defaultLimit);
+
+		assertThat(properties.limitFor(ActivityRateLimitAction.SHARE_POST))
+				.isSameAs(shareLimit);
+	}
+
+	@Test
 	void rejectsRequestsOverLimitAndAcceptsAgainInNextWindow() {
 		MutableClock clock = new MutableClock(Instant.parse("2026-07-28T12:00:00Z"));
 		CurrentUserProvider currentUserProvider = Mockito.mock(CurrentUserProvider.class);
@@ -26,6 +51,7 @@ class ActivityRateLimitServiceTests {
 		ActivityRateLimitProperties properties = new ActivityRateLimitProperties(
 				true,
 				100,
+				limit,
 				limit,
 				limit,
 				limit,
