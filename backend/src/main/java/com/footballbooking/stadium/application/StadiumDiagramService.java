@@ -15,6 +15,7 @@ import com.footballbooking.file.application.StoredFileService;
 import com.footballbooking.file.domain.StoredFilePurpose;
 import com.footballbooking.stadium.api.StadiumResponse;
 import com.footballbooking.stadium.domain.Stadium;
+import com.footballbooking.stadium.domain.StadiumStatus;
 import com.footballbooking.stadium.infrastructure.StadiumRepository;
 
 @Service
@@ -80,7 +81,7 @@ public class StadiumDiagramService {
 
 	@Transactional(readOnly = true)
 	public AuthorizedStoredFileContent loadPublic(Long stadiumId) {
-		Stadium stadium = stadiumRepository.findById(stadiumId)
+		Stadium stadium = stadiumRepository.findByIdAndStatus(stadiumId, StadiumStatus.ACTIVE)
 				.filter(candidate -> candidate.getDiagramImageFileId() != null)
 				.orElseThrow(() -> new ResourceNotFoundException("Stadium diagram not found"));
 		return fileAccessService.loadPublicStadiumDiagram(stadium.getDiagramImageFileId());

@@ -11,7 +11,7 @@ public record RegisterRequest(
 
 	@Override
 	public String toString() {
-		return "RegisterRequest[email=" + email + ", password=[REDACTED], fullName=" + fullName
-				+ ", phone=" + phone + "]";
+		return "RegisterRequest[email=[REDACTED], password=[REDACTED], "
+				+ "fullName=[REDACTED], phone=[REDACTED]]";
 	}
 }

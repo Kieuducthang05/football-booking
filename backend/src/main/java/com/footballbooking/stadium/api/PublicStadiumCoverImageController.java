@@ -1,7 +1,5 @@
 package com.footballbooking.stadium.api;
 
-import java.time.Duration;
-
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
@@ -33,7 +31,7 @@ public class PublicStadiumCoverImageController {
 		headers.setContentDisposition(ContentDisposition.inline()
 				.filename(authorized.metadata().originalFileName())
 				.build());
-		headers.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+		headers.setCacheControl(CacheControl.noCache().mustRevalidate());
 		headers.set("X-Content-Type-Options", "nosniff");
 		headers.setETag('"' + authorized.metadata().checksumSha256() + '"');
 		return ResponseEntity.ok()

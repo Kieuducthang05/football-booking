@@ -31,7 +31,7 @@ public class PublicAvatarController {
 		headers.setContentDisposition(ContentDisposition.inline()
 				.filename(authorized.metadata().originalFileName())
 				.build());
-		headers.setCacheControl(CacheControl.maxAge(java.time.Duration.ofDays(30)).cachePublic());
+		headers.setCacheControl(CacheControl.noCache().mustRevalidate());
 		headers.set("X-Content-Type-Options", "nosniff");
 		headers.setETag('"' + authorized.metadata().checksumSha256() + '"');
 		return ResponseEntity.ok()

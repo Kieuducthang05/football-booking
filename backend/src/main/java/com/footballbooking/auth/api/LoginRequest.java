@@ -9,6 +9,6 @@ public record LoginRequest(
 
 	@Override
 	public String toString() {
-		return "LoginRequest[email=" + email + ", password=[REDACTED]]";
+		return "LoginRequest[email=[REDACTED], password=[REDACTED]]";
 	}
 }

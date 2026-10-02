@@ -7,6 +7,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -29,6 +31,8 @@ import com.footballbooking.user.infrastructure.UserRepository;
 
 @Service
 public class UserProfileService {
+	private static final Pattern STORED_AVATAR_URL = Pattern.compile(
+			"^/api/public/avatars/([1-9][0-9]*)$");
 
 	private final UserRepository userRepository;
 	private final RefreshTokenRepository refreshTokenRepository;
@@ -66,6 +70,7 @@ public class UserProfileService {
 		String fullName = user.getFullName();
 		String phone = user.getPhone();
 		String avatarUrl = user.getAvatarUrl();
+		Long previousAvatarFileId = storedAvatarFileId(avatarUrl);
 
 		if (request.hasFullName()) {
 			fullName = normalizeFullName(request.fullName());
@@ -91,8 +96,9 @@ public class UserProfileService {
 		}
 
 		user.updateProfile(fullName, phone, avatarUrl);
+		ProfileResponse response;
 		try {
-			return ProfileResponse.from(userRepository.saveAndFlush(user));
+			response = ProfileResponse.from(userRepository.saveAndFlush(user));
 		}
 		catch (DataIntegrityViolationException exception) {
 			String details = Optional.ofNullable(exception.getMostSpecificCause().getMessage())
@@ -103,6 +109,8 @@ public class UserProfileService {
 			}
 			throw exception;
 		}
+		retireReplacedAvatar(user.getId(), previousAvatarFileId, storedAvatarFileId(avatarUrl));
+		return response;
 	}
 
 	@Transactional
@@ -124,8 +132,36 @@ public class UserProfileService {
 	public void deleteAccount() {
 		User user = requireCurrentUser();
 		Instant now = clock.instant();
+		Long avatarFileId = storedAvatarFileId(user.getAvatarUrl());
+		user.updateProfile(user.getFullName(), user.getPhone(), null);
 		user.softDelete(now);
 		refreshTokenRepository.revokeAllForUser(user.getId(), now);
+		retireReplacedAvatar(user.getId(), avatarFileId, null);
+	}
+
+	private void retireReplacedAvatar(Long userId, Long previousFileId, Long currentFileId) {
+		if (previousFileId != null && !previousFileId.equals(currentFileId)) {
+			storedFileService.retireAttachedFile(
+					previousFileId,
+					userId,
+					StoredFilePurpose.AVATAR);
+		}
+	}
+
+	private Long storedAvatarFileId(String avatarUrl) {
+		if (avatarUrl == null) {
+			return null;
+		}
+		Matcher matcher = STORED_AVATAR_URL.matcher(avatarUrl);
+		if (!matcher.matches()) {
+			return null;
+		}
+		try {
+			return Long.valueOf(matcher.group(1));
+		}
+		catch (NumberFormatException exception) {
+			return null;
+		}
 	}
 
 	private User requireCurrentUser() {

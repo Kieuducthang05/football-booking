@@ -6,4 +6,9 @@ import jakarta.validation.constraints.Size;
 
 public record ForgotPasswordRequest(
 		@NotBlank @Size(max = 254) @Email String email) {
+
+	@Override
+	public String toString() {
+		return "ForgotPasswordRequest[email=[REDACTED]]";
+	}
 }
