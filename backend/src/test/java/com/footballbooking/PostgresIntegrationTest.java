@@ -52,6 +52,8 @@ public abstract class PostgresIntegrationTest {
 				() -> "http://localhost:3000,http://localhost:5173");
 		registry.add("app.security.activity-rate-limit.enabled", () -> "false");
 		registry.add("debug", () -> "false");
+		// Retry workers are invoked explicitly by tests; do not race test fixture setup/cleanup.
+		registry.add("app.payment.online-effect-retry-delay-ms", () -> "3600000");
 		registry.add("logging.level.root", () -> "INFO");
 	}
 }

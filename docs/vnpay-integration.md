@@ -46,7 +46,7 @@ Không có public-example fallback cho TmnCode, secret, endpoint hay success cod
 
 Observation chỉ được coi là fully verified khi đồng thời đúng structure, signature, merchant, TxnRef/attempt, payment-booking relation, currency và exact amount. Success còn yêu cầu cả exact response success code và transaction success code. Mismatch được persist để audit nhưng không mutate `Payment` hoặc `Booking`.
 
-S2-02A chỉ ghi success đã verify với `effect_status = PENDING_S2_03`. Nó không đổi payment thành `PAID`, không confirm booking và không downgrade payment đã `PAID`. S2-03 sở hữu transaction apply business effect.
+S2-02A ingestion chỉ ghi success đã verify với `effect_status = PENDING_S2_03`. S2-03 hiện nối vào production IPN sau ingestion commit và sở hữu transaction apply business effect: Payment PAID + Booking CONFIRMED + history + persisted notifications + completion ledger + event completion. Negative observations không downgrade PAID. Chi tiết transaction/locks/idempotency/retry tại `atomic-paid-to-confirmed.md`.
 
 ## Retention và dữ liệu nhạy cảm
 
@@ -67,3 +67,9 @@ S2-02A chỉ ghi success đã verify với `effect_status = PENDING_S2_03`. Nó 
 
 Ngày 2026-10-07, project owner xác nhận chưa có tài khoản/cấu hình merchant Sandbox. Thực hiện theo [Sandbox closure runbook](vnpay-sandbox-closure-runbook.md); `tools/Test-VnPaySandboxReadiness.ps1` kiểm tra cấu hình mà không in credential. Preflight không thay thế real checkout/IPN execution evidence.
 
+
+## S2-03 current production/local contract — 2026-10-07
+
+Normal verified SUCCESS now triggers atomic business processing after evidence commit. Input is persisted event UUID; Event → Attempt → Payment → Booking and exact authoritative VND/snapshot/identity/occupancy are re-read under day → booking → payment → occupancy → event locks. V38 adds APPLIED/ALREADY_APPLIED, original applied-event correlation/time, technical retry-failure metadata and payment/booking/provider-charge completion uniqueness. IPN success acknowledgment waits for business commit; failure returns 99 or HTTP error and retains pending evidence. Exact pending duplicates retry processing; separate same-charge observations finalize without repeated financial/confirmation effects. Scheduled retry reads only existing trusted pending evidence, with no provider query or trust fallback. Browser Return stays display-only. Contract: `atomic-paid-to-confirmed.md`.
+
+Actual final local evidence: S2-03 orchestration 20/20, VNPay foundation 9/9, selected regressions 94/94, fresh/representative/V37-preservation migrations 10/10, full clean backend 325/325, all 0 failures/errors/skipped; Java 21 executable package, OpenAPI 1/1 and diff check PASS. Historical S2-02A counts above are retained. No frontend code/schema change; frontend validation not run in this slice. Merchant-approved Sandbox test remains NOT EXECUTED; **S2-02A closure is pending and local S2-03 does not open real-payment/Pilot gate**. Late/refund/recovery cases remain downstream without revival, reclamation or guessed financial mutation.

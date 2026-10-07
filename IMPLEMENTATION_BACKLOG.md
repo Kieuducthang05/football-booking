@@ -478,7 +478,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 - **Stage:** 2
 - **Task ID:** S2-03
-- **Status:** **READY FOR LOCAL IMPLEMENTATION** ngày 2026-10-07 theo project-owner approval/DEC-007; chưa triển khai. Merchant Sandbox pending không chặn bắt đầu code/test; real-payment/Pilot release vẫn bị S2-02A closure gate chặn.
+- **Status:** **CLOSED (LOCAL CODE/TEST SCOPE)** ngày 2026-10-07 theo project-owner approval/DEC-007. Full local implementation/validation đã PASS; S2-02A merchant Sandbox closure vẫn pending và real-payment/Pilot release gate vẫn BLOCKED.
 - **Tên task:** Atomic paid-to-confirmed transition
 - **Mục tiêu:** callback hợp lệ chuyển payment `PAID` và booking `CONFIRMED` trong cùng transaction.
 - **Priority:** P0
@@ -489,6 +489,10 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** dùng S2-01; gateway-event migration có thể cần riêng.
 - **Test cần có:** valid/invalid/duplicate/concurrent/out-of-order synthetic signed callback đi qua durable VNPay foundation, PostgreSQL atomicity/idempotency và rollback injection. Synthetic success phải thỏa full verification trước business effect; không inject PAID hoặc bypass signature trong runtime. Sandbox E2E là release evidence riêng do S2-02A closure/S3-02 giữ.
 - **Risk nếu triển khai sai:** confirm unpaid booking hoặc paid booking không được giữ slot đúng.
+
+- **Implementation 2026-10-07:** production IPN commits S2-02A evidence before a separate atomic business transaction. Persisted event UUID drives Event → Attempt → Payment → Booking validation, exact VND/snapshot/references and unchanged active online occupancy/source generation. Locks: day guard → booking → payment → occupancy → event. Existing Payment domain + SYSTEM booking guard, authoritative history, synchronous persisted notifications, V38 completion ledger and APPLIED/ALREADY_APPLIED event finalization commit/rollback together. Exact pending duplicates and a bounded scheduled persisted-evidence worker retry the same processor; distinct same-charge observations remain separate without repeated effects. Failed/late/ineligible/split/missing/released state retains evidence and explicit errors, with no revival/refund/repair. Contract/audit/required-test map: `docs/atomic-paid-to-confirmed.md`.
+- **Verification:** orchestration 20/20 + VNPay foundation 9/9; selected regressions 94/94; fresh/representative migration 9/9 + V37→V38 preserved-evidence upgrade 1/1; full clean Java 21/PostgreSQL/Testcontainers backend 325/325, 0 failures/errors/skipped; executable package, OpenAPI 1/1 and diff check PASS. Independent exact/distinct/retry transactions, provider-charge uniqueness, day-lock ordering, history/finalization rollback and durable worker recovery are proven. Frontend tests/build not run because public frontend contract/code is unchanged.
+- **Residual:** S2-02A remains IMPLEMENTED/LOCAL FOUNDATION PASS/CLOSURE BLOCKED by merchant Sandbox contract. Local S2-03 does not enable real-payment/Pilot or production policy source. Downstream ownership/dependencies remain unchanged; no next task, credentials, commit or push was started.
 
 ### S2-04 — Payment expiration và slot release
 

@@ -44,7 +44,7 @@ Amount mới phải là whole VND. Check trên `payments` dùng `NOT VALID`: wri
 ## Boundary chưa thuộc S2-01
 
 - V35 enforce từng refund không vượt original payment. Invariant cộng dồn `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` cần serialize dưới payment lock và thuộc S2-05; S2-01 không dùng trigger để giả vờ đã giải quyết race này.
-- Provider/IPN identity, merchant verification, immutable attempts và durable normalized/raw event đã được S2-02A triển khai trong V37; PostgreSQL execution gate đã PASS, chỉ merchant Sandbox contract còn chờ trước closure. Paid-to-confirmed business effect vẫn thuộc S2-03.
+- Provider/IPN identity, merchant verification, immutable attempts và durable normalized/raw event đã được S2-02A triển khai trong V37; PostgreSQL execution gate đã PASS, chỉ merchant Sandbox contract còn chờ trước closure. S2-03/V38 đã nối normal paid-to-confirmed vào IPN và persisted-evidence retry; contract tại `atomic-paid-to-confirmed.md`.
 - Provider-confirmed refund execution, attempt/retry/reconcile và aggregate over-refund concurrency thuộc S2-05.
 - Booking transition guard, expiry và late-callback orchestration lần lượt thuộc S2-02, S2-04 và S2-06.
 
@@ -56,3 +56,7 @@ Amount mới phải là whole VND. Check trên `payments` dùng `NOT VALID`: wri
 - `PaymentIntegrationTests`: payment giữ lifecycle riêng; refund intent đầu tiên là `REFUND_PENDING`; cash bắt đầu `UNPAID`.
 - `OpenApiContractIntegrationTests`: exact enums và additive refund/version response contract.
 - Full backend 228/228, persistence assertions 5/5 và backend package PASS ngày 2026-09-20; frontend 31/31 files, 98/98 tests và production build PASS ngày 2026-09-19.
+
+## S2-03 additive completion contract
+
+V38 adds technical `online_payment_completions` and provider-event APPLIED/ALREADY_APPLIED metadata, without overloading Payment.status or changing refund policy. Payment PENDING → PAID and guarded Booking PENDING_PAYMENT → CONFIRMED, history, synchronous persisted notifications, ledger and event completion are atomic. Payment/Booking snapshot exact whole-VND equality is checked again at the business boundary. Payment @Version, provider transaction uniqueness, historical payment/refund rows and V35 constraints remain intact. No late-success financial mutation/refund or cash mark-paid changes are included; S2-06/S2-05/S2-08 retain ownership.

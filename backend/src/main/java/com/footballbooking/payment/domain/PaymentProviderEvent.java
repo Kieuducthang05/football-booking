@@ -101,6 +101,9 @@ public class PaymentProviderEvent {
 	public Payment getPayment() { return payment; }
 	public String getMerchantTransactionReference() { return merchantTransactionReference; }
 	public String getProviderTransactionId() { return providerTransactionId; }
+	public String getMerchantAccountFingerprint() { return merchantAccountFingerprint; }
+	public BigDecimal getAmount() { return amount; }
+	public String getCurrency() { return currency; }
 	public boolean isSignatureVerified() { return signatureVerified; }
 	public ProviderEventVerificationStatus getVerificationStatus() { return verificationStatus; }
 	public ProviderEventResult getNormalizedResult() { return normalizedResult; }

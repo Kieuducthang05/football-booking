@@ -97,6 +97,16 @@ public class ProviderEventEvidenceStore {
 				Timestamp.from(now));
 	}
 
+	/** Runs after a failed business transaction has rolled back; audit metadata only. */
+	@Transactional
+	public void recordEffectFailure(UUID eventId, Instant attemptedAt, String code) {
+		jdbcTemplate.update("""
+				UPDATE payment_provider_events
+				SET last_effect_attempt_at = ?, effect_failure_code = ?
+				WHERE event_id = ? AND effect_status = 'PENDING_S2_03'
+				""", Timestamp.from(attemptedAt), code, eventId);
+	}
+
 	public record EventClaim(UUID eventId, boolean firstReceipt, int receiptCount) {
 	}
 

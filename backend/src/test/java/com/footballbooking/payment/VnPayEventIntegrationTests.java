@@ -145,7 +145,7 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void verifiedSuccessIsDurableAndDuplicateIsDatabaseIdempotentWithoutMoneyOrBookingMutation()
+	void verifiedLegacySuccessRemainsDurablePendingAndCannotBypassNormalFlow()
 			throws Exception {
 		Fixture fixture = fixture();
 		JsonNode created = createPayment(fixture);
@@ -159,9 +159,9 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 				"TEST0001");
 
 		performIpn(event)
-				.andExpect(jsonPath("$.RspCode").value("00"));
+				.andExpect(jsonPath("$.RspCode").value("99"));
 		performIpn(event)
-				.andExpect(jsonPath("$.RspCode").value("02"));
+				.andExpect(jsonPath("$.RspCode").value("99"));
 
 		Payment payment = paymentRepository.findById(created.get("id").asLong()).orElseThrow();
 		assertThat(payment.getStatus()).isEqualTo(PaymentStatus.PENDING);
@@ -247,7 +247,7 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 		Map<String, String> invalid = new LinkedHashMap<>(valid);
 		invalid.put("vnp_SecureHash", "0".repeat(128));
 		performIpn(invalid).andExpect(jsonPath("$.RspCode").value("97"));
-		performIpn(valid).andExpect(jsonPath("$.RspCode").value("00"));
+		performIpn(valid).andExpect(jsonPath("$.RspCode").value("99"));
 		assertThat(eventRepository.findAll()).extracting(event -> event.getVerificationStatus())
 				.containsExactlyInAnyOrder(ProviderEventVerificationStatus.REJECTED,
 						ProviderEventVerificationStatus.VERIFIED);
@@ -329,7 +329,7 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 			});
 			start.countDown();
 			assertThat(List.of(first.get().responseCode(), second.get().responseCode()))
-					.containsExactlyInAnyOrder("00", "02");
+					.containsExactlyInAnyOrder("99", "99");
 		}
 
 		Map<String, String> laterNonSuccess = signedObservation(

@@ -130,6 +130,14 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 - **R-006 impact:** S2-02 không tuyên bố lifecycle release đã cut over. Guard chặn direct cancellation/Owner completion khi booking có canonical occupancy, nên không tạo thêm state/occupancy drift; residual release/expiry/cancel cutover vẫn thuộc S2-05A/S2-04/S2-08 và actual-target activation evidence vẫn còn mở.
 - **Residual:** S2-02 không bật scheduler, VNPay adapter, callback orchestration, cancellation policy/refund hoặc occupancy release. Direct canonical cancellation/completion fail closed cho đến S2-05A/S2-08 orchestration; expiry/system completion/release và Admin recovery vẫn thuộc các task đã định danh.
 
+## S2-03 local implementation update — 2026-10-07
+
+- **R-002/R-015 normal-flow mitigation:** production IPN consumes persisted verified evidence through Event → Attempt → Payment → Booking, rechecks exact whole-VND/snapshot/merchant/reference/relation and active online occupancy, then atomically commits Payment PAID, guarded Booking CONFIRMED, SYSTEM history, persisted notifications and technical completion. V38 and PostgreSQL aggregate locks prevent repeated exact/distinct same-charge effects; source observations remain separate and immutable.
+- **Atomicity/idempotency evidence:** S2-03 PostgreSQL orchestration 20/20 and VNPay foundation 9/9 PASS, including independent exact/distinct/retry races, cross-payment provider-charge uniqueness, day-before-booking lock proof, trigger-injected history/finalization rollback, worker recovery after ingestion-only commit, mismatch/security/Return and unchanged occupancy. Final full-suite/package evidence is recorded in CURRENT_STATE.md.
+- **R-004/R-006 residual:** terminal/legacy/ineligible or split state, missing/released occupancy and different charge on finalized payment keep pending evidence and explicit failure codes. They do not revive/reclaim, independently mark PAID or create refund. Financial/recovery handling remains S2-06/S3-01; release/expiry/policy tasks remain unchanged.
+- **Retry/operational residual:** the persisted-evidence worker retries eligible pending rows in bounded batches, preserves errors and rotates failed attempts; permanently ineligible rows remain visible pending downstream handling. Alerting/operational triage remains R-018/S3-02. No QueryDr/reconciliation subsystem is added.
+- **R-014 remains P0 release blocker:** S2-02A Sandbox closure is still pending. Local S2-03 success does not open real-payment/Pilot gate, configure merchant credentials or establish actual-target migration readiness. Production online-create policy gate remains closed until S2-05A.
+
 ## Top risks cần xử lý trước mọi giao dịch thật
 
 1. R-001, R-002, R-003, R-004, R-005: money/state/refund/expiry.
