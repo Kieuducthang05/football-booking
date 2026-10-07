@@ -38,6 +38,23 @@ public class DatabaseUserJwtAuthenticationConverter implements Converter<Jwt, Ab
 		if (!user.getRole().name().equals(jwt.getClaimAsString("role"))) {
 			throw new BadCredentialsException("JWT role is stale");
 		}
+		Object rawVersion = jwt.getClaims().get("auth_version");
+		// Pre-migration tokens belong to version zero. Any security change revokes them.
+		long tokenVersion = 0;
+		if (rawVersion != null) {
+			if (!(rawVersion instanceof Number number)) {
+				throw new BadCredentialsException("JWT authentication version is invalid");
+			}
+			try {
+				tokenVersion = new java.math.BigDecimal(number.toString()).longValueExact();
+			}
+			catch (ArithmeticException | NumberFormatException exception) {
+				throw new BadCredentialsException("JWT authentication version is invalid");
+			}
+		}
+		if (tokenVersion < 0 || tokenVersion != user.getAuthVersion()) {
+			throw new BadCredentialsException("JWT authentication is revoked");
+		}
 
 		return new JwtAuthenticationToken(
 				jwt,

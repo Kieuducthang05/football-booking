@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '../../api/apiError'
@@ -37,6 +37,7 @@ const mockedGetProfile = vi.mocked(getProfile)
 const mockedUpdateProfile = vi.mocked(updateProfile)
 const mockedUploadAvatar = vi.mocked(uploadAvatar)
 const syncUser = vi.fn()
+const logout = vi.fn()
 
 const profile: Profile = {
   id: 7,
@@ -50,6 +51,11 @@ const profile: Profile = {
   updatedAt: '2026-07-23T00:00:00Z',
 }
 
+function NavigationProbe() {
+  const location = useLocation()
+  return <output data-testid="destination">{location.pathname} {JSON.stringify(location.state)}</output>
+}
+
 function renderPage(page: 'profile' | 'password') {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -61,6 +67,7 @@ function renderPage(page: 'profile' | 'password') {
   render(
     <MemoryRouter>
       <QueryClientProvider client={queryClient}>
+        <NavigationProbe />
         {page === 'profile' ? <ProfilePage /> : <ChangePasswordPage />}
       </QueryClientProvider>
     </MemoryRouter>,
@@ -76,7 +83,7 @@ describe('profile pages', () => {
       isAuthenticated: true,
       isLoading: false,
       login: vi.fn(),
-      logout: vi.fn(),
+      logout,
       syncUser,
     } satisfies AuthContextValue)
     mockedGetProfile.mockResolvedValue(profile)
@@ -212,7 +219,7 @@ describe('profile pages', () => {
     expect(screen.getAllByAltText(`Ảnh đại diện của ${profile.fullName}`)).toHaveLength(2)
   })
 
-  it('sends only the password DTO and clears password fields after success', async () => {
+  it('clears password fields, ends the session and requests login after password change', async () => {
     const user = userEvent.setup()
     mockedChangePassword.mockResolvedValue(undefined)
     renderPage('password')
@@ -229,7 +236,9 @@ describe('profile pages', () => {
       currentPassword: 'OldPassword123',
       newPassword: 'NewPassword123',
     })
-    expect(await screen.findByText(/Các ô mật khẩu đã được xóa/)).toBeInTheDocument()
+    await waitFor(() => expect(logout).toHaveBeenCalledOnce())
+    expect(screen.getByTestId('destination')).toHaveTextContent('/login')
+    expect(screen.getByTestId('destination')).toHaveTextContent('passwordChanged')
     expect(currentPassword).toHaveValue('')
     expect(newPassword).toHaveValue('')
     expect(confirmPassword).toHaveValue('')

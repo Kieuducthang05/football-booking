@@ -52,10 +52,7 @@ apiClient.interceptors.response.use(
       request.authRetry = true
 
       try {
-        pendingRefresh ??= refreshAccessToken().finally(() => {
-          pendingRefresh = null
-        })
-        const accessToken = await pendingRefresh
+        const accessToken = await refreshAccessTokenOnce()
 
         if (accessToken) {
           request.headers.Authorization = `Bearer ${accessToken}`
@@ -84,4 +81,12 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler) {
 
 export function setAccessTokenRefreshHandler(handler: AccessTokenRefreshHandler) {
   refreshAccessToken = handler
+}
+
+// HTTP retries and socket expiry must share one rotating refresh-token request.
+export function refreshAccessTokenOnce(): Promise<string | null> {
+  pendingRefresh ??= refreshAccessToken().finally(() => {
+    pendingRefresh = null
+  })
+  return pendingRefresh
 }

@@ -31,6 +31,9 @@ public class RefreshToken {
 	@Column(name = "token_hash", nullable = false, unique = true, length = 64)
 	private String tokenHash;
 
+	@Column(name = "auth_version", nullable = false)
+	private long authVersion;
+
 	@Column(name = "family_id", nullable = false)
 	private UUID familyId;
 
@@ -64,6 +67,7 @@ public class RefreshToken {
 			String createdByIp,
 			String userAgent) {
 		this.user = user;
+		this.authVersion = user.getAuthVersion();
 		this.tokenHash = tokenHash;
 		this.familyId = familyId;
 		this.expiresAt = expiresAt;
@@ -105,6 +109,10 @@ public class RefreshToken {
 
 	public User getUser() {
 		return user;
+	}
+
+	public long getAuthVersion() {
+		return authVersion;
 	}
 
 	public UUID getFamilyId() {

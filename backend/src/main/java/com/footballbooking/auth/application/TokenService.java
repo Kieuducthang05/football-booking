@@ -46,6 +46,7 @@ public class TokenService {
 				.id(UUID.randomUUID().toString())
 				.claim("role", user.getRole().name())
 				.claim("type", "access")
+				.claim("auth_version", user.getAuthVersion())
 				.build();
 		JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).type("JWT").build();
 		return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

@@ -31,6 +31,9 @@ public class User {
 	@Column(name = "password_hash", nullable = false, length = 100)
 	private String passwordHash;
 
+	@Column(name = "auth_version", nullable = false)
+	private long authVersion;
+
 	@Column(name = "full_name", nullable = false, length = 100)
 	private String fullName;
 
@@ -87,10 +90,16 @@ public class User {
 	}
 
 	public void changeRole(UserRole role) {
+		if (this.role != role) {
+			authVersion = Math.incrementExact(authVersion);
+		}
 		this.role = role;
 	}
 
 	public void block() {
+		if (status != UserStatus.BLOCKED) {
+			authVersion = Math.incrementExact(authVersion);
+		}
 		status = UserStatus.BLOCKED;
 	}
 
@@ -99,6 +108,9 @@ public class User {
 	}
 
 	public void softDelete(Instant deletedAt) {
+		if (status != UserStatus.DELETED) {
+			authVersion = Math.incrementExact(authVersion);
+		}
 		status = UserStatus.DELETED;
 		this.deletedAt = deletedAt;
 	}
@@ -110,7 +122,12 @@ public class User {
 	}
 
 	public void changePassword(String passwordHash) {
+		authVersion = Math.incrementExact(authVersion);
 		this.passwordHash = passwordHash;
+	}
+
+	public long getAuthVersion() {
+		return authVersion;
 	}
 
 	public boolean isActive() {

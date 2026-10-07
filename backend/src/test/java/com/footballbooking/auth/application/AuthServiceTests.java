@@ -10,6 +10,8 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -72,5 +74,28 @@ class AuthServiceTests {
 				"wrong-password",
 				"$2a$10$dummy-hash-for-timing-protection");
 		verifyNoInteractions(tokenService, refreshTokenRepository, currentUserProvider);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"password", "block", "role"})
+	void previousRefreshTokenCannotCreateNewSessionAfterSecurityChange(String change) {
+		var now = java.time.Instant.now();
+		var user = com.footballbooking.user.domain.User.createCustomer("user@example.test", null, "hash", "User");
+		var token = new com.footballbooking.auth.domain.RefreshToken(user, "hash", java.util.UUID.randomUUID(),
+				now.plusSeconds(900), null, null);
+		switch (change) {
+			case "password" -> user.changePassword("new-hash");
+			case "block" -> { user.block(); user.activate(); }
+			case "role" -> user.changeRole(com.footballbooking.user.domain.UserRole.OWNER);
+		}
+		when(tokenService.hashRefreshToken("raw")).thenReturn("hash");
+		when(tokenService.now()).thenReturn(now);
+		when(refreshTokenRepository.findByTokenHashForUpdate("hash")).thenReturn(Optional.of(token));
+		org.assertj.core.api.Assertions.assertThatThrownBy(
+				() -> authService.refresh("raw", new ClientMetadata(null, null)))
+				.isInstanceOf(InvalidRefreshTokenException.class);
+		verify(refreshTokenRepository).revokeFamily(token.getFamilyId(), now);
+		org.mockito.Mockito.verify(tokenService, org.mockito.Mockito.never()).createRefreshToken();
+		org.mockito.Mockito.verify(tokenService, org.mockito.Mockito.never()).createAccessToken(org.mockito.ArgumentMatchers.any());
 	}
 }

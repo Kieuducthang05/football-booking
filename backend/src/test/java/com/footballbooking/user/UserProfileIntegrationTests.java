@@ -282,6 +282,8 @@ class UserProfileIntegrationTests extends PostgresIntegrationTest {
 		User updated = userRepository.findByEmail("customer@example.com").orElseThrow();
 		assertThat(updated.getPasswordHash()).isNotEqualTo(NEW_PASSWORD);
 		assertThat(passwordEncoder.matches(NEW_PASSWORD, updated.getPasswordHash())).isTrue();
+		mockMvc.perform(get("/api/users/me").header("Authorization", bearer(accessToken)))
+				.andExpect(status().isUnauthorized());
 		assertLoginRejected("customer@example.com", PASSWORD);
 		assertThat(login("customer@example.com", NEW_PASSWORD).get("accessToken").asText()).isNotBlank();
 		assertRefreshRejected(refreshToken);

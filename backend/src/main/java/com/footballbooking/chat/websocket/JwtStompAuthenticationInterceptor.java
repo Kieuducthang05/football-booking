@@ -22,12 +22,15 @@ public class JwtStompAuthenticationInterceptor implements ChannelInterceptor {
 
 	private final JwtDecoder jwtDecoder;
 	private final DatabaseUserJwtAuthenticationConverter authenticationConverter;
+	private final ChatSessionSecurityService sessionSecurity;
 
 	public JwtStompAuthenticationInterceptor(
 			JwtDecoder jwtDecoder,
-			DatabaseUserJwtAuthenticationConverter authenticationConverter) {
+			DatabaseUserJwtAuthenticationConverter authenticationConverter,
+			ChatSessionSecurityService sessionSecurity) {
 		this.jwtDecoder = jwtDecoder;
 		this.authenticationConverter = authenticationConverter;
+		this.sessionSecurity = sessionSecurity;
 	}
 
 	@Override
@@ -35,7 +38,14 @@ public class JwtStompAuthenticationInterceptor implements ChannelInterceptor {
 		StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(
 				message,
 				StompHeaderAccessor.class);
-		if (accessor == null || accessor.getCommand() != StompCommand.CONNECT) {
+		if (accessor == null) {
+			return message;
+		}
+		if (accessor.getCommand() != StompCommand.CONNECT) {
+			if (accessor.getCommand() != null && accessor.getCommand() != StompCommand.DISCONNECT
+					&& !sessionSecurity.authorize(accessor.getSessionId())) {
+				throw new MessageDeliveryException("WebSocket authentication is no longer valid");
+			}
 			return message;
 		}
 		String authorization = accessor.getFirstNativeHeader("Authorization");
@@ -51,10 +61,12 @@ public class JwtStompAuthenticationInterceptor implements ChannelInterceptor {
 			if (authentication == null || !authentication.isAuthenticated()) {
 				throw new BadCredentialsException("WebSocket authentication failed");
 			}
+			sessionSecurity.bind(accessor.getSessionId(), jwt);
 			accessor.setUser(authentication);
 			return message;
 		}
 		catch (RuntimeException ignored) {
+			sessionSecurity.close(accessor.getSessionId());
 			throw new MessageDeliveryException(
 					"WebSocket access token is invalid");
 		}

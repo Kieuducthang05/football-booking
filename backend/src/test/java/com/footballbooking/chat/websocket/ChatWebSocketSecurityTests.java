@@ -44,7 +44,8 @@ class ChatWebSocketSecurityTests {
 		when(decoder.decode("valid-token")).thenReturn(jwt);
 		when(converter.convert(jwt)).thenReturn(authentication);
 		JwtStompAuthenticationInterceptor interceptor =
-				new JwtStompAuthenticationInterceptor(decoder, converter);
+				new JwtStompAuthenticationInterceptor(decoder, converter,
+						org.mockito.Mockito.mock(ChatSessionSecurityService.class));
 		Message<byte[]> message = stompMessage(
 				StompCommand.CONNECT,
 				null,
@@ -63,7 +64,8 @@ class ChatWebSocketSecurityTests {
 		JwtStompAuthenticationInterceptor interceptor =
 				new JwtStompAuthenticationInterceptor(
 						org.mockito.Mockito.mock(JwtDecoder.class),
-						org.mockito.Mockito.mock(DatabaseUserJwtAuthenticationConverter.class));
+						org.mockito.Mockito.mock(DatabaseUserJwtAuthenticationConverter.class),
+						org.mockito.Mockito.mock(ChatSessionSecurityService.class));
 
 		assertThatThrownBy(() -> interceptor.preSend(
 				stompMessage(StompCommand.CONNECT, null, null, null),
@@ -77,7 +79,8 @@ class ChatWebSocketSecurityTests {
 		DatabaseUserJwtAuthenticationConverter converter =
 				org.mockito.Mockito.mock(DatabaseUserJwtAuthenticationConverter.class);
 		JwtStompAuthenticationInterceptor interceptor =
-				new JwtStompAuthenticationInterceptor(decoder, converter);
+				new JwtStompAuthenticationInterceptor(decoder, converter,
+						org.mockito.Mockito.mock(ChatSessionSecurityService.class));
 		String secretToken = "super-secret-token-value";
 		when(decoder.decode(secretToken))
 				.thenThrow(new IllegalArgumentException("JWT signature is invalid"));

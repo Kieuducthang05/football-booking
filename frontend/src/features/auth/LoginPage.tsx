@@ -21,6 +21,7 @@ interface LoginLocationState {
   loginReason?: 'stadium-search'
   registered?: boolean
   passwordReset?: boolean
+  passwordChanged?: boolean
   email?: string
 }
 
@@ -137,6 +138,12 @@ export function LoginPage() {
           {locationState?.passwordReset && (
             <div className="auth-success" role="status">
               Đặt lại mật khẩu thành công. Bạn có thể đăng nhập bằng mật khẩu mới.
+            </div>
+          )}
+
+          {locationState?.passwordChanged && (
+            <div className="auth-success" role="status">
+              Đổi mật khẩu thành công. Vui lòng đăng nhập lại bằng mật khẩu mới.
             </div>
           )}
 

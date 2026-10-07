@@ -10,7 +10,7 @@ export interface ChatStompClientCallbacks {
   onEvent: (message: IMessage) => void
   onError: (message: IMessage) => void
   onStompError: (frame: IFrame) => void
-  onWebSocketClose: () => void
+  onWebSocketClose: (event?: CloseEvent) => void
   onWebSocketError: () => void
 }
 

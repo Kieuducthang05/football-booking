@@ -10,6 +10,7 @@ import {
 } from 'react'
 
 import { useAuth } from '../../auth'
+import { refreshAccessTokenOnce } from '../../../api/apiClient'
 import { chatQueryKeys } from '../hooks/chatQueryKeys'
 import { routeChatEvent } from '../services/chatEventRouter'
 import { createChatStompClient } from '../services/stompClient'
@@ -149,8 +150,13 @@ export function ChatProvider({ children }: PropsWithChildren) {
       onEvent: handleEvent,
       onError: handleError,
       onStompError: handleStompError,
-      onWebSocketClose: () => {
-        if (!disposed) setConnectionState('RECONNECTING')
+      onWebSocketClose: (event) => {
+        if (disposed) return
+        setConnectionState('RECONNECTING')
+        if (event?.code === 1008) {
+          void client.deactivate({ force: true })
+          void refreshAccessTokenOnce()
+        }
       },
       onWebSocketError: () => {
         if (!disposed) {

@@ -168,6 +168,10 @@ public class AuthService {
 		}
 
 		User user = current.getUser();
+		if (current.getAuthVersion() != user.getAuthVersion()) {
+			refreshTokenRepository.revokeFamily(current.getFamilyId(), tokenService.now());
+			throw new InvalidRefreshTokenException();
+		}
 		if (!user.isActive()) {
 			refreshTokenRepository.revokeAllForUser(user.getId(), tokenService.now());
 			throw new InvalidRefreshTokenException();

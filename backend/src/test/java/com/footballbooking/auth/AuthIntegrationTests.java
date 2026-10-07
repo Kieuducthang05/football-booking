@@ -332,6 +332,19 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void previousAccessAndRefreshTokensRemainRevokedAfterAccountReactivation() throws Exception {
+		User user = createUser("reactivated@example.com", UserRole.CUSTOMER);
+		JsonNode session = login(user.getEmail(), PASSWORD);
+		user.block();
+		user = userRepository.saveAndFlush(user);
+		user.activate();
+		user = userRepository.saveAndFlush(user);
+		refresh(session.get("refreshToken").asText(), 401);
+		assertTokenRejected(session.get("accessToken").asText(), "INVALID_TOKEN");
+		assertThat(login(user.getEmail(), PASSWORD).get("accessToken").asText()).isNotBlank();
+	}
+
+	@Test
 	void logoutIsIdempotentAndRevokesTheSession() throws Exception {
 		createUser("customer@example.com", UserRole.CUSTOMER);
 		JsonNode session = login("customer@example.com", PASSWORD);

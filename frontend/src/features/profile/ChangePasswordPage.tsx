@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../../api/apiError'
 import { PageContainer } from '../../components/layout'
@@ -11,11 +11,13 @@ import {
   type ChangePasswordFormValues,
 } from './profileSchemas'
 import { useChangePassword } from './useProfile'
+import { useAuth } from '../auth'
 
 export function ChangePasswordPage() {
+  const { logout, user } = useAuth()
+  const navigate = useNavigate()
   const changePasswordMutation = useChangePassword()
   const [submissionError, setSubmissionError] = useState<string | null>(null)
-  const [isChanged, setIsChanged] = useState(false)
   const {
     formState: { errors, isSubmitting },
     handleSubmit,
@@ -33,12 +35,13 @@ export function ChangePasswordPage() {
 
   const onSubmit = handleSubmit(async ({ confirmPassword: _confirmPassword, ...request }) => {
     setSubmissionError(null)
-    setIsChanged(false)
 
     try {
       await changePasswordMutation.mutateAsync(request)
       reset()
-      setIsChanged(true)
+      const email = user?.email
+      await logout()
+      navigate('/login', { replace: true, state: { passwordChanged: true, email } })
     } catch (error) {
       if (error instanceof ApiError) {
         for (const [field, message] of Object.entries(error.validationErrors ?? {})) {
@@ -76,12 +79,6 @@ export function ChangePasswordPage() {
         {submissionError && (
           <ErrorMessage title="Đổi mật khẩu chưa thành công" message={submissionError} />
         )}
-        {isChanged && (
-          <div className="auth-success" role="status">
-            Mật khẩu đã được thay đổi. Các ô mật khẩu đã được xóa.
-          </div>
-        )}
-
         <form className="auth-form" noValidate onSubmit={onSubmit}>
           <FormField
             label="Mật khẩu hiện tại"

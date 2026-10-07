@@ -20,16 +20,19 @@ public class ChatWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 	private final JwtStompAuthenticationInterceptor authenticationInterceptor;
 	private final ChatMessageAuthorizationInterceptor authorizationInterceptor;
 	private final ThreadPoolTaskScheduler chatBrokerTaskScheduler;
+	private final ChatSessionSecurityService sessionSecurity;
 
 	public ChatWebSocketConfig(
 			ChatProperties properties,
 			JwtStompAuthenticationInterceptor authenticationInterceptor,
 			ChatMessageAuthorizationInterceptor authorizationInterceptor,
-			ThreadPoolTaskScheduler chatBrokerTaskScheduler) {
+			ThreadPoolTaskScheduler chatBrokerTaskScheduler,
+			ChatSessionSecurityService sessionSecurity) {
 		this.properties = properties;
 		this.authenticationInterceptor = authenticationInterceptor;
 		this.authorizationInterceptor = authorizationInterceptor;
 		this.chatBrokerTaskScheduler = chatBrokerTaskScheduler;
+		this.sessionSecurity = sessionSecurity;
 	}
 
 	@Bean
@@ -66,8 +69,14 @@ public class ChatWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 	}
 
 	@Override
+	public void configureClientOutboundChannel(ChannelRegistration registration) {
+		registration.interceptors(sessionSecurity);
+	}
+
+	@Override
 	public void configureWebSocketTransport(WebSocketTransportRegistration registration) {
 		registration
+				.addDecoratorFactory(sessionSecurity::decorate)
 				.setMessageSizeLimit(properties.websocket().messageSizeLimit())
 				.setSendBufferSizeLimit(properties.websocket().sendBufferSizeLimit())
 				.setSendTimeLimit(Math.toIntExact(

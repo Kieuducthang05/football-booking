@@ -15,6 +15,9 @@ import {
   type ChatStompClientCallbacks,
 } from '../services/stompClient'
 import { ChatProvider } from './ChatProvider'
+import { refreshAccessTokenOnce } from '../../../api/apiClient'
+
+vi.mock('../../../api/apiClient', () => ({ refreshAccessTokenOnce: vi.fn() }))
 
 vi.mock('../services/stompClient', () => ({
   createChatStompClient: vi.fn(),
@@ -49,7 +52,31 @@ function authValue(accessToken: string | null): AuthContextValue {
 }
 
 describe('ChatProvider connection lifecycle', () => {
+
+  it('refreshes authentication and stops retries with the expired token on policy closure', async () => {
+    vi.clearAllMocks()
+    vi.mocked(refreshAccessTokenOnce).mockResolvedValue('fresh-token')
+    let callbacks: ChatStompClientCallbacks | undefined
+    const client = { activate: vi.fn(), deactivate: vi.fn().mockResolvedValue(undefined), connected: true, publish: vi.fn() }
+    mockedCreateClient.mockImplementation((_token, handlers) => {
+      callbacks = handlers
+      return client as unknown as Client
+    })
+    const queryClient = new QueryClient()
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider value={authValue('expired-token')}>
+          <ChatProvider><Probe /></ChatProvider>
+        </AuthContext.Provider>
+      </QueryClientProvider>,
+    )
+    act(() => callbacks?.onWebSocketClose(new CloseEvent('close', { code: 1008 })))
+    await waitFor(() => expect(refreshAccessTokenOnce).toHaveBeenCalledOnce())
+    expect(client.deactivate).toHaveBeenCalledWith({ force: true })
+  })
+
   it('keeps one client across rerenders, reconnects for a new token and clears cache on logout', async () => {
+    vi.clearAllMocks()
     const callbacks: ChatStompClientCallbacks[] = []
     const clients: Array<{
       activate: ReturnType<typeof vi.fn>
