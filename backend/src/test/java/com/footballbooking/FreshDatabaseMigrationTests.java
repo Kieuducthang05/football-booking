@@ -123,7 +123,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 36);
+			assertSuccessfulMigrationCount(postgres, 37);
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -708,7 +708,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 36);
+			assertSuccessfulMigrationCount(postgres, 37);
 			assertThat(queryScalar(postgres, """
 					SELECT old_status || ':' || new_status || ':' || changed_by || ':' || reason
 					FROM booking_status_history WHERE id = 9740
@@ -776,7 +776,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 36);
+		assertSuccessfulMigrationCount(postgres, 37);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -788,7 +788,10 @@ class FreshDatabaseMigrationTests {
 				"legacy_occupancy_cases",
 				"legacy_occupancy_case_bookings",
 				"legacy_occupancy_backfill_readiness",
-				"refunds"))
+				"refunds",
+				"payment_attempts",
+				"payment_provider_events",
+				"payment_provider_event_raw_evidence"))
 				.allMatch(table -> {
 					try {
 						return tableExists(postgres, table);
@@ -829,6 +832,10 @@ class FreshDatabaseMigrationTests {
 				"ck_booking_status_history_new_audit_complete")).isTrue();
 		assertThat(indexExists(postgres, "ix_booking_status_history_correlation")).isTrue();
 		assertThat(indexExists(postgres, "uk_refunds_attempt_reference")).isTrue();
+		assertThat(indexExists(postgres, "uk_payment_attempts_provider_txn_ref")).isTrue();
+		assertThat(indexExists(postgres, "uk_payment_provider_events_fingerprint")).isTrue();
+		assertThat(indexExists(postgres, "idx_payment_provider_event_raw_purge")).isTrue();
+		assertThat(constraintExists(postgres, "ck_payment_provider_events_pending_effect")).isTrue();
 		assertThat(constraintExists(postgres, "ck_bookings_create_command_identity_pair")).isTrue();
 		assertThat(constraintExists(postgres,
 				"ck_bookings_create_command_fingerprint_sha256")).isTrue();

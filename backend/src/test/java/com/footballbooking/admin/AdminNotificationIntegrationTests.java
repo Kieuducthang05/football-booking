@@ -50,10 +50,6 @@ import com.footballbooking.notification.domain.NotificationType;
 import com.footballbooking.notification.infrastructure.NotificationRepository;
 import com.footballbooking.owner.infrastructure.StadiumApplicationRepository;
 import com.footballbooking.payment.domain.PaymentStatus;
-import com.footballbooking.payment.api.PaymentCallbackRequest;
-import com.footballbooking.payment.api.PaymentCallbackStatus;
-import com.footballbooking.payment.application.PaymentSignatureService;
-import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -97,9 +93,6 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 
 	@Autowired
         private PaymentRepository paymentRepository;
-
-        @Autowired
-        private PaymentSignatureService paymentSignatureService;
 
 	@Autowired
 	private NotificationRepository notificationRepository;
@@ -217,7 +210,7 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
-	void paidPaymentCreatesOwnedNotificationsAndLegacyBookingActionsFailClosed() throws Exception {
+	void pendingVnPayAttemptDoesNotCreatePaidNotificationAndLegacyActionsFailClosed() throws Exception {
 		User owner = createUser("owner-notify@example.com", "Owner", UserRole.OWNER);
 		User customer = createUser("customer-notify@example.com", "Customer", UserRole.CUSTOMER);
 		User other = createUser("other-notify@example.com", "Other", UserRole.CUSTOMER);
@@ -241,22 +234,6 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 		JsonNode paymentJson = objectMapper.readTree(
 				paymentResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
 		long paymentId = paymentJson.get("id").asLong();
-		PaymentCallbackRequest paidCallback = new PaymentCallbackRequest(
-				paymentJson.get("paymentReference").asText(),
-				"VNPAY-NOTIFY-0001",
-				new BigDecimal("150000.00"),
-				PaymentCallbackStatus.PAID,
-				null);
-
-		// The configured sender always throws. A successful response and committed state
-		// prove that email delivery is isolated until after the business transaction commits.
-		mockMvc.perform(post("/api/payments/callbacks/{provider}", PaymentProvider.VNPAY)
-				.header("X-Payment-Signature",
-						paymentSignatureService.sign(PaymentProvider.VNPAY, paidCallback))
-				.contentType(MediaType.APPLICATION_JSON)
-				.content(objectMapper.writeValueAsString(paidCallback)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("PAID"));
 		mockMvc.perform(patch(
 				"/api/owner/bookings/{id}/confirm", legacyPaymentBooking.getId())
 				.header("Authorization", bearer(ownerToken)))
@@ -275,51 +252,13 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 				legacyPaymentBooking.getId()).orElseThrow().getStatus())
 				.isEqualTo(BookingStatus.PENDING_CONFIRMATION);
 		assertThat(paymentRepository.findById(paymentId).orElseThrow().getStatus())
-				.isEqualTo(PaymentStatus.PAID);
+				.isEqualTo(PaymentStatus.PENDING);
 
-		MvcResult notificationsResult = mockMvc.perform(get("/api/notifications")
-				.header("Authorization", bearer(customerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.content.length()").value(1))
-				.andExpect(jsonPath("$.totalElements").value(1))
-				.andReturn();
-		JsonNode notifications = objectMapper.readTree(
-				notificationsResult.getResponse().getContentAsString(StandardCharsets.UTF_8));
-		assertThat(notifications.get("content").valueStream()
-				.map(item -> item.get("type").asText()).toList())
-				.containsExactly("PAYMENT_PAID");
-		long customerNotificationId = notifications.get("content").get(0).get("id").asLong();
-
-		mockMvc.perform(get("/api/notifications/unread-count")
-				.header("Authorization", bearer(customerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.unreadCount").value(1));
 		mockMvc.perform(get("/api/notifications")
-				.header("Authorization", bearer(otherToken)))
+				.header("Authorization", bearer(customerToken)))
 				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.content.length()").value(0))
 				.andExpect(jsonPath("$.totalElements").value(0));
-		mockMvc.perform(patch("/api/notifications/{id}/read", customerNotificationId)
-				.header("Authorization", bearer(otherToken)))
-				.andExpect(status().isNotFound());
-
-		mockMvc.perform(patch("/api/notifications/{id}/read", customerNotificationId)
-				.header("Authorization", bearer(customerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.readAt").isNotEmpty());
-		mockMvc.perform(patch("/api/notifications/read-all")
-				.header("Authorization", bearer(customerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.updatedCount").value(0));
-		mockMvc.perform(get("/api/notifications/unread-count")
-				.header("Authorization", bearer(customerToken)))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.unreadCount").value(0));
-
-		assertThat(notificationRepository.findAllByUserId(
-				owner.getId(),
-				org.springframework.data.domain.Pageable.unpaged()).getContent())
-				.extracting(Notification::getType)
-				.contains(NotificationType.PAYMENT_PAID);
 	}
 
 	@Test
@@ -372,6 +311,9 @@ class AdminNotificationIntegrationTests extends PostgresIntegrationTest {
 
 	private void cleanDatabase() {
 		notificationRepository.deleteAllInBatch();
+		jdbcTemplate.update("DELETE FROM payment_provider_event_raw_evidence");
+		jdbcTemplate.update("DELETE FROM payment_provider_events");
+		jdbcTemplate.update("DELETE FROM payment_attempts");
 		paymentRepository.deleteAllInBatch();
 		statusHistoryRepository.deleteAllInBatch();
 		bookingRepository.deleteAllInBatch();

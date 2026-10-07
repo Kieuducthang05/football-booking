@@ -9,6 +9,6 @@ import jakarta.validation.constraints.Positive;
 public record CreatePaymentRequest(
 		@NotNull @Positive Long bookingId,
 		@NotNull
-		@Schema(allowableValues = { "BANK_TRANSFER", "VNPAY", "MOMO" })
+		@Schema(allowableValues = { "VNPAY" })
 		PaymentMethod method) {
 }

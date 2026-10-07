@@ -33,9 +33,9 @@ describe('BookingPaymentPanel customer payment methods', () => {
       id: 501,
       bookingId: 101,
       amount: 400_000,
-      method: 'BANK_TRANSFER',
+      method: 'VNPAY',
       status: 'PENDING',
-      provider: 'BANK_TRANSFER',
+      provider: 'VNPAY',
       paymentReference: 'PAY-501',
       createdAt: '2026-09-20T10:00:00Z',
       updatedAt: '2026-09-20T10:00:00Z',
@@ -47,15 +47,17 @@ describe('BookingPaymentPanel customer payment methods', () => {
     renderPanel()
 
     const method = await screen.findByLabelText('Phương thức thanh toán')
+    expect(method).toHaveValue('VNPAY')
     expect(screen.queryByRole('option', { name: 'Tiền mặt tại sân' })).not.toBeInTheDocument()
-    await user.selectOptions(method, 'BANK_TRANSFER')
+    expect(screen.getAllByRole('option')).toHaveLength(1)
+    expect(screen.getByRole('option', { name: 'VNPay' })).toHaveValue('VNPAY')
     await user.click(screen.getByRole('button', { name: 'Thanh toán' }))
 
     await waitFor(() => {
       expect(createPayment).toHaveBeenCalledTimes(1)
       expect(vi.mocked(createPayment).mock.calls[0]?.[0]).toEqual({
         bookingId: 101,
-        method: 'BANK_TRANSFER',
+        method: 'VNPAY',
       })
     })
   })

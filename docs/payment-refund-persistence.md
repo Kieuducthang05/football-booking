@@ -44,7 +44,7 @@ Amount mới phải là whole VND. Check trên `payments` dùng `NOT VALID`: wri
 ## Boundary chưa thuộc S2-01
 
 - V35 enforce từng refund không vượt original payment. Invariant cộng dồn `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` cần serialize dưới payment lock và thuộc S2-05; S2-01 không dùng trigger để giả vờ đã giải quyết race này.
-- Provider/IPN identity, merchant verification và durable raw event thuộc S2-02A.
+- Provider/IPN identity, merchant verification, immutable attempts và durable normalized/raw event đã được S2-02A triển khai trong V37; PostgreSQL execution gate đã PASS, chỉ merchant Sandbox contract còn chờ trước closure. Paid-to-confirmed business effect vẫn thuộc S2-03.
 - Provider-confirmed refund execution, attempt/retry/reconcile và aggregate over-refund concurrency thuộc S2-05.
 - Booking transition guard, expiry và late-callback orchestration lần lượt thuộc S2-02, S2-04 và S2-06.
 

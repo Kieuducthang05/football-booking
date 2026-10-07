@@ -81,7 +81,10 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 		JsonNode createPaymentRequest = root.path("components").path("schemas")
 				.path("CreatePaymentRequest");
 		assertThat(createPaymentRequest.path("properties").path("method").path("enum").toString())
-				.isEqualTo("[\"BANK_TRANSFER\",\"VNPAY\",\"MOMO\"]");
+				.isEqualTo("[\"VNPAY\"]");
+		assertThat(root.path("paths").has("/api/payments/vnpay/ipn")).isTrue();
+		assertThat(root.path("paths").has("/api/payments/vnpay/return")).isTrue();
+		assertThat(root.path("paths").has("/api/payments/callbacks/{provider}")).isFalse();
 
 		JsonNode availability = root.path("components").path("schemas")
 				.path("AvailabilitySlotResponse");
@@ -117,6 +120,8 @@ class OpenApiContractIntegrationTests extends PostgresIntegrationTest {
 				.isEqualTo("[\"UNPAID\",\"PENDING\",\"PAID\",\"FAILED\",\"NEEDS_REVIEW\"]");
 		assertThat(payment.path("properties").has("refunds")).isTrue();
 		assertThat(payment.path("properties").has("version")).isTrue();
+		assertThat(payment.path("properties").has("paymentAttemptId")).isTrue();
+		assertThat(payment.path("properties").has("providerTransactionReference")).isTrue();
 		JsonNode refund = root.path("components").path("schemas").path("RefundResponse");
 		assertThat(refund.path("properties").path("status").path("enum").toString())
 				.isEqualTo(

@@ -36,7 +36,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 
 ### DEC-002 Payment and late callback state machine
 
-- **Status:** Accepted cho tập trạng thái và late callback; retention của gateway event còn Proposed.
+- **Status:** Accepted; retention resolution được chốt ngày 2026-09-29.
 - **Decision bổ sung ngày 2026-09-10, wording khóa cuối:** payment status chính thức là `UNPAID`, `PENDING`, `PAID`, `FAILED`, `NEEDS_REVIEW`. Refund là lifecycle riêng với status `REFUND_PENDING`, `REFUNDED`, `REFUND_FAILED`, `NEEDS_REVIEW`.
 - **Transition matrix khóa cuối:** `UNPAID -> PENDING` khi bắt đầu checkout online; `PENDING -> PAID` chỉ sau gateway verification; `PENDING -> FAILED` chỉ khi provider xác nhận failure rõ ràng; network timeout không đủ để kết luận `FAILED`; `PENDING -> NEEDS_REVIEW` khi provider state/mismatch cần điều tra. `PAID` không downgrade và duplicate callback phải idempotent.
 - **Refund matrix khóa cuối:** tạo refund record tại `REFUND_PENDING` khi có refund intent; `REFUND_PENDING -> REFUNDED` chỉ sau provider success; `REFUND_PENDING -> REFUND_FAILED` chỉ với failure rõ ràng/permanent; timeout/unknown/double-refund risk chuyển `NEEDS_REVIEW`; `REFUND_FAILED -> REFUND_PENDING` chỉ khi retryable và phải reconcile provider trước khi retry, reuse cùng refund intent/idempotency reference.
@@ -45,7 +45,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - **Refund exposure invariant:** `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount`, trong đó hai vế đầu lần lượt là tổng refund `REFUNDED` và tổng refund `REFUND_PENDING`; `originalPaidAmount` là tổng tiền thực tế đã được xác nhận `PAID` cho payment obligation. Không được tạo intent nếu intent mới làm vi phạm invariant.
 - **Decision:** late payment sau booking đã hết hạn hoặc bị hủy phải tự động gửi refund sau khi gateway xác nhận payment thành công. Booking không được chiếm lại slot. Chỉ chuyển sang `NEEDS_REVIEW` khi refund thất bại hoặc giao dịch có trạng thái bất thường.
 - **Consequence:** payment và refund không dùng chung một status column/lifecycle. `REFUND_FAILED` không dùng chung tên `FAILED` của payment. `NONE` không được persist: khi chưa có refund intent thì không có refund record. Refund record chỉ được tạo khi có refund intent, bắt đầu ở `REFUND_PENDING`, và chỉ thành `REFUNDED` sau provider acknowledgement. Payment offline/cash dùng `UNPAID` rồi `PAID`; provenance nằm ở field source/method riêng như `CASH`, `OFFLINE`, `VNPAY`, không encode trong status.
-- **Chi tiết còn cần khóa:** thời gian retention của raw callback/IPN đã redacted; đây là operational/data-retention decision, không được tự mặc định khi implement event log.
+- **Retention resolution 2026-09-29:** normalized provider-event evidence được giữ cùng payment history. Redacted raw IPN payload chỉ phục vụ audit/reconciliation, được giữ đúng 180 ngày rồi xóa. Signing secret/credentials không được persist hoặc log.
 - **Implementation evidence S2-01 — CLOSED 2026-09-20:** V35 và payment/refund domain đã tách persistence theo đúng hai tập status, tạo refund intent ở `REFUND_PENDING`, yêu cầu acknowledgement/evidence trước `REFUNDED`, giữ method/provider riêng và dùng optimistic version. Legacy `REFUNDED/CANCELLED` được chuyển fail closed, giữ evidence cũ nhưng không suy diễn provider success. Expand/migrate/contract boundary và phần còn lại của S2-02A/S2-05 được ghi tại `docs/payment-refund-persistence.md`.
 
 ### DEC-003 Money flow
@@ -98,6 +98,8 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - **Status:** Accepted cho lựa chọn provider; merchant credentials/contract vẫn là dependency triển khai.
 - **Decision:** VNPay là payment gateway chính cho Pilot 0. Bank transfer là phương án dự phòng. MoMo chưa được ưu tiên ở giai đoạn đầu.
 - **Consequence:** Stage 2 chỉ xây adapter VNPay trước; bank transfer phải là luồng thủ công minh bạch và không giả làm callback gateway; không mở rộng abstraction cho MoMo khi chưa có requirement.
+- **Merchant contract resolution 2026-09-29:** tích hợp theo merchant-approved VNPay Sandbox contract. Contract/version, TmnCode, Payment URL, registered Return/IPN URL và exact success codes lấy từ secure merchant configuration; merchant contract override public examples nếu khác. TmnCode/hash secret không hardcode hoặc commit. Sandbox contract test là closure gate của S2-02A.
+- **Identity resolution 2026-09-29:** một Payment có nhiều immutable PaymentAttempt; mỗi attempt có immutable attemptId/TxnRef. TxnRef không phải event ID. Khi provider không có unique event ID, exact duplicate dùng deterministic SHA-256 của canonical signed payload và PostgreSQL là idempotency authority. Mọi observation khác cùng TxnRef vẫn được giữ; `PAID` không bị downgrade.
 
 ### DEC-009 Offline and cash booking payment semantics
 
@@ -139,8 +141,8 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 
 ## Quyết định vẫn cần hoàn thiện
 
-- **DEC-002:** gateway event retention.
-- **DEC-007:** VNPay merchant account, official sandbox credentials, callback/network requirements.
+- **DEC-002:** retention đã resolved 2026-09-29; còn Pilot access/cleanup operational evidence.
+- **DEC-007:** contract semantics đã resolved 2026-09-29; còn merchant-approved sandbox credentials/network execution evidence.
 - **DEC-008:** pilot geography, support/on-call, stop thresholds và RPO/RTO.
 
 ## Những điều chưa được phép giả định
@@ -148,7 +150,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - Có trường `refund_reference` không đồng nghĩa gateway đã hoàn tiền.
 - Owner confirm không tự động được xem là hợp lệ nếu chưa khóa cash/payment guard.
 - Manual block không thay thế offline booking.
-- Payment callback HMAC hiện tại không mặc nhiên đúng chuẩn gateway sẽ chọn.
+- Deterministic VNPay fixture không thay thế merchant-approved Sandbox contract evidence.
 - Backup script không đồng nghĩa restore gate đã đạt.
 - Các decision Proposed không phải authorization để sửa schema hoặc business logic.
 
@@ -173,5 +175,5 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - **Result:** **GATE OPEN.** Đây là gate disposition dựa trên các decision đã accepted; không tạo hoặc thay đổi business decision.
 - **Evidence:** M0-01 closed với backend 160/160; DEC-005 accepted hoàn chỉnh; A–O có implementation owner, AC, test layer và merge gate; dependency S2-01 → S1-08 cùng lifecycle consumers → S1-00B nhất quán; S0-13 không còn design-level occupancy bypass.
 - **Authorization:** production implementation được phép bắt đầu theo backlog. Task đầu tiên là `S1-00A`; re-review không bắt đầu task này và không phải authorization cho Pilot 0.
-- **Residual boundaries:** DEC-002 raw provider-event retention phải được chốt trước destructive retention job/Pilot; DEC-007 merchant credentials/network contract trước S2-02A execution; DEC-008 trước Stage 4. Các dependency này không làm mơ hồ P0 implementation semantics đã khóa.
+- **Residual boundaries (updated 2026-09-29):** DEC-002 retention và DEC-007 contract semantics đã chốt; S2-02A PostgreSQL execution evidence đã PASS và chỉ còn merchant-approved Sandbox contract test trước closure. DEC-008 vẫn là blocker trước Stage 4.
 - **Reference:** `docs/s0-10-formal-gate-review.md`.

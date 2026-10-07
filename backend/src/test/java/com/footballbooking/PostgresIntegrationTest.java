@@ -23,9 +23,26 @@ public abstract class PostgresIntegrationTest {
 		registry.add("spring.datasource.username", POSTGRES::getUsername);
 		registry.add("spring.datasource.password", POSTGRES::getPassword);
 		registry.add("JWT_SECRET", () -> "test-only-jwt-secret-with-at-least-32-bytes");
+		registry.add("VNPAY_CONTRACT_VERSION", () -> "2.1.0");
+		registry.add("VNPAY_TMN_CODE", () -> "TEST0001");
 		registry.add(
-				"PAYMENT_CALLBACK_SECRET",
-				() -> "test-only-payment-callback-secret-at-least-32-bytes");
+				"VNPAY_HASH_SECRET",
+				() -> "test-only-vnpay-signing-secret-at-least-32-bytes");
+		registry.add(
+				"VNPAY_PAYMENT_URL",
+				() -> "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html");
+		registry.add(
+				"VNPAY_RETURN_URL",
+				() -> "https://merchant.test/api/payments/vnpay/return");
+		registry.add(
+				"VNPAY_IPN_URL",
+				() -> "https://merchant.test/api/payments/vnpay/ipn");
+		registry.add("VNPAY_CURRENCY", () -> "VND");
+		registry.add("VNPAY_RESPONSE_SUCCESS_CODE", () -> "00");
+		registry.add("VNPAY_TRANSACTION_SUCCESS_CODE", () -> "00");
+		registry.add("VNPAY_ORDER_TYPE", () -> "other");
+		registry.add("VNPAY_LOCALE", () -> "vn");
+		registry.add("VNPAY_CHECKOUT_DURATION", () -> "15m");
 		registry.add("app.auth.jwt-secret", () -> "test-only-jwt-secret-with-at-least-32-bytes");
 		registry.add(
 				"app.cors.allowed-origins",

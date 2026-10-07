@@ -169,7 +169,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 - **Stage:** 0
 - **Task ID:** S0-12
-- **Status:** DECIDED bởi Stage 0 P0 Decision Package; raw gateway-event retention còn tách riêng.
+- **Status:** DECIDED bởi Stage 0 P0 Decision Package; raw gateway-event retention đã được chốt ngày 2026-09-29 và triển khai trong S2-02A.
 - **Tên task:** Khóa guard cho payment và refund lifecycle
 - **Mục tiêu:** định nghĩa transition hợp lệ cho tập status đã duyệt mà không bổ sung status mới.
 - **Priority:** P0 blocker
@@ -468,6 +468,9 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** có thể có; durable provider event/reference/idempotency tables/indexes.
 - **Test cần có:** official signature fixtures/sandbox contract, merchant/account/currency/amount/reference mismatch, duplicate/concurrent/out-of-order callback, timeout/unknown, secret/logging checks, PostgreSQL uniqueness.
 - **Risk nếu triển khai sai:** giả callback, confirm sai merchant/amount, double processing hoặc mất evidence reconciliation.
+- **Implementation 2026-09-29:** V37 thêm immutable `payment_attempts` (PostgreSQL trigger từ chối mọi update), normalized `payment_provider_events` và raw-evidence table tách riêng; adapter VNPay 2.1.0 ký/xác minh HMAC-SHA512, amount ×100, merchant/reference/relation/currency/amount verification; PostgreSQL unique fingerprint là idempotency authority. Exact duplicate chỉ tăng receipt count, observation khác cùng TxnRef được giữ. Valid verified success chỉ được đánh dấu `PENDING_S2_03`, không mutate Payment/Booking. Raw payload redact credential, giới hạn 32 KiB và purge sau đúng 180 ngày; normalized event giữ cùng payment history. Generic callback prototype đã bị loại khỏi production surface. Chi tiết tại `docs/vnpay-integration.md`.
+- **Verification 2026-09-29:** deterministic adapter/service 5/5; VNPay PostgreSQL integration 5/5; Admin notification regression 4/4; V37 fresh/upgrade migration 9/9; OpenAPI 1/1; full Java 21/PostgreSQL 17/Testcontainers suite 305 tests, 0 failure/error (6 obsolete generic-callback tests disabled); backend package, frontend payment component 1/1 và frontend production build đều PASS. Merchant-approved Sandbox environment variables chưa được cung cấp, vì vậy sandbox contract test chưa chạy.
+- **Status:** **IMPLEMENTED; CLOSURE BLOCKED** chỉ bởi merchant-approved VNPay Sandbox contract test. PostgreSQL execution gate đã PASS; không được đổi thành CLOSED chỉ dựa trên public example hoặc test credentials giả.
 
 ### S2-03 — Verified online payment tự confirm booking
 

@@ -1,5 +1,5 @@
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO'
-export type OnlinePaymentMethod = Exclude<PaymentMethod, 'CASH'>
+export type OnlinePaymentMethod = 'VNPAY'
 
 export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'NEEDS_REVIEW'
 
@@ -36,6 +36,8 @@ export interface Payment {
   provider?: PaymentProvider | null
   paymentReference: string
   paymentUrl?: string | null
+  paymentAttemptId?: string | null
+  providerTransactionReference?: string | null
   providerTransactionId?: string | null
   refundReference?: string | null
   paidAt?: string | null

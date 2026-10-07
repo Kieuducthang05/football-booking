@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.Clock;
 
@@ -15,51 +14,42 @@ import org.springframework.context.ApplicationEventPublisher;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.config.security.CurrentUserProvider;
-import com.footballbooking.payment.api.PaymentCallbackRequest;
-import com.footballbooking.payment.api.PaymentCallbackStatus;
+import com.footballbooking.payment.api.CreatePaymentRequest;
+import com.footballbooking.payment.domain.PaymentMethod;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
 import com.footballbooking.payment.infrastructure.RefundRepository;
 
 class PaymentServiceTests {
 
 	@Test
-	void rejectsUnknownProviderBeforeSignatureOrDatabaseWork() {
+	void rejectsUnconfiguredOnlineMethodBeforeDatabaseOrGatewayWork() {
 		PaymentRepository paymentRepository = mock(PaymentRepository.class);
 		RefundRepository refundRepository = mock(RefundRepository.class);
 		BookingRepository bookingRepository = mock(BookingRepository.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
-		PaymentSignatureService signatureService = mock(PaymentSignatureService.class);
-		PaymentCheckoutUrlFactory checkoutUrlFactory = mock(PaymentCheckoutUrlFactory.class);
+		PaymentAttemptService attemptService = mock(PaymentAttemptService.class);
 		ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
 		PaymentService service = new PaymentService(
 				paymentRepository,
 				refundRepository,
 				bookingRepository,
 				currentUserProvider,
-				signatureService,
-				checkoutUrlFactory,
+				attemptService,
 				eventPublisher,
 				new SecureRandom(),
 				Clock.systemUTC());
-		PaymentCallbackRequest request = new PaymentCallbackRequest(
-				"PAY-reference",
-				"transaction-1",
-				new BigDecimal("100000.00"),
-				PaymentCallbackStatus.PAID,
-				null);
-
 		BusinessException exception = catchThrowableOfType(
-				() -> service.handleCallback("unknown", request, "signature"),
+				() -> service.create(
+						new CreatePaymentRequest(1L, PaymentMethod.MOMO),
+						"127.0.0.1"),
 				BusinessException.class);
 
-		assertThat(exception.getCode()).isEqualTo("UNSUPPORTED_PAYMENT_PROVIDER");
+		assertThat(exception.getCode()).isEqualTo("PAYMENT_METHOD_NOT_AVAILABLE");
 		verifyNoInteractions(
 				paymentRepository,
 				refundRepository,
 				bookingRepository,
-				currentUserProvider,
-				signatureService,
-				checkoutUrlFactory,
+				attemptService,
 				eventPublisher);
 	}
 }
