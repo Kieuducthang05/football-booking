@@ -29,6 +29,9 @@ import com.footballbooking.file.domain.StoredFilePurpose;
 import com.footballbooking.file.domain.StoredFileStatus;
 import com.footballbooking.file.infrastructure.StoredFileRepository;
 import com.footballbooking.storage.FileStorageService;
+import com.footballbooking.storage.UploadCleanupService;
+import com.footballbooking.common.ratelimit.ActivityRateLimitService;
+import com.footballbooking.common.ratelimit.ActivityRateLimitAction;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -47,6 +50,8 @@ public class StoredFileService {
 	private final CurrentUserProvider currentUserProvider;
 	private final Clock clock;
 	private final Counter cleanupFailureCounter;
+	private final UploadCleanupService uploadCleanup;
+	private final ActivityRateLimitService rateLimits;
 
 	public StoredFileService(
 			StoredFileRepository storedFileRepository,
@@ -55,7 +60,11 @@ public class StoredFileService {
 			StoredFileProperties properties,
 			CurrentUserProvider currentUserProvider,
 			Clock clock,
-			MeterRegistry meterRegistry) {
+			MeterRegistry meterRegistry,
+			UploadCleanupService uploadCleanup,
+			ActivityRateLimitService rateLimits) {
+		this.uploadCleanup = uploadCleanup;
+		this.rateLimits = rateLimits;
 		this.storedFileRepository = storedFileRepository;
 		this.fileStorageService = fileStorageService;
 		this.inspectionService = inspectionService;
@@ -72,10 +81,18 @@ public class StoredFileService {
 			throw validationError("File purpose is required");
 		}
 		Long uploaderId = currentUserProvider.requireUserId();
+		rateLimits.check(ActivityRateLimitAction.FILE_UPLOAD, uploaderId);
+		if (purpose == StoredFilePurpose.POST_MEDIA) {
+			rateLimits.check(ActivityRateLimitAction.POST_UPLOAD, uploaderId);
+		}
+		else if (purpose == StoredFilePurpose.CHAT_ATTACHMENT) {
+			rateLimits.check(ActivityRateLimitAction.CHAT_UPLOAD, uploaderId);
+		}
 		InspectedFile inspected = inspectionService.inspect(purpose, file);
 		FileStorageService.StoredFile physicalFile = null;
 		try {
 			physicalFile = fileStorageService.store(file);
+			uploadCleanup.onRollback(physicalFile);
 			if (physicalFile.size() != inspected.fileSize()) {
 				throw new BusinessException(
 						"FILE_STORAGE_ERROR",
@@ -96,14 +113,14 @@ public class StoredFileService {
 			return StoredFileDescriptor.from(storedFileRepository.saveAndFlush(storedFile));
 		}
 		catch (IOException exception) {
-			deleteQuietly(physicalFile);
+			uploadCleanup.discard(physicalFile);
 			throw new BusinessException(
 					"FILE_STORAGE_ERROR",
 					"Unable to store uploaded file",
 					HttpStatus.INTERNAL_SERVER_ERROR);
 		}
 		catch (RuntimeException exception) {
-			deleteQuietly(physicalFile);
+			uploadCleanup.discard(physicalFile);
 			throw exception;
 		}
 	}
@@ -117,6 +134,7 @@ public class StoredFileService {
 				.orElseThrow(() -> new ResourceNotFoundException("Temporary file not found"));
 		deletePhysical(file);
 		file.markDeleted(clock.instant());
+		file.recordPhysicalDeletionAttempt(clock.instant(), true);
 		storedFileRepository.saveAndFlush(file);
 	}
 
@@ -140,7 +158,7 @@ public class StoredFileService {
 				try {
 					fileStorageService.delete(storageKey);
 				}
-				catch (IOException exception) {
+				catch (IOException | RuntimeException exception) {
 					cleanupFailureCounter.increment();
 					log.warn("Retired stored file cleanup failed fileId={}", fileId, exception);
 				}
@@ -225,6 +243,7 @@ public class StoredFileService {
 			try {
 				fileStorageService.delete(file.getStorageKey());
 				file.markDeleted(now);
+				file.recordPhysicalDeletionAttempt(now, true);
 				deleted++;
 			}
 			catch (IOException exception) {
@@ -254,21 +273,26 @@ public class StoredFileService {
 		}
 	}
 
-	private void deleteQuietly(FileStorageService.StoredFile file) {
-		if (file == null) {
-			return;
+	@Transactional
+	public int cleanupDeletedFiles() {
+		Instant now = clock.instant();
+		List<StoredFile> pending = storedFileRepository.findPendingPhysicalDeletionForUpdate(
+				PageRequest.of(0, CLEANUP_BATCH_SIZE));
+		int deleted = 0;
+		for (StoredFile file : pending) {
+			try {
+				fileStorageService.delete(file.getStorageKey());
+				file.recordPhysicalDeletionAttempt(now, true);
+				deleted++;
+			}
+			catch (IOException | RuntimeException exception) {
+				file.recordPhysicalDeletionAttempt(now, false);
+				cleanupFailureCounter.increment();
+				log.warn("Pending physical file cleanup failed fileId={}", file.getId(), exception);
+			}
 		}
-		try {
-			fileStorageService.delete(file.storageKey());
-		}
-		catch (IOException exception) {
-			// The scheduled cleanup process can handle a persisted temporary row.
-			cleanupFailureCounter.increment();
-			log.warn(
-					"Temporary physical file cleanup failed storageKey={}",
-					file.storageKey(),
-					exception);
-		}
+		storedFileRepository.saveAll(pending);
+		return deleted;
 	}
 
 	private BusinessException validationError(String message) {

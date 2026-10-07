@@ -17,6 +17,18 @@ import com.footballbooking.config.security.CurrentUserProvider;
 class ActivityRateLimitServiceTests {
 
 	@Test
+	void bindsUploadQuotaFromApplicationConfiguration() throws Exception {
+		var environment = new org.springframework.core.env.StandardEnvironment();
+		var sources = new org.springframework.boot.env.YamlPropertySourceLoader().load(
+				"application", new org.springframework.core.io.ClassPathResource("application.yaml"));
+		sources.forEach(source -> environment.getPropertySources().addLast(source));
+		var properties = org.springframework.boot.context.properties.bind.Binder.get(environment)
+				.bind("app.security.activity-rate-limit", ActivityRateLimitProperties.class).get();
+		assertThat(properties.limitFor(ActivityRateLimitAction.FILE_UPLOAD).maxRequests()).isPositive();
+		assertThat(properties.limitFor(ActivityRateLimitAction.FILE_UPLOAD).window()).isPositive();
+	}
+
+	@Test
 	void mapsSharePostToItsDedicatedLimit() {
 		ActivityRateLimitProperties.Limit defaultLimit =
 				new ActivityRateLimitProperties.Limit(10, Duration.ofMinutes(1));
@@ -28,6 +40,7 @@ class ActivityRateLimitServiceTests {
 				defaultLimit,
 				defaultLimit,
 				shareLimit,
+				defaultLimit,
 				defaultLimit,
 				defaultLimit,
 				defaultLimit,
@@ -51,6 +64,7 @@ class ActivityRateLimitServiceTests {
 		ActivityRateLimitProperties properties = new ActivityRateLimitProperties(
 				true,
 				100,
+				limit,
 				limit,
 				limit,
 				limit,

@@ -2,9 +2,10 @@ package com.footballbooking.storage;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -31,10 +32,24 @@ public class LocalFileStorageService implements FileStorageService {
 		String extension = extensionOf(file.getOriginalFilename());
 		String key = UUID.randomUUID() + extension;
 		Path target = resolve(key);
+		boolean created = false;
+		long size;
 		try (InputStream inputStream = file.getInputStream()) {
-			Files.copy(inputStream, target, StandardCopyOption.REPLACE_EXISTING);
+			try (OutputStream output = Files.newOutputStream(target, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+				created = true;
+				size = inputStream.transferTo(output);
+			}
 		}
-		return new StoredFile(key, file.getContentType(), file.getSize());
+		catch (IOException | RuntimeException exception) {
+			try {
+				if (created) Files.deleteIfExists(target);
+			}
+			catch (IOException cleanupException) {
+				exception.addSuppressed(cleanupException);
+			}
+			throw exception;
+		}
+		return new StoredFile(key, file.getContentType(), size);
 	}
 
 	@Override

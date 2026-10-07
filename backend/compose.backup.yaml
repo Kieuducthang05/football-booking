@@ -35,30 +35,21 @@ services:
     command:
       - |
         backup_file="/backups/stored_files_$$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
-        tar -czf "$$backup_file" -C /data .
+        tar --exclude='./.restore-*' -czf "$$backup_file" -C /data .
         echo "Stored-file backup created: $$backup_file"
         find /backups -type f -name 'stored_files_*.tar.gz' \
           -mtime "+$${BACKUP_RETENTION_DAYS}" -delete
 
   file-restore:
-    image: alpine:3.22
+    image: python:3.13-alpine
     profiles: ["restore"]
     environment:
       RESTORE_ARCHIVE: ${RESTORE_ARCHIVE:?RESTORE_ARCHIVE is required}
     volumes:
       - football-booking-stored-files:/data
       - football-booking-file-backups:/backups:ro
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        case "$$RESTORE_ARCHIVE" in
-          stored_files_*.tar.gz) ;;
-          *) echo "RESTORE_ARCHIVE must be a stored_files_*.tar.gz basename" >&2; exit 2 ;;
-        esac
-        test -f "/backups/$$RESTORE_ARCHIVE"
-        find /data -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
-        tar -xzf "/backups/$$RESTORE_ARCHIVE" -C /data
-        echo "Stored files restored from: $$RESTORE_ARCHIVE"
+      - ./deploy/restore_stored_files.py:/opt/restore_stored_files.py:ro
+    entrypoint: ["python", "-B", "/opt/restore_stored_files.py"]
 
 volumes:
   football-booking-postgres-backups:

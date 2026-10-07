@@ -1,0 +1,35 @@
+package com.footballbooking.storage;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.web.multipart.MultipartFile;
+
+class LocalFileStorageFailureTests {
+	@TempDir Path directory;
+
+	@Test
+	void removesPartialFileWhenInputFails() throws Exception {
+		var service = new LocalFileStorageService(new FileStorageProperties(directory.toString()));
+		MultipartFile file = mock(MultipartFile.class);
+		when(file.getOriginalFilename()).thenReturn("image.jpg");
+		when(file.getInputStream()).thenReturn(new InputStream() {
+			private boolean first = true;
+			@Override public int read() throws IOException { throw new IOException("Read failed"); }
+			@Override public int read(byte[] buffer, int offset, int length) throws IOException {
+				if (!first) throw new IOException("Read failed after partial write");
+				first = false;
+				buffer[offset] = 1;
+				return 1;
+			}
+		});
+		assertThatThrownBy(() -> service.store(file)).isInstanceOf(IOException.class);
+		try (var files = Files.list(directory)) { assertThat(files).isEmpty(); }
+	}
+}

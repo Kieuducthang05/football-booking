@@ -159,6 +159,34 @@ docker compose --env-file .env.prod -f compose.yaml -f compose.backup.yaml \
   --profile restore run --rm file-restore
 ```
 
-`file-restore` xóa nội dung hiện tại của đúng volume `/data` trước khi giải nén. Luôn dừng
-backend, khôi phục database và stored-file từ cùng mốc backup, kiểm tra checksum/quyền tải file
-trên staging, rồi mới thực hiện production.
+`file-restore` dùng image `python:3.13-alpine` và script `restore_stored_files.py`.
+Luôn dừng backend trước khi restore. Script kiểm tra gzip đến cuối file, chỉ chấp nhận
+file thường với tên UUID do storage tạo (không nhận đường dẫn, symlink, hardlink hoặc tên trùng),
+và giải nén hoàn chỉnh vào `/data/.restore-<id>/staged` trước khi thay đổi dữ liệu hiện tại.
+File được gán chủ sở hữu theo thư mục storage và quyền `0600`, không dùng uid/gid từ archive.
+Lỗi kiểm tra/giải nén giữ nguyên dữ liệu cũ. Lỗi đổi file sẽ thử hoàn tác; nếu hoàn tác
+thất bại hoặc container bị dừng đột ngột, giữ nguyên workspace để phục hồi thủ công.
+
+Dữ liệu cũ được giữ trong `/data/.restore-<id>/previous` sau khi thành công; cần đủ dung
+lượng cho cả dữ liệu hiện tại và bản restore. Script từ chối lần restore tiếp theo khi
+còn workspace `.restore-*`. Sau khi kiểm tra ứng dụng và quyền tải file, sao lưu workspace
+ra nơi an toàn rồi mới dọn thủ công. File backup bỏ qua workspace này để không sao chép
+bản rollback vào archive phục vụ ứng dụng. Khi phục hồi thủ công, đối chiếu cả `previous`,
+`staged` và thư mục gốc; không xóa workspace nếu quá trình restore chưa hoàn tất.
+
+Khôi phục database và stored-file từ cùng mốc backup, thử trên staging trước production.
+Kiểm tra gzip chỉ phát hiện hỏng dữ liệu, không xác minh nguồn gốc backup; archive phải
+đến từ kho backup tin cậy và có kiểm soát truy cập.
+
+### Upload và thu hồi file
+
+- `FILE_UPLOAD_RATE_LIMIT_MAX_REQUESTS=60`, `FILE_UPLOAD_RATE_LIMIT_WINDOW=1h` áp dụng
+  chung cho mỗi người dùng trên mọi đường upload. Quota riêng của bài viết/chat vẫn áp dụng.
+  Đây là bộ đếm trong bộ nhớ mỗi backend, không phải quota dung lượng hoặc quota toàn cụm.
+- Migration `V37` thêm `physical_deleted_at`. File `DELETED` chưa có mốc này được thử xóa
+  lại tối đa 100 file/lượt, mặc định mỗi 60 giây (`STORED_FILE_DELETION_RETRY_DELAY_MS`).
+  Bản ghi `DELETED` cũ cũng được kiểm tra; file vật lý đã mất được coi là hoàn thành.
+- File upload được thu hồi khi transaction rollback. Nếu storage tiếp tục lỗi lúc thu hồi,
+  log `Rollback upload cleanup failed storageKey=...` cần được xử lý bởi vận hành: bản ghi
+  DB của upload đã rollback không còn để job định kỳ tìm thấy. Mất tiến trình đột ngột
+  cũng cần đối soát storage với DB; callback không bảo đảm chạy khi process bị kill.

@@ -55,6 +55,9 @@ public class StoredFile {
 	@Column(name = "deleted_at")
 	private Instant deletedAt;
 
+	@Column(name = "physical_deleted_at")
+	private Instant physicalDeletedAt;
+
 	@Column(name = "created_at", nullable = false, updatable = false)
 	private Instant createdAt;
 
@@ -134,6 +137,18 @@ public class StoredFile {
 
 	public Long getId() {
 		return id;
+	}
+
+	public void recordPhysicalDeletionAttempt(Instant now, boolean succeeded) {
+		if (status != StoredFileStatus.DELETED) {
+			throw new IllegalStateException("Only deleted files can be physically purged");
+		}
+		updatedAt = now;
+		if (succeeded) physicalDeletedAt = now;
+	}
+
+	public Instant getPhysicalDeletedAt() {
+		return physicalDeletedAt;
 	}
 
 	public Long getUploadedBy() {

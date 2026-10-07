@@ -22,8 +22,6 @@ import com.footballbooking.file.application.AuthorizedStoredFileContent;
 import com.footballbooking.file.application.FileAccessService;
 import com.footballbooking.file.application.StoredFileService;
 import com.footballbooking.file.domain.StoredFilePurpose;
-import com.footballbooking.common.ratelimit.ActivityRateLimitAction;
-import com.footballbooking.common.ratelimit.ActivityRateLimitService;
 
 @RestController
 @RequestMapping("/api/files")
@@ -31,15 +29,12 @@ public class FileController {
 
 	private final StoredFileService storedFileService;
 	private final FileAccessService fileAccessService;
-	private final ActivityRateLimitService rateLimitService;
 
 	public FileController(
 			StoredFileService storedFileService,
-			FileAccessService fileAccessService,
-			ActivityRateLimitService rateLimitService) {
+			FileAccessService fileAccessService) {
 		this.storedFileService = storedFileService;
 		this.fileAccessService = fileAccessService;
-		this.rateLimitService = rateLimitService;
 	}
 
 	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -47,12 +42,6 @@ public class FileController {
 	public StoredFileResponse upload(
 			@RequestParam StoredFilePurpose purpose,
 			@RequestPart("file") MultipartFile file) {
-		if (purpose == StoredFilePurpose.POST_MEDIA) {
-			rateLimitService.check(ActivityRateLimitAction.POST_UPLOAD);
-		}
-		else if (purpose == StoredFilePurpose.CHAT_ATTACHMENT) {
-			rateLimitService.check(ActivityRateLimitAction.CHAT_UPLOAD);
-		}
 		return StoredFileResponse.from(storedFileService.upload(purpose, file));
 	}
 

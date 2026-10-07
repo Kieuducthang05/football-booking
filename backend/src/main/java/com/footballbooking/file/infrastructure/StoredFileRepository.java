@@ -18,6 +18,15 @@ import jakarta.persistence.LockModeType;
 public interface StoredFileRepository extends JpaRepository<StoredFile, Long> {
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			select file from StoredFile file
+			where file.status = com.footballbooking.file.domain.StoredFileStatus.DELETED
+			  and file.physicalDeletedAt is null
+			order by file.updatedAt, file.id
+			""")
+	List<StoredFile> findPendingPhysicalDeletionForUpdate(Pageable pageable);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select file from StoredFile file where file.id = :id")
 	Optional<StoredFile> findByIdForUpdate(@Param("id") Long id);
 

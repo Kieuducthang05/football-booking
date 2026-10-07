@@ -18,7 +18,8 @@ public record ActivityRateLimitProperties(
 		Limit createConversation,
 		Limit sendMessage,
 		Limit chatUpload,
-		Limit userSearch) {
+		Limit userSearch,
+		Limit fileUpload) {
 
 	public ActivityRateLimitProperties {
 		if (maxTrackedKeys < 1) {
@@ -35,6 +36,7 @@ public record ActivityRateLimitProperties(
 		requireLimit(sendMessage, "send-message");
 		requireLimit(chatUpload, "chat-upload");
 		requireLimit(userSearch, "user-search");
+		requireLimit(fileUpload, "file-upload");
 	}
 
 	public Limit limitFor(ActivityRateLimitAction action) {
@@ -46,6 +48,7 @@ public record ActivityRateLimitProperties(
 			case REACTION -> reaction;
 			case REPORT -> report;
 			case POST_UPLOAD -> postUpload;
+			case FILE_UPLOAD -> fileUpload;
 			case CREATE_CONVERSATION -> createConversation;
 			case SEND_MESSAGE -> sendMessage;
 			case CHAT_UPLOAD -> chatUpload;

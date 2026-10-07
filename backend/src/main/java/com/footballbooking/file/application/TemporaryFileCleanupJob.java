@@ -16,4 +16,9 @@ public class TemporaryFileCleanupJob {
 	public void cleanupExpiredTemporaryFiles() {
 		storedFileService.cleanupExpiredTemporaryFiles();
 	}
+
+	@Scheduled(fixedDelayString = "${STORED_FILE_DELETION_RETRY_DELAY_MS:60000}")
+	public void retryPhysicalDeletions() {
+		storedFileService.cleanupDeletedFiles();
+	}
 }

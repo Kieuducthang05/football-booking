@@ -275,6 +275,29 @@ class StoredFileIntegrationTests extends PostgresIntegrationTest {
 				.isEqualTo(StoredFileStatus.DELETED);
 	}
 
+	@Test
+	void retriesLegacyDeletedRowsAndLeavesTemporaryFilesIntact() throws Exception {
+		User user = createUser("physical-cleanup@example.com", "Physical Cleanup");
+		String token = tokenService.createAccessToken(user);
+		long deletedId = upload(token, "old.jpg", "image/jpeg", jpegBytes(), "AVATAR", 201)
+				.get("id").asLong();
+		long temporaryId = upload(token, "active.jpg", "image/jpeg", jpegBytes(), "AVATAR", 201)
+				.get("id").asLong();
+		StoredFile deleted = storedFileRepository.findById(deletedId).orElseThrow();
+		jdbcTemplate.update("update stored_files set status = 'DELETED', deleted_at = CURRENT_TIMESTAMP where id = ?", deletedId);
+
+		assertThat(storedFileService.cleanupDeletedFiles()).isEqualTo(1);
+		assertThat(storedFileRepository.findById(deletedId).orElseThrow().getPhysicalDeletedAt()).isNotNull();
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> fileStorageService.load(deleted.getStorageKey()))
+				.isInstanceOf(IOException.class);
+		StoredFile temporary = storedFileRepository.findById(temporaryId).orElseThrow();
+		assertThat(temporary.getStatus()).isEqualTo(StoredFileStatus.TEMPORARY);
+		try (var content = fileStorageService.load(temporary.getStorageKey()).inputStream()) {
+			assertThat(content.readAllBytes()).isEqualTo(jpegBytes());
+		}
+		assertThat(storedFileService.cleanupDeletedFiles()).isZero();
+	}
+
 	private JsonNode upload(
 			String token,
 			String name,

@@ -137,6 +137,9 @@ app:
         max-requests: ${LOGOUT_RATE_LIMIT_MAX_REQUESTS:60}
         window: ${LOGOUT_RATE_LIMIT_WINDOW:1m}
     activity-rate-limit:
+      file-upload:
+        max-requests: ${FILE_UPLOAD_RATE_LIMIT_MAX_REQUESTS:60}
+        window: ${FILE_UPLOAD_RATE_LIMIT_WINDOW:1h}
       enabled: ${ACTIVITY_RATE_LIMIT_ENABLED:true}
       max-tracked-keys: ${ACTIVITY_RATE_LIMIT_MAX_TRACKED_KEYS:50000}
       create-post:

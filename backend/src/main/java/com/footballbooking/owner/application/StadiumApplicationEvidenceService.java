@@ -23,6 +23,9 @@ import com.footballbooking.owner.domain.EvidenceStatus;
 import com.footballbooking.owner.domain.StadiumApplicationEvidence;
 import com.footballbooking.owner.infrastructure.StadiumApplicationEvidenceRepository;
 import com.footballbooking.storage.FileStorageService;
+import com.footballbooking.storage.UploadCleanupService;
+import com.footballbooking.common.ratelimit.ActivityRateLimitAction;
+import com.footballbooking.common.ratelimit.ActivityRateLimitService;
 import com.footballbooking.user.domain.User;
 import com.footballbooking.user.domain.UserRole;
 import com.footballbooking.user.infrastructure.UserRepository;
@@ -37,13 +40,19 @@ public class StadiumApplicationEvidenceService {
 	private final CurrentUserProvider currentUserProvider;
 	private final FileStorageService fileStorageService;
 	private final Clock clock;
+	private final UploadCleanupService uploadCleanup;
+	private final ActivityRateLimitService rateLimits;
 
 	public StadiumApplicationEvidenceService(
 			StadiumApplicationEvidenceRepository evidenceRepository,
 			UserRepository userRepository,
 			CurrentUserProvider currentUserProvider,
 			FileStorageService fileStorageService,
-			Clock clock) {
+			Clock clock,
+			UploadCleanupService uploadCleanup,
+			ActivityRateLimitService rateLimits) {
+		this.uploadCleanup = uploadCleanup;
+		this.rateLimits = rateLimits;
 		this.evidenceRepository = evidenceRepository;
 		this.userRepository = userRepository;
 		this.currentUserProvider = currentUserProvider;
@@ -54,16 +63,30 @@ public class StadiumApplicationEvidenceService {
 	@Transactional
 	public UploadStadiumApplicationEvidenceResponse upload(MultipartFile file, EvidenceCategory category, String title) {
 		User user = requireApplicant();
+		rateLimits.check(ActivityRateLimitAction.FILE_UPLOAD, user.getId());
 		validateFile(file);
+		String normalizedTitle = normalizeTitle(title);
+		String fileName = cleanFileName(file.getOriginalFilename());
+		if (category == null || fileName.length() > 255) {
+			throw new BusinessException("INVALID_EVIDENCE_FILE", "Category is required and file name must not exceed 255 characters", HttpStatus.BAD_REQUEST);
+		}
+		String contentType = actualContentType(file);
+		FileStorageService.StoredFile stored = null;
 		try {
-			FileStorageService.StoredFile stored = fileStorageService.store(file);
+			stored = fileStorageService.store(file);
+			uploadCleanup.onRollback(stored);
 			StadiumApplicationEvidence evidence = StadiumApplicationEvidence.file(
-					user, category, normalizeTitle(title), cleanFileName(file.getOriginalFilename()),
-					actualContentType(file), file.getSize(), stored.storageKey());
+					user, category, normalizedTitle, fileName,
+					contentType, stored.size(), stored.storageKey());
 			return UploadStadiumApplicationEvidenceResponse.from(evidenceRepository.saveAndFlush(evidence));
 		}
 		catch (IOException exception) {
+			uploadCleanup.discard(stored);
 			throw new BusinessException("FILE_STORAGE_ERROR", "Unable to store evidence file", HttpStatus.INTERNAL_SERVER_ERROR);
+		}
+		catch (RuntimeException exception) {
+			uploadCleanup.discard(stored);
+			throw exception;
 		}
 	}
 
