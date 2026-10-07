@@ -19,6 +19,8 @@ import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -272,6 +274,92 @@ class CommunityIntegrationTests extends PostgresIntegrationTest {
 				.header("Authorization", bearer(actorToken)))
 				.andExpect(status().isNoContent());
 		assertThat(postRepository.findById(postId).orElseThrow().getCommentCount()).isEqualTo(2);
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = {true, false})
+	void sharedOriginalIsRedactedAcrossReadEndpointsAfterEitherDirectionBlock(boolean viewerBlocks) throws Exception {
+		User author = createUser("Original author", UserRole.CUSTOMER);
+		User sharer = createUser("Sharer", UserRole.CUSTOMER);
+		User viewer = createUser("Viewer", UserRole.CUSTOMER);
+		String viewerToken = token(viewer);
+		StoredFile media = createStoredFile(author, StoredFilePurpose.POST_MEDIA, "private-photo.png");
+		long originalId = createPost(token(author), "Original content", List.of(media.getId())).path("id").asLong();
+		long shareId = share(token(sharer), originalId, "My commentary").path("id").asLong();
+		mockMvc.perform(get("/api/community/posts/{id}", shareId)
+				.header("Authorization", bearer(viewerToken)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.sharedPost.available").value(true));
+
+		User blocker = viewerBlocks ? viewer : author;
+		User blocked = viewerBlocks ? author : viewer;
+		mockMvc.perform(put("/api/users/{id}/block", blocked.getId())
+				.header("Authorization", bearer(token(blocker))))
+				.andExpect(status().isOk());
+		for (String endpoint : List.of("/api/community/posts", "/api/community/users/" + sharer.getId() + "/posts",
+				"/api/community/posts/" + shareId)) {
+			String json = mockMvc.perform(get(endpoint).header("Authorization", bearer(viewerToken)))
+					.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+			JsonNode root = objectMapper.readTree(json);
+			JsonNode item = root.has("content") ? root.path("content").get(0) : root;
+			assertThat(item.path("id").asLong()).isEqualTo(shareId);
+			assertThat(item.path("body").asText()).isEqualTo("My commentary");
+			JsonNode nested = item.path("sharedPost");
+			assertThat(nested.path("available").asBoolean()).isFalse();
+			assertThat(nested.path("media").size()).isZero();
+			for (String field : List.of("author", "body", "status", "createdAt")) {
+				assertThat(nested.path(field).isNull() || nested.path(field).isMissingNode()).isTrue();
+			}
+			assertThat(json).doesNotContain("Original content", "Original author", "private-photo.png");
+		}
+		mockMvc.perform(post("/api/community/posts/{id}/shares", shareId)
+				.header("Authorization", bearer(viewerToken)).contentType(MediaType.APPLICATION_JSON).content("{}"))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(delete("/api/users/{id}/block", blocked.getId())
+				.header("Authorization", bearer(token(blocker))))
+				.andExpect(status().isNoContent());
+		mockMvc.perform(get("/api/community/posts/{id}", shareId)
+				.header("Authorization", bearer(viewerToken)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.sharedPost.available").value(true))
+				.andExpect(jsonPath("$.sharedPost.body").value("Original content"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = {true, false})
+	void blockedUsersCannotReadOrReplyToEachOthersCommentThread(boolean viewerBlocks) throws Exception {
+		User postAuthor = createUser("Post author", UserRole.CUSTOMER);
+		User parentAuthor = createUser("Parent author", UserRole.CUSTOMER);
+		User viewer = createUser("Viewer", UserRole.CUSTOMER);
+		long postId = createPost(token(postAuthor), "Shared discussion", List.of()).path("id").asLong();
+		long parentId = createComment(token(parentAuthor), postId, "Parent text").path("id").asLong();
+		createReply(token(postAuthor), parentId, "Visible reply");
+		String viewerToken = token(viewer);
+		mockMvc.perform(get("/api/community/comments/{id}/replies", parentId)
+				.header("Authorization", bearer(viewerToken)))
+				.andExpect(status().isOk());
+
+		User blocker = viewerBlocks ? viewer : parentAuthor;
+		User blocked = viewerBlocks ? parentAuthor : viewer;
+		mockMvc.perform(put("/api/users/{id}/block", blocked.getId())
+				.header("Authorization", bearer(token(blocker))))
+				.andExpect(status().isOk());
+		long repliesBefore = commentRepository.count();
+		long notificationsBefore = notificationRepository.count();
+		mockMvc.perform(get("/api/community/comments/{id}/replies", parentId)
+				.header("Authorization", bearer(viewerToken)))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(post("/api/community/comments/{id}/replies", parentId)
+				.header("Authorization", bearer(viewerToken))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"body\":\"Blocked reply\"}"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value("USER_INTERACTION_BLOCKED"));
+		assertThat(commentRepository.count()).isEqualTo(repliesBefore);
+		assertThat(notificationRepository.count()).isEqualTo(notificationsBefore);
+		mockMvc.perform(delete("/api/users/{id}/block", blocked.getId())
+				.header("Authorization", bearer(token(blocker))))
+				.andExpect(status().isNoContent());
+		createReply(viewerToken, parentId, "Allowed again");
 	}
 
 	@Test

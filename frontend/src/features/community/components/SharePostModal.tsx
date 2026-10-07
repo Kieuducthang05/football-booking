@@ -39,6 +39,9 @@ export function SharePostModal({
   const [error, setError] = useState<string>()
   const [copyStatus, setCopyStatus] = useState<string>()
   const shareMutation = useSharePost(post.id)
+  const original = post.sharedPost ?? post
+  const canShare = original.status === 'ACTIVE' && original.author !== null
+    && (!post.sharedPost || post.sharedPost.available)
 
   useEffect(() => {
     if (!isOpen) {
@@ -50,7 +53,7 @@ export function SharePostModal({
   }, [isOpen]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const share = async () => {
-    if (shareMutation.isPending) return
+    if (shareMutation.isPending || !canShare) return
     const result = sharePostSchema.safeParse({ body })
     if (!result.success) {
       setError(result.error.issues[0]?.message)
@@ -83,8 +86,6 @@ export function SharePostModal({
     }
   }
 
-  const original = post.sharedPost ?? post
-
   return (
     <Modal
       isOpen={isOpen}
@@ -103,7 +104,7 @@ export function SharePostModal({
           <button
             className="button"
             type="button"
-            disabled={shareMutation.isPending}
+            disabled={shareMutation.isPending || !canShare}
             onClick={() => void share()}
           >
             {shareMutation.isPending ? 'Đang chia sẻ...' : 'Chia sẻ ngay'}
@@ -124,8 +125,8 @@ export function SharePostModal({
           <small>{body.length}/5000</small>
         </label>
         <article className="shared-post-preview">
-          <strong>{original.author.fullName}</strong>
-          <p>{original.status === 'ACTIVE'
+          {canShare && original.author && <strong>{original.author.fullName}</strong>}
+          <p>{canShare
             ? original.body || 'Bài viết có hình ảnh.'
             : 'Nội dung gốc hiện không thể xem.'}</p>
         </article>

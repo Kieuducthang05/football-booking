@@ -26,6 +26,7 @@ import com.footballbooking.community.infrastructure.CommunityPostMediaRepository
 import com.footballbooking.community.infrastructure.PostReactionRepository;
 import com.footballbooking.file.application.StoredFileDescriptor;
 import com.footballbooking.file.application.StoredFileService;
+import com.footballbooking.safety.application.UserBlockService;
 
 @Component
 public class CommunityResponseAssembler {
@@ -33,14 +34,17 @@ public class CommunityResponseAssembler {
 	private final CommunityPostMediaRepository mediaRepository;
 	private final PostReactionRepository reactionRepository;
 	private final StoredFileService storedFileService;
+	private final UserBlockService userBlockService;
 
 	public CommunityResponseAssembler(
 			CommunityPostMediaRepository mediaRepository,
 			PostReactionRepository reactionRepository,
-			StoredFileService storedFileService) {
+			StoredFileService storedFileService,
+			UserBlockService userBlockService) {
 		this.mediaRepository = mediaRepository;
 		this.reactionRepository = reactionRepository;
 		this.storedFileService = storedFileService;
+		this.userBlockService = userBlockService;
 	}
 
 	@Transactional(readOnly = true)
@@ -48,12 +52,14 @@ public class CommunityResponseAssembler {
 		if (posts.isEmpty()) {
 			return List.of();
 		}
+		// Recheck on every response: an author can be blocked after a share was created.
+		Set<Long> blockedUserIds = userBlockService.findBlockedUserIdsInEitherDirection(currentUserId);
 		Set<Long> responsePostIds = new LinkedHashSet<>();
 		Set<Long> mediaPostIds = new LinkedHashSet<>();
 		for (CommunityPost post : posts) {
 			responsePostIds.add(post.getId());
 			mediaPostIds.add(post.getId());
-			if (post.getSharedPost() != null) {
+			if (isSharedPostAvailable(post.getSharedPost(), blockedUserIds)) {
 				mediaPostIds.add(post.getSharedPost().getId());
 			}
 		}
@@ -66,6 +72,7 @@ public class CommunityResponseAssembler {
 				.map(post -> toPost(
 						post,
 						currentUserId,
+						blockedUserIds,
 						mediaByPost,
 						summaries.getOrDefault(post.getId(), Map.of()),
 						myReactions.get(post.getId())))
@@ -128,6 +135,7 @@ public class CommunityResponseAssembler {
 	private PostResponse toPost(
 			CommunityPost post,
 			Long currentUserId,
+			Set<Long> blockedUserIds,
 			Map<Long, List<CommunityMediaResponse>> mediaByPost,
 			Map<PostReactionType, Long> summary,
 			PostReactionType myReaction) {
@@ -145,24 +153,34 @@ public class CommunityResponseAssembler {
 				myReaction,
 				post.getCommentCount(),
 				post.getShareCount(),
-				toSharedPost(post.getSharedPost(), mediaByPost),
+				toSharedPost(post.getSharedPost(), mediaByPost, blockedUserIds),
 				new PostPermissionsResponse(owned, owned, !owned));
 	}
 
 	private SharedPostResponse toSharedPost(
 			CommunityPost sharedPost,
-			Map<Long, List<CommunityMediaResponse>> mediaByPost) {
+			Map<Long, List<CommunityMediaResponse>> mediaByPost,
+			Set<Long> blockedUserIds) {
 		if (sharedPost == null) {
 			return null;
 		}
-		boolean available = sharedPost.getStatus() == CommunityContentStatus.ACTIVE;
+		if (!isSharedPostAvailable(sharedPost, blockedUserIds)) {
+			// Preserve the reference, but do not expose author or moderation metadata.
+			return new SharedPostResponse(sharedPost.getId(), null, null, List.of(), null, null, false);
+		}
 		return new SharedPostResponse(
 				sharedPost.getId(),
 				CommunityAuthorResponse.from(sharedPost.getAuthor()),
-				available ? sharedPost.getBody() : null,
-				available ? mediaByPost.getOrDefault(sharedPost.getId(), List.of()) : List.of(),
+				sharedPost.getBody(),
+				mediaByPost.getOrDefault(sharedPost.getId(), List.of()),
 				sharedPost.getStatus(),
 				sharedPost.getCreatedAt(),
-				available);
+				true);
+	}
+
+	private boolean isSharedPostAvailable(CommunityPost post, Set<Long> blockedUserIds) {
+		return post != null
+				&& post.getStatus() == CommunityContentStatus.ACTIVE
+				&& !blockedUserIds.contains(post.getAuthor().getId());
 	}
 }

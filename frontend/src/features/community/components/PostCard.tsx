@@ -121,8 +121,8 @@ export function PostCard({ post, detail = false }: PostCardProps) {
       <PostMediaGallery media={post.media} authorName={post.author.fullName} />
 
       {original && (
-        <article className={`shared-post ${original.status !== 'ACTIVE' ? 'shared-post--unavailable' : ''}`}>
-          {original.available && original.status === 'ACTIVE' ? (
+        <article className={`shared-post ${!original.available || original.status !== 'ACTIVE' ? 'shared-post--unavailable' : ''}`}>
+          {original.available && original.status === 'ACTIVE' && original.author ? (
             <>
               <header>
                 <strong>{original.author.fullName}</strong>

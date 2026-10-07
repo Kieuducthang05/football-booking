@@ -404,6 +404,54 @@ describe('community forum', () => {
     }))
   })
 
+  it('renders a redacted original without crashing and prevents resharing it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PostCard post={post({
+      sharedPost: {
+        id: 10, author: null, body: null, media: [],
+        status: null, createdAt: null, available: false,
+      },
+    })} />)
+
+    expect(screen.getByText('Nội dung gốc hiện không thể xem.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Xem bài gốc' })).not.toBeInTheDocument()
+    expect(getAuthenticatedFileBlob).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Chia sẻ' }))
+    expect(screen.getByRole('dialog', { name: 'Chia sẻ bài viết' })).toBeInTheDocument()
+    const submit = screen.getByRole('button', { name: 'Chia sẻ ngay' })
+    expect(submit).toBeDisabled()
+    await user.click(submit)
+    expect(mockedSharePost).not.toHaveBeenCalled()
+  })
+
+  it('does not preview legacy metadata when the original is marked unavailable', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<PostCard post={post({
+      sharedPost: {
+        id: 10, author: { id: 1, fullName: 'Hidden author', role: 'CUSTOMER' },
+        body: 'Hidden body', media: [], status: 'ACTIVE',
+        createdAt: '2026-07-28T10:00:00Z', available: false,
+      },
+    })} />)
+    await user.click(screen.getByRole('button', { name: 'Chia sẻ' }))
+    expect(screen.queryByText('Hidden author')).not.toBeInTheDocument()
+    expect(screen.queryByText('Hidden body')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Chia sẻ ngay' })).toBeDisabled()
+  })
+
+  it('shows an available shared original normally', () => {
+    renderWithProviders(<PostCard post={post({
+      sharedPost: {
+        id: 10, author: { id: 1, fullName: 'Original author', role: 'CUSTOMER' },
+        body: 'Original body', media: [], status: 'ACTIVE',
+        createdAt: '2026-07-28T10:00:00Z', available: true,
+      },
+    })} />)
+    expect(screen.getByText('Original author')).toBeInTheDocument()
+    expect(screen.getByText('Original body')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Xem bài gốc' })).toHaveAttribute('href', '/community/posts/10')
+  })
+
   it('shares the root post with optional text through the share modal', async () => {
     const user = userEvent.setup()
     mockedSharePost.mockResolvedValue(post({ id: 42 }))

@@ -88,10 +88,13 @@ public class CommunityCommentService {
 		accessService.requireActiveUser(userId);
 		CommunityComment parent = requireActiveRoot(parentCommentId);
 		accessService.requireVisiblePost(parent.getPost().getId(), userId);
+		Set<Long> blocked = accessService.blockedUserIds(userId);
+		if (blocked.contains(parent.getAuthor().getId())) {
+			throw new ResourceNotFoundException("Community comment not found");
+		}
 		int requestedSize = cursorSupport.validateSize(size);
 		CommunityCursorSupport.CursorPosition position = cursorSupport.decode(cursor);
 		boolean hasCursor = position.createdAt() != null;
-		Set<Long> blocked = accessService.blockedUserIds(userId);
 		PageRequest limit = PageRequest.of(0, requestedSize + 1);
 		List<CommunityComment> replies = blocked.isEmpty()
 				? commentRepository.findReplies(
@@ -133,6 +136,7 @@ public class CommunityCommentService {
 		User actor = accessService.requireActiveUser(userId);
 		CommunityComment parent = requireActiveRoot(parentCommentId);
 		CommunityPost post = accessService.requireVisiblePost(parent.getPost().getId(), userId);
+		accessService.requireUsersCanInteract(userId, parent.getAuthor().getId());
 		CommunityComment reply = commentRepository.saveAndFlush(
 				CommunityComment.reply(post, actor, parent, normalizeBody(request.body())));
 		if (commentRepository.incrementReplyCount(parentCommentId) != 1

@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.footballbooking.community.domain.CommunityContentStatus;
 
+/** Unavailable originals retain only their reference ID; other metadata is redacted. */
 public record SharedPostResponse(
 		Long id,
 		CommunityAuthorResponse author,

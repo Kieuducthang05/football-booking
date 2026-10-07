@@ -18,6 +18,7 @@ import {
 import {
   applyConversationWithUnreadDelta,
 } from '../services/chatCache'
+import { communityQueryKeys } from '../../community/hooks/communityQueryKeys'
 import type { CreateDirectConversationInput } from '../types/chat'
 import { chatQueryKeys } from './chatQueryKeys'
 
@@ -92,6 +93,8 @@ export function useConversationPreference(conversationId: number) {
 export function useChatBlock(conversationId: number, otherUserId: number) {
   const queryClient = useQueryClient()
   const refresh = () => {
+    // Blocking affects shared originals, posts, comments and replies already cached.
+    void queryClient.resetQueries({ queryKey: communityQueryKeys.all })
     void queryClient.invalidateQueries({
       queryKey: chatQueryKeys.conversation(conversationId),
     })

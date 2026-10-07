@@ -81,11 +81,11 @@ export interface CommunityPost {
 
 export interface SharedCommunityPost {
   id: number
-  author: CommunityAuthor
+  author: CommunityAuthor | null
   body?: string | null
   media: CommunityMedia[]
-  status: CommunityContentStatus
-  createdAt: string
+  status: CommunityContentStatus | null
+  createdAt: string | null
   available: boolean
 }
 
