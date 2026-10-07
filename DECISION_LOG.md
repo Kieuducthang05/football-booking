@@ -99,6 +99,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 - **Decision:** VNPay là payment gateway chính cho Pilot 0. Bank transfer là phương án dự phòng. MoMo chưa được ưu tiên ở giai đoạn đầu.
 - **Consequence:** Stage 2 chỉ xây adapter VNPay trước; bank transfer phải là luồng thủ công minh bạch và không giả làm callback gateway; không mở rộng abstraction cho MoMo khi chưa có requirement.
 - **Merchant contract resolution 2026-09-29:** tích hợp theo merchant-approved VNPay Sandbox contract. Contract/version, TmnCode, Payment URL, registered Return/IPN URL và exact success codes lấy từ secure merchant configuration; merchant contract override public examples nếu khác. TmnCode/hash secret không hardcode hoặc commit. Sandbox contract test là closure gate của S2-02A.
+- **Development/release gate clarification — Accepted by project owner 2026-10-07:** được triển khai và kiểm thử S2-03 bằng synthetic signed VNPay observations/mock fixtures trên S2-02A foundation đã có local PostgreSQL evidence. Dependency để bắt đầu S2-03 là S2-02 CLOSED + S2-02A local foundation PASS; không cần chờ merchant Sandbox execution. S2-02A vẫn IMPLEMENTED; CLOSURE BLOCKED và chỉ được CLOSED sau merchant-approved Sandbox contract test. Sandbox execution được giữ là gate bắt buộc trước bật thanh toán thực tế hoặc Pilot 0 và phải được kiểm tra lại tại S3-02 release gate. Local S2-03 implementation/test completion không chứng minh gateway thật hoặc mở release gate. Mock/synthetic credentials chỉ dùng trong isolated test fixtures; production vẫn dùng secure merchant configuration, full signature/merchant/reference/relation/currency/amount checks và PostgreSQL idempotency authority. Quyết định này không mở runtime mock-success endpoint, không bypass policy/occupancy guard và không đổi dependency của các task khác nếu chưa được chốt riêng.
 - **Identity resolution 2026-09-29:** một Payment có nhiều immutable PaymentAttempt; mỗi attempt có immutable attemptId/TxnRef. TxnRef không phải event ID. Khi provider không có unique event ID, exact duplicate dùng deterministic SHA-256 của canonical signed payload và PostgreSQL là idempotency authority. Mọi observation khác cùng TxnRef vẫn được giữ; `PAID` không bị downgrade.
 
 ### DEC-009 Offline and cash booking payment semantics
@@ -142,7 +143,7 @@ Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết đ
 ## Quyết định vẫn cần hoàn thiện
 
 - **DEC-002:** retention đã resolved 2026-09-29; còn Pilot access/cleanup operational evidence.
-- **DEC-007:** contract semantics đã resolved 2026-09-29; còn merchant-approved sandbox credentials/network execution evidence.
+- **DEC-007:** contract semantics đã resolved 2026-09-29; còn merchant-approved sandbox credentials/network execution evidence để đóng S2-02A và mở real-payment/Pilot release gate. Clarification 2026-10-07 cho phép S2-03 local implementation/test tiến hành trước gate này.
 - **DEC-008:** pilot geography, support/on-call, stop thresholds và RPO/RTO.
 
 ## Những điều chưa được phép giả định

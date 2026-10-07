@@ -1,12 +1,14 @@
 # Current State của Football Booking
 
-Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-09-29
+Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-10-07
 Nguồn chỉ đạo: Football Booking Final Master Plan v1.0 ngày 2026-09-09  
 Phạm vi: kiểm tra tĩnh repository và chạy build/test có thể thực hiện trong môi trường hiện tại. Tài liệu này không coi sự hiện diện của entity, controller hoặc UI là bằng chứng hoàn thành.
 
 ## Kết luận điều hành
 
 Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-29, S0-09, M0-01, `S1-00A` through `S1-08`, `S2-01` và `S2-02` đã CLOSED; `S2-02A` đã IMPLEMENTED nhưng chưa CLOSED do còn thiếu merchant-approved Sandbox contract test. Online create, owner block/closure và owner offline create dùng canonical occupancy boundary; V35 đã tách payment/refund persistence; V36 bổ sung transition audit; V37 bổ sung immutable VNPay attempts và durable provider-event evidence. Existing-booking status mutation đã gom vào một guard theo DEC-001; generic payment prototype đã bị loại khỏi production surface. Backend có 37 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source; atomic paid-to-confirmed, occupancy lifecycle release, expiry, refund execution/reservation và late-callback orchestration vẫn là downstream. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
+
+**Sequencing update — project owner approved 2026-10-07:** S2-03 là READY FOR LOCAL IMPLEMENTATION trên S2-02A local foundation PASS; được dùng synthetic signed provider observations trong isolated PostgreSQL tests. S2-02A vẫn chưa CLOSED do chưa có merchant Sandbox execution. Đây là exception cho dependency code/test của S2-03; merchant Sandbox PASS vẫn bắt buộc trước real-payment activation/Pilot và không mở runtime mock-success flow.
 
 ## Project structure
 
@@ -78,6 +80,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | S2-02A targeted backend | PASS 2026-09-29 | Adapter/service 5/5; VNPay PostgreSQL integration 5/5; Admin notification regression 4/4; V37 fresh/upgrade migration 9/9; OpenAPI 1/1 |
 | `mvn -q test` sau S2-02A | PASS 2026-09-29 | Java 21/PostgreSQL 17/Testcontainers: 305 tests, 0 failures, 0 errors, 6 obsolete generic-callback tests disabled |
 | S2-02A package/frontend | PASS 2026-09-29 | Backend executable package, frontend payment component 1/1 và TypeScript/Vite production build PASS; full frontend có 2 unrelated pre-existing timing failures ngoài payment slice |
+| S2-02A cleanup/hardening full backend | PASS 2026-10-07 | 304/304, 0 failures/errors/skipped; VNPay integration 9/9, adapter 5/5 và payment service 1/1. Generic disabled suite/shims đã xóa; thêm reuse/new attempt identity, authorization, unknown/anti-poisoning và exact raw-purge boundary. Merchant account/configuration chưa có nên Sandbox closure vẫn BLOCKED |
 | Current fixed-slot concurrent booking | PASS 2026-09-13 | Hai request đồng thời trả 201+409, một booking persist; adjacent slot vẫn thành công |
 | `backend/mvnw.cmd test` | Không chạy được | Wrapper script lỗi `Cannot index into a null array`; Maven cài sẵn được dùng để kiểm tra thay thế |
 | `npm.cmd run test:e2e` | Default command chưa xanh; đã triage 2026-09-12 | Customer `/account` assertion obsolete vì current route chủ đích là `/fields`; owner test body pass 1/1 trong 39.3s trên prebuilt preview, stall do build ~77s vượt web-server startup window. Hai spec mock API nên không chứng minh backend/gateway |

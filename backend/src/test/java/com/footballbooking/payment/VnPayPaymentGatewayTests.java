@@ -10,10 +10,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import com.footballbooking.payment.application.GatewayObservation;
+import com.footballbooking.payment.api.PaymentResponse;
+import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.payment.domain.Payment;
 import com.footballbooking.payment.domain.PaymentAttempt;
 import com.footballbooking.payment.domain.PaymentProvider;
@@ -79,6 +82,11 @@ class VnPayPaymentGatewayTests {
 				.contains("vnp_TxnRef=FBABC")
 				.contains("vnp_SecureHash=")
 				.doesNotContain(TEST_SECRET);
+		when(payment.getBooking()).thenReturn(mock(Booking.class));
+		assertThat(gateway.createCheckout(attempt).toString())
+				.doesNotContain(url, "TEST0001", TEST_SECRET);
+		assertThat(PaymentResponse.from(payment, url, attempt, List.of()).toString())
+				.doesNotContain(url, "TEST0001", TEST_SECRET);
 	}
 
 	@Test
@@ -110,6 +118,13 @@ class VnPayPaymentGatewayTests {
 				.isInstanceOf(IllegalStateException.class)
 				.hasMessage("Unsupported VNPay merchant contract version")
 				.hasMessageNotContaining(TEST_SECRET);
+	}
+
+	@Test
+	void configurationStringNeverExposesMerchantCredentials() {
+		assertThat(properties("2.1.0").toString())
+				.contains("[REDACTED]")
+				.doesNotContain(TEST_SECRET, "TEST0001");
 	}
 
 	private VnPayPaymentGateway gateway() {

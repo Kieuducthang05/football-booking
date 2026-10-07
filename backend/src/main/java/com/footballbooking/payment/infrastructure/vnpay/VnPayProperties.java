@@ -19,4 +19,10 @@ public record VnPayProperties(
 		String locale,
 		Duration checkoutDuration,
 		Duration rawEvidenceRetention) {
+
+	@Override
+	public String toString() {
+		return "VnPayProperties[contractVersion=" + contractVersion
+				+ ", merchantConfiguration=[REDACTED]]";
+	}
 }

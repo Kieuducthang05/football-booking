@@ -34,6 +34,12 @@ public record PaymentResponse(
 		long version,
 		List<RefundResponse> refunds) {
 
+	@Override
+	public String toString() {
+		return "PaymentResponse[id=" + id + ", bookingId=" + bookingId
+				+ ", status=" + status + ", paymentUrl=[REDACTED]]";
+	}
+
 	public static PaymentResponse from(
 			Payment payment,
 			String paymentUrl,

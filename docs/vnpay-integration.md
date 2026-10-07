@@ -2,6 +2,8 @@
 
 Trạng thái: **IMPLEMENTED, closure BLOCKED**. Adapter và durable event foundation đã được triển khai theo contract 2.1.0; PostgreSQL/Testcontainers execution đã PASS. Closure chỉ còn chờ contract test với merchant-approved VNPay Sandbox credentials/network endpoints.
 
+Project-owner approval ngày 2026-10-07 (DEC-007): local foundation PASS cho phép bắt đầu S2-03 code/test bằng synthetic signed observations trên PostgreSQL ngay khi Sandbox chưa có. S2-02A vẫn chưa CLOSED; merchant Sandbox contract test là gate bắt buộc trước real-payment activation/Pilot. Mock fixtures chỉ ở isolated tests; runtime verification và secure merchant configuration giữ nguyên.
+
 ## Merchant contract và cấu hình
 
 Runtime chỉ chấp nhận contract version `2.1.0` và fail fast với version khác. Toàn bộ giá trị merchant-specific phải đến từ secure environment configuration:
@@ -56,6 +58,12 @@ S2-02A chỉ ghi success đã verify với `effect_status = PENDING_S2_03`. Nó 
 ## Verification evidence
 
 - Unit fixture độc lập kiểm tra exact HMAC-SHA512, amount ×100, tampering, redaction và fail-fast contract version.
-- PostgreSQL integration suite 5/5 PASS, bao phủ immutable attempt, verified/duplicate event, mismatch matrix, concurrent duplicate, different observation on same TxnRef, PAID no-downgrade và raw-only purge.
+- PostgreSQL integration suite 9/9 PASS ngày 2026-10-07, bao phủ immutable attempt, reuse/new identity, payment authority/authorization, verified/duplicate event, mismatch matrix, forged-delivery anti-poisoning, unknown evidence, concurrent duplicate, different observation on same TxnRef, PAID no-downgrade và exact raw-purge boundary.
+- Full backend suite ngày 2026-10-07: 304 tests, 0 failures, 0 errors, 0 skipped. Disabled generic callback suite và sáu shim đã được xóa; các assertion về provider business effects chuyển đúng ownership S2-03/S2-05/S2-06.
+- Diagnostic `toString()` của merchant configuration, checkout và payment response redact credentials/checkout URL; JSON response vẫn cung cấp checkout URL cho customer theo protocol.
 - Merchant sandbox contract test là closure gate bắt buộc và chưa được claim khi môi trường không có merchant-approved credentials/network configuration.
+
+## Sandbox closure preparation
+
+Ngày 2026-10-07, project owner xác nhận chưa có tài khoản/cấu hình merchant Sandbox. Thực hiện theo [Sandbox closure runbook](vnpay-sandbox-closure-runbook.md); `tools/Test-VnPaySandboxReadiness.ps1` kiểm tra cấu hình mà không in credential. Preflight không thay thế real checkout/IPN execution evidence.
 

@@ -140,6 +140,7 @@ Assertions/harness must be updated with their downstream frontend behavior slice
 - R-023 mocked/default Playwright limitations.
 - R-024 dirty-worktree/commit-isolation risk; preserve existing changes and review scope before commit.
 - Update 2026-09-29: DEC-002 retention and DEC-007 contract semantics are accepted. S2-02A PostgreSQL execution evidence is PASS; only the merchant-approved Sandbox credentials/network contract test remains before closure. DEC-008 remains a Stage-4 Pilot gate.
+- Project-owner-approved update 2026-10-07 (DEC-007): S2-03 local implementation/test may start on the passing S2-02A foundation before Sandbox execution. Merchant-approved Sandbox contract evidence remains mandatory for S2-02A closure and before real-payment/Pilot activation; S3-02 retains this release gate. This exception does not waive provider verification, PostgreSQL integrity, policy gates or other task dependencies.
 
 Open P0 entries R-001..R-011 and R-014..R-018 are implementation/operational risks owned by the approved backlog; they do not represent unresolved Stage-0 semantics. They must be closed by their merge/Pilot gates before real-money or Pilot operation.
 

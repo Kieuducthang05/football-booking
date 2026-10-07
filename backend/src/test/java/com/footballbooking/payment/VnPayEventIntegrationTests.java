@@ -40,6 +40,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
@@ -53,6 +54,7 @@ import com.footballbooking.field.domain.FieldType;
 import com.footballbooking.field.infrastructure.FieldRepository;
 import com.footballbooking.payment.api.VnPayIpnResponse;
 import com.footballbooking.payment.application.VnPayEventService;
+import com.footballbooking.payment.application.PaymentAttemptService;
 import com.footballbooking.payment.domain.Payment;
 import com.footballbooking.payment.domain.PaymentAttempt;
 import com.footballbooking.payment.domain.PaymentStatus;
@@ -61,6 +63,7 @@ import com.footballbooking.payment.domain.ProviderEventVerificationStatus;
 import com.footballbooking.payment.infrastructure.PaymentAttemptRepository;
 import com.footballbooking.payment.infrastructure.PaymentProviderEventRepository;
 import com.footballbooking.payment.infrastructure.PaymentRepository;
+import com.footballbooking.payment.infrastructure.ProviderEventEvidenceStore;
 import com.footballbooking.payment.infrastructure.RefundRepository;
 import com.footballbooking.stadium.domain.Stadium;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -83,6 +86,8 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 	@Autowired private MockMvc mockMvc;
 	@Autowired private ObjectMapper objectMapper;
 	@Autowired private VnPayEventService eventService;
+	@Autowired private PaymentAttemptService attemptService;
+	@Autowired private ProviderEventEvidenceStore evidenceStore;
 	@Autowired private PaymentRepository paymentRepository;
 	@Autowired private PaymentAttemptRepository attemptRepository;
 	@Autowired private PaymentProviderEventRepository eventRepository;
@@ -96,6 +101,7 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 	@Autowired private PasswordEncoder passwordEncoder;
 	@Autowired private TokenService tokenService;
 	@Autowired private JdbcTemplate jdbcTemplate;
+	@Autowired private TransactionTemplate transactionTemplate;
 
 	private int bookingSequence;
 
@@ -175,6 +181,94 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 				"SELECT redacted_payload FROM payment_provider_event_raw_evidence",
 				String.class);
 		assertThat(raw).contains("[REDACTED]").doesNotContain(TEST_SECRET).doesNotContain("TEST0001");
+	}
+
+	@Test
+	void paymentReadsReuseAttemptAndNewAttemptGetsDifferentIdentity() throws Exception {
+		Fixture fixture = fixture();
+		JsonNode created = createPayment(fixture);
+		String token = tokenService.createAccessToken(fixture.customer());
+		mockMvc.perform(get("/api/payments/{id}", created.get("id").asLong())
+				.header("Authorization", "Bearer " + token))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.paymentAttemptId").value(created.get("paymentAttemptId").asText()))
+				.andExpect(jsonPath("$.providerTransactionReference")
+						.value(created.get("providerTransactionReference").asText()))
+				.andExpect(jsonPath("$.paymentUrl").value(created.get("paymentUrl").asText()));
+		assertThat(attemptRepository.count()).isEqualTo(1);
+		// Exercise the foundation; public retry orchestration is a downstream task.
+		PaymentAttempt next = transactionTemplate.execute(status -> attemptService.createInitialAttempt(
+				paymentRepository.findById(created.get("id").asLong()).orElseThrow(), "127.0.0.1"));
+		assertThat(next.getAttemptId().toString()).isNotEqualTo(created.get("paymentAttemptId").asText());
+		assertThat(next.getMerchantTransactionReference())
+				.isNotEqualTo(created.get("providerTransactionReference").asText());
+		assertThat(attemptRepository.count()).isEqualTo(2);
+	}
+
+	@Test
+	void paymentAuthorityOwnershipAndUnavailableMethodsRemainEnforced() throws Exception {
+		Fixture fixture = fixture();
+		String token = tokenService.createAccessToken(fixture.customer());
+		User outsider = createUser("outside-" + System.nanoTime() + "@example.com", "Outside", UserRole.CUSTOMER);
+		String outsiderToken = tokenService.createAccessToken(outsider);
+		for (String method : List.of("CASH", "MOMO", "BANK_TRANSFER")) {
+			mockMvc.perform(post("/api/payments")
+					.header("Authorization", "Bearer " + token)
+					.contentType(MediaType.APPLICATION_JSON)
+					.content("{\"bookingId\":" + fixture.booking().getId() + ",\"method\":\"" + method + "\"}"))
+					.andExpect(status().is(method.equals("CASH") ? 403 : 409));
+		}
+		assertThat(paymentRepository.count()).isZero();
+		mockMvc.perform(post("/api/payments")
+				.header("Authorization", "Bearer " + token)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"bookingId\":" + fixture.booking().getId() + ",\"method\":\"VNPAY\",\"amount\":1}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.amount").value(150000));
+		Payment payment = paymentRepository.findAll().getFirst();
+		mockMvc.perform(get("/api/payments/{id}", payment.getId())
+				.header("Authorization", "Bearer " + outsiderToken))
+				.andExpect(status().isNotFound());
+		mockMvc.perform(post("/api/payments")
+				.header("Authorization", "Bearer " + token)
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"bookingId\":" + fixture.booking().getId() + ",\"method\":\"VNPAY\"}"))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.code").value("PAYMENT_ALREADY_IN_PROGRESS"));
+		assertThat(paymentRepository.count()).isEqualTo(1);
+		assertThat(attemptRepository.count()).isEqualTo(1);
+	}
+
+	@Test
+	void invalidDeliveryCannotClaimIdentityOfLaterAuthenticObservation() throws Exception {
+		JsonNode created = createPayment(fixture());
+		Map<String, String> valid = signedObservation(created.get("providerTransactionReference").asText(),
+				"900040", "15000000", "VND", "00", "00", "TEST0001");
+		Map<String, String> invalid = new LinkedHashMap<>(valid);
+		invalid.put("vnp_SecureHash", "0".repeat(128));
+		performIpn(invalid).andExpect(jsonPath("$.RspCode").value("97"));
+		performIpn(valid).andExpect(jsonPath("$.RspCode").value("00"));
+		assertThat(eventRepository.findAll()).extracting(event -> event.getVerificationStatus())
+				.containsExactlyInAnyOrder(ProviderEventVerificationStatus.REJECTED,
+						ProviderEventVerificationStatus.VERIFIED);
+	}
+
+	@Test
+	void checkoutWithoutIpnAndSignedUnknownPayloadDoNotBecomeSuccess() throws Exception {
+		JsonNode created = createPayment(fixture());
+		assertThat(attemptRepository.count()).isEqualTo(1);
+		assertThat(eventRepository.count()).isZero();
+		assertThat(paymentRepository.findById(created.get("id").asLong()).orElseThrow().getStatus())
+				.isEqualTo(PaymentStatus.PENDING);
+		performIpn(signedObservation(created.get("providerTransactionReference").asText(),
+				"900041", "not-a-number", "VND", "00", "00", "TEST0001"))
+				.andExpect(jsonPath("$.RspCode").value("99"));
+		assertThat(eventRepository.findAll()).singleElement().satisfies(event -> {
+			assertThat(event.getVerificationStatus()).isEqualTo(ProviderEventVerificationStatus.REJECTED);
+			assertThat(event.getEffectStatus()).isEqualTo(ProviderEventEffectStatus.NOT_APPLICABLE);
+		});
+		assertThat(paymentRepository.findById(created.get("id").asLong()).orElseThrow().getStatus())
+				.isEqualTo(PaymentStatus.PENDING);
 	}
 
 	@Test
@@ -264,10 +358,10 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 				.isEqualTo(PaymentStatus.PAID);
 		assertThat(jdbcTemplate.queryForObject(
 				"SELECT count(*) FROM payment_provider_event_raw_evidence", Integer.class)).isEqualTo(1);
-		jdbcTemplate.update(
-				"UPDATE payment_provider_event_raw_evidence SET purge_after = CURRENT_TIMESTAMP - INTERVAL '1 second'");
-		jdbcTemplate.update(
-				"DELETE FROM payment_provider_event_raw_evidence WHERE purge_after <= CURRENT_TIMESTAMP");
+		Instant purgeAfter = jdbcTemplate.queryForObject(
+				"SELECT purge_after FROM payment_provider_event_raw_evidence", java.sql.Timestamp.class).toInstant();
+		assertThat(evidenceStore.purgeExpiredRawEvidence(purgeAfter.minusSeconds(1))).isZero();
+		assertThat(evidenceStore.purgeExpiredRawEvidence(purgeAfter)).isEqualTo(1);
 		assertThat(jdbcTemplate.queryForObject(
 				"SELECT count(*) FROM payment_provider_event_raw_evidence", Integer.class)).isZero();
 		assertThat(eventRepository.count()).isEqualTo(1);
