@@ -32,6 +32,35 @@ Chat hiện dùng simple broker, presence và typing in-memory. Chỉ chạy **m
 Không scale ngang trước khi chuyển sang broker relay/shared presence và kiểm thử lại
 user-destination isolation.
 
+### Giới hạn tài nguyên WebSocket
+
+Các biến sau được chuyển vào backend qua `compose.yaml`:
+
+| Biến | Mặc định | Phạm vi |
+| --- | --- | --- |
+| `CHAT_WS_MAX_SESSIONS` | 2000 | Kết nối đang được theo dõi trên một backend, kể cả chưa xác thực |
+| `CHAT_WS_MAX_SESSIONS_PER_USER` | 5 | Kết nối đã xác thực đồng thời của một tài khoản trên backend |
+| `CHAT_WS_MAX_FRAMES` / `CHAT_WS_FRAME_WINDOW` | 120 / 10s | Khung STOMP đầu vào, kể cả heartbeat, trên từng kết nối; DISCONNECT được cho qua để dọn phiên |
+| `CHAT_WS_AUTHENTICATION_TIMEOUT` | 10s | Thời hạn xác thực STOMP tính từ khi WebSocket được mở |
+| `CHAT_WS_MAX_SUBSCRIPTIONS` | 4 | Tổng số lần đăng ký subscription trong vòng đời một kết nối |
+
+Frontend thường dùng hai subscription: sự kiện và lỗi chat. Đăng ký quá giới hạn,
+trùng ID subscription, vượt tốc độ hoặc hết chỗ kết nối sẽ bị đóng với mã 1013;
+kết nối chưa xác thực đúng hạn bị đóng với mã 1008. Đóng vì giới hạn tài nguyên
+không yêu cầu frontend refresh token. Có thể cần điều chỉnh giới hạn kết nối mỗi
+tài khoản nếu quy trình thực tế cần nhiều hơn năm tab/thiết bị cùng lúc.
+
+UNSUBSCRIBE không hoàn lại ngân sách đăng ký. Điều này ngăn chuỗi đăng ký/hủy
+chạy đan xen trong broker vượt giới hạn; client cần kết nối mới nếu đã dùng hết
+ngân sách. Frontend hiện tại đăng ký hai hàng đợi một lần cho mỗi kết nối.
+
+Giới hạn tốc độ chạy theo cửa sổ cố định trên từng kết nối; có thể có burst ở ranh
+giới hai cửa sổ. Kết nối lại tạo bộ đếm mới. Đây không phải quota phân tán hoặc bảo
+vệ DDoS hoàn chỉnh: vẫn cần giới hạn handshake/kết nối ở proxy/hạ tầng, nhất là với
+nguồn mở nhiều kết nối chưa xác thực. Không tăng các giới hạn để bỏ qua sự cố tải;
+đánh giá tải trên staging trước khi thay đổi. Giới hạn subscription được kiểm tra
+trước truy vấn xác thực database; khung vượt quota không đi tới controller.
+
 ## Deploy staging
 
 ```bash

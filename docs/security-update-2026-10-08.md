@@ -93,3 +93,45 @@ Trước sửa đổi, đổi/đặt lại mật khẩu chỉ thu hồi refresh 
 - Yêu cầu đã tới máy chủ có thể đã thực hiện thành công trước khi người dùng đăng xuất. Bỏ kết quả phía frontend không hoàn tác giao dịch máy chủ; các thao tác quan trọng vẫn dựa vào phân quyền và kiểm tra phiên của backend.
 - Phạm vi này bảo vệ chuyển phiên trong cùng tab. Không bổ sung cơ chế thu hồi access token riêng từng thiết bị khi logout; giới hạn TTL đã nêu ở mục 3 vẫn còn.
 - Đợt này chỉ sửa frontend và báo cáo, không thêm migration hoặc thay đổi hợp đồng API.
+
+## 5. Kiểm tra tiếp: giới hạn tài nguyên chat thời gian thực
+
+### Vấn đề và lý do sửa
+
+- `ChatTypingService` chỉ bỏ qua sự kiện gửi quá nhanh sau khi đã kiểm tra tài khoản, hội thoại, thành viên và quyền nhắn tin. Việc giảm số sự kiện typing phát ra chưa giới hạn số lần truy vấn database khi client gửi dồn khung STOMP.
+- Khung STOMP tiếp tục đi qua xác thực tài khoản, nhưng trước đó chưa có quota khung trên kết nối. Presence, SUBSCRIBE hoặc các lệnh khác có thể được gửi dồn để tăng tải dù người dùng không gửi tin nhắn qua HTTP.
+- Danh sách destination hợp lệ giới hạn tên hàng đợi nhưng chưa giới hạn số lần đăng ký bằng các ID khác nhau. Nhiều subscription có thể nhân số bản sao sự kiện và số lần kiểm tra xác thực outbound.
+- Dịch vụ theo dõi phiên chưa đặt trần số kết nối hoặc thời hạn xác thực riêng. Socket chưa gửi STOMP CONNECT cũng giữ tài nguyên; tài khoản hợp lệ có thể mở nhiều phiên đồng thời.
+
+### Sửa đổi thực hiện
+
+1. Thêm interceptor giới hạn khung trước JWT decoder, truy vấn tài khoản và phân quyền destination. Mặc định tối đa 120 khung/10 giây/kết nối, tính cả heartbeat. DISCONNECT được cho qua để dọn phiên. Vượt giới hạn thì đóng socket với mã 1013.
+2. Giới hạn 4 lần đăng ký subscription trên vòng đời một kết nối; từ chối ID trống, quá 128 ký tự hoặc trùng ID còn hoạt động. UNSUBSCRIBE không hoàn lại ngân sách, tránh chuỗi đăng ký/hủy xử lý đan xen trong broker vượt trần. Frontend hiện dùng 2 subscription cho sự kiện và lỗi nên không cần sửa giao thức frontend.
+3. Chỉ cho một STOMP CONNECT trên mỗi kết nối. CONNECT lặp bị từ chối trước khi giải mã token và đọc database lần nữa. Thông báo lỗi không đính kèm khung gốc hoặc bearer token.
+4. Dùng semaphore để giữ trần 2.000 kết nối được theo dõi trên một backend khi nhiều luồng mở kết nối cùng lúc. Phiên bị từ chối vì hết chỗ không được cấp timer. Phiên đóng hoặc khởi tạo lỗi trả lại suất đúng một lần.
+5. Giới hạn 5 kết nối đã xác thực đồng thời/tài khoản trên một backend. Bộ đếm được đồng bộ khi gắn tài khoản với phiên và dọn phiên; disconnect lặp không tăng thêm số suất.
+6. Đặt lịch đóng socket chưa xác thực sau 10 giây; kiểm tra deadline trực tiếp để scheduler chạy chậm không kéo dài thời hạn. Xác thực thành công hủy timer chờ xác thực và thay bằng timer hết hạn JWT hiện có.
+7. Thêm cấu hình kiểm tra phạm vi hợp lệ; cập nhật application.yaml, hai file môi trường mẫu, Compose và hướng dẫn triển khai. Cấu hình không hợp lệ làm ứng dụng từ chối khởi động thay vì bỏ giới hạn.
+8. Không giữ khóa bộ đếm dùng chung giữa các tài khoản khi thực hiện I/O đóng socket vượt giới hạn. Một kết nối đóng chậm không được làm các tài khoản khác phải chờ để xác thực; có test đồng thời cho trường hợp này.
+
+### Điều chỉnh hạ tầng kiểm thử
+
+- Tạo mock repository/JWT decoder bằng classloader của test thay vì classloader webapp tạm của Tomcat, tránh mock được tái sử dụng sau khi webapp cũ đã bị hủy. Thay đổi này chỉ nằm trong test, không thay decoder hoặc repository của ứng dụng.
+- Test socket chưa xác thực kiểm tra nhận mã đóng 1008 đúng thời gian chờ, sau đó chờ có giới hạn để trạng thái socket chuyển hẳn sang đóng. Tomcat gọi callback đóng trước bước cập nhật trạng thái CLOSED, nên kiểm tra `isOpen()` ngay khi callback chạy có thể thất bại ngẫu nhiên. Vẫn kiểm tra socket thực sự đóng và không truy vấn tài khoản.
+- Tham chiếu trình tự đóng: [Tomcat 11.0.22 WsSession.onClose/isOpen](https://github.com/apache/tomcat/blob/11.0.22/java/org/apache/tomcat/websocket/WsSession.java).
+
+### Kết quả kiểm chứng cuối đợt
+
+- Lượt chạy hoàn tất ngày 08/10/2026: **32 test đạt, 0 failure, 0 error, 0 skipped; BUILD SUCCESS**. Gồm `ChatTransportLimitsTests` (14), `ChatSessionSecurityTests` (4), `ChatWebSocketSecurityTests` (5), `ChatSessionRevocationTransportTests` (6) và `ChatPresenceServiceTests` (3).
+- 6 test transport dùng WebSocket/STOMP thật qua Tomcat localhost, repository và JWT decoder là mock. Kiểm tra ngăn phiên cũ nhận/gửi sau đổi mật khẩu hoặc khóa/mở khóa, đóng phiên hết hạn JWT, đóng kết nối chưa xác thực, giới hạn subscription và chặn gửi dồn trước controller.
+- Test giới hạn kiểm tra chặn trước truy vấn xác thực, heartbeat, cửa sổ quota, CONNECT lặp, ID subscription không hợp lệ, UNSUBSCRIBE không đặt lại ngân sách, deadline khi scheduler chậm, giải phóng suất đúng một lần, mở kết nối đồng thời và socket đóng chậm không khóa tài khoản khác.
+- Đã biên dịch 483 file Java chính và 76 file Java test sau thay đổi; `git diff --check` đạt. Cảnh báo cấu hình sai trong test là trường hợp cố ý kiểm tra ứng dụng từ chối khởi động.
+- Đây là nhóm test mục tiêu, không phải toàn bộ backend suite. Chưa chạy test PostgreSQL/Docker, kiểm thử tải lớn hoặc triển khai thực tế. Đợt này không sửa frontend.
+
+### Tác động vận hành và giới hạn
+
+- Mở quá 5 tab/thiết bị chat đồng thời trên một backend có thể khiến kết nối mới bị từ chối. Có thể chỉnh biến môi trường theo nhu cầu đã kiểm thử; không thay thế các phiên đang mở để nhận phiên mới.
+- Mã đóng 1013 dùng cho giới hạn tài nguyên để frontend không chạy refresh token như khi nhận mã 1008 do chính sách xác thực. Frontend hiện tự kết nối lại với thời gian chờ tăng dần.
+- Quota khung chạy theo cửa sổ trên từng kết nối; có thể có burst sát ranh giới cửa sổ. Reconnect tạo ngân sách mới. Đây không phải bảo vệ DDoS hoàn chỉnh: vẫn cần quota handshake theo nguồn và giới hạn kết nối ở proxy/hạ tầng.
+- Giới hạn chạy trong bộ nhớ từng backend, không phân tán giữa nhiều replica. Hướng dẫn dự án vẫn yêu cầu một replica khi dùng simple broker và presence trong bộ nhớ.
+- Không có migration mới, không thay đổi tài khoản admin hoặc dữ liệu đặt sân. Chưa triển khai lên máy chủ; cấu hình Compose chưa được chạy bằng Docker tại máy kiểm thử.

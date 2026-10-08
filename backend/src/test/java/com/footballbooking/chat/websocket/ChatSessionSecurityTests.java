@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.concurrent.ScheduledFuture;
@@ -26,14 +27,15 @@ class ChatSessionSecurityTests {
 	private final Instant now = Instant.parse("2026-10-08T00:00:00Z");
 	private final DatabaseUserJwtAuthenticationConverter converter = mock(DatabaseUserJwtAuthenticationConverter.class);
 	private final ThreadPoolTaskScheduler scheduler = mock(ThreadPoolTaskScheduler.class);
-	private final ChatSessionSecurityService security = new ChatSessionSecurityService(converter, Clock.fixed(now, ZoneOffset.UTC), scheduler);
+	private final ChatSessionSecurityService security = new ChatSessionSecurityService(converter, Clock.fixed(now, ZoneOffset.UTC), scheduler,
+			new ChatTransportSecurityProperties(2000, 5, 120, Duration.ofSeconds(10), Duration.ofSeconds(10), 4));
 	private final WebSocketSession session = mock(WebSocketSession.class);
 	private final ScheduledFuture<?> future = mock(ScheduledFuture.class);
 
 	private void register() throws Exception {
 		when(session.getId()).thenReturn("session");
 		when(session.isOpen()).thenReturn(true);
-		doReturn(future).when(scheduler).schedule(any(Runnable.class), any(Instant.class));
+		doReturn(mock(ScheduledFuture.class), future).when(scheduler).schedule(any(Runnable.class), any(Instant.class));
 		security.decorate(mock(WebSocketHandler.class)).afterConnectionEstablished(session);
 	}
 

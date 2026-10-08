@@ -1,6 +1,7 @@
 package com.footballbooking.chat.websocket;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -14,6 +15,7 @@ import com.footballbooking.chat.application.ChatProperties;
 
 @Configuration
 @EnableWebSocketMessageBroker
+@EnableConfigurationProperties(ChatTransportSecurityProperties.class)
 public class ChatWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	private final ChatProperties properties;
@@ -21,18 +23,21 @@ public class ChatWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 	private final ChatMessageAuthorizationInterceptor authorizationInterceptor;
 	private final ThreadPoolTaskScheduler chatBrokerTaskScheduler;
 	private final ChatSessionSecurityService sessionSecurity;
+	private final ChatInboundTrafficInterceptor trafficInterceptor;
 
 	public ChatWebSocketConfig(
 			ChatProperties properties,
 			JwtStompAuthenticationInterceptor authenticationInterceptor,
 			ChatMessageAuthorizationInterceptor authorizationInterceptor,
 			ThreadPoolTaskScheduler chatBrokerTaskScheduler,
-			ChatSessionSecurityService sessionSecurity) {
+			ChatSessionSecurityService sessionSecurity,
+			ChatInboundTrafficInterceptor trafficInterceptor) {
 		this.properties = properties;
 		this.authenticationInterceptor = authenticationInterceptor;
 		this.authorizationInterceptor = authorizationInterceptor;
 		this.chatBrokerTaskScheduler = chatBrokerTaskScheduler;
 		this.sessionSecurity = sessionSecurity;
+		this.trafficInterceptor = trafficInterceptor;
 	}
 
 	@Bean
@@ -65,7 +70,7 @@ public class ChatWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
 	@Override
 	public void configureClientInboundChannel(ChannelRegistration registration) {
-		registration.interceptors(authenticationInterceptor, authorizationInterceptor);
+		registration.interceptors(trafficInterceptor, authenticationInterceptor, authorizationInterceptor);
 	}
 
 	@Override

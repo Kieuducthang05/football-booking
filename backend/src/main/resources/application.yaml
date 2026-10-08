@@ -110,6 +110,13 @@ app:
       message-size-limit: ${CHAT_WS_MESSAGE_SIZE_LIMIT:16384}
       send-buffer-size-limit: ${CHAT_WS_SEND_BUFFER_SIZE_LIMIT:524288}
       send-time-limit: ${CHAT_WS_SEND_TIME_LIMIT:10s}
+      security:
+        max-sessions: ${CHAT_WS_MAX_SESSIONS:2000}
+        max-sessions-per-user: ${CHAT_WS_MAX_SESSIONS_PER_USER:5}
+        max-frames: ${CHAT_WS_MAX_FRAMES:120}
+        frame-window: ${CHAT_WS_FRAME_WINDOW:10s}
+        authentication-timeout: ${CHAT_WS_AUTHENTICATION_TIMEOUT:10s}
+        max-subscriptions: ${CHAT_WS_MAX_SUBSCRIPTIONS:4}
   security:
     login-rate-limit:
       enabled: ${LOGIN_RATE_LIMIT_ENABLED:true}

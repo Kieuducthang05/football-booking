@@ -51,6 +51,7 @@ public class JwtStompAuthenticationInterceptor implements ChannelInterceptor {
 		String authorization = accessor.getFirstNativeHeader("Authorization");
 		if (authorization == null || !authorization.startsWith(BEARER_PREFIX)
 				|| authorization.length() == BEARER_PREFIX.length()) {
+			sessionSecurity.close(accessor.getSessionId());
 			throw new MessageDeliveryException(
 					"STOMP CONNECT requires a Bearer access token");
 		}
