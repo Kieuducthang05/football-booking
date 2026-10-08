@@ -58,3 +58,38 @@ Trước sửa đổi, đổi/đặt lại mật khẩu chỉ thu hồi refresh 
 - Máy kiểm thử chưa có Docker: migration V37/V38, các test PostgreSQL và restore trong container Linux chưa được chạy. Test socket localhost không thay thế test migration/database. Chưa triển khai hoặc chạy migration trên database thật.
 - Đăng xuất một phiên hiện vẫn thu hồi refresh token của phiên đó; access token đã cấp còn tới TTL. Thu hồi riêng từng phiên và JWT khi phát hiện refresh-token replay là phạm vi còn cần rà tiếp; không thể thay bằng tăng phiên bản toàn tài khoản mà không thay đổi hành vi đăng xuất trên các thiết bị khác.
 - Các commit được tạo cục bộ. Chưa push lên GitHub.
+
+## 4. Kiểm tra tiếp: cách ly dữ liệu khi đăng xuất hoặc đổi tài khoản
+
+### Các lỗi được xác nhận trong mã nguồn
+
+- `AuthProvider` áp dụng kết quả refresh mà không kiểm tra người dùng đã đăng xuất hay đăng nhập phiên khác chưa. Refresh thành công trả về chậm có thể khôi phục phiên cũ; refresh thất bại có thể xóa phiên mới. Các yêu cầu khôi phục hồ sơ, cập nhật hồ sơ và đăng nhập cũng có cùng vấn đề về thứ tự trả kết quả.
+- HTTP interceptor có thể dùng refresh của phiên hiện tại để thử lại yêu cầu 401 thuộc phiên trước. Với yêu cầu ghi, điều này có thể thực hiện ý định của tài khoản A bằng thông tin xác thực của tài khoản B.
+- Đăng xuất chờ máy chủ trả lời rồi mới xóa dữ liệu cục bộ. Cache dùng chung chưa được xóa đầy đủ và state của màn hình có thể tồn tại qua lần đổi tài khoản.
+- Chỉ xóa cache chưa đủ: mutation đang chờ vẫn có callback. Ví dụ, khi thao tác thả cảm xúc thất bại, callback khôi phục snapshot bài viết có thể đưa dữ liệu phiên cũ trở lại cache đã xóa. Thao tác đang chờ chuẩn bị hoặc chờ mạng cũng cần kiểm tra phiên trước khi gửi.
+- Các callback nội dung/lỗi của kết nối chat đã đóng chưa kiểm tra việc kết nối đã bị thay thế, nên sự kiện đến muộn có thể cập nhật cache hoặc giao diện.
+
+### Sửa đổi và lý do bảo mật
+
+1. Thêm số thế hệ phiên ở frontend. Mỗi yêu cầu HTTP được gắn với thế hệ tại lúc gửi; kết quả và lỗi của thế hệ cũ bị hủy. Kiểm tra lại trước khi thử lại yêu cầu để tránh sử dụng token của tài khoản khác. Số này chỉ là cơ chế cách ly phía trình duyệt, không thay thế `auth_version` của backend.
+2. Giới hạn refresh dùng chung trong từng thế hệ phiên. Refresh cũ hoàn tất không được ghi token, xóa phiên mới hoặc làm mất promise refresh mới. Gia hạn thông thường trong cùng phiên vẫn dùng một yêu cầu và giữ cache.
+3. Kiểm tra thế hệ trước khi áp dụng kết quả đăng nhập mật khẩu/Google, khôi phục hồ sơ và tải lại hồ sơ. Kết quả thuộc phiên đã bị thay thế không cập nhật tài khoản đang dùng.
+4. Đăng xuất gửi yêu cầu thu hồi với token hiện tại rồi xóa token, cache query/mutation và state giao diện ngay. Đăng nhập thành công tạo lại các màn hình để bản nháp, nội dung chat và state cũ không đi sang phiên mới. Kết quả logout trả chậm không xóa phiên đăng nhập sau đó.
+5. Dùng `useSessionMutation` cho các hook ghi dữ liệu hiện có: kiểm tra phiên trước/sau thao tác bất đồng bộ, từ chối thao tác đang chờ mạng nếu phiên đã đổi, bỏ callback thành công/thất bại/kết thúc của phiên cũ. Hai luồng chuẩn bị dữ liệu lạc quan của chat và cảm xúc bài viết còn kiểm tra ngay sau bước chờ, trước khi sửa cache.
+6. Bỏ sự kiện từ kết nối chat đã được dọn hoặc thuộc thế hệ phiên cũ, kể cả khoảng thời gian React chưa chạy bước dọn kết nối; hủy các bộ đếm trạng thái đang nhập khi cây giao diện được tạo lại.
+
+### Kiểm chứng của đợt tiếp tục
+
+- Chạy toàn bộ test frontend tại thời điểm kiểm tra chính: 36 file, 131 test đều đạt.
+- Sau khi bổ sung test snapshot cảm xúc bài viết và kiểm tra phiên trong callback socket, chạy lại 4 file liên quan: 19 test đạt. Có 2 test mới ngoài lượt toàn bộ phía trên; không cộng 19 vào 131 vì các test còn lại trùng nhau.
+- Kiểm tra TypeScript sau thay đổi cuối cùng: đạt.
+- Các test tạo tình huống trả lời chậm có kiểm soát: refresh thành công sau logout; refresh thất bại sau đăng nhập tài khoản khác; login mật khẩu/Google và hồ sơ trả chậm; logout chưa xong nhưng người dùng đã đăng nhập lại; HTTP 200/401/403 cũ; thử lại yêu cầu ghi; thao tác ghi chờ mạng; callback khôi phục cache và sự kiện socket cũ.
+- Có kiểm tra chiều hợp lệ: refresh trong cùng phiên giữ cache/bản nháp; yêu cầu 401 được thử lại đúng token cùng phiên; phản ứng bài viết thất bại trong cùng phiên vẫn khôi phục snapshot.
+- Test dùng jsdom, adapter HTTP và phản hồi giả lập để kiểm soát thứ tự; chưa chạy E2E qua trình duyệt với backend thật. Không cần Docker cho các kiểm tra frontend này.
+
+### Tác động và giới hạn
+
+- Đăng xuất hoặc đăng nhập phiên khác sẽ xóa dữ liệu tạm trên giao diện, bao gồm bản nháp chưa gửi; dữ liệu đã lưu ở backend không bị xóa bởi việc dọn cache.
+- Yêu cầu đã tới máy chủ có thể đã thực hiện thành công trước khi người dùng đăng xuất. Bỏ kết quả phía frontend không hoàn tác giao dịch máy chủ; các thao tác quan trọng vẫn dựa vào phân quyền và kiểm tra phiên của backend.
+- Phạm vi này bảo vệ chuyển phiên trong cùng tab. Không bổ sung cơ chế thu hồi access token riêng từng thiết bị khi logout; giới hạn TTL đã nêu ở mục 3 vẫn còn.
+- Đợt này chỉ sửa frontend và báo cáo, không thêm migration hoặc thay đổi hợp đồng API.

@@ -1,10 +1,10 @@
 import {
   useInfiniteQuery,
-  useMutation,
   useQueryClient,
   type InfiniteData,
 } from '@tanstack/react-query'
 import { useCallback } from 'react'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import { useAuth } from '../../auth'
 import {
@@ -27,6 +27,7 @@ import type {
   SendOptimisticInput,
 } from '../types/chat'
 import { chatQueryKeys } from './chatQueryKeys'
+import { getAuthSessionGeneration, sessionChangedError } from '../../../api/apiClient'
 
 const MESSAGE_PAGE_SIZE = 30
 
@@ -131,9 +132,11 @@ export function useSendMessage(conversationId: number) {
     ),
     onMutate: async (input) => {
       if (!user) return
+      const generation = getAuthSessionGeneration()
       await queryClient.cancelQueries({
         queryKey: chatQueryKeys.messages(conversationId),
       })
+      if (generation !== getAuthSessionGeneration()) throw sessionChangedError()
       const optimistic = optimisticMessage(conversationId, user.id, input)
       queryClient.setQueryData<MessagePages>(
         chatQueryKeys.messages(conversationId),

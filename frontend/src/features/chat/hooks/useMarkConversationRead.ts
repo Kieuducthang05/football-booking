@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import { useAuth } from '../../auth'
 import { markChatConversationRead } from '../api/chatConversationApi'

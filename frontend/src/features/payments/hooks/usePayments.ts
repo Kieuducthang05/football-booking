@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import { bookingQueryKeys } from '../../bookings/hooks/useBooking'
 import { createPayment, getBookingPayments } from '../api/paymentApi'

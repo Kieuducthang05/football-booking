@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import {
   removePostReaction,
@@ -16,6 +17,7 @@ import {
   snapshotCommunityPost,
 } from './communityCache'
 import { communityQueryKeys } from './communityQueryKeys'
+import { getAuthSessionGeneration, sessionChangedError } from '../../../api/apiClient'
 
 interface ReactionVariables {
   postId: number
@@ -59,7 +61,9 @@ export function usePostReaction() {
       reaction ? setPostReaction(postId, reaction) : removePostReaction(postId)
     ),
     onMutate: async ({ postId, reaction }) => {
+      const generation = getAuthSessionGeneration()
       await queryClient.cancelQueries({ queryKey: communityQueryKeys.all })
+      if (generation !== getAuthSessionGeneration()) throw sessionChangedError()
       const snapshot = snapshotCommunityPost(queryClient, postId)
       patchCommunityPost(
         queryClient,

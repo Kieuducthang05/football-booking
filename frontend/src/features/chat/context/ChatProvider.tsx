@@ -10,7 +10,7 @@ import {
 } from 'react'
 
 import { useAuth } from '../../auth'
-import { refreshAccessTokenOnce } from '../../../api/apiClient'
+import { getAuthSessionGeneration, refreshAccessTokenOnce } from '../../../api/apiClient'
 import { chatQueryKeys } from '../hooks/chatQueryKeys'
 import { routeChatEvent } from '../services/chatEventRouter'
 import { createChatStompClient } from '../services/stompClient'
@@ -92,10 +92,13 @@ export function ChatProvider({ children }: PropsWithChildren) {
     }
 
     let disposed = false
+    const generation = getAuthSessionGeneration()
+    const isCurrentSession = () => !disposed && generation === getAuthSessionGeneration()
     setConnectionState('CONNECTING')
     setSocketError(undefined)
 
     const handleEvent = (frame: IMessage) => {
+      if (!isCurrentSession()) return
       try {
         const event = parseFrame<ChatSocketEvent>(frame)
         if (seenEventIdsRef.current.has(event.eventId)) return
@@ -121,6 +124,7 @@ export function ChatProvider({ children }: PropsWithChildren) {
     }
 
     const handleError = (frame: IMessage) => {
+      if (!isCurrentSession()) return
       try {
         setSocketError(parseFrame<ChatSocketError>(frame))
       } catch {
@@ -132,6 +136,7 @@ export function ChatProvider({ children }: PropsWithChildren) {
     }
 
     const handleStompError = (frame: IFrame) => {
+      if (!isCurrentSession()) return
       setConnectionState('ERROR')
       setSocketError({
         code: 'CHAT_CONNECTION_REJECTED',
@@ -141,7 +146,7 @@ export function ChatProvider({ children }: PropsWithChildren) {
 
     const client = createChatStompClient(accessToken, {
       onConnect: () => {
-        if (disposed) return
+        if (!isCurrentSession()) return
         setConnectionState('CONNECTED')
         setSocketError(undefined)
         publishPresence(client)
@@ -151,7 +156,7 @@ export function ChatProvider({ children }: PropsWithChildren) {
       onError: handleError,
       onStompError: handleStompError,
       onWebSocketClose: (event) => {
-        if (disposed) return
+        if (!isCurrentSession()) return
         setConnectionState('RECONNECTING')
         if (event?.code === 1008) {
           void client.deactivate({ force: true })
@@ -159,7 +164,7 @@ export function ChatProvider({ children }: PropsWithChildren) {
         }
       },
       onWebSocketError: () => {
-        if (!disposed) {
+        if (isCurrentSession()) {
           setSocketError({
             code: 'CHAT_NETWORK_ERROR',
             message: 'Mất kết nối chat. Hệ thống đang tự kết nối lại.',
@@ -193,6 +198,13 @@ export function ChatProvider({ children }: PropsWithChildren) {
     setTypingByConversation({})
     queryClient.removeQueries({ queryKey: chatQueryKeys.all })
   }, [queryClient, user])
+
+  useEffect(() => {
+    return () => {
+      typingTimersRef.current.forEach((timer) => window.clearTimeout(timer))
+      typingTimersRef.current.clear()
+    }
+  }, [])
 
   useEffect(() => {
     const handleVisibility = () => {

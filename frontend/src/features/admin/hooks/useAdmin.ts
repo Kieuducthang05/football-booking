@@ -1,9 +1,9 @@
 import {
   keepPreviousData,
-  useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import {
   approveAdminStadiumApplication,

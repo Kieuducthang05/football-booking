@@ -15,9 +15,12 @@ import {
   type ChatStompClientCallbacks,
 } from '../services/stompClient'
 import { ChatProvider } from './ChatProvider'
-import { refreshAccessTokenOnce } from '../../../api/apiClient'
+import { advanceAuthSession, refreshAccessTokenOnce } from '../../../api/apiClient'
 
-vi.mock('../../../api/apiClient', () => ({ refreshAccessTokenOnce: vi.fn() }))
+vi.mock('../../../api/apiClient', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../../../api/apiClient')>(),
+  refreshAccessTokenOnce: vi.fn(),
+}))
 
 vi.mock('../services/stompClient', () => ({
   createChatStompClient: vi.fn(),
@@ -73,6 +76,14 @@ describe('ChatProvider connection lifecycle', () => {
     act(() => callbacks?.onWebSocketClose(new CloseEvent('close', { code: 1008 })))
     await waitFor(() => expect(refreshAccessTokenOnce).toHaveBeenCalledOnce())
     expect(client.deactivate).toHaveBeenCalledWith({ force: true })
+    vi.mocked(refreshAccessTokenOnce).mockClear()
+    advanceAuthSession()
+    act(() => {
+      callbacks?.onWebSocketClose(new CloseEvent('close', { code: 1008 }))
+      callbacks?.onEvent({ body: JSON.stringify({ eventId: 'late-before-cleanup', type: 'CONVERSATION_UPDATED', payload: { id: 9, title: 'old-secret', unreadCount: 1 } }) } as never)
+    })
+    expect(refreshAccessTokenOnce).not.toHaveBeenCalled()
+    expect(queryClient.getQueryData(chatQueryKeys.conversation(9))).toBeUndefined()
   })
 
   it('keeps one client across rerenders, reconnects for a new token and clears cache on logout', async () => {
@@ -160,5 +171,13 @@ describe('ChatProvider connection lifecycle', () => {
     await waitFor(() => expect(clients[1].deactivate).toHaveBeenCalled())
     expect(queryClient.getQueryData(chatQueryKeys.unreadTotal())).toBeUndefined()
     expect(screen.getByText('DISCONNECTED')).toBeInTheDocument()
+    act(() => {
+      callbacks[0].onStompError({ headers: { message: 'stale error' } } as never)
+      callbacks[0].onError({ body: JSON.stringify({ code: 'OLD_ERROR', message: 'stale' }) } as never)
+      callbacks[0].onEvent({ body: JSON.stringify({ eventId: 'old-event', type: 'CONVERSATION_UPDATED', payload: { id: 8, title: 'private conversation', unreadCount: 99 } }) } as never)
+    })
+    expect(screen.getByText('DISCONNECTED')).toBeInTheDocument()
+    expect(queryClient.getQueryData(chatQueryKeys.unreadTotal())).toBeUndefined()
+    expect(queryClient.getQueryData(chatQueryKeys.conversation(8))).toBeUndefined()
   })
 })

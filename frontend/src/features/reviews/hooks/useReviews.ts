@@ -1,4 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import { stadiumQueryKeys } from '../../stadiums/hooks/useStadiums'
 import {

@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useSessionMutation as useMutation } from '../../../api/useSessionMutation'
 
 import { reportCommunityContent } from '../api/communityReportApi'
 
