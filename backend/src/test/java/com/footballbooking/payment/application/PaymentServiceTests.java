@@ -27,6 +27,27 @@ import com.footballbooking.payment.infrastructure.RefundRepository;
 class PaymentServiceTests {
 
 	@Test
+	void invalidSignatureIsRejectedBeforeDatabaseWorkOrEvents() {
+		var payments = mock(PaymentRepository.class);
+		var refunds = mock(RefundRepository.class);
+		var bookings = mock(BookingRepository.class);
+		var currentUser = mock(CurrentUserProvider.class);
+		var checkout = mock(PaymentCheckoutUrlFactory.class);
+		var events = mock(ApplicationEventPublisher.class);
+		var signatures = new PaymentSignatureService(new PaymentProperties(
+				"test-only-payment-callback-secret-at-least-32-bytes", "https://example.test/checkout"));
+		Instant now = Instant.parse("2026-10-10T00:00:00Z");
+		var service = new PaymentService(payments, refunds, bookings, currentUser, signatures,
+				checkout, events, new SecureRandom(), Clock.fixed(now, ZoneOffset.UTC));
+		var request = new PaymentCallbackRequest("PAY-reference", "transaction-1", new BigDecimal("100000"),
+				PaymentCallbackStatus.PAID, now, null);
+		BusinessException error = catchThrowableOfType(
+				() -> service.handleCallback("VNPAY", request, "0".repeat(64)), BusinessException.class);
+		assertThat(error.getCode()).isEqualTo("INVALID_PAYMENT_SIGNATURE");
+		verifyNoInteractions(payments, refunds, bookings, currentUser, checkout, events);
+	}
+
+	@Test
 	void rejectsExpiredSignedCallbackBeforeDatabaseWork() {
 		PaymentRepository paymentRepository = mock(PaymentRepository.class);
 		RefundRepository refundRepository = mock(RefundRepository.class);
