@@ -63,6 +63,11 @@ trước truy vấn xác thực database; khung vượt quota không đi tới c
 
 ## Deploy staging
 
+Lưu ý nâng cấp V39: mã đặt lại mật khẩu được gắn với phiên bản bảo mật tài khoản.
+Migration vô hiệu hóa các mã đang chờ từ bản cũ; người dùng cần xin mã mới.
+Dừng backend cũ trước khi migration và khởi động bản mới, không chạy lẫn hai phiên bản.
+Kiểm thử migration và luồng xin mã/reset trên PostgreSQL staging trước production.
+
 ```bash
 docker compose --env-file .env.staging -f compose.yaml -f compose.prod.yaml -f compose.backup.yaml pull
 docker compose --env-file .env.staging -f compose.yaml -f compose.backup.yaml --profile backup run --rm db-backup

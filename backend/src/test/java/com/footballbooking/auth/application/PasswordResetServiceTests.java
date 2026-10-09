@@ -168,4 +168,28 @@ class PasswordResetServiceTests {
 		assertThat(resetCode.canBeUsed(NOW)).isFalse();
 		verify(codeRepository, times(5)).saveAndFlush(resetCode);
 	}
+
+	@org.junit.jupiter.params.ParameterizedTest
+	@org.junit.jupiter.params.provider.ValueSource(strings = {"password", "block", "role"})
+	void codeIssuedBeforeSecurityChangeCannotResetPassword(String change) {
+		User user = User.createCustomer("customer@example.com", null, "old-hash", "Customer");
+		PasswordResetCode code = new PasswordResetCode(user, "encoded-code", NOW.plusSeconds(600), 5);
+		switch (change) {
+			case "password" -> user.changePassword("updated-hash");
+			case "block" -> { user.block(); user.activate(); }
+			case "role" -> user.changeRole(com.footballbooking.user.domain.UserRole.OWNER);
+		}
+		String passwordBefore = user.getPasswordHash();
+		long versionBefore = user.getAuthVersion();
+		when(normalizer.email("customer@example.com")).thenReturn("customer@example.com");
+		when(codeRepository.findFirstByUserEmailAndUsedAtIsNullOrderByCreatedAtDesc("customer@example.com"))
+				.thenReturn(Optional.of(code));
+		org.mockito.Mockito.lenient().when(passwordEncoder.matches("123456", "encoded-code")).thenReturn(true);
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.resetPassword(
+				new ResetPasswordRequest("customer@example.com", "123456", "NewStrongPass123")))
+				.isInstanceOf(InvalidPasswordResetCodeException.class);
+		assertThat(user.getPasswordHash()).isEqualTo(passwordBefore);
+		assertThat(user.getAuthVersion()).isEqualTo(versionBefore);
+		org.mockito.Mockito.verifyNoInteractions(refreshTokenRepository, userRepository);
+	}
 }

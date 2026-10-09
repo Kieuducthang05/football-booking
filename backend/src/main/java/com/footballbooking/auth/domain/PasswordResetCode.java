@@ -30,6 +30,9 @@ public class PasswordResetCode {
 	@Column(name = "code_hash", nullable = false, length = 100)
 	private String codeHash;
 
+	@Column(name = "auth_version", nullable = false)
+	private long authVersion;
+
 	@Column(name = "expires_at", nullable = false)
 	private Instant expiresAt;
 
@@ -50,6 +53,7 @@ public class PasswordResetCode {
 
 	public PasswordResetCode(User user, String codeHash, Instant expiresAt, int maxAttempts) {
 		this.user = user;
+		this.authVersion = user.getAuthVersion();
 		this.codeHash = codeHash;
 		this.expiresAt = expiresAt;
 		this.maxAttempts = maxAttempts;
@@ -61,7 +65,8 @@ public class PasswordResetCode {
 	}
 
 	public boolean canBeUsed(Instant now) {
-		return usedAt == null && expiresAt.isAfter(now) && attempts < maxAttempts;
+		return usedAt == null && expiresAt.isAfter(now) && attempts < maxAttempts
+				&& authVersion == user.getAuthVersion();
 	}
 
 	public void recordFailedAttempt() {

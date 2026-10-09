@@ -66,6 +66,9 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 	private RefreshTokenRepository refreshTokenRepository;
 
 	@Autowired
+	private com.footballbooking.auth.infrastructure.PasswordResetCodeRepository passwordResetCodeRepository;
+
+	@Autowired
 	private JdbcTemplate jdbcTemplate;
 
 	@Autowired
@@ -84,6 +87,7 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 
 	@BeforeEach
 	void cleanDatabase() {
+		jdbcTemplate.update("delete from password_reset_codes");
 		refreshTokenRepository.deleteAllInBatch();
 		userRepository.deleteAllInBatch();
 		executor = Executors.newFixedThreadPool(2);
@@ -405,6 +409,23 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 		assertThat(jdbcTemplate.queryForObject(
 				"select count(*) from refresh_tokens where user_id = ? and revoked_at is null",
 				Long.class, user.getId())).isZero();
+	}
+
+	@Test
+	void resetCodePersistsIssuanceVersionAndCannotUndoPasswordChange() throws Exception {
+		User user = createUser("customer@example.com", UserRole.CUSTOMER);
+		passwordResetCodeRepository.saveAndFlush(new com.footballbooking.auth.domain.PasswordResetCode(
+				user, passwordEncoder.encode("123456"), Instant.now().plusSeconds(600), 5));
+		user.changePassword(passwordEncoder.encode("ChangedPass123"));
+		userRepository.saveAndFlush(user);
+		mockMvc.perform(post("/api/auth/reset-password").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"customer@example.com","code":"123456","newPassword":"AttackerPass123"}
+						"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("PASSWORD_RESET_CODE_INVALID"));
+		assertThat(passwordEncoder.matches("ChangedPass123",
+				userRepository.findById(user.getId()).orElseThrow().getPasswordHash())).isTrue();
 	}
 
 	@Test
