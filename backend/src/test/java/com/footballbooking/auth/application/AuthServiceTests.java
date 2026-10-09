@@ -77,6 +77,41 @@ class AuthServiceTests {
 	}
 
 	@ParameterizedTest
+	@ValueSource(strings = {"active", "replaced", "revoked", "expired"})
+	void logoutRevokesTheRefreshFamilyRegardlessOfPresentedTokenState(String state) {
+		var now = java.time.Instant.parse("2026-10-09T00:00:00Z");
+		var user = com.footballbooking.user.domain.User.createCustomer("user@example.test", null, "hash", "User");
+		var family = java.util.UUID.randomUUID();
+		var token = new com.footballbooking.auth.domain.RefreshToken(user, "hash", family,
+				state.equals("expired") ? now.minusSeconds(1) : now.plusSeconds(900), null, null);
+		if (state.equals("revoked")) token.revoke(now.minusSeconds(10));
+		if (state.equals("replaced")) token.replaceWith(
+				new com.footballbooking.auth.domain.RefreshToken(user, "next-hash", family,
+						now.plusSeconds(1800), null, null), now.minusSeconds(10));
+		when(tokenService.hashRefreshToken("raw")).thenReturn("hash");
+		when(tokenService.now()).thenReturn(now);
+		when(refreshTokenRepository.findByTokenHashForUpdate("hash")).thenReturn(Optional.of(token));
+
+		authService.logout("raw");
+
+		verify(refreshTokenRepository).revokeFamily(family, now);
+		verify(refreshTokenRepository).findByTokenHashForUpdate("hash");
+		org.mockito.Mockito.verifyNoMoreInteractions(refreshTokenRepository);
+		verifyNoInteractions(userRepository, currentUserProvider);
+		assertThat(user.getAuthVersion()).isZero();
+	}
+
+	@Test
+	void logoutWithUnknownTokenIsANoOp() {
+		when(tokenService.hashRefreshToken("unknown")).thenReturn("missing-hash");
+		when(refreshTokenRepository.findByTokenHashForUpdate("missing-hash")).thenReturn(Optional.empty());
+		authService.logout("unknown");
+		verify(refreshTokenRepository).findByTokenHashForUpdate("missing-hash");
+		org.mockito.Mockito.verifyNoMoreInteractions(refreshTokenRepository);
+		verifyNoInteractions(userRepository, currentUserProvider);
+	}
+
+	@ParameterizedTest
 	@ValueSource(strings = {"password", "block", "role"})
 	void previousRefreshTokenCannotCreateNewSessionAfterSecurityChange(String change) {
 		var now = java.time.Instant.now();

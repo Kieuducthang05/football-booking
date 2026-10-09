@@ -195,7 +195,9 @@ public class AuthService {
 	public void logout(String rawToken) {
 		String tokenHash = tokenService.hashRefreshToken(rawToken);
 		refreshTokenRepository.findByTokenHashForUpdate(tokenHash)
-				.ifPresent(token -> token.revoke(tokenService.now()));
+				// A refresh may have already rotated the token sent by logout.
+				// Revoke its login family, not just the already-replaced row.
+				.ifPresent(token -> refreshTokenRepository.revokeFamily(token.getFamilyId(), tokenService.now()));
 	}
 
 	@Transactional(readOnly = true)

@@ -364,6 +364,50 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void logoutWithRotatedTokenRevokesDescendantsButPreservesIndependentLogin() throws Exception {
+		createUser("customer@example.com", UserRole.CUSTOMER);
+		String original = login("customer@example.com", PASSWORD).get("refreshToken").asText();
+		String independent = login("customer@example.com", PASSWORD).get("refreshToken").asText();
+		String replacement = refresh(original, 200).get("refreshToken").asText();
+		String latest = refresh(replacement, 200).get("refreshToken").asText();
+
+		for (int i = 0; i < 2; i++) {
+			mockMvc.perform(post("/api/auth/logout").contentType(MediaType.APPLICATION_JSON)
+					.content(refreshJson(original))).andExpect(status().isNoContent());
+		}
+		// Check the live descendant first: replaying an old token would itself revoke the family.
+		refresh(latest, 401);
+		refresh(independent, 200);
+	}
+
+	@Test
+	void unknownLogoutTokenDoesNotRevokeExistingLogin() throws Exception {
+		createUser("customer@example.com", UserRole.CUSTOMER);
+		String token = login("customer@example.com", PASSWORD).get("refreshToken").asText();
+		mockMvc.perform(post("/api/auth/logout").contentType(MediaType.APPLICATION_JSON)
+				.content(refreshJson("unknown-token"))).andExpect(status().isNoContent());
+		refresh(token, 200);
+	}
+
+	@Test
+	@org.junit.jupiter.api.Timeout(30)
+	void concurrentLogoutAndRotationLeaveNoLiveRefreshToken() throws Exception {
+		User user = createUser("customer@example.com", UserRole.CUSTOMER);
+		String token = login("customer@example.com", PASSWORD).get("refreshToken").asText();
+		String payload = refreshJson(token);
+		CountDownLatch ready = new CountDownLatch(2);
+		CountDownLatch start = new CountDownLatch(1);
+		List<Integer> statuses = runConcurrently(ready, start,
+				() -> performConcurrent(ready, start, payload, "/api/auth/refresh-token"),
+				() -> performConcurrent(ready, start, payload, "/api/auth/logout"));
+		assertThat(statuses.get(0)).isIn(200, 401);
+		assertThat(statuses.get(1)).isEqualTo(204);
+		assertThat(jdbcTemplate.queryForObject(
+				"select count(*) from refresh_tokens where user_id = ? and revoked_at is null",
+				Long.class, user.getId())).isZero();
+	}
+
+	@Test
 	void passwordResetEndpointsArePublicAndDoNotRevealUnknownEmails() throws Exception {
 		mockMvc.perform(post("/api/auth/forgot-password")
 				.contentType(MediaType.APPLICATION_JSON)
