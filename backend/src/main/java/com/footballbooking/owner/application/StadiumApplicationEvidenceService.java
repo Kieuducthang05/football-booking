@@ -10,6 +10,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,6 +35,7 @@ import com.footballbooking.user.infrastructure.UserRepository;
 public class StadiumApplicationEvidenceService {
 
 	private static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
+	private static final int CLEANUP_BATCH_SIZE = 100;
 
 	private final StadiumApplicationEvidenceRepository evidenceRepository;
 	private final UserRepository userRepository;
@@ -139,7 +141,7 @@ public class StadiumApplicationEvidenceService {
 		Instant cutoff = clock.instant().minus(24, ChronoUnit.HOURS);
 		int count = 0;
 		for (StadiumApplicationEvidence evidence : evidenceRepository
-				.findAllByStatusAndCreatedAtBefore(EvidenceStatus.TEMPORARY, cutoff)) {
+				.findExpiredTemporaryForUpdate(cutoff, PageRequest.of(0, CLEANUP_BATCH_SIZE))) {
 			try {
 				if (evidence.getStorageKey() != null) fileStorageService.delete(evidence.getStorageKey());
 				evidence.markDeleted();

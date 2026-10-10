@@ -51,3 +51,26 @@ Trước sửa, 3 test hồi quy đều thất bại vì mã cũ được chấp
 - Trước bổ sung: 5/5 test đạt. Sau bổ sung: **14/14 test đạt**, 0 failure/error/skipped, BUILD SUCCESS: `PaymentSignatureServiceTests` 9, `PaymentServiceTests` 3, `PaymentCheckoutUrlFactoryTests` 2.
 - Không cộng 5 với 14 vì 5 test cũ đã nằm trong lượt cuối. 77 file test Java biên dịch thành công; `git diff --check` đạt.
 - Kiểm tra ownership/query và URL nêu trên là đọc mã nguồn, không phải test HTTP/database đã chạy trong đợt này. Những kịch bản đồng thời và tích hợp provider vẫn cần môi trường staging.
+
+## Rà soát tiếp: dọn tài liệu xác minh chủ sân
+
+### Rủi ro xác nhận qua mã nguồn
+
+Luồng gắn evidence vào hồ sơ dùng khóa cập nhật nhưng tác vụ dọn file tạm quá 24 giờ chỉ đọc danh sách không khóa. Có thể xảy ra thứ tự: cleanup đọc file tạm, hồ sơ gắn file và commit, cleanup xóa file vật lý dựa trên dữ liệu đã đọc. Đây là rủi ro tính toàn vẹn/tính sẵn sàng của tài liệu; chưa tái hiện tranh chấp bằng PostgreSQL tại máy này.
+
+Truy vấn cũ cũng trả toàn bộ evidence hết hạn, khiến một lượt dọn có thể giữ nhiều bản ghi trong bộ nhớ và kéo dài transaction.
+
+### Thay đổi và tác động
+
+- Truy vấn cleanup dùng `PESSIMISTIC_WRITE`, cùng loại khóa với truy vấn chọn file để gắn hồ sơ. Việc chọn và xóa vẫn nằm trong transaction dịch vụ hiện có.
+- Chỉ chọn trạng thái TEMPORARY, quá hạn, chưa liên kết application và stadium; sắp xếp theo thời gian tạo rồi ID.
+- Mỗi lượt chỉ lấy 100 bản ghi, thay vì toàn bộ danh sách. Với lịch mặc định một giờ, lượng tồn lớn cần nhiều lượt; cần theo dõi backlog và cân chỉnh lịch vận hành. Không tự tăng tần suất trong đợt này.
+- Giữ hành vi thử lại khi xóa file gặp IOException: bản ghi lỗi còn TEMPORARY, các file còn lại trong batch tiếp tục được xử lý. Nếu nhiều file cũ liên tục lỗi, chúng có thể chiếm batch; cần xử lý sự cố storage, chưa có cơ chế backoff riêng từng evidence.
+- Không thêm migration, không thay đổi quyền tải file, API hoặc tuổi thọ file tạm. Khóa có thể khiến thao tác gắn file đang được dọn phải chờ; nếu cleanup hoàn tất trước thì file không còn được chọn để gửi hồ sơ.
+
+### Phạm vi kiểm chứng
+
+- Test kiểm tra batch 100, cutoff 24 giờ, chỉ xóa file repository trả về, không đụng storage khi batch rỗng, tiếp tục sau IOException và khai báo khóa trên hai truy vấn.
+- Test khai báo khóa dùng reflection, không phải chứng minh hành vi khóa database. Chưa chạy PostgreSQL hoặc kiểm thử tải; cần test gắn hồ sơ/cleanup đồng thời trên staging trước triển khai.
+- Xóa file vật lý và transaction database chưa phải giao dịch nguyên tử: rollback sau khi xóa vật lý vẫn là giới hạn hiện có, không được giải quyết bởi bản sửa khóa/batch này.
+- Kết quả kiểm thử cleanup: 11/11 test đạt, 0 failure/error/skipped (`StadiumApplicationEvidenceCleanupTests`: 4; `StadiumApplicationEvidenceUploadTests`: 6; `StadiumApplicationEvidenceControllerTests`: 1). Đã đọc lại báo cáo Surefire khi tiếp tục sau gián đoạn. Chưa chạy PostgreSQL hoặc triển khai.
