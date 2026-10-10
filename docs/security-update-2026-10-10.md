@@ -74,3 +74,11 @@ Truy vấn cũ cũng trả toàn bộ evidence hết hạn, khiến một lượ
 - Test khai báo khóa dùng reflection, không phải chứng minh hành vi khóa database. Chưa chạy PostgreSQL hoặc kiểm thử tải; cần test gắn hồ sơ/cleanup đồng thời trên staging trước triển khai.
 - Xóa file vật lý và transaction database chưa phải giao dịch nguyên tử: rollback sau khi xóa vật lý vẫn là giới hạn hiện có, không được giải quyết bởi bản sửa khóa/batch này.
 - Kết quả kiểm thử cleanup: 11/11 test đạt, 0 failure/error/skipped (`StadiumApplicationEvidenceCleanupTests`: 4; `StadiumApplicationEvidenceUploadTests`: 6; `StadiumApplicationEvidenceControllerTests`: 1). Đã đọc lại báo cáo Surefire khi tiếp tục sau gián đoạn. Chưa chạy PostgreSQL hoặc triển khai.
+
+## Kiểm tra tiếp: quyền đọc nội dung evidence
+
+- Sau khi hoàn tất commit cleanup `6bfbac1`, rà `StadiumApplicationEvidenceService.load`: người tải lên hoặc admin được đọc; người khác bị từ chối trước khi gọi storage; bản ghi đã xóa không có nội dung tải xuống.
+- Bổ sung 8 trường hợp test: khách hàng khác và chủ sân khác bị chặn; người tải lên và admin được đọc; admin không đọc được bản ghi đã xóa; ID không tồn tại; evidence dạng link không được đọc như file vật lý; IOException từ storage không lộ đường dẫn nội bộ trong lỗi dịch vụ.
+- Không xác nhận lỗi production mới ở các nhánh trên, nên đợt tiếp này chỉ bổ sung test. Không thay đổi quyền admin hoặc hợp đồng HTTP 403/404 hiện có.
+- Test gọi service trực tiếp với repository/storage giả lập. Không thay thế test HTTP với JWT thật, database hoặc hệ thống file thật; không tuyên bố đã kiểm chứng mọi tình huống đổi trạng thái tài khoản đồng thời.
+- Kết quả: 19/19 test đạt, 0 failure/error/skipped: access 8, cleanup 4, upload 6, controller 1. Tổng này đã bao gồm 11 test của đợt cleanup, không cộng lặp thành 30. Maven BUILD SUCCESS; chưa chạy kiểm thử PostgreSQL.
