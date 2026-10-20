@@ -5,6 +5,7 @@ interface StoredAuthTokens {
 
 const ACCESS_TOKEN_KEY = 'footballBooking.accessToken'
 const REFRESH_TOKEN_KEY = 'footballBooking.refreshToken'
+export const COMMUNITY_POST_DRAFT_KEY = 'community:post-draft'
 
 function getSessionStorage(): Storage | null {
   if (typeof window === 'undefined') {
@@ -45,6 +46,8 @@ export function clearAuthTokens(): void {
     const storage = getSessionStorage()
     storage?.removeItem(ACCESS_TOKEN_KEY)
     storage?.removeItem(REFRESH_TOKEN_KEY)
+    // Persisted private drafts must not survive logout or an identity change.
+    storage?.removeItem(COMMUNITY_POST_DRAFT_KEY)
   } catch {
     // There is no persisted session to clear when browser storage is unavailable.
   }

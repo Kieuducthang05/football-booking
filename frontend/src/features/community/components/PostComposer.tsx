@@ -18,8 +18,7 @@ import {
   validatePostMedia,
 } from '../schemas/postSchemas'
 import type { CommunityPost } from '../types/community'
-
-const DRAFT_KEY = 'community:post-draft'
+import { COMMUNITY_POST_DRAFT_KEY as DRAFT_KEY } from '../../auth/authStorage'
 
 type UploadStatus = 'uploading' | 'uploaded' | 'failed'
 

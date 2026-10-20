@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { StrictMode, useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -10,6 +10,7 @@ import type { AuthResponse, UserResponse } from './types'
 import type { AuthContextValue } from './authContext'
 import { refreshAccessTokenOnce } from '../../api/apiClient'
 import { useAuth } from './useAuth'
+import { PostComposer } from '../community/components/PostComposer'
 
 vi.mock('./authApi', () => ({
   getCurrentUser: vi.fn(),
@@ -39,7 +40,8 @@ function AuthStateProbe() {
   }
 
   return <><span>{isAuthenticated ? user?.email : 'Anonymous'}</span>
-    <button onClick={() => setPrivateDraft('private-draft')}>Draft</button><span>{privateDraft}</span></>
+    <button onClick={() => setPrivateDraft('private-draft')}>Draft</button><span>{privateDraft}</span>
+    {isAuthenticated && <PostComposer />}</>
 }
 
 let currentAuth: AuthContextValue
@@ -74,6 +76,44 @@ async function loginOther() {
 describe('AuthProvider', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+  })
+
+  it('removes persisted community drafts before another account opens the composer', async () => {
+    await restoreCustomer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'private draft from A' } })
+    expect(sessionStorage.getItem('community:post-draft')).toBe('private draft from A')
+    sessionStorage.setItem('unrelated-setting', 'keep')
+    const pending = deferred<void>()
+    vi.mocked(authApi.logout).mockReturnValue(pending.promise)
+    let logout!: Promise<void>
+    act(() => { logout = currentAuth.logout() })
+    expect(sessionStorage.getItem('community:post-draft')).toBeNull()
+    await loginOther()
+    expect(screen.getByRole('textbox')).toHaveValue('')
+    expect(sessionStorage.getItem('unrelated-setting')).toBe('keep')
+    await act(async () => { pending.resolve(); await logout })
+  })
+
+  it('preserves the persisted community draft during token rotation', async () => {
+    await restoreCustomer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'own draft' } })
+    vi.mocked(authApi.refreshToken).mockResolvedValue(authResponse())
+    await act(async () => { await refreshAccessTokenOnce() })
+    expect(sessionStorage.getItem('community:post-draft')).toBe('own draft')
+    expect(screen.getByRole('textbox')).toHaveValue('own draft')
+  })
+
+  it.each(['password', 'google'])('clears persisted drafts on direct %s account switching', async (method) => {
+    await restoreCustomer()
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'A only' } })
+    if (method === 'password') {
+      await loginOther()
+    } else {
+      vi.mocked(authApi.loginWithGoogle).mockResolvedValue(authResponse(otherUser, 'google'))
+      await act(() => currentAuth.loginWithGoogle!('credential'))
+    }
+    expect(screen.getByRole('textbox')).toHaveValue('')
+    expect(sessionStorage.getItem('community:post-draft')).toBeNull()
   })
 
   it('restores a persisted tab session through /api/auth/me after reload', async () => {
