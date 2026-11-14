@@ -49,7 +49,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 	protected boolean shouldNotFilter(HttpServletRequest request) {
 		return !properties.enabled()
 				|| !HttpMethod.POST.matches(request.getMethod())
-				|| !PROTECTED_PATHS.containsKey(request.getRequestURI());
+				|| !PROTECTED_PATHS.containsKey(SecurityRequestPath.withinApplication(request));
 	}
 
 	@Override
@@ -57,7 +57,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 			HttpServletRequest request,
 			HttpServletResponse response,
 			FilterChain filterChain) throws ServletException, IOException {
-		AuthRateLimitProperties.Limit limit = PROTECTED_PATHS.get(request.getRequestURI())
+		AuthRateLimitProperties.Limit limit = PROTECTED_PATHS.get(SecurityRequestPath.withinApplication(request))
 				.select(properties);
 		long windowMillis = limit.window().toMillis();
 		long now = clock.millis();
@@ -107,7 +107,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 	private RequestKey requestKey(HttpServletRequest request) {
 		String remoteAddress = request.getRemoteAddr();
 		String client = remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress;
-		return new RequestKey(request.getRequestURI(), client);
+		return new RequestKey(SecurityRequestPath.withinApplication(request), client);
 	}
 
 	private boolean ensureCapacity(RequestKey requestedKey, long now) {

@@ -43,7 +43,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 	protected boolean shouldNotFilter(HttpServletRequest request) {
 		return !properties.enabled()
 				|| !HttpMethod.POST.matches(request.getMethod())
-				|| !LOGIN_PATH.equals(request.getRequestURI());
+				|| !LOGIN_PATH.equals(SecurityRequestPath.withinApplication(request));
 	}
 
 	@Override

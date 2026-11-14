@@ -69,3 +69,24 @@
 - Test controller dùng GlobalExceptionHandler thật để kiểm tra từ chối credential quá dài và không trả lại credential đó trong response lỗi; service vẫn là mock, không thay thế test toàn hệ thống.
 - 84 file test Java đã biên dịch. Không cộng các lượt 17/44/47 trước đó vào tổng cuối vì chúng trùng test.
 - `git diff --check` đạt. Chưa chạy toàn bộ suite, PostgreSQL hoặc Google thật.
+
+## Đợt tiếp: rate limit không khớp khi ứng dụng có context path
+
+### Bằng chứng trước sửa
+
+- LoginRateLimitFilter và AuthRateLimitFilter so sánh URI đầy đủ với đường dẫn `/api/auth/...`. Servlet URI chứa cả context path, nên triển khai dưới `/booking` khiến filter bỏ qua `/booking/api/auth/...`.
+- Test tái hiện trước sửa: 15 trường hợp, 7 failure và 8 đạt. Cả 7 endpoint login, register, google, forgot-password, reset-password, refresh-token, logout đều cho request thứ hai vượt hạn mức đi vào filter chain với context `/booking`.
+- Rủi ro phụ thuộc triển khai có context path; chưa xác nhận production đang dùng cấu hình này. Không tuyên bố đã khai thác môi trường thật.
+
+### Bản sửa và tác động
+
+- Dùng helper lấy URI bên trong ứng dụng bằng cách bỏ đúng context path do servlet cung cấp.
+- Áp dụng thống nhất cho kiểm tra endpoint, chọn cấu hình hạn mức và khóa bộ đếm auth; giữ nguyên giới hạn IP, thời gian, mã lỗi và Retry-After.
+- Không decode URL, không bỏ các segment tùy ý, không đọc trực tiếp header proxy. Các đường dẫn không thuộc nhóm auth và phương thức không phải POST vẫn không bị filter này xử lý.
+- Không thay đổi API, migration, frontend hoặc mặc định context path. Triển khai ở đường dẫn gốc giữ hành vi cũ; triển khai dưới prefix bắt đầu áp dụng hạn mức đúng.
+
+### Phạm vi kiểm chứng
+
+- Test sử dụng mock servlet request, filter thật và error writer giả lập; kiểm tra request bị dừng trước chain, gọi ghi lỗi 429 và Retry-After 30 giây tại mốc thời gian cố định.
+- Chưa chạy embedded server với context path thật, reverse proxy, load test hay hệ thống nhiều instance. Cần kiểm tra trên staging; các giới hạn bộ đếm in-memory và tin cậy proxy vẫn giữ nguyên.
+- Kết quả Maven ngày 14/11: trước sửa, 7/15 trường hợp trong nhóm context path thất bại; sau sửa, cả 15 trường hợp đạt. Lượt kiểm thử mở rộng đạt 44/44 (đã bao gồm 15 trường hợp này), không lỗi hoặc bỏ qua. Không phải kết quả của toàn bộ backend suite.
