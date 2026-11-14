@@ -24,6 +24,7 @@ import com.footballbooking.file.application.StoredFileDescriptor;
 import com.footballbooking.file.application.StoredFileService;
 import com.footballbooking.file.domain.StoredFilePurpose;
 import com.footballbooking.user.api.ChangePasswordRequest;
+import com.footballbooking.user.api.DeleteAccountRequest;
 import com.footballbooking.user.api.ProfileResponse;
 import com.footballbooking.user.api.UpdateProfileRequest;
 import com.footballbooking.user.domain.User;
@@ -41,6 +42,7 @@ public class UserProfileService {
 	private final PasswordEncoder passwordEncoder;
 	private final StoredFileService storedFileService;
 	private final Clock clock;
+	private final AccountReauthenticationService reauthentication;
 
 	public UserProfileService(
 			UserRepository userRepository,
@@ -49,7 +51,7 @@ public class UserProfileService {
 			CredentialNormalizer normalizer,
 			PasswordEncoder passwordEncoder,
 			StoredFileService storedFileService,
-			Clock clock) {
+			Clock clock, AccountReauthenticationService reauthentication) {
 		this.userRepository = userRepository;
 		this.refreshTokenRepository = refreshTokenRepository;
 		this.currentUserProvider = currentUserProvider;
@@ -57,6 +59,7 @@ public class UserProfileService {
 		this.passwordEncoder = passwordEncoder;
 		this.storedFileService = storedFileService;
 		this.clock = clock;
+		this.reauthentication = reauthentication;
 	}
 
 	@Transactional(readOnly = true)
@@ -116,6 +119,10 @@ public class UserProfileService {
 	@Transactional
 	public void changePassword(ChangePasswordRequest request) {
 		User user = requireCurrentUser();
+		reauthentication.checkAttempts(user);
+		if (request.currentPassword().getBytes(StandardCharsets.UTF_8).length > 72) {
+			throw validationError("Current password must not exceed 72 UTF-8 bytes");
+		}
 		if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
 			throw new BusinessException(
 					"CURRENT_PASSWORD_INVALID",
@@ -129,8 +136,9 @@ public class UserProfileService {
 	}
 
 	@Transactional
-	public void deleteAccount() {
+	public void deleteAccount(DeleteAccountRequest request) {
 		User user = requireCurrentUser();
+		reauthentication.verify(user, request);
 		Instant now = clock.instant();
 		Long avatarFileId = storedAvatarFileId(user.getAvatarUrl());
 		user.updateProfile(user.getFullName(), user.getPhone(), null);

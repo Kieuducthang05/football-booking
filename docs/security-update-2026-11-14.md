@@ -27,3 +27,45 @@
 - Backend: `PublicReviewResponseTests` 2/2 đạt, 0 failure/error/skipped; Maven BUILD SUCCESS. Biên dịch 484 file chính và 80 file test. Assertion mới trong test PostgreSQL chỉ được biên dịch, chưa chạy.
 - Frontend: `StadiumReviewList.test.tsx` 1/1 đạt, exit code 0; TypeScript `tsc -b --pretty false` đạt sau khi thêm test.
 - `git diff --check` đạt. Không chạy toàn bộ suite, không push hoặc triển khai.
+
+## Đợt mở rộng: xóa tài khoản, giới hạn thử và phân quyền
+
+### 1. Xác thực lại trước xóa tài khoản
+
+- Trước sửa, access token hợp lệ đủ để gọi DELETE `/api/users/me`. Bản sửa yêu cầu JSON có đúng một bằng chứng: `currentPassword` hoặc `googleCredential`.
+- Mật khẩu được đối chiếu với hash của user hiện tại. Google credential qua verifier hiện có, sau đó đối chiếu provider subject với identity đã liên kết và ID user hiện tại; không liên kết tài khoản mới theo email.
+- Chỉ sau khi xác nhận thành công mới xóa mềm, thu hồi refresh token và gỡ avatar. Sai bằng chứng không được tác động tới các dữ liệu này.
+- Request giới hạn chiều dài, redaction trong toString, không đưa credential vào URL. Google token không thay thế access token: request vẫn cần Bearer token của tài khoản hiện tại.
+- Đây là thay đổi hợp đồng API: client gọi DELETE không body nhận 400. Ví dụ body: `{"currentPassword":"<mật khẩu hiện tại>"}` hoặc `{"googleCredential":"<Google ID token>"}`; không gửi đồng thời hai trường. Frontend hiện chưa có luồng gọi API xóa tài khoản nên không bổ sung nút xóa mới trong đợt này.
+- Google proof vẫn là ID token hợp lệ còn hạn theo verifier hiện có, chưa có nonce/challenge dùng một lần hoặc yêu cầu auth_time gần đây. Không gọi đây là MFA hay chống replay hoàn toàn. Nếu cả access token và bằng chứng bổ sung bị lộ thì vẫn có rủi ro.
+
+### 2. Giới hạn thử thao tác bảo mật tài khoản
+
+- Thêm action ACCOUNT_SECURITY cho xóa tài khoản và đổi mật khẩu, kiểm tra trước đối chiếu password/Google credential. Mặc định 5 lần/15 phút cho mỗi user/backend; tính cả lần thành công. Hai thao tác dùng chung hạn mức.
+- Có thể cấu hình `ACCOUNT_SECURITY_RATE_LIMIT_MAX_REQUESTS` và `ACCOUNT_SECURITY_RATE_LIMIT_WINDOW`; tuân theo cờ bật/tắt activity-rate-limit hiện có.
+- Bộ đếm in-memory, fixed-window: restart sẽ mất bộ đếm, nhiều instance chưa dùng chung, sát ranh giới hai cửa sổ có thể có burst. Không coi là chống brute force phân tán hoàn chỉnh.
+- Kiểm tra mật khẩu hiện tại không quá 72 UTF-8 bytes trước khi xác minh ở luồng đổi/xóa, thống nhất giới hạn bcrypt đang dùng; không thay đổi hash hay mật khẩu đã lưu.
+
+### 3. Quyền thông báo
+
+- Bổ sung test list, unread/count, markRead, markAllRead đều truyền đúng user ID; ID không thuộc user bị từ chối và không ghi dữ liệu. Giới hạn page/size bị kiểm tra trước truy vấn.
+- Chưa xác nhận lỗi mới ở các nhánh đã đọc; không sửa production chỉ để tạo thay đổi.
+
+### 4. Lịch hoạt động chủ sân và dữ liệu công khai
+
+- Bổ sung test người không sở hữu sân không đọc hoặc thay lịch, và sân không ACTIVE/không tồn tại không trả lịch công khai. Chặn trước truy cập repository lịch.
+- Rà mã availability: chỉ trả slot/thời gian/giá/trạng thái, kiểm tra sân/field ACTIVE; không thấy thông tin khách đặt sân trong response vừa đọc. Chưa kiểm thử tải hoặc race trên PostgreSQL.
+
+### Giới hạn kiểm chứng và triển khai
+
+- Unit test dùng mock verifier Google/repository; chưa gọi Google thật, chưa chạy database hoặc kiểm thử HTTP có JWT thật. Test controller standalone không thay thế security filter chain.
+- Test PostgreSQL luồng xóa được cập nhật: thiếu body 400, sai mật khẩu 403, user vẫn active rồi xóa bằng mật khẩu đúng; mới biên dịch, chưa chạy.
+- Không migration, không xóa tài khoản thật, không push hoặc triển khai. Cần staging xác nhận Google, rollback, hạn mức và luồng xóa thật trước production.
+
+### Kết quả đợt mở rộng
+
+- Lượt cuối sau khi tiếp tục công việc: **47/47 test đạt, 0 failure/error/skipped, Maven BUILD SUCCESS, exit code 0**.
+- Gồm: xác thực lại 10, controller xóa tài khoản 3, profile service 4, rate limit 4, thông báo 5, lịch hoạt động 3, thu hồi xác thực 9, reset mật khẩu 7, response đánh giá 2.
+- Test controller dùng GlobalExceptionHandler thật để kiểm tra từ chối credential quá dài và không trả lại credential đó trong response lỗi; service vẫn là mock, không thay thế test toàn hệ thống.
+- 84 file test Java đã biên dịch. Không cộng các lượt 17/44/47 trước đó vào tổng cuối vì chúng trùng test.
+- `git diff --check` đạt. Chưa chạy toàn bộ suite, PostgreSQL hoặc Google thật.

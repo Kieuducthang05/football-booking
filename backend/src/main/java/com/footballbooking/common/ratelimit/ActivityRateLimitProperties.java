@@ -19,9 +19,11 @@ public record ActivityRateLimitProperties(
 		Limit sendMessage,
 		Limit chatUpload,
 		Limit userSearch,
-		Limit fileUpload) {
+		Limit fileUpload,
+		Limit accountSecurity) {
 
 	public ActivityRateLimitProperties {
+		if (accountSecurity == null) accountSecurity = new Limit(5, Duration.ofMinutes(15));
 		if (maxTrackedKeys < 1) {
 			throw new IllegalStateException("Activity rate limit max tracked keys must be positive");
 		}
@@ -41,6 +43,7 @@ public record ActivityRateLimitProperties(
 
 	public Limit limitFor(ActivityRateLimitAction action) {
 		return switch (action) {
+			case ACCOUNT_SECURITY -> accountSecurity;
 			case CREATE_POST -> createPost;
 			case UPDATE_POST -> updatePost;
 			case SHARE_POST -> sharePost;

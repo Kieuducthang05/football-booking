@@ -43,8 +43,8 @@ public class UserProfileController {
 
 	@DeleteMapping
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public ResponseEntity<Void> deleteAccount() {
-		userProfileService.deleteAccount();
+	public ResponseEntity<Void> deleteAccount(@Valid @RequestBody DeleteAccountRequest request) {
+		userProfileService.deleteAccount(request);
 		return ResponseEntity.noContent().build();
 	}
 }

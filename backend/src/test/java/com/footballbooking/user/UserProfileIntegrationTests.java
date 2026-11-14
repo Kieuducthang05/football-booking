@@ -298,6 +298,18 @@ class UserProfileIntegrationTests extends PostgresIntegrationTest {
 
 		mockMvc.perform(delete("/api/users/me")
 				.header("Authorization", bearer(firstSession.get("accessToken").asText())))
+				.andExpect(status().isBadRequest());
+		mockMvc.perform(delete("/api/users/me")
+				.header("Authorization", bearer(firstSession.get("accessToken").asText()))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"currentPassword\":\"incorrect\"}"))
+				.andExpect(status().isForbidden());
+		assertThat(userRepository.findById(userId).orElseThrow().isActive()).isTrue();
+
+		mockMvc.perform(delete("/api/users/me")
+				.header("Authorization", bearer(firstSession.get("accessToken").asText()))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(new com.footballbooking.user.api.DeleteAccountRequest(PASSWORD, null))))
 				.andExpect(status().isNoContent())
 				.andExpect(content().string(""));
 

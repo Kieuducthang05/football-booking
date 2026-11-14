@@ -26,6 +26,8 @@ class ActivityRateLimitServiceTests {
 				.bind("app.security.activity-rate-limit", ActivityRateLimitProperties.class).get();
 		assertThat(properties.limitFor(ActivityRateLimitAction.FILE_UPLOAD).maxRequests()).isPositive();
 		assertThat(properties.limitFor(ActivityRateLimitAction.FILE_UPLOAD).window()).isPositive();
+		assertThat(properties.limitFor(ActivityRateLimitAction.ACCOUNT_SECURITY).maxRequests()).isPositive();
+		assertThat(properties.limitFor(ActivityRateLimitAction.ACCOUNT_SECURITY).window()).isPositive();
 	}
 
 	@Test
@@ -48,14 +50,15 @@ class ActivityRateLimitServiceTests {
 				defaultLimit,
 				defaultLimit,
 				defaultLimit,
-				defaultLimit);
+				defaultLimit, null);
 
 		assertThat(properties.limitFor(ActivityRateLimitAction.SHARE_POST))
 				.isSameAs(shareLimit);
 	}
 
-	@Test
-	void rejectsRequestsOverLimitAndAcceptsAgainInNextWindow() {
+	@org.junit.jupiter.params.ParameterizedTest
+	@org.junit.jupiter.params.provider.EnumSource(value = ActivityRateLimitAction.class, names = {"CREATE_POST", "ACCOUNT_SECURITY"})
+	void rejectsRequestsOverLimitAndAcceptsAgainInNextWindow(ActivityRateLimitAction action) {
 		MutableClock clock = new MutableClock(Instant.parse("2026-07-28T12:00:00Z"));
 		CurrentUserProvider currentUserProvider = Mockito.mock(CurrentUserProvider.class);
 		when(currentUserProvider.requireUserId()).thenReturn(42L);
@@ -75,20 +78,20 @@ class ActivityRateLimitServiceTests {
 				limit,
 				limit,
 				limit,
-				limit);
+				limit, limit);
 		ActivityRateLimitService service =
 				new ActivityRateLimitService(properties, currentUserProvider, clock);
 
-		service.check(ActivityRateLimitAction.CREATE_POST);
-		service.check(ActivityRateLimitAction.CREATE_POST);
+		service.check(action);
+		service.check(action);
 
-		assertThatThrownBy(() -> service.check(ActivityRateLimitAction.CREATE_POST))
+		assertThatThrownBy(() -> service.check(action))
 				.isInstanceOfSatisfying(
 						ActivityRateLimitExceededException.class,
 						exception -> assertThat(exception.getRetryAfterSeconds()).isEqualTo(60));
 
 		clock.advance(Duration.ofMinutes(1));
-		service.check(ActivityRateLimitAction.CREATE_POST);
+		service.check(action);
 	}
 
 	private static final class MutableClock extends Clock {

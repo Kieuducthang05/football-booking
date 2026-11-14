@@ -27,6 +27,29 @@ class UserProfileServiceTests {
 	private static final Instant NOW = Instant.parse("2026-10-01T00:00:00Z");
 
 	@Test
+	void oversizedCurrentPasswordCannotChangeCredentials() {
+		Fixture fixture = fixture(null);
+		var request = new com.footballbooking.user.api.ChangePasswordRequest("a".repeat(73), "NewPassword123");
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.service().changePassword(request))
+				.isInstanceOf(com.footballbooking.common.exception.BusinessException.class);
+		verify(fixture.reauthentication()).checkAttempts(fixture.user());
+		org.mockito.Mockito.verify(fixture.user(), org.mockito.Mockito.never()).changePassword(org.mockito.ArgumentMatchers.any());
+		org.mockito.Mockito.verifyNoInteractions(fixture.tokens());
+	}
+
+	@Test
+	void failedConfirmationDoesNotDeleteOrRetireAnything() {
+		Fixture fixture = fixture("/api/public/avatars/42");
+		var request = new com.footballbooking.user.api.DeleteAccountRequest("wrong", null);
+		org.mockito.Mockito.doThrow(new com.footballbooking.common.exception.BusinessException("DENIED", "Denied"))
+				.when(fixture.reauthentication()).verify(fixture.user(), request);
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> fixture.service().deleteAccount(request))
+				.isInstanceOf(com.footballbooking.common.exception.BusinessException.class);
+		org.mockito.Mockito.verify(fixture.user(), org.mockito.Mockito.never()).softDelete(org.mockito.ArgumentMatchers.any());
+		org.mockito.Mockito.verifyNoInteractions(fixture.storedFileService(), fixture.tokens());
+	}
+
+	@Test
 	void replacingAStoredAvatarRetiresThePreviousPublicFile() {
 		Fixture fixture = fixture("/api/public/avatars/41");
 		UpdateProfileRequest request = new UpdateProfileRequest();
@@ -42,7 +65,7 @@ class UserProfileServiceTests {
 	void deletingAnAccountClearsAndRetiresItsStoredAvatar() {
 		Fixture fixture = fixture("/api/public/avatars/42");
 
-		fixture.service().deleteAccount();
+		fixture.service().deleteAccount(new com.footballbooking.user.api.DeleteAccountRequest("password", null));
 
 		verify(fixture.user()).updateProfile("Customer", "+84901234567", null);
 		verify(fixture.user()).softDelete(NOW);
@@ -55,6 +78,7 @@ class UserProfileServiceTests {
 		RefreshTokenRepository refreshTokenRepository = mock(RefreshTokenRepository.class);
 		CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
 		StoredFileService storedFileService = mock(StoredFileService.class);
+		var reauthentication = mock(com.footballbooking.user.application.AccountReauthenticationService.class);
 		User user = mock(User.class);
 		when(currentUserProvider.requireUserId()).thenReturn(7L);
 		when(userRepository.findById(7L)).thenReturn(Optional.of(user));
@@ -71,13 +95,15 @@ class UserProfileServiceTests {
 				mock(CredentialNormalizer.class),
 				mock(PasswordEncoder.class),
 				storedFileService,
-				Clock.fixed(NOW, ZoneOffset.UTC));
-		return new Fixture(service, user, storedFileService);
+				Clock.fixed(NOW, ZoneOffset.UTC), reauthentication);
+		return new Fixture(service, user, storedFileService, reauthentication, refreshTokenRepository);
 	}
 
 	private record Fixture(
 			UserProfileService service,
 			User user,
-			StoredFileService storedFileService) {
+			StoredFileService storedFileService,
+			com.footballbooking.user.application.AccountReauthenticationService reauthentication,
+			RefreshTokenRepository tokens) {
 	}
 }

@@ -144,6 +144,9 @@ app:
         max-requests: ${LOGOUT_RATE_LIMIT_MAX_REQUESTS:60}
         window: ${LOGOUT_RATE_LIMIT_WINDOW:1m}
     activity-rate-limit:
+      account-security:
+        max-requests: ${ACCOUNT_SECURITY_RATE_LIMIT_MAX_REQUESTS:5}
+        window: ${ACCOUNT_SECURITY_RATE_LIMIT_WINDOW:15m}
       file-upload:
         max-requests: ${FILE_UPLOAD_RATE_LIMIT_MAX_REQUESTS:60}
         window: ${FILE_UPLOAD_RATE_LIMIT_WINDOW:1h}
