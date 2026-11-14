@@ -181,6 +181,8 @@ class ReviewIntegrationTests extends PostgresIntegrationTest {
 				.param("size", "1"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.content.length()").value(1))
+				.andExpect(jsonPath("$.content[0].bookingId").doesNotHaveJsonPath())
+				.andExpect(jsonPath("$.content[0].customerId").doesNotHaveJsonPath())
 				.andExpect(jsonPath("$.totalElements").value(2))
 				.andExpect(jsonPath("$.totalPages").value(2));
 

@@ -20,6 +20,7 @@ import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.review.api.CreateReviewRequest;
 import com.footballbooking.review.api.ReviewResponse;
+import com.footballbooking.review.api.PublicReviewResponse;
 import com.footballbooking.review.api.UpdateReviewRequest;
 import com.footballbooking.review.domain.Review;
 import com.footballbooking.review.domain.ReviewStatus;
@@ -90,7 +91,7 @@ public class ReviewService {
 	}
 
 	@Transactional(readOnly = true)
-	public PageResponse<ReviewResponse> listPublic(Long stadiumId, int page, int size) {
+	public PageResponse<PublicReviewResponse> listPublic(Long stadiumId, int page, int size) {
 		validatePage(page, size);
 		stadiumRepository.findByIdAndStatus(stadiumId, StadiumStatus.ACTIVE)
 				.orElseThrow(() -> new ResourceNotFoundException("Stadium not found"));
@@ -101,7 +102,7 @@ public class ReviewService {
 						Sort.Order.desc("createdAt"),
 						Sort.Order.desc("id"))));
 		return PageResponse.of(
-				result.getContent().stream().map(ReviewResponse::from).toList(),
+				result.getContent().stream().map(PublicReviewResponse::from).toList(),
 				page,
 				size,
 				result.getTotalElements());

@@ -18,8 +18,10 @@ export interface ReviewPayload {
   comment?: string | null
 }
 
+export type PublicReview = Omit<Review, 'bookingId' | 'customerId'>
+
 export interface ReviewPage {
-  content: Review[]
+  content: PublicReview[]
   page: number
   size: number
   totalElements: number

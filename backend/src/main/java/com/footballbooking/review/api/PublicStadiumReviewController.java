@@ -20,7 +20,7 @@ public class PublicStadiumReviewController {
 	}
 
 	@GetMapping("/{id}/reviews")
-	public PageResponse<ReviewResponse> list(
+	public PageResponse<PublicReviewResponse> list(
 			@PathVariable Long id,
 			@RequestParam(defaultValue = "0") int page,
 			@RequestParam(defaultValue = "20") int size) {
