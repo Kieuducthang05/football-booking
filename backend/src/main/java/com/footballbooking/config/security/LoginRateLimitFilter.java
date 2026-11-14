@@ -2,9 +2,6 @@ package com.footballbooking.config.security;
 
 import java.io.IOException;
 import java.time.Clock;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -27,8 +24,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 
 	private final LoginRateLimitProperties properties;
 	private final SecurityErrorWriter errorWriter;
-	private final Clock clock;
-	private final ConcurrentMap<String, RequestWindow> windows = new ConcurrentHashMap<>();
+	private final LoginWindowCounter counter;
 
 	public LoginRateLimitFilter(
 			LoginRateLimitProperties properties,
@@ -36,7 +32,8 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 			Clock clock) {
 		this.properties = properties;
 		this.errorWriter = errorWriter;
-		this.clock = clock;
+		this.counter = new LoginWindowCounter(clock, properties.window().toMillis(), MAX_TRACKED_CLIENTS,
+				properties.maxRequests());
 	}
 
 	@Override
@@ -51,25 +48,9 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 			HttpServletRequest request,
 			HttpServletResponse response,
 			FilterChain filterChain) throws ServletException, IOException {
-		long windowMillis = properties.window().toMillis();
-		long currentWindow = clock.millis() / windowMillis;
-		AtomicBoolean accepted = new AtomicBoolean(false);
-		windows.compute(clientKey(request), (key, existing) -> {
-			if (existing == null || existing.windowNumber() != currentWindow) {
-				accepted.set(true);
-				return new RequestWindow(currentWindow, 1);
-			}
-			if (existing.requestCount() < properties.maxRequests()) {
-				accepted.set(true);
-				return new RequestWindow(currentWindow, existing.requestCount() + 1);
-			}
-			return existing;
-		});
-
-		if (!accepted.get()) {
-			long retryAfterSeconds = Math.max(
-					1,
-					((currentWindow + 1) * windowMillis - clock.millis() + 999) / 1000);
+		String remote = request.getRemoteAddr();
+		long retryAfterSeconds = counter.retryAfterSeconds(remote == null || remote.isBlank() ? "unknown" : remote);
+		if (retryAfterSeconds > 0) {
 			response.setHeader("Retry-After", Long.toString(retryAfterSeconds));
 			errorWriter.write(
 					request,
@@ -80,21 +61,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
 			return;
 		}
 
-		if (windows.size() > MAX_TRACKED_CLIENTS) {
-			windows.entrySet().removeIf(entry -> entry.getValue().windowNumber() < currentWindow);
-		}
 		filterChain.doFilter(request, response);
 	}
 
-	private String clientKey(HttpServletRequest request) {
-		String remoteAddress = request.getRemoteAddr();
-		String key = remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress;
-		if (windows.size() >= MAX_TRACKED_CLIENTS && !windows.containsKey(key)) {
-			return "overflow";
-		}
-		return key;
-	}
-
-	private record RequestWindow(long windowNumber, int requestCount) {
-	}
 }
