@@ -15,6 +15,26 @@ class LocalFileStorageFailureTests {
 	@TempDir Path directory;
 
 	@Test
+	void onlyGeneratedKeysCanAddressFiles() throws Exception {
+		var service = new LocalFileStorageService(new FileStorageProperties(directory.toString()));
+		var file = new org.springframework.mock.web.MockMultipartFile("file", "image.jpg", "image/jpeg", new byte[]{42});
+		String key = service.store(file).storageKey();
+		try (InputStream input = service.load(key).inputStream()) {
+			assertThat(input.read()).isEqualTo(42);
+		}
+		Path retained = directory.resolve(".restore-active").resolve("previous").resolve(key);
+		Files.createDirectories(retained.getParent());
+		Files.copy(directory.resolve(key), retained);
+		for (String invalid : new String[]{".restore-active/previous/" + key, "./" + key, directory.resolve(key).toString(), "."}) {
+			assertThatThrownBy(() -> service.load(invalid)).isInstanceOf(IllegalArgumentException.class);
+			assertThatThrownBy(() -> service.delete(invalid)).isInstanceOf(IllegalArgumentException.class);
+		}
+		service.delete(key);
+		assertThat(directory.resolve(key)).doesNotExist();
+		assertThat(Files.readAllBytes(retained)).containsExactly((byte) 42);
+	}
+
+	@Test
 	void removesPartialFileWhenInputFails() throws Exception {
 		var service = new LocalFileStorageService(new FileStorageProperties(directory.toString()));
 		MultipartFile file = mock(MultipartFile.class);

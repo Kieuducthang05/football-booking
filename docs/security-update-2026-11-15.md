@@ -49,3 +49,9 @@ Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm.
 - Sửa lệnh công bố archive dùng ln -T để đích luôn được xử lý như tên file. Trước đó, đích là thư mục có thể khiến archive được đặt bên trong thư mục và tác vụ báo thành công sai.
 - Thêm test từ chối đích là thư mục, bảo toàn nội dung file đã có và dọn file tạm sau khi bị từ chối. Bộ shell hiện kiểm tra cả tác vụ tạo archive bị lỗi và hai tác vụ cạnh tranh cùng tên.
 - Bộ shell đạt trên Git Bash; cả 10 test restore Python đạt. Bổ sung bước CI chạy bộ shell bằng alpine:3.22 với mạng container bị tắt để kiểm tra BusyBox. Chưa chạy bước container tại máy do thiếu Docker CLI.
+
+## Giới hạn khóa đọc và xóa file của backend
+
+- LocalFileStorageService chỉ nhận UUID chữ thường có thể kèm đuôi do backend hỗ trợ. Trước đây đường dẫn con trong kho cũng qua kiểm tra, kể cả đường dẫn tới bản phục hồi.
+- Test mới đọc và xóa bằng khóa tạo từ upload, đồng thời kiểm tra bản sao trong thư mục phục hồi vẫn nguyên khi từ chối khóa sai. Đã đối chiếu định dạng với mã tạo khóa ban đầu.
+- Maven đạt 21/21 test về lưu file, vòng đời và quyền truy cập hồ sơ sân. Chưa kiểm tra dữ liệu nhập thủ công trên production hoặc chạy toàn bộ backend.

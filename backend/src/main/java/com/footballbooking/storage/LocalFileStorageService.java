@@ -8,12 +8,16 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class LocalFileStorageService implements FileStorageService {
+
+	private static final Pattern STORAGE_KEY = Pattern.compile(
+			"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?:\\.(?:pdf|txt|jpg|jpeg|png|webp))?");
 
 	private final Path root;
 
@@ -68,14 +72,10 @@ public class LocalFileStorageService implements FileStorageService {
 	}
 
 	private Path resolve(String storageKey) {
-		if (storageKey == null || storageKey.isBlank()) {
+		if (storageKey == null || !STORAGE_KEY.matcher(storageKey).matches()) {
 			throw new IllegalArgumentException("Invalid storage key");
 		}
-		Path resolved = root.resolve(storageKey).normalize();
-		if (!resolved.startsWith(root)) {
-			throw new IllegalArgumentException("Invalid storage key");
-		}
-		return resolved;
+		return root.resolve(storageKey);
 	}
 
 	private String extensionOf(String name) {
