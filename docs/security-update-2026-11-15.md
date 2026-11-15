@@ -8,3 +8,11 @@
 - Kiểm thử: bộ đếm nhỏ kiểm tra tách quota, rollover và Retry-After; tám client đồng thời với hai chỗ và một lượt overflow chỉ được nhận tổng cộng ba lượt. Đây không phải kiểm thử hiệu năng.
 - Chưa kiểm thử tải trên staging; cần đo độ trễ khi nhiều luồng cùng tranh khóa hoặc khi xóa bảng đủ 10.000 mục. Bộ đếm vẫn riêng từng backend, mất khi restart. Không thay đổi bộ đếm auth khác, proxy hay database.
 - Maven offline: 20/20 test đạt (2 bộ đếm mới, 1 login filter, 2 auth filter, 15 context path), không lỗi hoặc bỏ qua. Chưa chạy toàn bộ suite.
+
+## Đợt tiếp: bộ đếm theo endpoint xác thực và thao tác tài khoản
+
+- Qua mã nguồn, hai cơ chế cũ đều kiểm tra sức chứa rồi mới thêm khóa. Khi hai luồng cùng thấy vị trí trống cuối cùng, map có thể vượt mức đã cấu hình. Khi đầy với các khóa còn hiệu lực, mỗi lần thử thêm khóa mới cũng quét cả map.
+- Tách bộ đếm có giới hạn: quyết định tiếp nhận và cập nhật nằm trong cùng vùng đồng bộ; hàng đợi theo thời điểm hết hạn thu hồi đúng khóa mà không quét toàn bộ bảng chưa hết hạn. Mỗi khóa có một mục theo dõi hết hạn.
+- Auth vẫn tính theo endpoint và IP; activity vẫn tính theo thao tác và user ID. Hai bộ đếm giữ trạng thái độc lập. Khi đầy, khóa mới bị từ chối với Retry-After 1 giây như trước; khóa cũ còn lượt vẫn dùng được. Không thay đổi hạn mức, API hay database.
+- Test riêng: tám client tranh hai chỗ; các cửa sổ dài/ngắn hết hạn khác nhau; khóa đang hoạt động không bị đặt lại khi khóa khác hết hạn. Chưa benchmark tranh khóa hoặc độ trễ khi nhiều mục cùng hết hạn; đây vẫn là bảo vệ từng backend.
+- Kết quả lượt này: 36/36 test liên quan đạt, không lỗi hoặc bỏ qua, Maven BUILD SUCCESS. Chưa chạy toàn bộ backend suite hoặc kiểm thử tải trên staging.

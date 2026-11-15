@@ -3,9 +3,6 @@ package com.footballbooking.config.security;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -13,6 +10,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+
+import com.footballbooking.common.ratelimit.BoundedWindowCounter;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -33,8 +32,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 
 	private final AuthRateLimitProperties properties;
 	private final SecurityErrorWriter errorWriter;
-	private final Clock clock;
-	private final ConcurrentMap<RequestKey, RequestWindow> windows = new ConcurrentHashMap<>();
+	private final BoundedWindowCounter<RequestKey> counter;
 
 	public AuthRateLimitFilter(
 			AuthRateLimitProperties properties,
@@ -42,7 +40,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 			Clock clock) {
 		this.properties = properties;
 		this.errorWriter = errorWriter;
-		this.clock = clock;
+		this.counter = new BoundedWindowCounter<>(clock, properties.maxTrackedKeys());
 	}
 
 	@Override
@@ -59,32 +57,8 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 			FilterChain filterChain) throws ServletException, IOException {
 		AuthRateLimitProperties.Limit limit = PROTECTED_PATHS.get(SecurityRequestPath.withinApplication(request))
 				.select(properties);
-		long windowMillis = limit.window().toMillis();
-		long now = clock.millis();
-		long currentWindow = now / windowMillis;
-		RequestKey key = requestKey(request);
-		if (!ensureCapacity(key, now)) {
-			writeRateLimited(request, response, 1);
-			return;
-		}
-
-		AtomicBoolean accepted = new AtomicBoolean(false);
-		windows.compute(key, (ignored, existing) -> {
-			if (existing == null || existing.windowNumber() != currentWindow) {
-				accepted.set(true);
-				return new RequestWindow(currentWindow, 1, (currentWindow + 1) * windowMillis);
-			}
-			if (existing.requestCount() < limit.maxRequests()) {
-				accepted.set(true);
-				return new RequestWindow(currentWindow, existing.requestCount() + 1, existing.expiresAtMillis());
-			}
-			return existing;
-		});
-
-		if (!accepted.get()) {
-			long retryAfterSeconds = Math.max(
-					1,
-					((currentWindow + 1) * windowMillis - now + 999) / 1000);
+		long retryAfterSeconds = counter.retryAfterSeconds(requestKey(request), limit.maxRequests(), limit.window().toMillis());
+		if (retryAfterSeconds > 0) {
 			writeRateLimited(request, response, retryAfterSeconds);
 			return;
 		}
@@ -110,23 +84,12 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
 		return new RequestKey(SecurityRequestPath.withinApplication(request), client);
 	}
 
-	private boolean ensureCapacity(RequestKey requestedKey, long now) {
-		if (windows.size() < properties.maxTrackedKeys() || windows.containsKey(requestedKey)) {
-			return true;
-		}
-		windows.entrySet().removeIf(entry -> entry.getValue().expiresAtMillis() <= now);
-		return windows.size() < properties.maxTrackedKeys() || windows.containsKey(requestedKey);
-	}
-
 	@FunctionalInterface
 	private interface LimitSelector {
 		AuthRateLimitProperties.Limit select(AuthRateLimitProperties properties);
 	}
 
 	private record RequestKey(String path, String client) {
-	}
-
-	private record RequestWindow(long windowNumber, int requestCount, long expiresAtMillis) {
 	}
 
 }
