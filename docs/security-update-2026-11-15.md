@@ -24,3 +24,9 @@
 - Không coi đây là bằng chứng giả mạo chữ ký hay sự cố production. Token do hệ thống hiện tại cấp đúng hợp đồng tiếp tục hoạt động; token cũ hoặc token do bên khác ký cùng khóa nhưng thiếu timestamp sẽ không được chấp nhận.
 - Test trực tiếp validator bằng đối tượng JWT giả lập cho các cặp timestamp; test hồi quy hiện có dùng token được TokenService ký và giải mã thật. Chưa chạy E2E HTTP/WebSocket trên staging.
 - Maven offline: 24/24 test đạt (6 thời hạn, 9 thu hồi xác thực, 9 bảo mật phiên/chat WebSocket); không lỗi hoặc bỏ qua. Không chạy toàn bộ backend suite.
+
+## Bảo vệ dữ liệu trong log gửi email
+
+Khi gửi email thông báo thất bại, listener từng ghi cả exception. Thông báo lỗi SMTP có thể chứa địa chỉ người nhận hoặc chi tiết phản hồi của máy chủ mail. Cảnh báo mới chỉ ghi mã thông báo và loại exception để vận hành tra cứu. Việc chẩn đoán từ dòng log này sẽ ít chi tiết hơn.
+
+Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm. Maven chạy thành công 8/8 test liên quan (1 log gửi mail, 5 phân quyền thông báo, 2 request ID). Phạm vi kiểm tra là log của listener. Chưa chạy toàn bộ backend hoặc kiểm tra log hạ tầng SMTP.

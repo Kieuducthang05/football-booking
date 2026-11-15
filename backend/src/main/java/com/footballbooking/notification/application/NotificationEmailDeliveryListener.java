@@ -24,9 +24,9 @@ public class NotificationEmailDeliveryListener {
 		}
 		catch (RuntimeException exception) {
 			log.warn(
-					"Email delivery failed for notification {} after the business transaction committed",
+					"Email delivery failed for notification {} after the business transaction committed (type={})",
 					event.notificationId(),
-					exception);
+					exception.getClass().getSimpleName());
 		}
 	}
 }
