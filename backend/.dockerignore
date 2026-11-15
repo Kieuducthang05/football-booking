@@ -1,8 +1,9 @@
-.git
-.gitignore
-.idea
-.vscode
-.env
-*.log
-target
-HELP.md
+# Only send inputs consumed by the backend Dockerfile to the builder.
+*
+!Dockerfile
+!.mvn/
+!.mvn/**
+!mvnw
+!pom.xml
+!src/
+!src/**

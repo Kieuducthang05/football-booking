@@ -30,3 +30,10 @@
 Khi gửi email thông báo thất bại, listener từng ghi cả exception. Thông báo lỗi SMTP có thể chứa địa chỉ người nhận hoặc chi tiết phản hồi của máy chủ mail. Cảnh báo mới chỉ ghi mã thông báo và loại exception để vận hành tra cứu. Việc chẩn đoán từ dòng log này sẽ ít chi tiết hơn.
 
 Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm. Maven chạy thành công 8/8 test liên quan (1 log gửi mail, 5 phân quyền thông báo, 2 request ID). Phạm vi kiểm tra là log của listener. Chưa chạy toàn bộ backend hoặc kiểm tra log hạ tầng SMTP.
+
+## Bảo trì Docker, backup và CI
+
+- Giới hạn build context của backend vào Dockerfile, Maven wrapper, pom và src. Các file môi trường triển khai và dữ liệu storage bên ngoài src được loại khỏi đầu vào build.
+- Database dump và archive file được ghi qua file tạm riêng trên volume backup. Chỉ công bố sau khi lệnh tạo archive trả về thành công. Hard link bảo vệ bản đã có khi tên đích trùng.
+- Sửa quyền thực thi Maven wrapper trong Git cho runner Linux. Đưa kiểm thử công bố backup và khôi phục file vào workflow CI.
+- Test shell tại máy phát triển đạt ở tình huống tác vụ ghi dở bị lỗi và hai tác vụ tranh một tên archive. Cả 7 test khôi phục Python đạt. Chưa chạy Docker build, backup/restore với PostgreSQL thật hoặc toàn bộ workflow trên GitHub.

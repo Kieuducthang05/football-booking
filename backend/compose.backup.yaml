@@ -10,6 +10,7 @@ services:
       PGPASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
     volumes:
+      - ./deploy/publish_backup.sh:/opt/publish_backup.sh:ro
       - football-booking-postgres-backups:/backups
     depends_on:
       postgres:
@@ -18,7 +19,7 @@ services:
     command:
       - |
         backup_file="/backups/football_booking_$$(date -u +%Y%m%dT%H%M%SZ).dump"
-        pg_dump --format=custom --no-owner --no-privileges --file="$$backup_file"
+        sh /opt/publish_backup.sh "$$backup_file" pg_dump --format=custom --no-owner --no-privileges
         echo "Database backup created: $$backup_file"
         find /backups -type f -name 'football_booking_*.dump' \
           -mtime "+$${BACKUP_RETENTION_DAYS:-14}" -delete
@@ -30,12 +31,13 @@ services:
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
     volumes:
       - football-booking-stored-files:/data:ro
+      - ./deploy/publish_backup.sh:/opt/publish_backup.sh:ro
       - football-booking-file-backups:/backups
     entrypoint: ["/bin/sh", "-ec"]
     command:
       - |
         backup_file="/backups/stored_files_$$(date -u +%Y%m%dT%H%M%SZ).tar.gz"
-        tar --exclude='./.restore-*' -czf "$$backup_file" -C /data .
+        sh /opt/publish_backup.sh "$$backup_file" tar --exclude='./.restore-*' -czf - -C /data .
         echo "Stored-file backup created: $$backup_file"
         find /backups -type f -name 'stored_files_*.tar.gz' \
           -mtime "+$${BACKUP_RETENTION_DAYS}" -delete

@@ -21,6 +21,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      - name: Test backup publication and restore
+        run: |
+          sh deploy/test_publish_backup.sh
+          python3 -B -m unittest discover -s deploy -p 'test_restore_stored_files.py'
       - name: Test backend and migrations
         run: ./mvnw -B clean test
       - name: Build runtime image

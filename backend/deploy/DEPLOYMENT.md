@@ -165,6 +165,8 @@ khôi phục backup đã xác minh vào database mới, kiểm tra dữ liệu, 
 sau đó sao chép archive ra object storage/off-host có mã hóa; named volume trên cùng host không
 phải disaster backup.
 
+Hai dịch vụ backup ghi ra file tạm riêng trên cùng volume với quyền chỉ chủ sở hữu đọc/ghi. Khi lệnh tạo backup thành công, script dùng hard link để công bố archive. Nếu tên archive đã tồn tại (hai lượt chạy cùng giây), lượt sau báo lỗi và có thể chạy lại ở giây khác. Volume backup cần hỗ trợ hard link. Nếu container bị kill đột ngột, file có hậu tố `.partial.*` có thể còn lại; chỉ dọn sau khi xác nhận tác vụ tương ứng đã dừng.
+
 Liệt kê backup database trong volume và chọn chính xác file cần khôi phục:
 
 ```bash
