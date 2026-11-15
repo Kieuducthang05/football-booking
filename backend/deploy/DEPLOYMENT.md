@@ -174,11 +174,13 @@ docker compose --env-file .env.prod -f compose.yaml -f compose.backup.yaml --pro
   --entrypoint /bin/sh db-backup -ec 'ls -lh /backups'
 docker compose --env-file .env.prod -f compose.yaml -f compose.backup.yaml --profile backup run --rm \
   --entrypoint /bin/sh db-backup -ec \
-  'pg_restore --clean --if-exists --no-owner --dbname="$PGDATABASE" /backups/<backup-file>.dump'
+  'archive=/backups/football_booking_20260728T000000Z.dump
+   test -f "$archive"
+   createdb -T template0 football_booking_restore_check
+   pg_restore --single-transaction --no-owner -d football_booking_restore_check "$archive"'
 ```
 
-Restore là thao tác phá hủy dữ liệu hiện tại; luôn thử trên staging hoặc database tách biệt và
-xác nhận backup trước khi thực hiện trên production.
+Thay tên archive ví dụ bằng file đã chọn. Lệnh tạo database mới cho lần kiểm tra và dừng nếu tên này đã tồn tại. Kiểm tra dữ liệu phục hồi trước khi chuyển kết nối ứng dụng.
 
 Liệt kê archive stored-file:
 
@@ -190,7 +192,7 @@ docker compose --env-file .env.prod -f compose.yaml -f compose.backup.yaml --pro
 Khôi phục binary vào volume bền vững bằng basename đã kiểm tra:
 
 ```bash
-RESTORE_ARCHIVE=stored_files_<UTC-timestamp>.tar.gz \
+RESTORE_ARCHIVE=stored_files_20260728T000000Z.tar.gz \
 docker compose --env-file .env.prod -f compose.yaml -f compose.backup.yaml \
   --profile restore run --rm file-restore
 ```

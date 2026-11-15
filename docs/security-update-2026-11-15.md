@@ -61,3 +61,11 @@ Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm.
 Backend kiểm tra loại mục lưu trữ và mở file với NOFOLLOW_LINKS để từ chối liên kết ở tên file cuối, kể cả khi tên đó đúng định dạng UUID. Trước đây hàm đọc mặc định đi theo liên kết nếu có sẵn trên volume.
 
 Maven chạy hai nhóm test lưu file và truy cập hồ sơ sân. 11 test đạt, gồm trường hợp thư mục có tên UUID. Một test dùng liên kết thật bị bỏ qua vì Windows thiếu quyền tạo symlink. Chưa có kết quả của test này trên Ubuntu CI.
+
+## Cấu hình triển khai, giới hạn tần suất và kiểm tra khôi phục PostgreSQL
+
+- Truyền thêm 16 biến giới hạn tần suất cho các thao tác xác thực và thay đổi bảo mật tài khoản. Đối chiếu đủ 45 biến và giá trị mặc định giữa Spring, Compose và hai file môi trường mẫu.
+- WebSocket dùng danh sách CORS khi triển khai qua Compose và chưa đặt danh sách WebSocket riêng. Khi triển khai, các origin trong CORS vì vậy cũng áp dụng cho WebSocket theo mặc định.
+- Cho phép chạy cấu hình backup khi chưa chọn archive phục hồi. Script restore kiểm tra tên archive khi thực thi và từ chối giá trị rỗng trước khi đụng tới dữ liệu.
+- Sửa hướng dẫn thử phục hồi PostgreSQL sang database mới và dùng một transaction. Bổ sung bước CI tạo dữ liệu mẫu, backup bằng dịch vụ db-backup, phục hồi và so khớp giá trị. CI cũng kiểm tra cấu hình production.
+- Local đã đọc thành công 4 file YAML, kiểm tra cú pháp shell của bước CI, xác nhận từ chối restore thiếu archive, chạy đạt 10 test restore file và bộ test shell backup. Máy thiếu Docker CLI nên kiểm tra vòng đời PostgreSQL và cấu hình Compose thực tế còn chờ CI.

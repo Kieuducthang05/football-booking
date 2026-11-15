@@ -46,7 +46,7 @@ services:
     image: python:3.13-alpine
     profiles: ["restore"]
     environment:
-      RESTORE_ARCHIVE: ${RESTORE_ARCHIVE:?RESTORE_ARCHIVE is required}
+      RESTORE_ARCHIVE: ${RESTORE_ARCHIVE:-}
     volumes:
       - football-booking-stored-files:/data
       - football-booking-file-backups:/backups:ro
