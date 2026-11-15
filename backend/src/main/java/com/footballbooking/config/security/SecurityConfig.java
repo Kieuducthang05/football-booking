@@ -204,6 +204,7 @@ public class SecurityConfig {
 		};
 		decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
 				JwtValidators.createDefaultWithIssuer(properties.issuer()),
+				new AccessTokenLifetimeValidator(),
 				accessTokenValidator));
 		return decoder;
 	}

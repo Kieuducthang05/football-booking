@@ -16,3 +16,11 @@
 - Auth vẫn tính theo endpoint và IP; activity vẫn tính theo thao tác và user ID. Hai bộ đếm giữ trạng thái độc lập. Khi đầy, khóa mới bị từ chối với Retry-After 1 giây như trước; khóa cũ còn lượt vẫn dùng được. Không thay đổi hạn mức, API hay database.
 - Test riêng: tám client tranh hai chỗ; các cửa sổ dài/ngắn hết hạn khác nhau; khóa đang hoạt động không bị đặt lại khi khóa khác hết hạn. Chưa benchmark tranh khóa hoặc độ trễ khi nhiều mục cùng hết hạn; đây vẫn là bảo vệ từng backend.
 - Kết quả lượt này: 36/36 test liên quan đạt, không lỗi hoặc bỏ qua, Maven BUILD SUCCESS. Chưa chạy toàn bộ backend suite hoặc kiểm thử tải trên staging.
+
+## Đợt tiếp: hợp đồng thời hạn access token
+
+- TokenService phát JWT có thời điểm cấp (iat) và hết hạn (exp). Bổ sung validator ở decoder dùng bởi HTTP và luồng xác thực WebSocket: thiếu một trong hai hoặc exp không sau iat đều không hợp lệ.
+- Validator kiểm tra cấu trúc thời hạn; Spring vẫn kiểm tra chữ ký, issuer và hạn theo đồng hồ hiện tại. Không thay đổi TTL, độ dung sai đồng hồ, refresh token, auth_version hoặc cách cấp token.
+- Không coi đây là bằng chứng giả mạo chữ ký hay sự cố production. Token do hệ thống hiện tại cấp đúng hợp đồng tiếp tục hoạt động; token cũ hoặc token do bên khác ký cùng khóa nhưng thiếu timestamp sẽ không được chấp nhận.
+- Test trực tiếp validator bằng đối tượng JWT giả lập cho các cặp timestamp; test hồi quy hiện có dùng token được TokenService ký và giải mã thật. Chưa chạy E2E HTTP/WebSocket trên staging.
+- Maven offline: 24/24 test đạt (6 thời hạn, 9 thu hồi xác thực, 9 bảo mật phiên/chat WebSocket); không lỗi hoặc bỏ qua. Không chạy toàn bộ backend suite.
