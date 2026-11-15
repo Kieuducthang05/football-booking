@@ -25,6 +25,8 @@ jobs:
         run: |
           sh deploy/test_publish_backup.sh
           python3 -B -m unittest discover -s deploy -p 'test_restore_stored_files.py'
+      - name: Test backup publication with Alpine tools
+        run: docker run --rm --network none -v "$PWD/deploy:/checks:ro" alpine:3.22 sh /checks/test_publish_backup.sh
       - name: Test backend and migrations
         run: ./mvnw -B clean test
       - name: Build runtime image

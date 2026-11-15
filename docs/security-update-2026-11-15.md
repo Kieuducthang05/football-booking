@@ -43,3 +43,9 @@ Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm.
 - Một tác vụ phải tạo thành công thư mục riêng .restore-active trên volume trước khi kiểm tra và di chuyển dữ liệu. Lượt cạnh tranh dừng ngay. Workspace cũ vẫn được phát hiện và giữ lại cho vận hành.
 - Lỗi khởi tạo thư mục staged/previous nay cũng đi qua xử lý dọn dẹp, cho phép chạy lại khi dọn thành công. Khi hoàn tất, dữ liệu cũ được giữ trong .restore-active/previous.
 - 10/10 test khôi phục đạt trên Windows, gồm ba trường hợp mới: hai tác vụ cạnh tranh, workspace từ phiên bản cũ và thử lại sau lỗi tạo thư mục. Chưa xác minh trên Docker volume staging.
+
+## Bảo trì trường hợp đích backup đã tồn tại
+
+- Sửa lệnh công bố archive dùng ln -T để đích luôn được xử lý như tên file. Trước đó, đích là thư mục có thể khiến archive được đặt bên trong thư mục và tác vụ báo thành công sai.
+- Thêm test từ chối đích là thư mục, bảo toàn nội dung file đã có và dọn file tạm sau khi bị từ chối. Bộ shell hiện kiểm tra cả tác vụ tạo archive bị lỗi và hai tác vụ cạnh tranh cùng tên.
+- Bộ shell đạt trên Git Bash; cả 10 test restore Python đạt. Bổ sung bước CI chạy bộ shell bằng alpine:3.22 với mạng container bị tắt để kiểm tra BusyBox. Chưa chạy bước container tại máy do thiếu Docker CLI.

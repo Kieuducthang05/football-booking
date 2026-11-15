@@ -8,4 +8,5 @@ partial=$(mktemp "${destination}.partial.XXXXXX")
 trap 'rm -f "$partial"' EXIT
 trap 'exit 1' HUP INT TERM
 "$@" > "$partial"
-ln "$partial" "$destination"
+# Treat the destination as a file even when an existing directory has that name.
+ln -T "$partial" "$destination"

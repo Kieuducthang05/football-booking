@@ -21,3 +21,16 @@ if wait "$second"; then successes=$((successes + 1)); fi
 test "$successes" -eq 1
 case "$(cat "$archive")" in first|second) ;; *) exit 1 ;; esac
 test "$(ls -A "$scratch")" = stored_files_test.tar.gz
+
+
+# Existing files must retain their bytes after a conflicting publication.
+before=$(cat "$archive")
+if sh "$publisher" "$archive" printf replacement; then exit 1; fi
+test "$(cat "$archive")" = "$before"
+
+# A directory collision must fail without leaving an archive inside it.
+directory="$scratch/stored_files_directory.tar.gz"
+mkdir "$directory"
+if sh "$publisher" "$directory" printf misplaced; then exit 1; fi
+test -z "$(ls -A "$directory")"
+test "$(find "$scratch" -name '*.partial.*' | wc -l)" -eq 0
