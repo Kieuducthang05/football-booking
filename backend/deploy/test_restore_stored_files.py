@@ -1,7 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
 import io
 from pathlib import Path
 import tarfile
 import tempfile
+from threading import Barrier
 import unittest
 from unittest.mock import patch
 
@@ -47,6 +49,51 @@ class RestoreTests(unittest.TestCase):
         self.assertFalse((self.data / OLD).exists())
         with self.assertRaises(ValueError):
             restore(self.archive, self.data)
+
+    def test_concurrent_restores_publish_one_snapshot(self):
+        self.bundle([(NEW, b"new", tarfile.REGTYPE)])
+        start = Barrier(2)
+
+        def attempt():
+            start.wait(timeout=10)
+            try:
+                return restore(self.archive, self.data)
+            except ValueError:
+                return None
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(attempt) for _ in range(2)]
+            winners = [path for future in futures if (path := future.result()) is not None]
+        self.assertEqual(len(winners), 1)
+        self.assertEqual((winners[0] / OLD).read_bytes(), b"original")
+        self.assertEqual((self.data / NEW).read_bytes(), b"new")
+
+    def test_legacy_workspace_is_preserved(self):
+        self.bundle([(NEW, b"new", tarfile.REGTYPE)])
+        legacy = self.data / ".restore-legacy"
+        legacy.mkdir()
+        (legacy / "marker").write_bytes(b"recover")
+        with self.assertRaises(ValueError):
+            restore(self.archive, self.data)
+        self.assertEqual((legacy / "marker").read_bytes(), b"recover")
+        self.assertEqual((self.data / OLD).read_bytes(), b"original")
+        self.assertEqual(set(self.data.iterdir()), {legacy, self.data / OLD})
+
+    def test_setup_failure_releases_workspace_for_retry(self):
+        self.bundle([(NEW, b"new", tarfile.REGTYPE)])
+        real_mkdir = Path.mkdir
+
+        def fail_previous(path, *args, **kwargs):
+            if path.name == "previous":
+                raise OSError("disk full")
+            return real_mkdir(path, *args, **kwargs)
+
+        with patch.object(Path, "mkdir", fail_previous):
+            with self.assertRaises(OSError):
+                restore(self.archive, self.data)
+        self.assert_original_untouched()
+        previous = restore(self.archive, self.data)
+        self.assertEqual((previous / OLD).read_bytes(), b"original")
 
     def test_corrupt_gzip_is_rejected_before_mutation(self):
         self.bundle([(NEW, b"new", tarfile.REGTYPE)])

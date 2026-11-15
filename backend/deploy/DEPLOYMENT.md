@@ -198,12 +198,12 @@ docker compose --env-file .env.prod -f compose.yaml -f compose.backup.yaml \
 `file-restore` dùng image `python:3.13-alpine` và script `restore_stored_files.py`.
 Luôn dừng backend trước khi restore. Script kiểm tra gzip đến cuối file, chỉ chấp nhận
 file thường với tên UUID do storage tạo (không nhận đường dẫn, symlink, hardlink hoặc tên trùng),
-và giải nén hoàn chỉnh vào `/data/.restore-<id>/staged` trước khi thay đổi dữ liệu hiện tại.
+và giải nén hoàn chỉnh vào `/data/.restore-active/staged` trước khi thay đổi dữ liệu hiện tại.
 File được gán chủ sở hữu theo thư mục storage và quyền `0600`, không dùng uid/gid từ archive.
 Lỗi kiểm tra/giải nén giữ nguyên dữ liệu cũ. Lỗi đổi file sẽ thử hoàn tác; nếu hoàn tác
 thất bại hoặc container bị dừng đột ngột, giữ nguyên workspace để phục hồi thủ công.
 
-Dữ liệu cũ được giữ trong `/data/.restore-<id>/previous` sau khi thành công; cần đủ dung
+Chỉ một tác vụ restore có thể tạo thư mục `.restore-active` trên cùng volume. Nếu thấy thư mục này, kiểm tra tác vụ đang chạy và dữ liệu phục hồi trước khi dọn. Dữ liệu cũ được giữ trong `/data/.restore-active/previous` sau khi thành công; cần đủ dung
 lượng cho cả dữ liệu hiện tại và bản restore. Script từ chối lần restore tiếp theo khi
 còn workspace `.restore-*`. Sau khi kiểm tra ứng dụng và quyền tải file, sao lưu workspace
 ra nơi an toàn rồi mới dọn thủ công. File backup bỏ qua workspace này để không sao chép

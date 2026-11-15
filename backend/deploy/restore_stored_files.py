@@ -6,7 +6,6 @@ from pathlib import Path
 import re
 import shutil
 import tarfile
-import tempfile
 
 
 STORAGE_NAME = re.compile(
@@ -23,26 +22,32 @@ def restore(archive: Path, data: Path) -> Path:
         raise ValueError("A regular stored_files_*.tar.gz archive is required")
     if data.is_symlink() or not data.is_dir():
         raise ValueError("Storage must be an existing directory")
-    old_files = sorted(data.iterdir())
-    for path in old_files:
-        if path.name.startswith(".restore-"):
-            raise ValueError("Previous restore workspace exists; recover or archive it before retrying")
-        if path.is_symlink() or not path.is_file() or not STORAGE_NAME.fullmatch(path.name):
-            raise ValueError("Storage contains an unexpected entry: " + path.name)
+    # mkdir is the exclusive claim on this volume, including across containers.
+    workspace = data / ".restore-active"
+    try:
+        workspace.mkdir(mode=0o700)
+    except FileExistsError as error:
+        raise ValueError("Restore workspace exists; inspect it before retrying") from error
 
-    # Read to EOF first: tar can stop before gzip verifies its trailer/checksum.
-    with gzip.open(archive, "rb") as compressed:
-        while compressed.read(1024 * 1024):
-            pass
-
-    workspace = Path(tempfile.mkdtemp(prefix=".restore-", dir=data))
     staged = workspace / "staged"
     previous = workspace / "previous"
-    staged.mkdir()
-    previous.mkdir()
     moved_old = []
     promoted = []
     try:
+        old_files = sorted(path for path in data.iterdir() if path != workspace)
+        for path in old_files:
+            if path.name.startswith(".restore-"):
+                raise ValueError("Previous restore workspace exists; recover or archive it before retrying")
+            if path.is_symlink() or not path.is_file() or not STORAGE_NAME.fullmatch(path.name):
+                raise ValueError("Storage contains an unexpected entry: " + path.name)
+
+        # Read to EOF first: tar can stop before gzip verifies its trailer/checksum.
+        with gzip.open(archive, "rb") as compressed:
+            while compressed.read(1024 * 1024):
+                pass
+
+        staged.mkdir()
+        previous.mkdir()
         with tarfile.open(archive, "r:gz") as bundle:
             names = set()
             for member in bundle:

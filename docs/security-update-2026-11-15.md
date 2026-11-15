@@ -37,3 +37,9 @@ Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm.
 - Database dump và archive file được ghi qua file tạm riêng trên volume backup. Chỉ công bố sau khi lệnh tạo archive trả về thành công. Hard link bảo vệ bản đã có khi tên đích trùng.
 - Sửa quyền thực thi Maven wrapper trong Git cho runner Linux. Đưa kiểm thử công bố backup và khôi phục file vào workflow CI.
 - Test shell tại máy phát triển đạt ở tình huống tác vụ ghi dở bị lỗi và hai tác vụ tranh một tên archive. Cả 7 test khôi phục Python đạt. Chưa chạy Docker build, backup/restore với PostgreSQL thật hoặc toàn bộ workflow trên GitHub.
+
+## Ngăn hai lượt khôi phục file chạy đồng thời
+
+- Một tác vụ phải tạo thành công thư mục riêng .restore-active trên volume trước khi kiểm tra và di chuyển dữ liệu. Lượt cạnh tranh dừng ngay. Workspace cũ vẫn được phát hiện và giữ lại cho vận hành.
+- Lỗi khởi tạo thư mục staged/previous nay cũng đi qua xử lý dọn dẹp, cho phép chạy lại khi dọn thành công. Khi hoàn tất, dữ liệu cũ được giữ trong .restore-active/previous.
+- 10/10 test khôi phục đạt trên Windows, gồm ba trường hợp mới: hai tác vụ cạnh tranh, workspace từ phiên bản cũ và thử lại sau lỗi tạo thư mục. Chưa xác minh trên Docker volume staging.
