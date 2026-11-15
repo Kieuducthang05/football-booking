@@ -6,13 +6,42 @@ import static org.mockito.Mockito.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.FileSystemException;
 import java.nio.file.Path;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.web.multipart.MultipartFile;
 
 class LocalFileStorageFailureTests {
 	@TempDir Path directory;
+
+	@Test
+	void rejectsDirectoryWithValidKey() throws IOException {
+		var service = new LocalFileStorageService(new FileStorageProperties(directory.toString()));
+		String key = java.util.UUID.randomUUID() + ".txt";
+		Files.createDirectory(directory.resolve(key));
+		assertThatThrownBy(() -> service.load(key)).isInstanceOf(IOException.class);
+	}
+
+	@Test
+	void rejectsSymbolicLinkWithValidKey() throws IOException {
+		Path storage = Files.createDirectory(directory.resolve("storage"));
+		var service = new LocalFileStorageService(new FileStorageProperties(storage.toString()));
+		Path outside = Files.writeString(directory.resolve("outside.txt"), "test content");
+		String key = java.util.UUID.randomUUID() + ".txt";
+		try {
+			Files.createSymbolicLink(storage.resolve(key), outside);
+		}
+		catch (FileSystemException exception) {
+			if (OS.WINDOWS.isCurrentOs() && "A required privilege is not held by the client".equals(exception.getReason())) {
+				Assumptions.abort("Windows requires permission to create the test symlink");
+			}
+			throw exception;
+		}
+		assertThatThrownBy(() -> service.load(key)).isInstanceOf(IOException.class);
+	}
 
 	@Test
 	void onlyGeneratedKeysCanAddressFiles() throws Exception {

@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -59,11 +61,15 @@ public class LocalFileStorageService implements FileStorageService {
 	@Override
 	public StoredFileContent load(String storageKey) throws IOException {
 		Path path = resolve(storageKey);
+		var attributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+		if (!attributes.isRegularFile()) {
+			throw new IOException("Stored entry must be a regular file");
+		}
 		return new StoredFileContent(
 				path.getFileName().toString(),
 				contentType(path),
-				Files.size(path),
-				Files.newInputStream(path));
+				attributes.size(),
+				Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS));
 	}
 
 	@Override

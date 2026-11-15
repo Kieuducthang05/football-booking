@@ -55,3 +55,9 @@ Test hồi quy kiểm tra cả nội dung cảnh báo và exception đính kèm.
 - LocalFileStorageService chỉ nhận UUID chữ thường có thể kèm đuôi do backend hỗ trợ. Trước đây đường dẫn con trong kho cũng qua kiểm tra, kể cả đường dẫn tới bản phục hồi.
 - Test mới đọc và xóa bằng khóa tạo từ upload, đồng thời kiểm tra bản sao trong thư mục phục hồi vẫn nguyên khi từ chối khóa sai. Đã đối chiếu định dạng với mã tạo khóa ban đầu.
 - Maven đạt 21/21 test về lưu file, vòng đời và quyền truy cập hồ sơ sân. Chưa kiểm tra dữ liệu nhập thủ công trên production hoặc chạy toàn bộ backend.
+
+## Từ chối liên kết tượng trưng khi đọc file
+
+Backend kiểm tra loại mục lưu trữ và mở file với NOFOLLOW_LINKS để từ chối liên kết ở tên file cuối, kể cả khi tên đó đúng định dạng UUID. Trước đây hàm đọc mặc định đi theo liên kết nếu có sẵn trên volume.
+
+Maven chạy hai nhóm test lưu file và truy cập hồ sơ sân. 11 test đạt, gồm trường hợp thư mục có tên UUID. Một test dùng liên kết thật bị bỏ qua vì Windows thiếu quyền tạo symlink. Chưa có kết quả của test này trên Ubuntu CI.
