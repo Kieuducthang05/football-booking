@@ -10,3 +10,9 @@ Maven chạy đạt 11/11 test, không bỏ qua. Test mới mở TCP loopback v�
 
 Tham khảo tài liệu Spring Boot về giới hạn SMTP và các giá trị mặc định vô hạn.
 https://docs.spring.io/spring-boot/reference/io/email.html
+
+## Kiểm tra đủ chữ ký PNG khi upload hồ sơ xác minh sân
+
+Luồng hồ sơ trước đây chỉ so 4 byte đầu của PNG, khiến nội dung cắt ngắn hoặc sai ở 4 byte tiếp theo vẫn qua kiểm tra. Đã yêu cầu đủ chữ ký 8 byte, thống nhất với luồng stored-file chung.
+
+Thêm test 4 độ dài bị cắt ngắn, 4 vị trí byte bị sửa và một trường hợp đủ chữ ký. Các trường hợp sai bị từ chối trước khi ghi file hoặc lưu bản ghi. Maven đạt 20/20 test upload, dọn file và quyền truy cập hồ sơ, không bỏ qua. Phạm vi kiểm tra là chữ ký, chưa giải mã toàn bộ ảnh hoặc quét malware.

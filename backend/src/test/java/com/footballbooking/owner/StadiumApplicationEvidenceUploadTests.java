@@ -47,6 +47,34 @@ class StadiumApplicationEvidenceUploadTests {
 	}
 
 	@Test
+	void rejectsTruncatedOrCorruptedPngSignatureBeforeStorage() {
+		byte[] signature = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', (byte) 0x1a, '\n'};
+		for (int length = 4; length < signature.length; length++) {
+			var truncated = new MockMultipartFile("file", "evidence.png", "image/png",
+					java.util.Arrays.copyOf(signature, length));
+			assertThatThrownBy(() -> service.upload(truncated, EvidenceCategory.OTHER, null))
+					.isInstanceOf(BusinessException.class);
+		}
+		for (int index = 4; index < signature.length; index++) {
+			byte[] corrupted = signature.clone();
+			corrupted[index] ^= 1;
+			var invalid = new MockMultipartFile("file", "evidence.png", "image/png", corrupted);
+			assertThatThrownBy(() -> service.upload(invalid, EvidenceCategory.OTHER, null))
+					.isInstanceOf(BusinessException.class);
+		}
+		verifyNoInteractions(storage, repository);
+	}
+
+	@Test
+	void acceptsCompletePngSignature() throws Exception {
+		var png = new MockMultipartFile("file", "evidence.png", "image/png",
+				new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', (byte) 0x1a, '\n'});
+		service.upload(png, EvidenceCategory.OTHER, null);
+		verify(storage).store(png);
+		verify(repository).saveAndFlush(any());
+	}
+
+	@Test
 	void rejectsLongTitleBeforeWritingFile() {
 		assertThatThrownBy(() -> service.upload(file, EvidenceCategory.OTHER, "x".repeat(151)))
 				.isInstanceOf(BusinessException.class);

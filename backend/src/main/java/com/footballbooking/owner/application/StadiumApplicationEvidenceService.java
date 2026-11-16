@@ -190,7 +190,7 @@ public class StadiumApplicationEvidenceService {
 			boolean valid = (name.endsWith(".pdf") && startsWith(header, new byte[] {'%', 'P', 'D', 'F', '-'}))
 					|| ((name.endsWith(".jpg") || name.endsWith(".jpeg")) && header.length >= 3
 							&& (header[0] & 0xff) == 0xff && (header[1] & 0xff) == 0xd8 && (header[2] & 0xff) == 0xff)
-					|| (name.endsWith(".png") && startsWith(header, new byte[] {(byte) 0x89, 'P', 'N', 'G'}));
+					|| (name.endsWith(".png") && startsWith(header, new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', (byte) 0x1a, '\n'}));
 			if (!valid) throw new BusinessException("INVALID_EVIDENCE_FILE", "File content does not match its extension", HttpStatus.BAD_REQUEST);
 		}
 		catch (IOException exception) {
