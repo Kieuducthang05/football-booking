@@ -113,6 +113,7 @@ describe('profile pages', () => {
       {},
       { timeout: 3_000 },
     )
+    expect(fullNameInput).toHaveValue(profile.fullName)
     await user.clear(fullNameInput)
     await user.type(fullNameInput, updatedProfile.fullName)
     const phoneInput = screen.getByLabelText('Số điện thoại')
@@ -120,12 +121,12 @@ describe('profile pages', () => {
     await user.type(phoneInput, updatedProfile.phone)
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
+    expect(await screen.findByText('Hồ sơ đã được cập nhật.')).toBeInTheDocument()
     expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
       fullName: 'Nguyễn Văn B',
       phone: '+84909999999',
       avatarUrl: null,
     })
-    expect(await screen.findByText('Hồ sơ đã được cập nhật.')).toBeInTheDocument()
     expect(syncUser).toHaveBeenCalledWith(updatedProfile)
   })
 
@@ -236,9 +237,9 @@ describe('profile pages', () => {
       currentPassword: 'OldPassword123',
       newPassword: 'NewPassword123',
     })
-    await waitFor(() => expect(logout).toHaveBeenCalledOnce())
-    expect(screen.getByTestId('destination')).toHaveTextContent('/login')
+    await waitFor(() => expect(screen.getByTestId('destination')).toHaveTextContent('/login'))
     expect(screen.getByTestId('destination')).toHaveTextContent('passwordChanged')
+    expect(logout).toHaveBeenCalledOnce()
     expect(currentPassword).toHaveValue('')
     expect(newPassword).toHaveValue('')
     expect(confirmPassword).toHaveValue('')

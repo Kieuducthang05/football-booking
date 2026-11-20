@@ -16,6 +16,7 @@ import {
 import { useAuth, type UserRole } from '../auth'
 import { profileSchema, type ProfileFormValues } from './profileSchemas'
 import { deleteTemporaryAvatar, uploadAvatar } from './profileApi'
+import type { Profile } from './types'
 import { useProfile, useUpdateProfile } from './useProfile'
 
 const roleLabels: Record<UserRole, string> = {
@@ -39,49 +40,6 @@ function getInitials(fullName: string) {
 
 export function ProfilePage() {
   const profileQuery = useProfile()
-  const updateMutation = useUpdateProfile()
-  const { syncUser } = useAuth()
-  const [submissionError, setSubmissionError] = useState<string | null>(null)
-  const [isSaved, setIsSaved] = useState(false)
-  const [isAvatarActionsOpen, setIsAvatarActionsOpen] = useState(false)
-  const [isAvatarViewOpen, setIsAvatarViewOpen] = useState(false)
-  const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null)
-  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null)
-  const [avatarFileError, setAvatarFileError] = useState<string | null>(null)
-  const [avatarUpdateError, setAvatarUpdateError] = useState<string | null>(null)
-  const [isAvatarSaved, setIsAvatarSaved] = useState(false)
-  const avatarInputRef = useRef<HTMLInputElement>(null)
-  const {
-    formState: { errors, isDirty, isSubmitting },
-    handleSubmit,
-    register,
-    reset,
-    setError,
-  } = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      fullName: '',
-      phone: '',
-    },
-  })
-
-  useEffect(() => {
-    if (!profileQuery.data || isDirty) return
-    reset({
-      fullName: profileQuery.data.fullName,
-      phone: profileQuery.data.phone ?? '',
-    })
-  }, [isDirty, profileQuery.data, reset])
-
-  useEffect(() => {
-    if (!selectedAvatar) {
-      setAvatarPreviewUrl(null)
-      return
-    }
-    const objectUrl = URL.createObjectURL(selectedAvatar)
-    setAvatarPreviewUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [selectedAvatar])
 
   if (profileQuery.isPending) {
     return (
@@ -102,7 +60,53 @@ export function ProfilePage() {
     )
   }
 
-  const profile = profileQuery.data
+  return <ProfileForm key={profileQuery.data.id} profile={profileQuery.data} />
+}
+
+function ProfileForm({ profile }: { profile: Profile }) {
+  const updateMutation = useUpdateProfile()
+  const { syncUser } = useAuth()
+  const [submissionError, setSubmissionError] = useState<string | null>(null)
+  const [isSaved, setIsSaved] = useState(false)
+  const [isAvatarActionsOpen, setIsAvatarActionsOpen] = useState(false)
+  const [isAvatarViewOpen, setIsAvatarViewOpen] = useState(false)
+  const [selectedAvatar, setSelectedAvatar] = useState<File | null>(null)
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null)
+  const [avatarFileError, setAvatarFileError] = useState<string | null>(null)
+  const [avatarUpdateError, setAvatarUpdateError] = useState<string | null>(null)
+  const [isAvatarSaved, setIsAvatarSaved] = useState(false)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
+  const {
+    formState: { defaultValues, errors, isDirty, isSubmitting },
+    handleSubmit,
+    register,
+    reset,
+    setError,
+  } = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      fullName: profile.fullName,
+      phone: profile.phone ?? '',
+    },
+  })
+
+  useEffect(() => {
+    const phone = profile.phone ?? ''
+    if (!isDirty && (defaultValues?.fullName !== profile.fullName || defaultValues.phone !== phone)) {
+      reset({ fullName: profile.fullName, phone })
+    }
+  }, [defaultValues, isDirty, profile.fullName, profile.phone, reset])
+
+  useEffect(() => {
+    if (!selectedAvatar) {
+      setAvatarPreviewUrl(null)
+      return
+    }
+    const objectUrl = URL.createObjectURL(selectedAvatar)
+    setAvatarPreviewUrl(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [selectedAvatar])
+
   const displayedAvatarUrl = profile.avatarUrl ? resolveApiAssetUrl(profile.avatarUrl) : null
 
   const handleAvatarSelection = (event: ChangeEvent<HTMLInputElement>) => {
