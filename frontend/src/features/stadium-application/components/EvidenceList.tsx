@@ -1,3 +1,4 @@
+import { getEvidenceUrl } from '../stadiumApplicationUrls'
 import { evidenceCategoryLabels } from './stadiumEvidenceLabels'
 import type { StadiumApplicationEvidence } from '../types/stadiumApplicationTypes'
 
@@ -31,6 +32,7 @@ export function EvidenceList({ items, deletingId, onRemove }: EvidenceListProps)
           || item.originalFileName
           || `Minh chứng ${index + 1}`
         const fileSize = formatFileSize(item.fileSize)
+        const evidenceUrl = item.sourceType === 'LINK' ? getEvidenceUrl(item.externalUrl) : null
         const isDeleting = item.id !== undefined && deletingId === item.id
 
         return (
@@ -44,8 +46,8 @@ export function EvidenceList({ items, deletingId, onRemove }: EvidenceListProps)
                 {evidenceCategoryLabels[item.category]}
                 {fileSize ? ` · ${fileSize}` : ''}
               </span>
-              {item.sourceType === 'LINK' && item.externalUrl && (
-                <a href={item.externalUrl} target="_blank" rel="noopener noreferrer">
+              {evidenceUrl && (
+                <a href={evidenceUrl} target="_blank" rel="noopener noreferrer">
                   Mở đường dẫn
                 </a>
               )}

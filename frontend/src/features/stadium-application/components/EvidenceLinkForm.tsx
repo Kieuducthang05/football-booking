@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+import { getEvidenceUrl } from '../stadiumApplicationUrls'
+
 import { evidenceCategories, evidenceCategoryLabels } from './stadiumEvidenceLabels'
 import type { EvidenceCategory, StadiumApplicationEvidence } from '../types/stadiumApplicationTypes'
 
@@ -16,29 +18,26 @@ export function EvidenceLinkForm({ existingUrls, disabled, onAdd }: EvidenceLink
   const [error, setError] = useState<string>()
 
   const add = () => {
-    const normalizedUrl = url.trim()
-    try {
-      const parsed = new URL(normalizedUrl)
-      if (parsed.protocol !== 'https:' || !parsed.hostname) {
-        throw new Error('invalid')
-      }
-      if (existingUrls.includes(parsed.toString())) {
-        setError('Đường dẫn này đã có trong danh sách minh chứng.')
-        return
-      }
-      onAdd({
-        sourceType: 'LINK',
-        category,
-        title: title.trim() || evidenceCategoryLabels[category],
-        externalUrl: parsed.toString(),
-        uploadState: 'UPLOADED',
-      })
-      setTitle('')
-      setUrl('')
-      setError(undefined)
-    } catch {
+    const evidenceUrl = getEvidenceUrl(url)
+    if (!evidenceUrl) {
       setError('Đường dẫn phải là URL HTTPS đầy đủ và hợp lệ.')
+      return
     }
+    if (existingUrls.some((existingUrl) => getEvidenceUrl(existingUrl) === evidenceUrl)) {
+      setError('Đường dẫn này đã có trong danh sách minh chứng.')
+      return
+    }
+
+    onAdd({
+      sourceType: 'LINK',
+      category,
+      title: title.trim() || evidenceCategoryLabels[category],
+      externalUrl: evidenceUrl,
+      uploadState: 'UPLOADED',
+    })
+    setTitle('')
+    setUrl('')
+    setError(undefined)
   }
 
   return (

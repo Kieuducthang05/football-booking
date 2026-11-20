@@ -17,6 +17,7 @@ import { StadiumBusinessStep } from '../components/StadiumBusinessStep'
 import { StadiumEvidenceStep } from '../components/StadiumEvidenceStep'
 import { StadiumApplicationReviewStep } from '../components/StadiumApplicationReviewStep'
 import { evidenceCategoryLabels } from '../components/stadiumEvidenceLabels'
+import { getEvidenceUrl, getGoogleMapsUrl } from '../stadiumApplicationUrls'
 import {
   useCancelStadiumApplication,
   useCreateStadiumApplication,
@@ -57,14 +58,6 @@ const statusLabels: Record<StadiumApplicationStatus, string> = {
   CANCELLED: 'Đã hủy',
 }
 
-function isSafeHttpsUrl(value: string) {
-  try {
-    return new URL(value).protocol === 'https:'
-  } catch {
-    return false
-  }
-}
-
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat('vi-VN', {
     dateStyle: 'medium',
@@ -78,7 +71,7 @@ function evidenceFromApplication(application: StadiumApplicationResponse): Stadi
   }
 
   return application.verificationDocuments
-    .filter(isSafeHttpsUrl)
+    .filter((url) => getEvidenceUrl(url) !== null)
     .map((url, index) => ({
       sourceType: 'LINK' as const,
       category: 'OTHER' as const,
@@ -89,6 +82,7 @@ function evidenceFromApplication(application: StadiumApplicationResponse): Stadi
 }
 
 function StadiumApplicationDetails({ request }: { request: StadiumApplicationResponse }) {
+  const mapUrl = getGoogleMapsUrl(request.googleMapsUrl)
   const fullAddress = [
     request.addressLine,
     request.ward,
@@ -116,10 +110,10 @@ function StadiumApplicationDetails({ request }: { request: StadiumApplicationRes
         <div><dt>Số minh chứng</dt><dd>{evidences.length} tài liệu</dd></div>
       </dl>
 
-      {request.googleMapsUrl && isSafeHttpsUrl(request.googleMapsUrl) && (
+      {mapUrl && (
         <a
           className="stadium-application-details__map"
-          href={request.googleMapsUrl}
+          href={mapUrl}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -129,17 +123,20 @@ function StadiumApplicationDetails({ request }: { request: StadiumApplicationRes
 
       {evidences.length > 0 && (
         <ul className="stadium-application-details__evidences">
-          {evidences.map((item, index) => (
-            <li key={`${item.id ?? item.externalUrl}-${index}`}>
-              <div>
-                <strong>{item.title || item.originalFileName || `Minh chứng ${index + 1}`}</strong>
-                <span>{evidenceCategoryLabels[item.category]}</span>
-              </div>
-              {item.sourceType === 'LINK' && item.externalUrl && isSafeHttpsUrl(item.externalUrl) && (
-                <a href={item.externalUrl} target="_blank" rel="noopener noreferrer">Mở tài liệu</a>
-              )}
-            </li>
-          ))}
+          {evidences.map((item, index) => {
+            const evidenceUrl = item.sourceType === 'LINK' ? getEvidenceUrl(item.externalUrl) : null
+            return (
+              <li key={`${item.id ?? item.externalUrl}-${index}`}>
+                <div>
+                  <strong>{item.title || item.originalFileName || `Minh chứng ${index + 1}`}</strong>
+                  <span>{evidenceCategoryLabels[item.category]}</span>
+                </div>
+                {evidenceUrl && (
+                  <a href={evidenceUrl} target="_blank" rel="noopener noreferrer">Mở tài liệu</a>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

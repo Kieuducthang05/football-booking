@@ -8,8 +8,8 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { AuthContextValue } from '../auth/authContext'
 import { useAuth } from '../auth/useAuth'
@@ -17,11 +17,14 @@ import {
   approveAdminStadiumApplication,
   changeAdminUserStatus,
   getAdminBookings,
+  getAdminEvidenceBlob,
+  getAdminStadiumApplication,
   getAdminStadiumApplications,
   getAdminStadiums,
   getAdminUsers,
   rejectAdminStadiumApplication,
 } from './api/adminApi'
+import { AdminStadiumApplicationDetailPage } from './pages/AdminStadiumApplicationDetailPage'
 import { AdminUsersPage } from './pages/AdminUsersPage'
 import { AdminStadiumApplicationsPage } from './pages/AdminStadiumApplicationsPage'
 import type { AdminStadiumApplication, AdminUser } from './types/admin'
@@ -34,6 +37,8 @@ vi.mock('./api/adminApi', () => ({
   approveAdminStadiumApplication: vi.fn(),
   changeAdminUserStatus: vi.fn(),
   getAdminBookings: vi.fn(),
+  getAdminEvidenceBlob: vi.fn(),
+  getAdminStadiumApplication: vi.fn(),
   getAdminStadiumApplications: vi.fn(),
   getAdminStadiums: vi.fn(),
   getAdminUsers: vi.fn(),
@@ -289,5 +294,86 @@ describe('admin stadium application actions', () => {
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Hồ sơ Sân Quận 7 đã được từ chối.',
     )
+  })
+})
+
+
+describe('admin evidence review', () => {
+  beforeEach(() => {
+    mockedUseAuth.mockReturnValue(authValue())
+    vi.mocked(getAdminStadiumApplication).mockReset()
+    vi.mocked(getAdminEvidenceBlob).mockReset()
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  function renderDetail(evidences: NonNullable<AdminStadiumApplication['evidences']>) {
+    vi.mocked(getAdminStadiumApplication).mockResolvedValue({
+      ...customerApplication,
+      googleMapsUrl: 'https://documents.example.test/location',
+      evidences,
+    })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <MemoryRouter initialEntries={['/admin/stadium-applications/101']}>
+        <QueryClientProvider client={queryClient}>
+          <Routes>
+            <Route path="/admin/stadium-applications/:id" element={<AdminStadiumApplicationDetailPage />} />
+          </Routes>
+        </QueryClientProvider>
+      </MemoryRouter>,
+    )
+  }
+
+  const evidence = {
+    category: 'OTHER',
+    status: 'ATTACHED',
+    createdAt: '2026-07-25T08:00:00Z',
+  }
+
+  it('opens a titled HTTPS document and displays an old HTTP document as text', async () => {
+    renderDetail([
+      { ...evidence, id: 1, sourceType: 'LINK', title: 'Hồ sơ HTTPS',
+        externalUrl: 'https://documents.example.test/permit.pdf' },
+      { ...evidence, id: 2, sourceType: 'LINK', title: 'Hồ sơ cũ',
+        externalUrl: 'http://documents.example.test/legacy.pdf' },
+    ])
+
+    expect(await screen.findByRole('link', { name: 'Hồ sơ HTTPS' }))
+      .toHaveAttribute('href', 'https://documents.example.test/permit.pdf')
+    expect(screen.getByText(/Hồ sơ cũ/)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Hồ sơ cũ' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Mở Google Maps' })).not.toBeInTheDocument()
+  })
+
+  it('reports a failed file download and allows retrying as an attachment', async () => {
+    const user = userEvent.setup()
+    const blob = new Blob(['document'], { type: 'application/pdf' })
+    const createObjectURL = vi.fn(() => 'blob:evidence-download')
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, {
+      createObjectURL,
+      revokeObjectURL: vi.fn(),
+    }))
+    const downloads: string[] = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      downloads.push(this.download)
+    })
+    vi.mocked(getAdminEvidenceBlob)
+      .mockRejectedValueOnce(new Error('Download failed'))
+      .mockResolvedValueOnce(blob)
+    renderDetail([{ ...evidence, id: 3, sourceType: 'FILE', originalFileName: 'permit.pdf' }])
+
+    await user.click(await screen.findByRole('button', { name: 'Tải xuống' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Không thể tải minh chứng')
+    expect(createObjectURL).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Tải xuống' }))
+    await waitFor(() => expect(downloads).toEqual(['permit.pdf']))
+    expect(createObjectURL).toHaveBeenCalledWith(blob)
+    expect(getAdminEvidenceBlob).toHaveBeenCalledWith(3, expect.any(AbortSignal))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

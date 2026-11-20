@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { getGoogleMapsUrl } from './stadiumApplicationUrls'
+
 import type {
   CreateStadiumApplicationRequest,
   StadiumApplicationEvidence,
@@ -9,12 +11,6 @@ const requiredText = (label: string, min: number, max: number) => z.string()
   .trim()
   .min(min, `${label} phải có ít nhất ${min} ký tự.`)
   .max(max, `${label} không được vượt quá ${max} ký tự.`)
-
-const googleMapsHosts = new Set([
-  'maps.app.goo.gl',
-  'maps.google.com',
-  'www.google.com',
-])
 
 export const createStadiumApplicationSchema = z.object({
   businessName: requiredText('Tên cơ sở kinh doanh', 2, 150),
@@ -38,14 +34,7 @@ export const createStadiumApplicationSchema = z.object({
   googleMapsUrl: z.string()
     .trim()
     .min(1, 'Vui lòng nhập đường dẫn Google Maps.')
-    .refine((value) => {
-      try {
-        const url = new URL(value)
-        return url.protocol === 'https:' && googleMapsHosts.has(url.hostname.toLowerCase())
-      } catch {
-        return false
-      }
-    }, 'Đường dẫn phải là URL HTTPS hợp lệ của Google Maps.'),
+    .refine((value) => getGoogleMapsUrl(value) !== null, 'Đường dẫn phải là URL HTTPS hợp lệ của Google Maps.'),
   locationNote: z.string()
     .trim()
     .max(500, 'Ghi chú đường đi không được vượt quá 500 ký tự.'),

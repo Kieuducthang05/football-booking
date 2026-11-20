@@ -1,3 +1,4 @@
+import { getGoogleMapsUrl } from '../stadiumApplicationUrls'
 import { evidenceCategoryLabels } from './stadiumEvidenceLabels'
 import type { CreateStadiumApplicationFormValues } from '../stadiumApplicationSchemas'
 import type { StadiumApplicationEvidence } from '../types/stadiumApplicationTypes'
@@ -17,6 +18,7 @@ export function StadiumApplicationReviewStep({
   onConfirmed,
   onEditStep,
 }: StadiumApplicationReviewStepProps) {
+  const mapUrl = getGoogleMapsUrl(values.googleMapsUrl)
   const fullAddress = [values.addressLine, values.ward, values.city]
     .filter(Boolean)
     .join(', ')
@@ -60,9 +62,11 @@ export function StadiumApplicationReviewStep({
             <div className="owner-review-grid__full"><dt>Ghi chú đường đi</dt><dd>{values.locationNote}</dd></div>
           )}
         </dl>
-        <a href={values.googleMapsUrl} target="_blank" rel="noopener noreferrer">
-          Mở vị trí trên Google Maps
-        </a>
+        {mapUrl && (
+          <a href={mapUrl} target="_blank" rel="noopener noreferrer">
+            Mở vị trí trên Google Maps
+          </a>
+        )}
       </div>
 
       <div className="owner-review-section">

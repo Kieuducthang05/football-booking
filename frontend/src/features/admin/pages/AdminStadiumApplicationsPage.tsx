@@ -10,6 +10,7 @@ import {
   StatusBadge,
   type DataTableColumn,
 } from '../../../components/ui'
+import { getEvidenceUrl } from '../../stadium-application/stadiumApplicationUrls'
 import { AdminActionModal } from '../components/AdminActionModal'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import {
@@ -36,15 +37,6 @@ const statusLabels: Record<AdminStadiumApplicationStatus, string> = {
 type StadiumApplicationAction = {
   kind: 'approve' | 'reject'
   application: AdminStadiumApplication
-}
-
-function isSafeDocumentUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
-  } catch {
-    return false
-  }
 }
 
 export function AdminStadiumApplicationsPage() {
@@ -113,20 +105,17 @@ export function AdminStadiumApplicationsPage() {
       header: 'Tài liệu xác minh',
       render: (item) => (
         <div className="admin-document-list">
-          {item.verificationDocuments.map((documentUrl, index) => (
-            isSafeDocumentUrl(documentUrl) ? (
-              <a
-                href={documentUrl}
-                target="_blank"
-                rel="noreferrer"
-                key={`${documentUrl}-${index}`}
-              >
+          {item.verificationDocuments.map((documentUrl, index) => {
+            const href = getEvidenceUrl(documentUrl)
+            const key = `${documentUrl}-${index}`
+            return href ? (
+              <a href={href} target="_blank" rel="noopener noreferrer" key={key}>
                 Tài liệu {index + 1}
               </a>
             ) : (
-              <span key={`${documentUrl}-${index}`}>Tài liệu {index + 1} không hợp lệ</span>
+              <span key={key}>Tài liệu {index + 1} không hợp lệ</span>
             )
-          ))}
+          })}
         </div>
       ),
     },

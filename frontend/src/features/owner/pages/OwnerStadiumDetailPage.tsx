@@ -11,6 +11,7 @@ import {
   StatusBadge,
   type StatusTone,
 } from '../../../components/ui'
+import { getGoogleMapsUrl } from '../../stadium-application/stadiumApplicationUrls'
 import { FieldForm } from '../components/FieldForm'
 import {
   fieldTypeLabels,
@@ -102,6 +103,7 @@ export function OwnerStadiumDetailPage() {
   }
 
   const stadium = stadiumQuery.data
+  const mapUrl = getGoogleMapsUrl(stadium.googleMapsUrl)
   const fieldModalOpen = isCreatingField || editingField !== null
   const fieldMutationPending = changeFieldStatusMutation.isPending
     || deactivateFieldMutation.isPending
@@ -196,10 +198,10 @@ export function OwnerStadiumDetailPage() {
           <div><dt>Điện thoại</dt><dd>{stadium.phone}</dd></div>
 		  <div><dt>Người đại diện</dt><dd>{stadium.representativeName || 'Chưa cập nhật'}</dd></div>
 		  <div><dt>Email liên hệ</dt><dd>{stadium.contactEmail || 'Chưa cập nhật'}</dd></div>
-		  {stadium.googleMapsUrl && (
+		  {mapUrl && (
 			<div className="owner-stadium-detail-grid__wide">
 			  <dt>Vị trí</dt>
-			  <dd><a href={stadium.googleMapsUrl} target="_blank" rel="noopener noreferrer">Mở Google Maps</a></dd>
+			  <dd><a href={mapUrl} target="_blank" rel="noopener noreferrer">Mở Google Maps</a></dd>
 			</div>
 		  )}
 		  {stadium.rejectionReason && (

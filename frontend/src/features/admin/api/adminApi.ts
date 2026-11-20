@@ -45,6 +45,14 @@ export async function getAdminStadiumApplication(applicationId: number) {
   return response.data
 }
 
+export async function getAdminEvidenceBlob(evidenceId: number, signal: AbortSignal) {
+  const response = await apiClient.get<Blob>(`/api/stadium-application-files/${evidenceId}/content`, {
+    responseType: 'blob',
+    signal,
+  })
+  return response.data
+}
+
 export async function approveAdminStadiumApplication(applicationId: number) {
   const response = await apiClient.patch<AdminStadiumApplication>(
     `/api/admin/stadium-applications/${applicationId}/approve`,

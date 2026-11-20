@@ -1,6 +1,7 @@
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 
 import { FormField } from '../../../components/ui'
+import { getGoogleMapsUrl } from '../stadiumApplicationUrls'
 import type { CreateStadiumApplicationFormValues } from '../stadiumApplicationSchemas'
 
 interface StadiumAddressStepProps {
@@ -10,22 +11,14 @@ interface StadiumAddressStepProps {
   googleMapsUrl: string
 }
 
-function isValidGoogleMapsUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:'
-      && ['maps.app.goo.gl', 'maps.google.com', 'www.google.com'].includes(url.hostname.toLowerCase())
-  } catch {
-    return false
-  }
-}
-
 export function StadiumAddressStep({
   register,
   errors,
   addressPreview,
   googleMapsUrl,
 }: StadiumAddressStepProps) {
+  const mapUrl = getGoogleMapsUrl(googleMapsUrl)
+
   return (
     <section className="owner-registration-step" aria-labelledby="owner-address-step">
       <div className="owner-registration-step__heading">
@@ -82,10 +75,10 @@ export function StadiumAddressStep({
               aria-invalid={Boolean(errors.googleMapsUrl)}
               {...register('googleMapsUrl')}
             />
-            {isValidGoogleMapsUrl(googleMapsUrl) && (
+            {mapUrl && (
               <a
                 className="button button--secondary"
-                href={googleMapsUrl}
+                href={mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >

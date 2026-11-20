@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 
-import { apiClient } from '../../../api/apiClient'
 import { PageContainer } from '../../../components/layout'
 import {
   DataTable,
@@ -11,6 +10,8 @@ import {
   StatusBadge,
   type DataTableColumn,
 } from '../../../components/ui'
+import { getEvidenceUrl, getGoogleMapsUrl } from '../../stadium-application/stadiumApplicationUrls'
+import { AdminEvidenceDownloadButton } from '../components/AdminEvidenceDownloadButton'
 import { AdminPageHeader } from '../components/AdminPageHeader'
 import {
   formatAdminDateTime,
@@ -44,16 +45,6 @@ export function AdminStadiumsPage() {
   const [status, setStatus] = useState<AdminStadiumStatus | ''>('')
   const stadiumsQuery = useAdminStadiums(filters)
 
-	const openEvidence = async (evidenceId: number) => {
-		const response = await apiClient.get(
-			`/api/stadium-application-files/${evidenceId}/content`,
-			{ responseType: 'blob' },
-		)
-		const url = URL.createObjectURL(response.data)
-		window.open(url, '_blank', 'noopener,noreferrer')
-		window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
-	}
-
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setFilters({
@@ -86,40 +77,40 @@ export function AdminStadiumsPage() {
         </div>
       ),
     },
-	{
-	  key: 'verification',
-	  header: 'Hồ sơ xác minh',
-	  render: (item) => (
-		<div className="admin-primary-cell">
-		  <strong>{item.representativeName || 'Chưa có người đại diện'}</strong>
-		  <span>{item.contactEmail || item.phone}</span>
-		  {item.googleMapsUrl && (
-			<a href={item.googleMapsUrl} target="_blank" rel="noopener noreferrer">
-			  Mở Google Maps
-			</a>
-		  )}
-		  {(item.evidences ?? []).map((evidence) => evidence.sourceType === 'FILE' ? (
-			<button
-			  key={evidence.id}
-			  className="button button--secondary button--small"
-			  type="button"
-			  onClick={() => void openEvidence(evidence.id)}
-			>
-			  {evidence.title || evidence.originalFileName || `Minh chứng #${evidence.id}`}
-			</button>
-		  ) : (
-			<a
-			  key={evidence.id}
-			  href={evidence.externalUrl ?? '#'}
-			  target="_blank"
-			  rel="noopener noreferrer"
-			>
-			  {evidence.title || `Minh chứng #${evidence.id}`}
-			</a>
-		  ))}
-		</div>
-	  ),
-	},
+    {
+      key: 'verification',
+      header: 'Hồ sơ xác minh',
+      render: (item) => {
+        const mapUrl = getGoogleMapsUrl(item.googleMapsUrl)
+        return (
+          <div className="admin-primary-cell">
+            <strong>{item.representativeName || 'Chưa có người đại diện'}</strong>
+            <span>{item.contactEmail || item.phone}</span>
+            {mapUrl && (
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer">Mở Google Maps</a>
+            )}
+            {(item.evidences ?? []).map((evidence) => {
+              const label = evidence.title || evidence.originalFileName || `Minh chứng #${evidence.id}`
+              if (evidence.sourceType === 'FILE') {
+                return (
+                  <AdminEvidenceDownloadButton
+                    key={evidence.id}
+                    evidenceId={evidence.id}
+                    fileName={evidence.originalFileName}
+                    label={label}
+                  />
+                )
+              }
+
+              const href = getEvidenceUrl(evidence.externalUrl)
+              return href ? (
+                <a key={evidence.id} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+              ) : <span key={evidence.id}>{label}</span>
+            })}
+          </div>
+        )
+      },
+    },
     {
       key: 'address',
       header: 'Địa chỉ',
