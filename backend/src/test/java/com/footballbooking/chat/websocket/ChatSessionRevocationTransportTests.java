@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.messaging.converter.SimpleMessageConverter;
 import org.springframework.messaging.MessageDeliveryException;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -70,6 +72,9 @@ class ChatSessionRevocationTransportTests {
 		context.addServletContainerInitializer(new WsSci(), Set.of());
 		app = new AnnotationConfigWebApplicationContext();
 		app.setServletContext(context.getServletContext());
+		// Exercise timer scheduling without spending most of the assertion window waiting.
+		app.getEnvironment().getPropertySources().addFirst(new MapPropertySource("transport-test", Map.of(
+				"app.chat.websocket.security.authentication-timeout", "3s")));
 		app.register(TestConfiguration.class);
 		Tomcat.addServlet(context, "dispatcher", new DispatcherServlet(app)).setLoadOnStartup(1);
 		context.addServletMappingDecoded("/", "dispatcher");
@@ -177,7 +182,9 @@ class ChatSessionRevocationTransportTests {
 			}
 		}, handshake, URI.create("ws://127.0.0.1:" + tomcat.getConnector().getLocalPort() + "/ws"))
 				.get(5, TimeUnit.SECONDS);
-		assertThat(closed.await(12, TimeUnit.SECONDS)).isTrue();
+		assertThat(closed.await(9, TimeUnit.SECONDS))
+				.as("unauthenticated socket receives a close frame")
+				.isTrue();
 		assertThat(closeStatus.get().getCode()).isEqualTo(1008);
 		// Tomcat calls the endpoint before changing CLOSING to CLOSED.
 		long closingDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
