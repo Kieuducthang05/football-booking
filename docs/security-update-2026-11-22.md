@@ -1,6 +1,6 @@
 # Tích hợp VNPay và bảo mật ngày 22/11/2026
 
-Nhánh `integrate-vnpay-security` kết hợp `main` tại `ca32fb5` với nhánh bảo mật tại `bd4de64`. Công việc thực hiện trong worktree riêng.
+Nhánh `thanhduc15/integrate-vnpay-security` kết hợp `main` tại `ca32fb5` với nhánh bảo mật tại `bd4de64`. Công việc thực hiện trong worktree riêng.
 
 ## Lịch sử migration
 
