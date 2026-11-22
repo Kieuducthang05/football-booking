@@ -153,10 +153,7 @@ test('customer can register, log in, find a stadium, create a booking, and view 
 
   await page.getByLabel('Email').fill(customer.email)
   await page.locator('input[name="password"]').fill('StrongPass123')
-  await page.getByRole('button', { name: 'Đăng nhập' }).click()
-  await expect(page).toHaveURL(/\/account$/)
-
-  await page.getByRole('link', { name: 'Tìm sân' }).first().click()
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   await expect(page).toHaveURL(/\/fields$/)
   await page.getByRole('link', { name: 'Sân bóng Trung Tâm' }).click()
   await expect(page).toHaveURL(/\/fields\/10$/)

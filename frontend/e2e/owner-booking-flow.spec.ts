@@ -111,7 +111,7 @@ test('owner can log in, view a booking, and confirm it', async ({ page }) => {
   await page.goto('/login')
   await page.getByLabel('Email').fill(owner.email)
   await page.getByLabel('Mật khẩu').fill('StrongPass123')
-  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   await expect(page).toHaveURL(/\/owner$/)
 
   await page.goto('/owner/bookings')
