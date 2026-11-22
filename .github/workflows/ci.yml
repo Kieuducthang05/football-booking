@@ -3,7 +3,7 @@ name: Community and chat CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, codex/integrate-vnpay-security]
 
 permissions:
   contents: read
