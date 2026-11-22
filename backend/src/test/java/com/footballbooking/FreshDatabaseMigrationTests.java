@@ -12,6 +12,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 class FreshDatabaseMigrationTests {
 
+	private static final int CURRENT_MIGRATION_COUNT = 41;
+
 	@Test
 	void migrationsCreateTheCurrentSchemaFromScratch() throws Exception {
 		try (PostgreSQLContainer postgres = postgres("fresh_fixed_slot_schema")) {
@@ -19,6 +21,52 @@ class FreshDatabaseMigrationTests {
 			migrate(postgres, null);
 
 			assertCurrentSchema(postgres);
+		}
+	}
+
+	@Test
+	void migrationsUpgradeVnPaySchemaAndInvalidateExistingResetCodes() throws Exception {
+		try (PostgreSQLContainer postgres = postgres("v38_vnpay_security_upgrade")) {
+			postgres.start();
+			migrate(postgres, "38");
+			assertSuccessfulMigrationCount(postgres, 38);
+
+			try (var connection = DriverManager.getConnection(
+					postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+					var statement = connection.createStatement()) {
+				statement.executeUpdate("""
+						INSERT INTO users (id, email, password_hash, full_name, role, status)
+						VALUES (4001, 'v38-customer@example.test', 'fixture-hash', 'Existing customer', 'CUSTOMER', 'ACTIVE')
+						""");
+				statement.executeUpdate("""
+						INSERT INTO password_reset_codes (id, user_id, code_hash, expires_at, max_attempts)
+						VALUES (4101, 4001, 'fixture-hash', CURRENT_TIMESTAMP + INTERVAL '10 minutes', 5)
+						""");
+				statement.executeUpdate("""
+						INSERT INTO stored_files (id, uploaded_by, purpose, status, original_file_name,
+						                         content_type, file_size, storage_key, checksum_sha256, deleted_at)
+						VALUES (3901, 4001, 'CHAT_ATTACHMENT', 'DELETED', 'old.pdf',
+						        'application/pdf', 1, '00000000-0000-4000-8000-000000003901.pdf',
+						        repeat('b', 64), CURRENT_TIMESTAMP)
+						""");
+			}
+			String vnpayHistory = queryScalar(postgres, """
+					SELECT string_agg(script || ':' || checksum, ',' ORDER BY installed_rank)
+					FROM flyway_schema_history WHERE version IN ('37', '38')
+					""");
+
+			migrate(postgres, null);
+			assertCurrentSchema(postgres);
+			assertThat(queryScalar(postgres, """
+					SELECT string_agg(script || ':' || checksum, ',' ORDER BY installed_rank)
+					FROM flyway_schema_history WHERE version IN ('37', '38')
+					""")).isEqualTo(vnpayHistory);
+			assertThat(queryScalar(postgres, "SELECT auth_version FROM users WHERE id = 4001"))
+					.isEqualTo("0");
+			assertThat(queryScalar(postgres, "SELECT (used_at IS NOT NULL)::text FROM password_reset_codes WHERE id = 4101"))
+					.isEqualTo("true");
+			assertThat(queryScalar(postgres, "SELECT (physical_deleted_at IS NULL)::text FROM stored_files WHERE id = 3901"))
+					.isEqualTo("true");
 		}
 	}
 
@@ -123,7 +171,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 36);
+			assertSuccessfulMigrationCount(postgres, CURRENT_MIGRATION_COUNT);
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -708,7 +756,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 36);
+			assertSuccessfulMigrationCount(postgres, CURRENT_MIGRATION_COUNT);
 			assertThat(queryScalar(postgres, """
 					SELECT old_status || ':' || new_status || ':' || changed_by || ':' || reason
 					FROM booking_status_history WHERE id = 9740
@@ -776,7 +824,7 @@ class FreshDatabaseMigrationTests {
 	}
 
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 36);
+		assertSuccessfulMigrationCount(postgres, CURRENT_MIGRATION_COUNT);
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",
@@ -788,7 +836,11 @@ class FreshDatabaseMigrationTests {
 				"legacy_occupancy_cases",
 				"legacy_occupancy_case_bookings",
 				"legacy_occupancy_backfill_readiness",
-				"refunds"))
+				"refunds",
+				"payment_attempts",
+				"payment_provider_events",
+				"payment_provider_event_raw_evidence",
+				"online_payment_completions"))
 				.allMatch(table -> {
 					try {
 						return tableExists(postgres, table);
@@ -797,6 +849,10 @@ class FreshDatabaseMigrationTests {
 						throw new IllegalStateException(exception);
 					}
 				});
+		assertThat(columnExists(postgres, "stored_files", "physical_deleted_at")).isTrue();
+		assertThat(columnExists(postgres, "users", "auth_version")).isTrue();
+		assertThat(columnExists(postgres, "refresh_tokens", "auth_version")).isTrue();
+		assertThat(columnExists(postgres, "password_reset_codes", "auth_version")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "pricing_mode")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "slot_template_id")).isTrue();
 		assertThat(columnExists(postgres, "bookings", "slot_duration_minutes")).isTrue();
@@ -829,6 +885,10 @@ class FreshDatabaseMigrationTests {
 				"ck_booking_status_history_new_audit_complete")).isTrue();
 		assertThat(indexExists(postgres, "ix_booking_status_history_correlation")).isTrue();
 		assertThat(indexExists(postgres, "uk_refunds_attempt_reference")).isTrue();
+		assertThat(indexExists(postgres, "uk_payment_attempts_provider_txn_ref")).isTrue();
+		assertThat(indexExists(postgres, "uk_payment_provider_events_fingerprint")).isTrue();
+		assertThat(indexExists(postgres, "idx_payment_provider_event_raw_purge")).isTrue();
+		assertThat(constraintExists(postgres, "ck_payment_provider_events_pending_effect")).isTrue();
 		assertThat(constraintExists(postgres, "ck_bookings_create_command_identity_pair")).isTrue();
 		assertThat(constraintExists(postgres,
 				"ck_bookings_create_command_fingerprint_sha256")).isTrue();

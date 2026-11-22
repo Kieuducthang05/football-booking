@@ -3,11 +3,9 @@ package com.footballbooking.payment.application;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
-import java.util.Locale;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
@@ -23,10 +21,9 @@ import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.payment.api.CreatePaymentRequest;
-import com.footballbooking.payment.api.PaymentCallbackRequest;
-import com.footballbooking.payment.api.PaymentCallbackStatus;
 import com.footballbooking.payment.api.PaymentResponse;
 import com.footballbooking.payment.domain.Payment;
+import com.footballbooking.payment.domain.PaymentAttempt;
 import com.footballbooking.payment.domain.PaymentMethod;
 import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.domain.PaymentStatus;
@@ -36,8 +33,6 @@ import com.footballbooking.payment.infrastructure.RefundRepository;
 
 @Service
 public class PaymentService {
-	private static final Duration CALLBACK_MAX_AGE = Duration.ofMinutes(5);
-	private static final Duration CALLBACK_MAX_CLOCK_SKEW = Duration.ofMinutes(1);
 
 	private static final int PAYMENT_REFERENCE_BYTES = 24;
 	private static final List<PaymentStatus> ACTIVE_STATUSES = List.of(
@@ -54,8 +49,7 @@ public class PaymentService {
 	private final RefundRepository refundRepository;
 	private final BookingRepository bookingRepository;
 	private final CurrentUserProvider currentUserProvider;
-	private final PaymentSignatureService signatureService;
-	private final PaymentCheckoutUrlFactory checkoutUrlFactory;
+	private final PaymentAttemptService attemptService;
 	private final ApplicationEventPublisher eventPublisher;
 	private final SecureRandom secureRandom;
 	private final Clock clock;
@@ -65,8 +59,7 @@ public class PaymentService {
 			RefundRepository refundRepository,
 			BookingRepository bookingRepository,
 			CurrentUserProvider currentUserProvider,
-			PaymentSignatureService signatureService,
-			PaymentCheckoutUrlFactory checkoutUrlFactory,
+			PaymentAttemptService attemptService,
 			ApplicationEventPublisher eventPublisher,
 			SecureRandom secureRandom,
 			Clock clock) {
@@ -74,21 +67,26 @@ public class PaymentService {
 		this.refundRepository = refundRepository;
 		this.bookingRepository = bookingRepository;
 		this.currentUserProvider = currentUserProvider;
-		this.signatureService = signatureService;
-		this.checkoutUrlFactory = checkoutUrlFactory;
+		this.attemptService = attemptService;
 		this.eventPublisher = eventPublisher;
 		this.secureRandom = secureRandom;
 		this.clock = clock;
 	}
 
 	@Transactional
-	public PaymentResponse create(CreatePaymentRequest request) {
+	public PaymentResponse create(CreatePaymentRequest request, String requestIpAddress) {
 		Long customerId = currentUserProvider.requireUserId();
 		if (request.method() == PaymentMethod.CASH) {
 			throw new BusinessException(
 					"CASH_PAYMENT_OWNER_ONLY",
 					"Cash payments can only be created by the Owner offline booking flow",
 					HttpStatus.FORBIDDEN);
+		}
+		if (request.method() != PaymentMethod.VNPAY) {
+			throw new BusinessException(
+					"PAYMENT_METHOD_NOT_AVAILABLE",
+					"Only the configured VNPay merchant flow is available for online checkout",
+					HttpStatus.CONFLICT);
 		}
 		Booking booking = bookingRepository.findOwnedByIdForUpdate(request.bookingId(), customerId)
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
@@ -109,7 +107,9 @@ public class PaymentService {
 				requireAuthoritativeGrossAmount(booking),
 				request.method(),
 				generateReference("PAY-", PAYMENT_REFERENCE_BYTES));
-		return toResponse(paymentRepository.saveAndFlush(payment));
+		Payment saved = paymentRepository.saveAndFlush(payment);
+		PaymentAttempt attempt = attemptService.createInitialAttempt(saved, requestIpAddress);
+		return toResponse(saved, attempt);
 	}
 
 	@Transactional(readOnly = true)
@@ -118,7 +118,7 @@ public class PaymentService {
 				paymentId,
 				currentUserProvider.requireUserId())
 				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
-		return toResponse(payment);
+		return toResponse(payment, attemptService.latestAttempt(payment).orElse(null));
 	}
 
 	@Transactional(readOnly = true)
@@ -127,7 +127,7 @@ public class PaymentService {
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 		return paymentRepository.findAllByBookingIdOrderByCreatedAtDescIdDesc(bookingId)
 				.stream()
-				.map(this::toResponse)
+				.map(payment -> toResponse(payment, attemptService.latestAttempt(payment).orElse(null)))
 				.toList();
 	}
 
@@ -137,7 +137,7 @@ public class PaymentService {
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
 		return paymentRepository.findAllByBookingIdOrderByCreatedAtDescIdDesc(bookingId)
 				.stream()
-				.map(this::toResponse)
+				.map(payment -> toResponse(payment, attemptService.latestAttempt(payment).orElse(null)))
 				.toList();
 	}
 
@@ -156,7 +156,7 @@ public class PaymentService {
 			throw conflict("PAYMENT_METHOD_NOT_CASH", "Only cash payments can be recorded manually");
 		}
 		if (payment.getStatus() == PaymentStatus.PAID) {
-			return toResponse(payment);
+			return toResponse(payment, attemptService.latestAttempt(payment).orElse(null));
 		}
 		if (payment.getStatus() != PaymentStatus.UNPAID) {
 			throw paymentFinalized(payment);
@@ -169,54 +169,7 @@ public class PaymentService {
 		payment.markPaid(null, Instant.now(clock));
 		Payment saved = paymentRepository.saveAndFlush(payment);
 		publishStatusChanged(saved, oldStatus);
-		return toResponse(saved);
-	}
-
-	@Transactional
-	public PaymentResponse handleCallback(
-			String providerValue,
-			PaymentCallbackRequest request,
-			String suppliedSignature) {
-		PaymentProvider provider = parseProvider(providerValue);
-		if (!signatureService.verify(provider, request, suppliedSignature)) {
-			throw new BusinessException(
-					"INVALID_PAYMENT_SIGNATURE",
-					"Payment callback signature is invalid",
-					HttpStatus.UNAUTHORIZED);
-		}
-		validateCallbackTimestamp(request.timestamp());
-
-		Payment observed = paymentRepository.findByPaymentReference(request.paymentReference())
-				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
-		Booking booking = bookingRepository.findByIdForUpdate(observed.getBooking().getId())
-				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
-		Payment payment = paymentRepository.findByIdForUpdate(observed.getId())
-				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
-
-		validateCallback(provider, request, payment);
-		PaymentStatus oldStatus = payment.getStatus();
-		if (request.status() == PaymentCallbackStatus.PAID) {
-			applyPaidCallback(payment, booking, request.providerTransactionId());
-		}
-		else {
-			applyFailedCallback(payment, request);
-		}
-		Payment saved = paymentRepository.saveAndFlush(payment);
-		if (saved.getStatus() != oldStatus) {
-			publishStatusChanged(saved, oldStatus);
-		}
-		return toResponse(saved);
-	}
-
-	private void validateCallbackTimestamp(Instant timestamp) {
-		Instant now = clock.instant();
-		if (timestamp.isBefore(now.minus(CALLBACK_MAX_AGE))
-				|| timestamp.isAfter(now.plus(CALLBACK_MAX_CLOCK_SKEW))) {
-			throw new BusinessException(
-					"PAYMENT_CALLBACK_EXPIRED",
-					"Payment callback timestamp is outside the accepted window",
-					HttpStatus.UNAUTHORIZED);
-		}
+		return toResponse(saved, attemptService.latestAttempt(saved).orElse(null));
 	}
 
 	@EventListener
@@ -236,86 +189,6 @@ public class PaymentService {
 			if (payment.getStatus() == PaymentStatus.PAID) {
 				createCompatibilityRefundIntent(payment, reason);
 			}
-		}
-	}
-
-	private void validateCallback(
-			PaymentProvider provider,
-			PaymentCallbackRequest request,
-			Payment payment) {
-		if (payment.getProvider() != provider) {
-			throw conflict(
-					"PAYMENT_PROVIDER_MISMATCH",
-					"Callback provider does not match the payment provider");
-		}
-		if (payment.getAmount().compareTo(request.amount()) != 0) {
-			throw conflict(
-					"PAYMENT_AMOUNT_MISMATCH",
-					"Callback amount does not match the booking amount");
-		}
-		if (paymentRepository.existsByProviderAndProviderTransactionIdAndIdNot(
-				provider,
-				request.providerTransactionId(),
-				payment.getId())) {
-			throw conflict(
-					"PROVIDER_TRANSACTION_ALREADY_USED",
-					"Provider transaction id is already attached to another payment");
-		}
-	}
-
-	private void applyPaidCallback(
-			Payment payment,
-			Booking booking,
-			String transactionId) {
-		if (payment.getStatus() == PaymentStatus.PAID) {
-			requireSameTransaction(payment, transactionId);
-			if (isCancelledBooking(booking)) {
-				createCompatibilityRefundIntent(
-						payment,
-						"Payment completed after booking cancellation");
-			}
-			return;
-		}
-		if (payment.getStatus() != PaymentStatus.PENDING) {
-			throw paymentFinalized(payment);
-		}
-
-		Instant now = Instant.now(clock);
-		payment.markPaid(transactionId, now);
-		if (isCancelledBooking(booking)) {
-			createCompatibilityRefundIntent(
-					payment,
-					"Payment completed after booking cancellation");
-		}
-		// S2-02 intentionally does not confirm the booking here. The official
-		// provider adapter and atomic paid-to-confirmed orchestration are owned by
-		// S2-02A/S2-03 and must invoke BookingTransitionService with verified
-		// provider evidence.
-	}
-
-	private void applyFailedCallback(Payment payment, PaymentCallbackRequest request) {
-		if (payment.getStatus() == PaymentStatus.FAILED) {
-			requireSameTransaction(payment, request.providerTransactionId());
-			return;
-		}
-		if (payment.getStatus() == PaymentStatus.PAID) {
-			requireSameTransaction(payment, request.providerTransactionId());
-			return;
-		}
-		if (payment.getStatus() != PaymentStatus.PENDING) {
-			throw paymentFinalized(payment);
-		}
-		payment.markFailed(
-				request.providerTransactionId(),
-				normalizeReason(request.failureReason(), "Provider reported payment failure"));
-	}
-
-	private void requireSameTransaction(Payment payment, String transactionId) {
-		if (payment.getProviderTransactionId() == null
-				|| !payment.getProviderTransactionId().equals(transactionId)) {
-			throw conflict(
-					"PAYMENT_CALLBACK_CONFLICT",
-					"Payment was already finalized by another provider transaction");
 		}
 	}
 
@@ -344,18 +217,6 @@ public class PaymentService {
 				|| booking.getStatus() == BookingStatus.EXPIRED;
 	}
 
-	private PaymentProvider parseProvider(String value) {
-		try {
-			return PaymentProvider.valueOf(value.trim().toUpperCase(Locale.ROOT));
-		}
-		catch (IllegalArgumentException | NullPointerException exception) {
-			throw new BusinessException(
-					"UNSUPPORTED_PAYMENT_PROVIDER",
-					"Payment provider is not supported",
-					HttpStatus.BAD_REQUEST);
-		}
-	}
-
 	private String normalizeReason(String reason, String fallback) {
 		if (reason == null || reason.isBlank()) {
 			return fallback;
@@ -369,10 +230,11 @@ public class PaymentService {
 		return prefix + Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 	}
 
-	private PaymentResponse toResponse(Payment payment) {
+	private PaymentResponse toResponse(Payment payment, PaymentAttempt attempt) {
 		return PaymentResponse.from(
 				payment,
-				checkoutUrlFactory.create(payment),
+				attempt == null ? null : attemptService.checkoutUrl(attempt),
+				attempt,
 				refundRepository.findAllByPaymentIdOrderByCreatedAtDescIdDesc(payment.getId()));
 	}
 

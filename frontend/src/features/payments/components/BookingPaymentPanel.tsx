@@ -30,9 +30,7 @@ const paymentMethodLabels: Record<PaymentMethod, string> = {
 }
 
 const onlinePaymentMethodLabels: Record<OnlinePaymentMethod, string> = {
-  BANK_TRANSFER: paymentMethodLabels.BANK_TRANSFER,
   VNPAY: paymentMethodLabels.VNPAY,
-  MOMO: paymentMethodLabels.MOMO,
 }
 
 const paymentStatusLabels: Record<PaymentStatus, string> = {

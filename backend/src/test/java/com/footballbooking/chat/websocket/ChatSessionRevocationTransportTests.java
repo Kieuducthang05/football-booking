@@ -129,8 +129,10 @@ class ChatSessionRevocationTransportTests {
 
 	@Test
 	void idleSessionClosesAtTokenExpiryWithoutClientActivity() throws Exception {
-		var session = connect("short", Instant.now().plusSeconds(2));
-		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+		// Allow the STOMP handshake to finish before exercising idle expiry.
+		var session = connect("short", Instant.now().plusSeconds(8));
+		assertThat(session.isConnected()).isTrue();
+		long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15);
 		while (session.isConnected() && System.nanoTime() < deadline) Thread.sleep(20);
 		assertThat(session.isConnected()).isFalse();
 	}
@@ -175,13 +177,14 @@ class ChatSessionRevocationTransportTests {
 		AtomicReference<CloseStatus> closeStatus = new AtomicReference<>();
 		WebSocketHttpHeaders handshake = new WebSocketHttpHeaders();
 		handshake.setOrigin("http://localhost:5173");
+		// The client handshake has its own budget before checking the server's close frame.
 		var socket = new StandardWebSocketClient().execute(new TextWebSocketHandler() {
 			@Override public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
 				closeStatus.set(status);
 				closed.countDown();
 			}
 		}, handshake, URI.create("ws://127.0.0.1:" + tomcat.getConnector().getLocalPort() + "/ws"))
-				.get(5, TimeUnit.SECONDS);
+				.get(15, TimeUnit.SECONDS);
 		assertThat(closed.await(9, TimeUnit.SECONDS))
 				.as("unauthenticated socket receives a close frame")
 				.isTrue();

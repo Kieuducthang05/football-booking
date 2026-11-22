@@ -47,7 +47,8 @@ import com.footballbooking.user.infrastructure.UserRepository;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-@SpringBootTest
+// MockMvc tests share one client IP. AuthRateLimitFilterTests exercises the quota separately.
+@SpringBootTest(properties = "app.security.auth-rate-limit.enabled=false")
 @AutoConfigureMockMvc
 class AuthIntegrationTests extends PostgresIntegrationTest {
 

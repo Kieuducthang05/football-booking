@@ -78,12 +78,13 @@ public class SecurityConfig {
 								"/actuator/health",
 								"/actuator/health/**",
 								"/api/fields/*/availability",
-								"/api/stadiums/**")
+								"/api/stadiums/**",
+								"/api/payments/vnpay/ipn",
+								"/api/payments/vnpay/return")
 						.permitAll()
 						.requestMatchers("/ws", "/ws/**")
 						.permitAll()
 						.requestMatchers(HttpMethod.POST,
-								"/api/payments/callbacks/**",
 								"/api/auth/register",
 								"/api/auth/login",
 								"/api/auth/google",

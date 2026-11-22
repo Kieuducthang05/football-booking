@@ -90,8 +90,20 @@ app:
   mail:
     from: ${MAIL_FROM:${MAIL_USERNAME:}}
   payment:
-    callback-secret: ${PAYMENT_CALLBACK_SECRET}
-    checkout-base-url: ${PAYMENT_CHECKOUT_BASE_URL}
+    vnpay:
+      contract-version: ${VNPAY_CONTRACT_VERSION}
+      tmn-code: ${VNPAY_TMN_CODE}
+      hash-secret: ${VNPAY_HASH_SECRET}
+      payment-url: ${VNPAY_PAYMENT_URL}
+      return-url: ${VNPAY_RETURN_URL}
+      ipn-url: ${VNPAY_IPN_URL}
+      currency: ${VNPAY_CURRENCY}
+      response-success-code: ${VNPAY_RESPONSE_SUCCESS_CODE}
+      transaction-success-code: ${VNPAY_TRANSACTION_SUCCESS_CODE}
+      order-type: ${VNPAY_ORDER_TYPE}
+      locale: ${VNPAY_LOCALE}
+      checkout-duration: ${VNPAY_CHECKOUT_DURATION}
+      raw-evidence-retention: 180d
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
   storage:

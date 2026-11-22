@@ -41,7 +41,7 @@ V36 is additive and legacy-safe. Historical rows retain their original data and 
 ## Compatibility and downstream ownership
 
 - Existing legacy `PENDING_CONFIRMATION` and `REJECTED` values remain readable. Owner confirm/reject endpoints preserve object authorization but fail closed with `BOOKING_LEGACY_TRANSITION_UNAVAILABLE`.
-- The generic payment callback may update payment state but no longer changes booking state. S2-02A must establish official VNPay identity/evidence; S2-03 must atomically invoke the guarded paid-to-confirmed command.
+- The generic callback surface was removed by S2-02A. S2-03 now consumes persisted verified VNPay evidence and invokes the guarded paid-to-confirmed command inside one payment/booking/history/completion transaction; see `atomic-paid-to-confirmed.md`.
 - Direct cancellation, expiry, or Owner completion fails closed with `BOOKING_LIFECYCLE_ORCHESTRATION_REQUIRED` when a canonical occupancy exists. S2-05A/S2-04/S2-08 must invoke the guard inside the unified occupancy lifecycle transaction.
 - S2-04 owns the expiry worker and atomic release; S2-07 owns system completion; S2-05/S2-06 own refund and late-payment orchestration; S3-01 owns Admin recovery through the same invariant boundary.
 - No scheduler, official provider adapter, refund execution, policy engine, or Admin recovery command is introduced by S2-02.
@@ -60,3 +60,7 @@ Policy and identity failures occur before mutation. Booking update and history i
 - `FreshDatabaseMigrationTests`: fresh/representative V36 migration, preservation of legacy null metadata, acceptance of system audit rows, and rejection of new incomplete audit rows.
 
 Final verification on 2026-09-23: targeted policy/service 61/61, V36 migration 9/9, booking API authorization/rollback 6/6, booking/payment/Owner regression 20/20, OpenAPI contract 1/1, full Java 21/PostgreSQL 17.11/Testcontainers suite 296/296, and backend executable package all pass.
+
+## S2-03 integration update — 2026-10-07
+
+IPN ingestion commits evidence before a separate business transaction. The S2-03 orchestrator establishes day guard → booking → payment → occupancy → event locks, revalidates persisted identity/money and the active online occupancy/source generation, calls `Payment.markPaid`, then this service with SYSTEM/VERIFIED_PAYMENT_CALLBACK and backend event correlation. Existing synchronous persisted notifications join the transaction. History or event-finalization failure rolls back Payment, Booking, history, notifications and technical completion together. Exact/distinct same-charge duplicates do not invoke this transition again. Terminal/ineligible/split state remains fail closed; S2-06 recovery is not implemented. Browser Return and Owner/Customer are not trusted payment sources. Sandbox/Pilot release gates remain unchanged.

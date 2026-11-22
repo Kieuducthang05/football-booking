@@ -35,8 +35,6 @@ jobs:
         env:
           DB_PASSWORD: ci-database-password
           JWT_SECRET: ci-only-jwt-secret-with-at-least-32-bytes
-          PAYMENT_CALLBACK_SECRET: ci-only-callback-secret-at-least-32-bytes
-          PAYMENT_CHECKOUT_BASE_URL: https://payment.example/checkout
           CORS_ALLOWED_ORIGINS: https://web.example
           CHAT_WS_ALLOWED_ORIGINS: https://web.example
           BACKEND_IMAGE: football-booking-api
@@ -51,8 +49,6 @@ jobs:
         env:
           DB_PASSWORD: ci-database-password
           JWT_SECRET: ci-only-jwt-secret-with-at-least-32-bytes
-          PAYMENT_CALLBACK_SECRET: ci-only-callback-secret-at-least-32-bytes
-          PAYMENT_CHECKOUT_BASE_URL: https://payment.example/checkout
           CORS_ALLOWED_ORIGINS: https://web.example
         run: |
           compose=(docker compose -p backup-ci -f compose.yaml -f compose.backup.yaml --profile backup)

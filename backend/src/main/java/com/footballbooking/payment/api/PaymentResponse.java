@@ -3,8 +3,10 @@ package com.footballbooking.payment.api;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import com.footballbooking.payment.domain.Payment;
+import com.footballbooking.payment.domain.PaymentAttempt;
 import com.footballbooking.payment.domain.PaymentMethod;
 import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.domain.PaymentStatus;
@@ -19,6 +21,8 @@ public record PaymentResponse(
 		PaymentProvider provider,
 		String paymentReference,
 		String paymentUrl,
+		UUID paymentAttemptId,
+		String providerTransactionReference,
 		String providerTransactionId,
 		String refundReference,
 		Instant paidAt,
@@ -30,9 +34,16 @@ public record PaymentResponse(
 		long version,
 		List<RefundResponse> refunds) {
 
+	@Override
+	public String toString() {
+		return "PaymentResponse[id=" + id + ", bookingId=" + bookingId
+				+ ", status=" + status + ", paymentUrl=[REDACTED]]";
+	}
+
 	public static PaymentResponse from(
 			Payment payment,
 			String paymentUrl,
+			PaymentAttempt attempt,
 			List<Refund> refunds) {
 		Refund latestRefund = refunds.isEmpty() ? null : refunds.getFirst();
 		return new PaymentResponse(
@@ -44,6 +55,8 @@ public record PaymentResponse(
 				payment.getProvider(),
 				payment.getPaymentReference(),
 				paymentUrl,
+				attempt == null ? null : attempt.getAttemptId(),
+				attempt == null ? null : attempt.getMerchantTransactionReference(),
 				payment.getProviderTransactionId(),
 				latestRefund == null ? payment.getRefundReference() : latestRefund.getAttemptReference(),
 				payment.getPaidAt(),

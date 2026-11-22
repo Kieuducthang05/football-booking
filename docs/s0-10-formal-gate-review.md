@@ -82,7 +82,7 @@ Không còn nhiều cách diễn giải hợp lệ cho payment idempotency, refu
 - Policy/snapshot/calculation/cancellation orchestration: S2-05A.
 - Settlement/adjustment/payout: S2-09..S2-12.
 
-VNPay merchant sandbox credentials/network contract remains an execution dependency for S2-02A, not a missing P0 semantics decision. Raw-event retention remains undecided; no destructive purge/retention job may ship until that operational decision is accepted.
+VNPay merchant sandbox credentials/network contract remains an execution dependency for S2-02A, not a missing P0 semantics decision. Raw-event retention was accepted on 2026-09-29: normalized evidence follows payment history, while redacted raw IPN evidence is purged after exactly 180 days.
 
 ## 7. Time/legacy readiness
 
@@ -139,7 +139,8 @@ Assertions/harness must be updated with their downstream frontend behavior slice
 - R-021 correlation/history completeness; R-022 production admin-secret hardening.
 - R-023 mocked/default Playwright limitations.
 - R-024 dirty-worktree/commit-isolation risk; preserve existing changes and review scope before commit.
-- DEC-002 raw provider-event retention must be accepted before a destructive retention job/Pilot policy; DEC-007 credentials/network setup is required before S2-02A provider execution; DEC-008 remains a Stage-4 Pilot gate.
+- Update 2026-09-29: DEC-002 retention and DEC-007 contract semantics are accepted. S2-02A PostgreSQL execution evidence is PASS; only the merchant-approved Sandbox credentials/network contract test remains before closure. DEC-008 remains a Stage-4 Pilot gate.
+- Project-owner-approved update 2026-10-07 (DEC-007): S2-03 local implementation/test may start on the passing S2-02A foundation before Sandbox execution. Merchant-approved Sandbox contract evidence remains mandatory for S2-02A closure and before real-payment/Pilot activation; S3-02 retains this release gate. This exception does not waive provider verification, PostgreSQL integrity, policy gates or other task dependencies.
 
 Open P0 entries R-001..R-011 and R-014..R-018 are implementation/operational risks owned by the approved backlog; they do not represent unresolved Stage-0 semantics. They must be closed by their merge/Pilot gates before real-money or Pilot operation.
 

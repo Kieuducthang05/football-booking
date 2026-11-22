@@ -140,7 +140,7 @@ Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận h
 
 ## Stage 4 đến Stage 7
 
-- **Stage 4:** chỉ mở cohort 3–5 sân, 20–30 user, một khu vực sau khi Stage 0–3 gate xanh và không còn P0 blocker. Settlement/refund thủ công chỉ được phép có owner, runbook và audit.
+- **Stage 4:** chỉ mở cohort 3–5 sân, 20–30 user, một khu vực sau khi Stage 0–3 gate xanh và không còn P0 blocker. Merchant-approved VNPay Sandbox contract evidence và S2-02A CLOSED là gate bắt buộc trước real-payment activation/Pilot; local mock tests của S2-03 không thay thế gate này. Settlement/refund thủ công chỉ được phép có owner, runbook và audit.
 - **Stage 5:** đóng P0 theo root cause và regression test; security/dependency review; core load test; gateway timeout/retry; structured metrics; restore/migration/rollback rehearsal; privacy/retention; CI/CD smoke.
 - **Stage 6:** cohort 5–10 owner, 50–100+ user; đo funnel, repeat booking, refund, calendar freshness, zero result; game day payment/refund outage và restore; weekly go/no-go.
 - **Stage 7:** chốt địa lý/capacity/support/SLO/launch owner; freeze high-risk changes; full smoke; rollback/status/incident command; review 24h, 72h và 2 tuần.
@@ -169,7 +169,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 - **Stage:** 0
 - **Task ID:** S0-12
-- **Status:** DECIDED bởi Stage 0 P0 Decision Package; raw gateway-event retention còn tách riêng.
+- **Status:** DECIDED bởi Stage 0 P0 Decision Package; raw gateway-event retention đã được chốt ngày 2026-09-29 và triển khai trong S2-02A.
 - **Tên task:** Khóa guard cho payment và refund lifecycle
 - **Mục tiêu:** định nghĩa transition hợp lệ cho tập status đã duyệt mà không bổ sung status mới.
 - **Priority:** P0 blocker
@@ -463,26 +463,36 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Priority:** P0
 - **Scope:** gateway abstraction + VNPay adapter; merchant configuration; checkout/request/reference identity; official callback/IPN signature verification; merchant/account/currency/amount/booking reference validation; persisted provider transaction/reference/raw evidence theo retention policy; idempotent event processing và duplicate/out-of-order strategy.
 - **Acceptance criteria:** invalid signature/merchant/amount/reference không đổi money/booking state; cùng provider event/reference không xử lý hai lần; out-of-order không downgrade `PAID`; secrets không log/persist plaintext; timeout/unknown có durable evidence để reconcile; callback handler chỉ gọi central payment/booking guards.
-- **Dependency:** S2-01, S2-02, DEC-007; official merchant sandbox credentials/network contract là execution dependency.
+- **Dependency:** S2-01, S2-02, DEC-007; merchant Sandbox credentials/network contract là execution dependency cho S2-02A closure và real-payment/Pilot release, không chặn S2-03 local implementation theo clarification 2026-10-07.
 - **Files likely affected:** payment gateway ports/adapter/config, checkout/callback API, provider-event repository, secret configuration, observability.
 - **Migration impact:** có thể có; durable provider event/reference/idempotency tables/indexes.
 - **Test cần có:** official signature fixtures/sandbox contract, merchant/account/currency/amount/reference mismatch, duplicate/concurrent/out-of-order callback, timeout/unknown, secret/logging checks, PostgreSQL uniqueness.
 - **Risk nếu triển khai sai:** giả callback, confirm sai merchant/amount, double processing hoặc mất evidence reconciliation.
+- **Implementation 2026-09-29:** V37 thêm immutable `payment_attempts` (PostgreSQL trigger từ chối mọi update), normalized `payment_provider_events` và raw-evidence table tách riêng; adapter VNPay 2.1.0 ký/xác minh HMAC-SHA512, amount ×100, merchant/reference/relation/currency/amount verification; PostgreSQL unique fingerprint là idempotency authority. Exact duplicate chỉ tăng receipt count, observation khác cùng TxnRef được giữ. Valid verified success chỉ được đánh dấu `PENDING_S2_03`, không mutate Payment/Booking. Raw payload redact credential, giới hạn 32 KiB và purge sau đúng 180 ngày; normalized event giữ cùng payment history. Generic callback prototype đã bị loại khỏi production surface. Chi tiết tại `docs/vnpay-integration.md`.
+- **Verification 2026-09-29:** deterministic adapter/service 5/5; VNPay PostgreSQL integration 5/5; Admin notification regression 4/4; V37 fresh/upgrade migration 9/9; OpenAPI 1/1; full Java 21/PostgreSQL 17/Testcontainers suite 305 tests, 0 failure/error (6 obsolete generic-callback tests disabled); backend package, frontend payment component 1/1 và frontend production build đều PASS. Merchant-approved Sandbox environment variables chưa được cung cấp, vì vậy sandbox contract test chưa chạy.
+- **Status:** **IMPLEMENTED; LOCAL FOUNDATION PASS; CLOSURE BLOCKED** chỉ bởi merchant-approved VNPay Sandbox contract test. Local foundation đủ điều kiện bắt đầu S2-03 theo DEC-007 clarification 2026-10-07; real-payment/Pilot release vẫn BLOCKED. Không được đổi S2-02A thành CLOSED chỉ dựa trên public example hoặc test credentials giả.
+- **Closure preparation 2026-10-07:** project owner xác nhận chưa có tài khoản/cấu hình merchant Sandbox. Đã xóa disabled generic callback suite và sáu shim; coverage về payment authority/authorization, attempt reuse/new identity, forged-delivery anti-poisoning, unknown evidence và exact raw-purge boundary chuyển sang VNPay suite đang chạy. `VnPayProperties.toString()` redact merchant configuration. `tools/Test-VnPaySandboxReadiness.ps1` và `docs/vnpay-sandbox-closure-runbook.md` chuẩn bị secure-config preflight/real checkout-IPN execution; preflight không phải Sandbox contract evidence. Task giữ closure BLOCKED đến khi có merchant account và execution record thật.
+- **Verification 2026-10-07:** full Java 21/PostgreSQL/Testcontainers backend suite 304/304 PASS, 0 failure/error/skipped; VNPay integration 9/9, adapter 5/5 và payment service 1/1 PASS. Adapter unit rerun sau checkout/payment-response diagnostic redaction và backend executable package đều PASS. Secure-config preflight kiểm tra cả missing configuration và synthetic ready configuration, không in credential. Merchant Sandbox contract vẫn NOT EXECUTED.
 
 ### S2-03 — Verified online payment tự confirm booking
 
 - **Stage:** 2
 - **Task ID:** S2-03
+- **Status:** **CLOSED (LOCAL CODE/TEST SCOPE)** ngày 2026-10-07 theo project-owner approval/DEC-007. Full local implementation/validation đã PASS; S2-02A merchant Sandbox closure vẫn pending và real-payment/Pilot release gate vẫn BLOCKED.
 - **Tên task:** Atomic paid-to-confirmed transition
 - **Mục tiêu:** callback hợp lệ chuyển payment `PAID` và booking `CONFIRMED` trong cùng transaction.
 - **Priority:** P0
-- **Scope:** gateway identity/amount/reference verification; booking guard; duplicate callback idempotency; không gồm late callback.
+- **Scope:** consume durable verified-success events từ S2-02A; atomic payment/booking guard và event business-effect claim; duplicate/concurrent event idempotency; không gồm late callback. Local tests dùng synthetic signed observations đi qua adapter/event foundation thật trên PostgreSQL, mock provider delivery chỉ ở test boundary.
 - **Acceptance criteria:** không Owner confirmation; invalid callback không đổi state; duplicate trả cùng outcome; payment và booking không lệch nhau.
-- **Dependency:** S2-02, S2-02A.
+- **Dependency để triển khai/code-test:** S2-02 CLOSED và S2-02A local foundation PASS (đã đạt). Không yêu cầu S2-02A CLOSED để bắt đầu/completion code-test slice này. **Dependency để release real payments/Pilot:** merchant-approved Sandbox contract PASS, S2-02A CLOSED và các downstream P0/release gates.
 - **Files likely affected:** payment callback/application, booking transition service, gateway event repository.
 - **Migration impact:** dùng S2-01; gateway-event migration có thể cần riêng.
-- **Test cần có:** valid/invalid/duplicate/concurrent/out-of-order callback và rollback injection.
+- **Test cần có:** valid/invalid/duplicate/concurrent/out-of-order synthetic signed callback đi qua durable VNPay foundation, PostgreSQL atomicity/idempotency và rollback injection. Synthetic success phải thỏa full verification trước business effect; không inject PAID hoặc bypass signature trong runtime. Sandbox E2E là release evidence riêng do S2-02A closure/S3-02 giữ.
 - **Risk nếu triển khai sai:** confirm unpaid booking hoặc paid booking không được giữ slot đúng.
+
+- **Implementation 2026-10-07:** production IPN commits S2-02A evidence before a separate atomic business transaction. Persisted event UUID drives Event → Attempt → Payment → Booking validation, exact VND/snapshot/references and unchanged active online occupancy/source generation. Locks: day guard → booking → payment → occupancy → event. Existing Payment domain + SYSTEM booking guard, authoritative history, synchronous persisted notifications, V38 completion ledger and APPLIED/ALREADY_APPLIED event finalization commit/rollback together. Exact pending duplicates and a bounded scheduled persisted-evidence worker retry the same processor; distinct same-charge observations remain separate without repeated effects. Failed/late/ineligible/split/missing/released state retains evidence and explicit errors, with no revival/refund/repair. Contract/audit/required-test map: `docs/atomic-paid-to-confirmed.md`.
+- **Verification:** orchestration 20/20 + VNPay foundation 9/9; selected regressions 94/94; fresh/representative migration 9/9 + V37→V38 preserved-evidence upgrade 1/1; full clean Java 21/PostgreSQL/Testcontainers backend 325/325, 0 failures/errors/skipped; executable package, OpenAPI 1/1 and diff check PASS. Independent exact/distinct/retry transactions, provider-charge uniqueness, day-lock ordering, history/finalization rollback and durable worker recovery are proven. Frontend tests/build not run because public frontend contract/code is unchanged.
+- **Residual:** S2-02A remains IMPLEMENTED/LOCAL FOUNDATION PASS/CLOSURE BLOCKED by merchant Sandbox contract. Local S2-03 does not enable real-payment/Pilot or production policy source. Downstream ownership/dependencies remain unchanged; no next task, credentials, commit or push was started.
 
 ### S2-04 — Payment expiration và slot release
 
@@ -658,7 +668,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Priority:** P0 gate
 - **Scope:** Testcontainers/PostgreSQL; online/offline/block/closure races; callback/expiry/refund/admin races; migration fresh/upgrade.
 - **Acceptance criteria:** CI chạy xanh lặp lại; mỗi P0 risk map tới test; exactly-one-success cho overlap; không test bằng H2 thay PostgreSQL.
-- **Dependency:** S1-03..08, S2-03..08, S3-01.
+- **Dependency:** S1-03..08, S2-03..08, S3-01; trước real-payment/Pilot release bắt buộc S2-02A CLOSED với merchant-approved VNPay Sandbox contract evidence (DEC-007 clarification 2026-10-07).
 - **Files likely affected:** backend integration/concurrency tests, CI workflow, test fixtures/runbook.
 - **Migration impact:** none production; test migration verification.
 - **Test cần có:** toàn bộ matrix nêu trong scope, stress loop và failure diagnostics.
@@ -672,7 +682,7 @@ S0-09 và M0-01 đã CLOSED. Planning/decision blockers tìm thấy bởi S0-10 
 
 Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01 -> S1-08` đã hoàn tất. S1-06 online path vẫn fail closed cho tới policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02. Offline owner flow không đi qua online policy gate và giữ policy provenance legacy-unknown cho tới task policy cutover, không fabricate snapshot.
 
-Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A -> S2-03/S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` theo dependency chi tiết.
+Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A local foundation PASS -> S2-03 local implementation/test`; S2-02A merchant Sandbox closure chạy độc lập khi có cấu hình và vẫn bắt buộc trước real-payment/Pilot release. Nhánh `S2-02A -> S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` giữ dependency chi tiết của từng task; exception 2026-10-07 chỉ mở S2-03 local work.
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 

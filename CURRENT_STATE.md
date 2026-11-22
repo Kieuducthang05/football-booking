@@ -1,12 +1,14 @@
 # Current State của Football Booking
 
-Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-09-23
+Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-10-07
 Nguồn chỉ đạo: Football Booking Final Master Plan v1.0 ngày 2026-09-09  
 Phạm vi: kiểm tra tĩnh repository và chạy build/test có thể thực hiện trong môi trường hiện tại. Tài liệu này không coi sự hiện diện của entity, controller hoặc UI là bằng chứng hoàn thành.
 
 ## Kết luận điều hành
 
-Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-09-23, S0-09, M0-01, `S1-00A` through `S1-08`, `S2-01` và `S2-02` đã CLOSED. Online create, owner block/closure và owner offline create dùng canonical occupancy boundary; V35 đã tách payment/refund persistence; V36 bổ sung actor/source/correlation audit legacy-safe và bắt buộc metadata đầy đủ cho row mới. Existing-booking status mutation đã gom vào một guard theo DEC-001; legacy Owner confirm/reject fail closed và payment prototype không còn tự đổi booking. Backend có 36 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source; provider execution, atomic paid-to-confirmed, occupancy lifecycle release, expiry, refund aggregate reservation và late-callback orchestration vẫn là downstream. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
+Repository đã là một modular monolith có phạm vi chức năng rộng. Đến 2026-10-07, S0-09, M0-01, `S1-00A` through `S1-08`, `S2-01` và `S2-02` đã CLOSED; `S2-02A` đã IMPLEMENTED nhưng chưa CLOSED do còn thiếu merchant-approved Sandbox contract test. Online create, owner block/closure và owner offline create dùng canonical occupancy boundary; V35 đã tách payment/refund persistence; V36 bổ sung transition audit; V37 bổ sung immutable VNPay attempts và durable provider-event evidence. Existing-booking status mutation đã gom vào một guard theo DEC-001; generic payment prototype đã bị loại khỏi production surface. S2-03 đã CLOSED cho local code/test slice theo DEC-007 exception; V38 nối atomic verified paid-to-confirmed và durable retry vào IPN. Backend có 38 migration. Production online endpoint vẫn cố ý fail closed với `CANCELLATION_POLICY_REQUIRED` vì S2-05A chưa có authoritative policy source; occupancy lifecycle release, expiry, refund execution/reservation và late-callback orchestration vẫn là downstream. Kết quả này không phải production/staging activation hoặc Pilot 0 readiness.
+
+**Sequencing update — project owner approved 2026-10-07:** S2-03 đã hoàn tất local implementation/test trên S2-02A local foundation PASS bằng synthetic signed provider observations đi qua actual adapter trên PostgreSQL; full backend 325/325 và Java 21 package PASS. S2-02A vẫn chưa CLOSED do chưa có merchant Sandbox execution. Đây là exception cho dependency code/test của S2-03; merchant Sandbox PASS vẫn bắt buộc trước real-payment activation/Pilot và không mở runtime mock-success flow.
 
 ## Project structure
 
@@ -14,7 +16,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 |---|---|---|
 | `frontend/` | React SPA theo feature | React 19, TypeScript 5.9, Vite 7, React Router, TanStack Query, Axios, React Hook Form, Zod; Vitest và Playwright |
 | `backend/` | Spring Boot modular monolith | Java 21 target, Spring Boot 4.1, MVC, Security, JPA, Flyway, WebSocket, Actuator, Prometheus |
-| `backend/src/main/resources/db/migration/` | Schema PostgreSQL | 36 migration Flyway, gồm immutable snapshots, canonical timestamps, occupancy persistence/backfill/constraints/source generations, online-create idempotency, owner-override tombstones, payment/refund lifecycle và booking transition audit |
+| `backend/src/main/resources/db/migration/` | Schema PostgreSQL | 38 migration Flyway, gồm immutable snapshots, canonical timestamps, occupancy persistence/backfill/constraints/source generations, online-create idempotency, owner-override tombstones, payment/refund lifecycle, booking transition audit, VNPay attempt/event evidence và atomic online completion ledger |
 | `backend/deploy/` | Tài liệu và cấu hình deploy | Docker, Caddy, staging/production/rollback, chat load test |
 | `.github/workflows/ci.yml` | CI | Workflow tồn tại; cần đối chiếu kết quả thực tế trên remote CI trước khi dùng làm gate |
 | `docs/` | Contract và kế hoạch kỹ thuật hiện có | WebSocket contract, fixed-slot booking, frontend API map, production scale plan |
@@ -34,7 +36,7 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | `auth`, `user`, `config/security` | đăng ký, đăng nhập, refresh token, Google login, reset password, profile, role guard, rate limit | Có unit/integration test; full Java 21/PostgreSQL suite đã chạy trong S0-09 runtime baseline |
 | `owner`, `stadium`, `field`, `pricing` | đăng ký owner/location, sân/field, opening hours, fixed-slot plan/template/override | Có service, migration, UI và integration test |
 | `booking` | availability, tạo fixed-slot, list/detail/cancel, guarded completion và history | S2-02 central guard khóa actor/source/time/payment; legacy confirm/reject chỉ đọc/fail closed; occupancy release/policy/provider orchestration còn downstream |
-| `payment` | canonical payment/refund entities, V35 constraints/migration, create/callback prototype, amount/provider/reference validation, cash-paid | S2-01 persistence đã CLOSED; chưa có official provider client/E2E, expiry, cumulative refund reservation hoặc reconciliation |
+| `payment` | canonical payment/refund entities, V35 constraints, V37 VNPay 2.1.0 adapter, immutable attempt/TxnRef, signed checkout và durable IPN evidence | S2-02A foundation và S2-03 atomic normal effect/retry PostgreSQL PASS; còn thiếu merchant-approved Sandbox contract, expiry, cumulative refund reservation và late/reconciliation handling |
 | `admin`, `notification`, `review` | quản trị user/booking, audit một số action, notification, review | Có implementation/test nhưng chưa có operational recovery/timeline hợp nhất theo Master Plan |
 | `file`, `storage`, `safety`, `community`, `chat` | upload, moderation, forum, direct chat, WebSocket | Phạm vi rộng hơn core booking; không được dùng để suy ra gate Stage 0–3 đã đạt |
 
@@ -75,6 +77,10 @@ Repository đã là một modular monolith có phạm vi chức năng rộng. Đ
 | S2-02 transition/migration/API targeted | PASS 2026-09-23 | Policy/service 61/61; V36 fresh/upgrade 9/9; booking authorization + forced-history rollback 6/6; booking/payment/owner regression 20/20 trên PostgreSQL 17.11 |
 | `mvn.cmd test` sau S2-02 final | PASS 2026-09-23 | Java 21/PostgreSQL 17.11/Testcontainers: 296/296, 0 failures, 0 errors, 0 skipped; gồm OpenAPI contract 1/1 và V36 migration 9/9 |
 | `mvn.cmd -DskipTests package` sau S2-02 | PASS 2026-09-23 | Java 21 compile/test-compile và Spring Boot executable JAR/repackage pass |
+| S2-02A targeted backend | PASS 2026-09-29 | Adapter/service 5/5; VNPay PostgreSQL integration 5/5; Admin notification regression 4/4; V37 fresh/upgrade migration 9/9; OpenAPI 1/1 |
+| `mvn -q test` sau S2-02A | PASS 2026-09-29 | Java 21/PostgreSQL 17/Testcontainers: 305 tests, 0 failures, 0 errors, 6 obsolete generic-callback tests disabled |
+| S2-02A package/frontend | PASS 2026-09-29 | Backend executable package, frontend payment component 1/1 và TypeScript/Vite production build PASS; full frontend có 2 unrelated pre-existing timing failures ngoài payment slice |
+| S2-02A cleanup/hardening full backend | PASS 2026-10-07 | 304/304, 0 failures/errors/skipped; VNPay integration 9/9, adapter 5/5 và payment service 1/1. Generic disabled suite/shims đã xóa; thêm reuse/new attempt identity, authorization, unknown/anti-poisoning và exact raw-purge boundary. Merchant account/configuration chưa có nên Sandbox closure vẫn BLOCKED |
 | Current fixed-slot concurrent booking | PASS 2026-09-13 | Hai request đồng thời trả 201+409, một booking persist; adjacent slot vẫn thành công |
 | `backend/mvnw.cmd test` | Không chạy được | Wrapper script lỗi `Cannot index into a null array`; Maven cài sẵn được dùng để kiểm tra thay thế |
 | `npm.cmd run test:e2e` | Default command chưa xanh; đã triage 2026-09-12 | Customer `/account` assertion obsolete vì current route chủ đích là `/fields`; owner test body pass 1/1 trong 39.3s trên prebuilt preview, stall do build ~77s vượt web-server startup window. Hai spec mock API nên không chứng minh backend/gateway |
@@ -136,15 +142,15 @@ Contract và giới hạn còn lại:
 - Refund giữ attempt reference, amount/original amount, method/provider, evidence/acknowledgement, timestamps và optimistic version. Payment cũng giữ optimistic version.
 - Refund intent mới luôn bắt đầu `REFUND_PENDING`; domain và DB cấm `REFUNDED` thiếu acknowledgement/evidence, và provider refund còn bắt buộc provider reference.
 - Whole-VND/per-row amount constraints đã có. Legacy `REFUNDED` exact được giữ thành payment `PAID` + refund `NEEDS_REVIEW`; ambiguous/cancelled được fail closed; không dựng provider evidence giả và không xóa legacy refund columns.
-- Booking cancellation/rejection không còn ghi payment-level `CANCELLED/REFUNDED`. Late `PAID` giữ payment `PAID` và tạo refund intent riêng; cash payment bắt đầu `UNPAID`.
+- Booking cancellation/rejection không còn ghi payment-level `CANCELLED/REFUNDED` hoặc suy payment outcome; cash payment bắt đầu `UNPAID`. S2-03 chỉ apply normal success, late financial/refund orchestration vẫn do S2-06/S2-05 sở hữu.
 - API/OpenAPI trả refund collection và versions theo kiểu additive; frontend hiểu status canonical. Expand/migrate/contract plan nằm tại `docs/payment-refund-persistence.md`.
 
 Khoảng trống P0 còn lại:
 
-- `PaymentCheckoutUrlFactory`/callback vẫn là contract chung; official VNPay merchant/signature/IPN identity, durable provider event và sandbox E2E thuộc S2-02A.
+- S2-02A đã thay generic checkout/callback production surface bằng VNPay 2.1.0 adapter, immutable PaymentAttempt/TxnRef và durable normalized IPN events trong V37. Signature/merchant/reference/relation/currency/exact amount được verify; mismatch không mutate Payment/Booking. PostgreSQL fingerprint unique là idempotency authority; raw evidence được redact và purge sau 180 ngày, normalized evidence giữ cùng payment history.
 - Cumulative invariant `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` chưa được serialize dưới payment lock. V35 chỉ enforce từng row; S2-05 sở hữu reservation, provider execution, retry/reconcile và concurrent over-refund proof.
 - `expiresAt` đã persist nhưng scheduler expiration, atomic occupancy release và callback-vs-expiry race thuộc S2-04/S2-06.
-- S2-02 đã gom existing-booking mutation vào `BookingTransitionService`, khóa exact matrix/actor/source/time/payment, ghi actor/reason/correlation và giữ legacy status read-only. Generic callback không còn tự chuyển booking; official provider evidence/event và atomic `PAID -> CONFIRMED` vẫn thuộc S2-02A/S2-03.
+- S2-02 đã gom existing-booking mutation vào `BookingTransitionService`, khóa exact matrix/actor/source/time/payment, ghi actor/reason/correlation và giữ legacy status read-only. Generic callback đã bị loại; S2-02A cung cấp official verified evidence và S2-03 đã atomically chuyển Payment PAID + Booking CONFIRMED qua guard, SYSTEM history và persisted completion.
 - Cancellation-policy authoritative source/calculation/customer authorization thuộc S2-05A. Offline owner-only create đã đóng ở S1-08; guarded cash mark-paid vẫn thuộc S2-08. Offline create không fabricate policy snapshot trong lúc S2-05A chưa tồn tại.
 - Settlement, payout, adjustment và admin recovery vẫn chưa triển khai; thuộc S2-09–S2-12/S3-01.
 
@@ -182,4 +188,28 @@ Chưa chốt geography/capacity/support/SLO/launch owner; chưa có launch rehea
 - Quick action owner chứng minh create offline qua API/component tests; UI schedules vẫn không phải unified calendar online/offline/block/payment.
 - DB field `refund_reference` không chứng minh tiền đã được gateway hoàn.
 - Tài liệu backup không chứng minh restore đã được diễn tập.
-- Payment callback HMAC chung không chứng minh tích hợp chuẩn chữ ký/IPN của VNPay, MoMo hoặc ngân hàng cụ thể.
+- S2-02A code-level contract đã có deterministic VNPay HMAC-SHA512 fixtures và PostgreSQL duplicate/concurrency/out-of-order/retention evidence 5/5 PASS. Merchant-approved Sandbox contract test chưa chạy vì credentials/network configuration chưa được cung cấp; đây là closure blocker duy nhất còn lại.
+
+## S2-03 local closure evidence — 2026-10-07
+
+Status: **CLOSED (LOCAL CODE/TEST SCOPE)** theo DEC-007 clarification. Implementation contract/audit/required-case map tại `docs/atomic-paid-to-confirmed.md`. S2-02A vẫn IMPLEMENTED; LOCAL FOUNDATION PASS; CLOSURE BLOCKED bởi merchant-approved Sandbox test. Local S2-03 success không mở real-payment/Pilot gate.
+
+- Production IPN ingest/verify/persist evidence trong transaction riêng trước khi gọi atomic processor bằng event UUID. Return vẫn display-only. Business re-read Event → Attempt → Payment → Booking và exact VND/snapshot/identity/active online occupancy; SYSTEM transition qua existing guard.
+- Lock order: day guard → booking → payment → occupancy → event. Payment, Booking, history, synchronous persisted notifications, completion ledger và event APPLIED/ALREADY_APPLIED cùng commit/rollback; không REQUIRES_NEW business partial commits.
+- Exact duplicate vẫn retry pending effect; distinct same-charge evidence giữ riêng và link completion gốc. Worker retry chỉ đọc persisted trusted evidence; failure trả IPN 99/HTTP error, giữ pending evidence và technical error metadata. Không dùng receivedAt precedence, không downgrade PAID.
+- Occupancy giữ ACTIVE → ACTIVE, cùng row/source/generation; terminal/legacy/ineligible/split/missing/released state không revive/reclaim/refund/repair. Different charge identity trên finalized payment giữ pending cho downstream review. S2-06 sở hữu late handling; S2-04/S2-05/S2-05A/S3-01 dependencies không đổi.
+
+| Validation executed | Actual result |
+|---|---|
+| Final targeted S2-03 orchestration + VNPay foundation | 29/29: 20 orchestration + 9 foundation; 0 failures/errors/skipped |
+| Selected migration/payment/booking/trust/OpenAPI regressions | 94/94; 0 failures/errors/skipped |
+| V38 fresh/representative upgrade + V37 evidence-preservation upgrade | 10/10: FreshDatabaseMigrationTests 9 + OnlinePaymentCompletionMigrationTests 1; included in regression/full suite |
+| `mvn -q clean test` | 325/325; 0 failures, 0 errors, 0 skipped; Java 21.0.12.1 + PostgreSQL 17/Testcontainers |
+| `mvn -q -DskipTests package` | PASS; executable Spring Boot JAR |
+| OpenAPI contract | 1/1 PASS; no endpoint/schema addition |
+| Frontend tests/build | NOT RUN: no frontend code/public frontend contract change |
+| `git diff --check` | PASS |
+
+Independent PostgreSQL transactions prove exact/distinct/retry concurrency, provider-charge uniqueness across payments and day-before-booking lock order. Trigger-induced history failure rolls back the prior Payment mutation; event-finalization failure rolls back Payment/Booking/history/notifications/completion. Duplicate receipt and scheduled worker each recover pending durable evidence exactly once; ingestion-only crash window is also covered. Initial test-fixture errors (detached User token construction and invalid unknown-policy shape) were corrected before the final green executions; no production workaround/skip was added.
+
+Remaining evidence gaps: merchant-approved Sandbox contract NOT EXECUTED; no actual-target activation or Pilot claim; production online creation still fails closed pending S2-05A policy source. No credentials/configuration enablement, commit/push or downstream task implementation was performed.

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.footballbooking.payment.application.PaymentService;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -30,8 +31,10 @@ public class PaymentController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ResponseEntity<PaymentResponse> create(
-			@Valid @RequestBody CreatePaymentRequest request) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.create(request));
+			@Valid @RequestBody CreatePaymentRequest request,
+			HttpServletRequest servletRequest) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(
+				paymentService.create(request, servletRequest.getRemoteAddr()));
 	}
 
 	@GetMapping("/{id}")

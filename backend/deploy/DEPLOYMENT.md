@@ -15,7 +15,8 @@
 
 - Trỏ DNS `APP_DOMAIN` tới máy chạy Caddy và mở cổng TCP 80/443 cùng UDP 443.
 - Tạo `.env.staging` hoặc `.env.prod` từ file example trong kênh quản lý secret; không commit.
-- Dùng các secret ngẫu nhiên khác nhau cho database, JWT và payment callback.
+- Dùng secret riêng cho database và JWT. Nạp thông số và khóa theo cấu hình VNPay được cấp
+  cho đúng môi trường. [Cấu hình VNPay](../../docs/vnpay-integration.md)
 - Đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin HTTPS chính xác; `*` bị ứng dụng từ chối.
 - Đặt `CHAT_WS_ALLOWED_ORIGINS` theo đúng origin của frontend (scheme `https`, không phải
   `wss`) và `VITE_CHAT_WS_URL=wss://<api-domain>/ws`.
@@ -63,10 +64,30 @@ trước truy vấn xác thực database; khung vượt quota không đi tới c
 
 ## Deploy staging
 
-Lưu ý nâng cấp V39: mã đặt lại mật khẩu được gắn với phiên bản bảo mật tài khoản.
-Migration vô hiệu hóa các mã đang chờ từ bản cũ; người dùng cần xin mã mới.
-Dừng backend cũ trước khi migration và khởi động bản mới, không chạy lẫn hai phiên bản.
-Kiểm thử migration và luồng xin mã/reset trên PostgreSQL staging trước production.
+### Kiểm tra lịch sử trước khi tích hợp VNPay và bảo mật
+
+Trên database đã có Flyway, đối chiếu tên script đã áp dụng bằng truy vấn chỉ đọc:
+
+```sql
+SELECT version, script, success
+FROM flyway_schema_history
+WHERE version IN ('37', '38', '39', '40', '41')
+ORDER BY installed_rank;
+```
+
+Database mới, database tới V36, và database đã áp dụng
+`V37__create_vnpay_attempt_and_event_foundation.sql` hoặc
+`V38__atomic_online_payment_completion.sql` dùng thứ tự nâng cấp chuẩn.
+V39 bổ sung trạng thái xóa file, V40 bổ sung phiên bản xác thực và V41 gắn mã đặt lại
+mật khẩu với phiên bản tài khoản. Sau V41, người dùng có mã đang chờ cần xin mã mới.
+
+Nếu lịch sử ghi `V37__track_physical_file_deletion.sql`,
+`V38__version_account_authentication.sql` hoặc
+`V39__bind_password_reset_codes_to_auth_version.sql`, database thuộc nhánh bảo mật cũ.
+Giữ nguyên bảng lịch sử và sao lưu database đó trước khi chuẩn bị lộ trình chuyển đổi
+trên bản sao. Bản tích hợp sẽ dừng ở bước kiểm tra Flyway trên lịch sử này.
+
+Dừng backend cũ trước khi chạy migration và thử luồng xin mã mới trên staging.
 
 ```bash
 docker compose --env-file .env.staging -f compose.yaml -f compose.prod.yaml -f compose.backup.yaml pull
@@ -221,7 +242,7 @@ Kiểm tra gzip chỉ phát hiện hỏng dữ liệu, không xác minh nguồn 
 - `FILE_UPLOAD_RATE_LIMIT_MAX_REQUESTS=60`, `FILE_UPLOAD_RATE_LIMIT_WINDOW=1h` áp dụng
   chung cho mỗi người dùng trên mọi đường upload. Quota riêng của bài viết/chat vẫn áp dụng.
   Đây là bộ đếm trong bộ nhớ mỗi backend, không phải quota dung lượng hoặc quota toàn cụm.
-- Migration `V37` thêm `physical_deleted_at`. File `DELETED` chưa có mốc này được thử xóa
+- Migration `V39` thêm `physical_deleted_at`. File `DELETED` chưa có mốc này được thử xóa
   lại tối đa 100 file/lượt, mặc định mỗi 60 giây (`STORED_FILE_DELETION_RETRY_DELAY_MS`).
   Bản ghi `DELETED` cũ cũng được kiểm tra; file vật lý đã mất được coi là hoàn thành.
 - File upload được thu hồi khi transaction rollback. Nếu storage tiếp tục lỗi lúc thu hồi,

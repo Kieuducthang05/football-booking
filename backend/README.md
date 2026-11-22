@@ -41,8 +41,6 @@ $env:ADMIN_BOOTSTRAP_ENABLED = "true"
 $env:ADMIN_EMAIL = "initial-admin@example.com"
 $env:ADMIN_PASSWORD = "replace-with-a-private-password-of-at-least-14-characters"
 $env:JWT_SECRET = "replace-with-at-least-32-random-characters"
-$env:PAYMENT_CALLBACK_SECRET = "replace-with-a-different-32-byte-random-secret"
-$env:PAYMENT_CHECKOUT_BASE_URL = "https://payment-gateway.example/checkout"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:5173"
 .\mvnw.cmd clean test
 .\mvnw.cmd spring-boot:run
@@ -55,6 +53,10 @@ và không đặt lại mật khẩu khi tài khoản đã tồn tại.
 
 Sau khi tài khoản đầu tiên được tạo, dừng backend, đặt `ADMIN_BOOTSTRAP_ENABLED=false`, xóa
 `ADMIN_EMAIL` và `ADMIN_PASSWORD` khỏi môi trường rồi khởi động lại. Không commit các giá trị này.
+
+Khi chạy backend, nạp đầy đủ biến `VNPAY_*` cho môi trường tương ứng từ kênh quản lý
+secret. Hai file môi trường mẫu liệt kê các biến được Compose truyền vào container.
+[Thông số VNPay bắt buộc](../docs/vnpay-integration.md)
 
 Profile mặc định là `local`. Integration test sử dụng profile `test` và PostgreSQL thật qua
 Testcontainers. Production bắt buộc dùng profile `prod`; cấu hình database, JWT, payment và CORS
