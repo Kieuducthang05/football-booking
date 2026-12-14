@@ -38,7 +38,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
@@ -58,7 +57,6 @@ import com.footballbooking.booking.domain.CancellationPolicySnapshot;
 import com.footballbooking.booking.domain.CancellationPolicyTierSnapshot;
 import com.footballbooking.booking.domain.ProvenancedCancellationPolicySnapshot;
 import com.footballbooking.booking.domain.SnapshotProvenance;
-import com.footballbooking.booking.application.OnlineBookingCancellationPolicyGate;
 import com.footballbooking.booking.application.BookingCreatedEvent;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.booking.infrastructure.BookingStatusHistoryRepository;
@@ -359,7 +357,7 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
-	@Test
+	@org.junit.jupiter.api.RepeatedTest(10)
 	void concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()
 			throws Exception {
 		Fixture fixture = createFixture();
@@ -373,7 +371,7 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		CountDownLatch start = new CountDownLatch(1);
 		Callable<Integer> task = () -> {
 			ready.countDown();
-			start.await();
+			if (!start.await(10, java.util.concurrent.TimeUnit.SECONDS)) throw new IllegalStateException("Race barrier timed out");
 			return mockMvc.perform(post("/api/bookings")
 					.header("Authorization", bearer(token))
 					.header("Idempotency-Key", UUID.randomUUID())
@@ -383,11 +381,11 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		};
 
 		List<Future<Integer>> futures = List.of(executor.submit(task), executor.submit(task));
-		ready.await();
+		assertThat(ready.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
 		start.countDown();
 		List<Integer> statuses = new ArrayList<>();
 		for (Future<Integer> future : futures) {
-			statuses.add(future.get());
+			statuses.add(future.get(20, java.util.concurrent.TimeUnit.SECONDS));
 		}
 
 		assertThat(statuses).containsExactlyInAnyOrder(201, 409);
@@ -397,7 +395,7 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 		assertThat(bookingRepository.count()).isEqualTo(2);
 	}
 
-	@Test
+	@org.junit.jupiter.api.RepeatedTest(10)
 	void overlappingConfiguredRangesAllowExactlyOneAtomicReservation() throws Exception {
 		Fixture fixture = createFixture();
 		LocalDate date = future(DayOfWeek.SATURDAY);
@@ -893,6 +891,10 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 				"Ho Chi Minh City",
 				"+84901234567",
 				StadiumStatus.ACTIVE));
+		jdbcTemplate.update("""
+                INSERT INTO stadium_cancellation_policies(stadium_id, version, created_by, created_at, tiers)
+                VALUES (?, 1, ?, now(), '[{"cutoffMinutes":0,"refundPercentage":0},{"cutoffMinutes":1440,"refundPercentage":100}]'::jsonb)
+                """, stadium.getId(), owner.getId());
 		Field field = fieldRepository.saveAndFlush(Field.create(
 				stadium,
 				"Field " + unique,
@@ -925,20 +927,6 @@ class FixedSlotBookingIntegrationTests extends PostgresIntegrationTest {
 	@TestConfiguration(proxyBeanMethods = false)
 	static class ValidPolicyConfiguration {
 
-		@Bean
-		@Primary
-		OnlineBookingCancellationPolicyGate validOnlineBookingPolicyGate() {
-			return stadium -> ProvenancedCancellationPolicySnapshot.nativeSnapshot(
-					new CancellationPolicySnapshot(
-							1,
-							7001L,
-							1L,
-							List.of(
-									CancellationPolicyTierSnapshot.of(
-											1440, new BigDecimal("100")),
-									CancellationPolicyTierSnapshot.of(
-											0, BigDecimal.ZERO))));
-		}
 
 		@Bean
 		FailOnceAfterBookingCreated failOnceAfterBookingCreated() {

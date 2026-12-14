@@ -344,6 +344,32 @@ public class Booking {
 		return booking;
 	}
 
+	public static Booking createOfflineFixedSlotWithPolicy(
+			String bookingCode,
+			User customer,
+			Field field,
+			LocalDate bookingDate,
+			FieldSlotTemplate slotTemplate,
+			LocalTime startTime,
+			LocalTime endTime,
+			int durationMinutes,
+			BigDecimal fixedSlotPrice,
+			ProvenancedCancellationPolicySnapshot policySnapshot,
+			Instant creationInstant,
+			String contactName,
+			String contactPhone,
+			String notes) {
+		if (policySnapshot == null || policySnapshot.provenance() != SnapshotProvenance.NATIVE
+				|| policySnapshot.snapshot().policyId() == null || policySnapshot.snapshot().policyVersion() == null) {
+			throw new IllegalArgumentException("Offline booking requires a sourced native policy snapshot");
+		}
+		Booking booking = createOfflineFixedSlot(
+                bookingCode, customer, field, bookingDate, slotTemplate, startTime, endTime,
+                durationMinutes, fixedSlotPrice, creationInstant, contactName, contactPhone, notes);
+		booking.applyCancellationPolicySnapshot(policySnapshot);
+		return booking;
+	}
+
 	/**
 	 * Builds historical booking fixtures with the snapshots used before fixed
 	 * slots. New booking requests must use {@link #createFixedSlot}.

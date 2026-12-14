@@ -4,8 +4,8 @@ import com.footballbooking.booking.domain.ProvenancedCancellationPolicySnapshot;
 import com.footballbooking.stadium.domain.Stadium;
 
 /**
- * S1-06 cutover gate. S2-05A will provide the authoritative versioned policy
- * source; until then production must fail closed rather than fabricate one.
+ * Authoritative versioned stadium policy source for online and offline creation.
+ * Missing policy fails closed; historical unknown snapshots are never backfilled.
  */
 public interface OnlineBookingCancellationPolicyGate {
 

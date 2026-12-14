@@ -1,0 +1,6 @@
+{
+  "brokenRefHex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "recoveredCommit": "e95921044dbd1d423e8984b84e51e49f06211e81",
+  "basis": "Last main reflog entry; commit object and parent independently verified",
+  "remoteBeforeRecovery": "ca32fb5a22494fd5fa28cfbbe17f38ee4a17b42d"
+}

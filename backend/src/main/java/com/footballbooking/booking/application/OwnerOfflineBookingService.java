@@ -66,6 +66,7 @@ public class OwnerOfflineBookingService {
 	private final ApplicationEventPublisher eventPublisher;
 	private final SecureRandom secureRandom;
 	private final Clock clock;
+	private final OnlineBookingCancellationPolicyGate cancellationPolicyGate;
 
 	public OwnerOfflineBookingService(
 			BookingRepository bookingRepository,
@@ -78,7 +79,8 @@ public class OwnerOfflineBookingService {
 			CurrentUserProvider currentUserProvider,
 			ApplicationEventPublisher eventPublisher,
 			SecureRandom secureRandom,
-			Clock clock) {
+			Clock clock,
+			OnlineBookingCancellationPolicyGate cancellationPolicyGate) {
 		this.bookingRepository = bookingRepository;
 		this.statusHistoryRepository = statusHistoryRepository;
 		this.paymentRepository = paymentRepository;
@@ -90,6 +92,7 @@ public class OwnerOfflineBookingService {
 		this.eventPublisher = eventPublisher;
 		this.secureRandom = secureRandom;
 		this.clock = clock;
+		this.cancellationPolicyGate = cancellationPolicyGate;
 	}
 
 	public BookingResponse create(CreateOwnerOfflineBookingRequest request) {
@@ -169,7 +172,7 @@ public class OwnerOfflineBookingService {
 			FixedSlotBookingSnapshot slot = fixedSlotBookingResolver.resolve(
 					field.getId(), request.bookingDate(), request.slotTemplateId());
 			Instant creationInstant = clock.instant();
-			booking = Booking.createOfflineFixedSlot(
+			booking = Booking.createOfflineFixedSlotWithPolicy(
 					randomReference("BK-", BOOKING_CODE_RANDOM_BYTES),
 					customer,
 					field,
@@ -179,6 +182,7 @@ public class OwnerOfflineBookingService {
 					slot.endTime(),
 					slot.durationMinutes(),
 					slot.priceAmount(),
+					cancellationPolicyGate.requireValidSnapshot(field.getStadium()),
 					creationInstant,
 					request.contactName(),
 					request.contactPhone(),

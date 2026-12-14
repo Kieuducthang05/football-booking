@@ -1,0 +1,96 @@
+
+> football-booking-frontend@0.0.0 test
+> vitest run --maxWorkers=4
+
+
+ RUN  v3.2.7 C:/project/football-booking/frontend
+
+ ✓ src/features/admin/ContentModeration.test.tsx (2 tests) 2297ms
+   ✓ community moderation > loads report detail and sends a required audit reason when hiding a post  1185ms
+   ✓ community moderation > validates and normalizes the audit reason before loading message context  1110ms
+ ✓ src/features/auth/LoginPage.test.tsx (6 tests) 2699ms
+   ✓ LoginPage > submits the backend login DTO after client validation  942ms
+   ✓ LoginPage > shows field errors and does not call login for an invalid form  310ms
+   ✓ LoginPage > returns to the complete booking URL after login  607ms
+   ✓ LoginPage > explains that login is required for stadium search and returns there after login  702ms
+ ✓ src/features/stadium-application/StadiumApplicationPage.test.tsx (6 tests) 4251ms
+   ✓ StadiumApplicationPage > lets an OWNER open the same form to register an additional location  468ms
+   ✓ StadiumApplicationPage > completes all four steps and submits the stadium application  3244ms
+ ✓ src/features/community/CommunityForum.test.tsx (9 tests) 3713ms
+   ✓ community forum > keeps empty posts disabled and preserves the text draft  616ms
+   ✓ community forum > creates a post with uploaded file ids and clears the draft only after success  474ms
+   ✓ community forum > updates reaction groups optimistically and rolls back when the request fails  393ms
+   ✓ community forum > adds a server-confirmed comment to the visible thread  428ms
+   ✓ community forum > requires a report reason and sends the exact safety DTO  656ms
+   ✓ community forum > shares the root post with optional text through the share modal  641ms
+ ✓ src/features/profile/ProfilePages.test.tsx (5 tests) 3774ms
+   ✓ profile pages > submits the exact update profile DTO and refreshes cached identity  1278ms
+   ✓ profile pages > shows PHONE_ALREADY_EXISTS on the phone field  479ms
+   ✓ profile pages > uploads an image selected from the device and attaches it to the profile  604ms
+   ✓ profile pages > opens the current avatar in a viewer from the avatar actions  314ms
+   ✓ profile pages > sends only the password DTO and clears password fields after success  1096ms
+ ✓ src/features/bookings/pages/CreateBookingPage.test.tsx (8 tests) 3532ms
+   ✓ CreateBookingPage > creates a booking with the backend DTO and shows the booking code  830ms
+   ✓ CreateBookingPage > shows the specific policy error CANCELLATION_POLICY_REQUIRED  453ms
+   ✓ CreateBookingPage > shows the specific policy error CANCELLATION_POLICY_INVALID  455ms
+   ✓ CreateBookingPage > handles HTTP 409, clears the stale slot and reloads availability  579ms
+   ✓ CreateBookingPage > allows only one in-flight create request when the form is submitted repeatedly  348ms
+   ✓ CreateBookingPage > reuses the idempotency key when retrying after an unknown network outcome  339ms
+   ✓ CreateBookingPage > redirects unauthenticated users before form validation and preserves booking selection  390ms
+ ✓ src/features/admin/AdminManagement.test.tsx (4 tests) 2850ms
+   ✓ admin user actions > confirms a block action once, sends the OpenAPI DTO and invalidates the list  1756ms
+   ✓ admin stadium application actions > shows both application types and approves a customer first location  337ms
+   ✓ admin stadium application actions > rejects an owner additional-location application with the required reason  661ms
+ ✓ src/features/owner/OwnerBookingManagement.test.tsx (8 tests) 3045ms
+   ✓ owner booking list > creates an offline cash booking from an authoritative available slot  1335ms
+   ✓ owner booking list > clears and reloads a slot when another writer wins the race  557ms
+   ✓ owner booking detail actions > requires a reason and submits reject only once  525ms
+ ✓ src/features/owner/components/CancellationPolicyForm.test.tsx (4 tests) 2971ms
+   ✓ requires an explicit example selection and saves the server version  1051ms
+   ✓ rejects duplicate cutoffs and decreasing percentages before save  1561ms
+ ✓ src/features/auth/ForgotPasswordPage.test.tsx (1 test) 2393ms
+   ✓ ForgotPasswordPage > requests a code and resets the password with the six digit code  2392ms
+ ✓ src/features/owner/OwnerSchedules.test.tsx (4 tests) 3922ms
+   ✓ operating hours validation > blocks an open day whose opening time is not before closing time  1356ms
+   ✓ owner schedules page data boundaries > loads plans by selected field and creates a published plan from the wizard  1444ms
+   ✓ owner schedules page data boundaries > loads and updates an existing draft without losing slot edits  1112ms
+ ✓ src/features/owner/OwnerStadiumManagement.test.tsx (4 tests) 1839ms
+   ✓ owner stadium and field forms > reuses the stadium form for edit and omits status from update DTO  984ms
+   ✓ owner stadium and field forms > maps the field form without stadiumId and shows duplicate-name error  599ms
+ ✓ src/features/chat/components/MessageComposer.test.tsx (1 test) 1176ms
+   ✓ MessageComposer > locks when blocked and supports attachment progress plus retry  1173ms
+ ✓ src/components/layout/PublicHeader.test.tsx (2 tests) 1204ms
+   ✓ PublicHeader account menu > shows the signed-in identity and supports logout from the mobile menu  899ms
+   ✓ PublicHeader account menu > opens mobile navigation without a duplicate messages item and closes after navigation  302ms
+ ✓ src/routes/AppRoutes.test.tsx (2 tests) 945ms
+   ✓ AppRoutes stadium search access > redirects the home search CTA to login with a notice before starting a search  918ms
+ ✓ src/features/bookings/pages/CustomerBookings.test.tsx (3 tests) 1289ms
+   ✓ customer bookings > filters the current user list by backend status and paginates locally  808ms
+   ✓ customer bookings > confirms cancellation and updates list/detail query data  316ms
+ ✓ src/features/owner/components/StadiumCoverImageUploader.test.tsx (2 tests) 526ms
+   ✓ StadiumCoverImageUploader > uploads a valid image selected by the owner  367ms
+ ✓ src/features/payments/components/BookingPaymentPanel.test.tsx (1 test) 903ms
+   ✓ BookingPaymentPanel customer payment methods > never offers CASH and submits only an online payment method  902ms
+ ✓ src/features/stadiums/pages/StadiumListPage.test.tsx (2 tests) 744ms
+   ✓ StadiumListPage states > shows an empty state when the search returns no stadiums  587ms
+ ✓ src/features/owner/components/StadiumDiagramUploader.test.tsx (2 tests) 534ms
+   ✓ StadiumDiagramUploader > uploads a valid stadium diagram  428ms
+ ✓ src/features/owner/pages/OwnerDashboardPage.test.tsx (2 tests) 440ms
+ ✓ src/features/chat/components/MessageList.test.tsx (1 test) 321ms
+   ✓ MessageList > preserves the visible scroll position when older history is prepended  320ms
+ ✓ src/features/stadiums/components/StadiumCard.test.tsx (1 test) 255ms
+ ✓ src/features/chat/components/ConversationView.test.tsx (1 test) 257ms
+ ✓ src/features/chat/hooks/useSendMessage.test.tsx (2 tests) 116ms
+ ✓ src/features/auth/AuthProvider.test.tsx (1 test) 58ms
+ ✓ src/features/chat/context/ChatProvider.test.tsx (1 test) 102ms
+ ✓ src/routes/RouteGuards.test.tsx (8 tests) 90ms
+ ✓ src/features/chat/hooks/useTyping.test.tsx (1 test) 40ms
+ ✓ src/features/chat/services/chatEventRouter.test.ts (4 tests) 12ms
+ ✓ src/features/chat/hooks/useMarkConversationRead.test.tsx (1 test) 35ms
+ ✓ src/features/bookings/components/bookingActions.test.ts (7 tests) 5ms
+ ✓ src/features/notifications/NotificationsCommunity.test.ts (1 test) 4ms
+
+ Test Files  33 passed (33)
+      Tests  107 passed (107)
+   Start at  04:53:30
+   Duration  46.26s (transform 3.64s, setup 15.37s, collect 25.49s, tests 46.34s, environment 67.86s, prepare 7.37s)

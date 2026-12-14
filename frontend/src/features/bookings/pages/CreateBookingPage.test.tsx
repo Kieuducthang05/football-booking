@@ -193,6 +193,19 @@ describe('CreateBookingPage', () => {
     expect(screen.getAllByText(/250\.000/)).toHaveLength(2)
   })
 
+  it.each([
+    ['CANCELLATION_POLICY_REQUIRED', 'Chủ sân chưa cấu hình chính sách hủy. Vui lòng liên hệ chủ sân trước khi đặt.'],
+    ['CANCELLATION_POLICY_INVALID', 'Chính sách hủy của sân không hợp lệ. Vui lòng liên hệ chủ sân.'],
+  ])('shows the specific policy error %s', async (code, message) => {
+    const user = userEvent.setup()
+    mockedCreateBooking.mockRejectedValue(new ApiError('Policy unavailable', { status: 409, code }))
+    renderBookingPage()
+    await user.click(await screen.findByRole('button', { name: /18:00.*19:00/ }))
+    await user.click(screen.getByRole('radio', { name: /Sân A/ }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận đặt sân' }))
+    expect(await screen.findByText(message)).toBeInTheDocument()
+  })
+
   it('shows stadium shifts and disables a shift when no child field is available', async () => {
     mockedGetStadiumAvailability.mockResolvedValue([
       slot,

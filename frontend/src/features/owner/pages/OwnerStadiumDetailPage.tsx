@@ -1,3 +1,4 @@
+import { CancellationPolicyForm } from '../components/CancellationPolicyForm'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
@@ -213,6 +214,8 @@ export function OwnerStadiumDetailPage() {
           </div>
         </dl>
       </section>
+
+      <CancellationPolicyForm key={stadium.id} stadiumId={stadium.id} />
 
       <section className="owner-entity-panel owner-field-section">
         <div className="owner-section-heading">

@@ -49,6 +49,8 @@ function isDateValue(value: string | null): value is string {
 }
 
 function getConflictMessage(error: ApiError) {
+  if (error.code === 'CANCELLATION_POLICY_REQUIRED') return 'Chủ sân chưa cấu hình chính sách hủy. Vui lòng liên hệ chủ sân trước khi đặt.'
+  if (error.code === 'CANCELLATION_POLICY_INVALID') return 'Chính sách hủy của sân không hợp lệ. Vui lòng liên hệ chủ sân.'
   if (error.code === 'SLOT_ALREADY_BOOKED') {
     return 'Sân này vừa được người khác đặt. Danh sách sân trống đã được tải lại, vui lòng chọn sân khác.'
   }

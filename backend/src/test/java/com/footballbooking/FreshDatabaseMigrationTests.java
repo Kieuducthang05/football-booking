@@ -123,7 +123,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 38);
+			assertSuccessfulMigrationCount(postgres, availableMigrationCount());
 			assertThat(queryScalar(postgres, """
 					SELECT generation_number || ':' || field_slot_override_id || ':'
 					       || source_id::text || ':' || source_type
@@ -708,7 +708,7 @@ class FreshDatabaseMigrationTests {
 
 			migrate(postgres, null);
 
-			assertSuccessfulMigrationCount(postgres, 38);
+			assertSuccessfulMigrationCount(postgres, availableMigrationCount());
 			assertThat(queryScalar(postgres, """
 					SELECT old_status || ':' || new_status || ':' || changed_by || ':' || reason
 					FROM booking_status_history WHERE id = 9740
@@ -775,8 +775,13 @@ class FreshDatabaseMigrationTests {
 		configuration.load().migrate();
 	}
 
+	private int availableMigrationCount() throws Exception {
+        return new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+                .getResources("classpath:db/migration/V*__*.sql").length;
+    }
+
 	private void assertCurrentSchema(PostgreSQLContainer postgres) throws Exception {
-		assertSuccessfulMigrationCount(postgres, 38);
+		assertSuccessfulMigrationCount(postgres, availableMigrationCount());
 		assertThat(List.of(
 				"field_slot_plans",
 				"field_slot_plan_days",

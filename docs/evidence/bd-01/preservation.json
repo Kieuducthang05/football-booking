@@ -1,0 +1,139 @@
+{
+  "allowedRelatedEdits": [
+    "backend/src/test/java/com/footballbooking/FreshDatabaseMigrationTests.java",
+    "docs/booking-demo-execution-log.md",
+    "docs/booking-demo-implementation-plan.md"
+  ],
+  "results": [
+    {
+      "path": "CURRENT_STATE.md",
+      "sha256": "d92963bcfd45108e56dd7fbf8a8fc62e7e7b89d962c96d211ae2c8802082ec33",
+      "unchanged": true
+    },
+    {
+      "path": "DECISION_LOG.md",
+      "sha256": "3f49ebdc185a8e622b59b11f369e6a0c95b46e211b96af0114212c74ba21fda9",
+      "unchanged": true
+    },
+    {
+      "path": "IMPLEMENTATION_BACKLOG.md",
+      "sha256": "d44962d132cbe800fe8e3896ce2e444d30f39dc74b228fea9bae00fefb4a7256",
+      "unchanged": true
+    },
+    {
+      "path": "RISK_REGISTER.md",
+      "sha256": "7f73dd306ecf2c1cd68894284b87e4656a31e1ebbe42373bb11197524ca4c846",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingTransitionService.java",
+      "sha256": "67ccf1c48b77d9ed96751db965c08955a059700289dfd028bed26b1a6f8a5469",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/application.yaml",
+      "sha256": "c6032aa779d78833777e45206dc9afb6081d0414071224a4bb89d312424d0026",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/FreshDatabaseMigrationTests.java",
+      "sha256": "f5805f150918b80139acdd078f8c1a723293d6648492206d417020c3d276e203",
+      "unchanged": false
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/PostgresIntegrationTest.java",
+      "sha256": "9b1007bf2e58c309370fb690c2d7b20d011832a13ea0401799c6bc773852409e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/application/BookingTransitionServiceTests.java",
+      "sha256": "532ee79e44111a202e0259250ad0f941ba743bef763277eb001e8e038ffb290c",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/OnlinePaymentEffectIntegrationTests.java",
+      "sha256": "81351feacead42f4f2bffb34d187815a595c50862e0e5b6593e9a272777bd156",
+      "unchanged": true
+    },
+    {
+      "path": "docs/atomic-paid-to-confirmed.md",
+      "sha256": "331bd9c6b3917891d1549de55fd7fba8c412b117c88a06ef04ac81a0b1b8cfe9",
+      "unchanged": true
+    },
+    {
+      "path": "docs/booking-transition-guard.md",
+      "sha256": "d371f4583add5652960a3aa9a0f6e3689e97fe6490e4f88dac460a308d613f97",
+      "unchanged": true
+    },
+    {
+      "path": "docs/fixed-slot-booking.md",
+      "sha256": "991b11ccf1050606c658e1a8c759a77a308b2f516aa967b4c140370d95d3783b",
+      "unchanged": true
+    },
+    {
+      "path": "docs/frontend-api-map.md",
+      "sha256": "ac3c7d6430632d9cdea596582c2a1496590416ddf70bb32ef107c14199e8b9c2",
+      "unchanged": true
+    },
+    {
+      "path": "docs/p0-test-traceability.md",
+      "sha256": "88a3a806842bd7701d17d2e1c0804790f83b8c20ab72307c2e1616ea2ac8bea1",
+      "unchanged": true
+    },
+    {
+      "path": "docs/vnpay-integration.md",
+      "sha256": "706d295ef564df0acba6d5f6658e6405129958d2746a7096e9ccdd6bc94b88e3",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingAutoCompletionJob.java",
+      "sha256": "77da84c718f6ce7ee4d6cdc7f0b8ef2f9973afdd0b999ce33f07d35c7aa40afb",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCompletionAttemptStore.java",
+      "sha256": "3497ea6106490ea9b07eba9a158179f08e747b63875b0d81d34001d817f3e10d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCompletionBoundary.java",
+      "sha256": "dba3931e1f395bda75dc7f04717125bbe815bb762a4486d472b96961234adba4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V39__booking_completion_worker.sql",
+      "sha256": "485dd885a2c6b9d0b4803d87439fc7a6990ce4ad3f863d3ff2ed1c3c7a43de4d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingAutoCompletionIntegrationTests.java",
+      "sha256": "0d4f630a23916760a1693e5750621a61e22d2b94eda1a7764643e75f424986e4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingCompletionMigrationTests.java",
+      "sha256": "6074c6238e6975635747c6d2e19e41dd9773af6bce79b4c1a2ae25c0564425be",
+      "unchanged": true
+    },
+    {
+      "path": "docs/booking-demo-deferred-work.md",
+      "sha256": "f71890c31161c27d6334c366f9a3520f8bb849ff88aa250c84b35af4f8f7ae1f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/booking-demo-execution-log.md",
+      "sha256": "533a9a9fcb6fdf2b77b6a198e15668b9655f0d343639d6410091f0a281c66ed6",
+      "unchanged": false
+    },
+    {
+      "path": "docs/booking-demo-implementation-plan.md",
+      "sha256": "d13188150228aae77e29189e260cdf1636d507c8d97a375bc36974d8289d3e81",
+      "unchanged": false
+    },
+    {
+      "path": "docs/system-auto-completion.md",
+      "sha256": "856f84419a072d0ae4e87f884ea58e294d57a1ef61ba885b728c64a95389512c",
+      "unchanged": true
+    }
+  ]
+}

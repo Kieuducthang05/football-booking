@@ -33,7 +33,6 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.context.annotation.Primary;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -45,10 +44,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.footballbooking.PostgresIntegrationTest;
 import com.footballbooking.auth.application.TokenService;
 import com.footballbooking.booking.application.BookingCreatedEvent;
-import com.footballbooking.booking.application.OnlineBookingCancellationPolicyGate;
-import com.footballbooking.booking.domain.CancellationPolicySnapshot;
-import com.footballbooking.booking.domain.CancellationPolicyTierSnapshot;
-import com.footballbooking.booking.domain.ProvenancedCancellationPolicySnapshot;
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.infrastructure.BookingRepository;
 import com.footballbooking.field.domain.Field;
@@ -413,6 +408,10 @@ class OwnerOfflineBookingIntegrationTests extends PostgresIntegrationTest {
 		Stadium stadium = stadiumRepository.saveAndFlush(Stadium.create(
 				owner, "Stadium " + unique, null, "123 Nguyen Hue", "Ben Nghe",
 				"District 1", "Ho Chi Minh City", "+84901234567", StadiumStatus.ACTIVE));
+		jdbcTemplate.update("""
+                INSERT INTO stadium_cancellation_policies(stadium_id, version, created_by, created_at, tiers)
+                VALUES (?, 1, ?, now(), '[{"cutoffMinutes":0,"refundPercentage":0},{"cutoffMinutes":1440,"refundPercentage":100}]'::jsonb)
+                """, stadium.getId(), owner.getId());
 		Field field = fieldRepository.saveAndFlush(Field.create(
 				stadium, "Field " + unique, FieldType.FIVE_A_SIDE, null, null));
 		return new Fixture(
@@ -522,16 +521,6 @@ class OwnerOfflineBookingIntegrationTests extends PostgresIntegrationTest {
 	@TestConfiguration(proxyBeanMethods = false)
 	static class TestSupportConfiguration {
 
-		@Bean
-		@Primary
-		OnlineBookingCancellationPolicyGate validOnlineBookingPolicyGate() {
-			return stadium -> ProvenancedCancellationPolicySnapshot.nativeSnapshot(
-					new CancellationPolicySnapshot(
-							1, 7001L, 1L,
-							List.of(
-									CancellationPolicyTierSnapshot.of(1440, new BigDecimal("100")),
-									CancellationPolicyTierSnapshot.of(0, BigDecimal.ZERO))));
-		}
 
 		@Bean
 		FailOnceAfterBookingCreated failOnceAfterBookingCreated() {
