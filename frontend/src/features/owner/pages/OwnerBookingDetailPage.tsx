@@ -25,6 +25,7 @@ import {
   formatBookingPrice,
   formatBookingTime,
 } from '../../bookings/components'
+import { CancellationAction } from '../../bookings/components/CancellationAction'
 import { getOwnerBookingStatusActions } from '../components/ownerBookingActions'
 import {
   useOwnerBooking,
@@ -301,6 +302,9 @@ export function OwnerBookingDetailPage() {
             Về danh sách
           </Link>
           <div>
+            {booking.status === 'CONFIRMED' && booking.pricingMode === 'FIXED_SLOT' && (
+              <CancellationAction key={booking.id} bookingId={booking.id} owner />
+            )}
             {allowedActions.includes('reject') && (
               <button
                 className="button button--danger-outline"

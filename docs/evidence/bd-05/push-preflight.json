@@ -1,0 +1,40 @@
+{
+  "parent": "ff9a40899562d6f51e9f35a8c06bc632844a1721",
+  "remote": "ff9a40899562d6f51e9f35a8c06bc632844a1721\trefs/heads/main",
+  "checked": "2026-12-16T05:12:32.4331592+07:00",
+  "workflow": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+    }
+  ],
+  "ciBlob": "e0ff8a930c81d2242a81009f9a37dd8301650e5c",
+  "hooks": 0,
+  "deployments": 0,
+  "environments": 0,
+  "statuses": 0,
+  "runs": [
+    {
+      "name": "Community and chat CI",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/Kieuducthang05/football-booking/actions/runs/49649441435"
+    }
+  ],
+  "jobs": [
+    {
+      "name": "backend",
+      "result": "failure",
+      "failedSteps": [
+        "Test backend and migrations"
+      ]
+    },
+    {
+      "name": "frontend",
+      "result": "failure",
+      "failedSteps": [
+        "Run npm test"
+      ]
+    }
+  ]
+}

@@ -22,10 +22,14 @@ class DefaultMockIsolationTests extends PostgresIntegrationTest {
     }
     @Test @WithMockUser(username="1",roles="OWNER")
     void noDemoCashAck() throws Exception {
+        http.perform(patch("/api/owner/bookings/1/cancel")).andExpect(status().isNotFound());
+        http.perform(get("/api/owner/bookings/1/cancellation-preview")).andExpect(status().isNotFound());
         http.perform(post("/api/owner/refunds/1/acknowledge-cash")).andExpect(status().isNotFound());
     }
     @Test @WithMockUser(username="2",roles="CUSTOMER")
     void defaultHasNoMockRouteOrCapability() throws Exception {
+        http.perform(get("/api/bookings/1/cancellation-preview")).andExpect(status().isNotFound());
+        http.perform(get("/api/capabilities")).andExpect(jsonPath("$.bookingCancellation").value(false));
         http.perform(get("/api/capabilities")).andExpect(status().isOk()).andExpect(jsonPath("$.mockObservations").value(false)).andExpect(jsonPath("$.mockRefunds").value(false)).andExpect(jsonPath("$.cashRefundAcknowledgement").value(false)).andExpect(jsonPath("$.mockCheckout").value(false)).andExpect(jsonPath("$.paymentMode").value("VNPAY"));
         http.perform(post("/api/demo/bookings/1/checkout").contentType("application/json").content("{}")).andExpect(status().isNotFound());
         http.perform(post("/api/demo/payments/1/observations").contentType("application/json").content("{\"outcome\":\"SUCCESS\",\"commandKey\":\"command_001\"}")).andExpect(status().isNotFound());

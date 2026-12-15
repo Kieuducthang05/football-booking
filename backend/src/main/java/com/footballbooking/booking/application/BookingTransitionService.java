@@ -197,7 +197,12 @@ public class BookingTransitionService {
 			Booking booking,
 			BookingTransitionCommand command,
 			BookingTransitionFacts facts) {
-		Instant transitionAt = clock.instant();
+		return executeAt(booking, command, facts, clock.instant());
+	}
+
+	// Use the same post-lock instant for the policy tier, guard, audit and release.
+	Booking executeAt(Booking booking, BookingTransitionCommand command,
+			BookingTransitionFacts facts, Instant transitionAt) {
 		policy.validate(booking, command, facts, transitionAt);
 
 		BookingStatus oldStatus = booking.getStatus();

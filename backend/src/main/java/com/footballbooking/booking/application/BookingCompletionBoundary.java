@@ -123,10 +123,11 @@ public class BookingCompletionBoundary {
 
 	public void release(FieldSlotOccupancy occupancy, Booking booking, BookingTransitionCommand command) {
 		if (occupancy == null) return;
-		occupancy.release(booking.getCompletedAt(),
+		boolean cancelled = command.targetStatus() == BookingStatus.CANCELLED;
+		occupancy.release(cancelled ? booking.getCancelledAt() : booking.getCompletedAt(),
 				command.actorType() == BookingTransitionActor.SYSTEM ? OccupancyActorType.SYSTEM : OccupancyActorType.USER,
 				command.actor(), command.reason(), UUID.nameUUIDFromBytes(
-						("BOOKING-COMPLETION:" + booking.getId() + ":" + command.correlationId())
+						((cancelled ? "BOOKING-CANCEL:" : "BOOKING-COMPLETION:") + booking.getId() + ":" + command.correlationId())
 						.getBytes(StandardCharsets.UTF_8)));
 		occupancies.flush();
 	}

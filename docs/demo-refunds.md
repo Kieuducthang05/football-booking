@@ -4,7 +4,7 @@ Chỉ profile `demo` với `app.payment.mock.enabled=true`, trên DB, role và m
 
 ## Số tiền và thứ tự khóa
 
-`DemoRefundStore.reserve(bookingId, paymentId, target, correlation)` là hàm nội bộ MANDATORY. Bên gọi truyền **tổng quyền lợi đã tính** theo đơn vị VND nguyên và mã quyết định ổn định trong transaction nghiệp vụ. Không có HTTP tạo intent hoặc nhập số tiền. BD-04 chưa tính chính sách hủy, chưa nối vào lệnh hủy hay callback muộn. Test gọi hàm này trong transaction thật với quyền lợi giả định.
+`DemoRefundStore.reserve(bookingId, paymentId, target, correlation)` là hàm nội bộ MANDATORY. Bên gọi truyền **tổng quyền lợi đã tính** theo đơn vị VND nguyên và mã quyết định ổn định trong transaction nghiệp vụ. Không có HTTP tạo intent hoặc nhập số tiền. [BD-05](demo-cancellation.md) nối lệnh hủy với reserve và tính quyền lợi từ snapshot. Các test độc lập của BD-04 vẫn truyền quyền lợi giả định. Callback muộn nằm ngoài phạm vi.
 
 1. Với nghiệp vụ đụng occupancy, bên gọi phải khóa day guard trước booking, đọc lại trạng thái, thời gian và snapshot dưới khóa, rồi reserve trước khi khóa occupancy và ghi bằng chứng chuyển trạng thái. Chính BD-04 không khóa hay thay đổi occupancy, không phát event hủy. Bên gọi phải flush thay đổi payment trước khi gọi JDBC.
 2. Ở PostgreSQL READ COMMITTED, khóa booking FOR UPDATE, sau đó payment FOR UPDATE. Kiểm tra cùng booking, PAID, paid_at, amount dương nguyên bằng gross VND NATIVE. MOCK cần ONLINE_BOOKING, provider MOCK và transaction khớp completion V44. CASH cần OFFLINE_BOOKING và không có provider hay transaction ID. VNPay và các nguồn khác bị từ chối.
@@ -29,4 +29,4 @@ Sau khi worker áp dụng, FAILURE → REFUND_FAILED, TIMEOUT → NEEDS_REVIEW, 
 
 400 cho payload sai hoặc trường lạ, 401 thiếu xác thực, 403 sai role, 404 đối tượng không thuộc quyền xem. 409 REFUND_AWAITING_DISPATCH cần chờ worker, REFUND_RETRY_INVALID cần đọc lại event và trạng thái, REFUND_KEY_CONFLICT khi đổi nội dung, REFUND_FINAL khi đã hoàn, REFUND_METHOD_INVALID hoặc REFUND_PAID_SOURCE_INVALID khi sai nguồn. OpenAPI chỉ có các route mới khi cả profile và cờ bật.
 
-Màn hình khách hiển thị riêng từng khoản MOCK và cho đọc lại nếu còn nghĩa vụ. Các lệnh Admin và Owner được kiểm qua API. Không thêm nút hủy, màn hình quản trị hay endpoint đặt giờ. V45 chỉ thêm cấu trúc và bảo vệ evidence, không tự đưa refund lịch sử vào hàng đợi hoặc thay đổi Flyway history.
+Màn hình khách hiển thị riêng từng khoản MOCK và cho đọc lại nếu còn nghĩa vụ. Các lệnh Admin và Owner được kiểm qua API. BD-05 thêm nút hủy cho khách và chủ sân trên trang chi tiết. V45 chỉ thêm cấu trúc và bảo vệ evidence, không tự đưa refund lịch sử vào hàng đợi hoặc thay đổi Flyway history.

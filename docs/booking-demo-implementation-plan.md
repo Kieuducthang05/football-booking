@@ -2,7 +2,7 @@
 
 Ngày lập: 2026-12-15 (Asia/Bangkok). Quyết định phạm vi: DEC-012 trong [Decision Log](../DECISION_LOG.md).
 
-**Cập nhật 2026-12-16. BD-01 đến BD-04 DONE. Dừng sau BD-04.** BD-02 trên S2-07/V42 bf9e7e5 với V43 đạt 408/408, thử nghiệm V41/382 trước đó chỉ là lịch sử. BD-03 trên 74a30cc với V44 hoàn thành checkout MOCK và DT-08/09. BD-04 trên f6137b2 với V45 hoàn thành DT-13/14 và phần CASH ACK của DT-12. Xem [thứ tự khóa và transaction](demo-refunds.md), [bằng chứng local](evidence/bd-04/README.md) và [execution log](booking-demo-execution-log.md). Các bảng trạng thái ban đầu dưới đây ghi lại thời điểm lập BD-00.
+**Cập nhật 2026-12-16. BD-01 đến BD-05 DONE.** BD-05 trên ff9a408, giữ V45, đạt DT-10/11/12/15. Xem [hủy booking](demo-cancellation.md) và [bằng chứng BD-05](evidence/bd-05/README.md). BD-02 trên S2-07/V42 bf9e7e5 với V43 đạt 408/408, thử nghiệm V41/382 trước đó chỉ là lịch sử. BD-03 trên 74a30cc với V44 hoàn thành checkout MOCK và DT-08/09. BD-04 trên f6137b2 với V45 hoàn thành DT-13/14 và phần CASH ACK của DT-12. Xem [thứ tự khóa và transaction](demo-refunds.md), [bằng chứng local](evidence/bd-04/README.md) và [execution log](booking-demo-execution-log.md). Các bảng trạng thái ban đầu dưới đây ghi lại thời điểm lập BD-00.
 
 ## 1. Mục tiêu và phạm vi
 

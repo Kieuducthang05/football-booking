@@ -11,7 +11,7 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 | BD-02 | DONE | V43 trên bf9e7e5/V42; clean verify 408/408 PASS; SHA bàn giao nằm trong receipt sau push |
 | BD-03 | DONE | V44, checkout MOCK trên f6137b2. Xem kết quả BD-03 bên dưới |
 | BD-04 | DONE | V45, reserve và worker MOCK, Owner CASH. Xem [bằng chứng BD-04](evidence/bd-04/README.md) |
-| BD-05 | BLOCKED_DEPENDENCY | Chờ BD-04 |
+| BD-05 | DONE | [HTTP, Chromium, rollback và hồi quy](evidence/bd-05/README.md) |
 | BD-06 | BLOCKED_DEPENDENCY | Chờ BD-05 |
 | BD-07 | BLOCKED_DEPENDENCY | Chờ BD-06 |
 | BD-08 | BLOCKED_DEPENDENCY | Chờ BD-07 |
@@ -139,3 +139,20 @@ Worktree 0e99 detached sạch tại f6137b273c7043d609ff8793a417b76fa994f764. Ch
 - Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, **426/426, 65 suite, 0 failure/error/skip**, đóng gói JAR thành công. [Tổng kết](evidence/bd-04/result.json) và [tên từng test](evidence/bd-04/suites.json). Bao gồm fresh và upgrade qua V44 tới V45, VNPay, S2-07 và isolation.
 - DT-13/14 và phần Owner ACK trong DT-12 đạt. Giới hạn bằng chứng, cách dựng entitlement trong test, lệnh và kiểm tra quyền tại [ma trận BD-04](evidence/bd-04/README.md). Chưa kiểm chứng riêng CI revision mới, toàn bộ Playwright hoặc vòng đời hủy. Không đóng task production, không mở BD-05.
 - Sau clean verify, origin/main đúng parent, workflow chỉ CI, không thấy auto-deploy. Bàn giao bằng một commit từ detached HEAD, push thường. Biên nhận sau push nằm ngoài commit tại `docs/evidence/bd-04/remote-verification.json`.
+
+## BD-05 — IN_PROGRESS — 2026-12-16 04:43 (Asia/Bangkok)
+
+Worktree 2446 sạch, detached tại ff9a40899562d6f51e9f35a8c06bc632844a1721. DT-10/11/12/15 gồm preview, hủy, quyền, cutoff, idempotency, race, rollback, đặt lại, reservation BD-04 và UI liên quan. Kiểm thử PostgreSQL riêng, HTTP đăng nhập, browser, hồi quy và preflight. Chỉ BD-05.
+
+### BD-05 — VERIFYING → FIXING → VERIFYING
+
+- [Thiết kế](demo-cancellation.md) và [ma trận](evidence/bd-05/README.md). GET preview cho hai vai trò, PATCH khách và Owner, capability, màn hình chi tiết, khóa và reservation BD-04. Không thêm migration. [Manifest](evidence/bd-05/tested-source.json) trên parent ff9a408.
+- Docker pipe bị chặn trong sandbox, kiểm tra lại ngoài sandbox theo quyền nền tảng, Docker 28.0.4. npm ci offline exit 0. [Targeted](evidence/bd-05/backend.txt) từ root, regression ban đầu 11/11 exit 0. Lần cancellation đầu 9/10 exit 1. Hủy ngay sau TIMEOUT cần 200, thực tế 500 do TIMESTAMPTZ làm tròn lên khiến Clock đứng yên đọc sớm hơn giờ tạo occupancy. Đồng nhất với createdAt khi chênh tối đa 500 ns, chặn Clock lùi xa hơn. Đặt fixture vào nhánh làm tròn và thêm test lùi 1 giây.
+- Lần chạy lại 10/10 exit 0, 7 HTTP PostgreSQL và 3 Chromium IT. [BD-05 browser](evidence/bd-05/chromium.txt) kiểm tra pending, partial và Owner full sau reload. [Frontend](evidence/bd-05/frontend.txt) 119/119, 35 file, build trước browser và build cuối exit 0. Chỉ Vitest đặt VITE_API_BASE_URL=http://localhost:8080.
+- GitHub plugin trả 404, Git sandbox báo SEC_E_NO_CREDENTIALS. Truy vấn bằng Git đã xác thực với quyền nền tảng. CI trên parent đã lỗi backend exit 126 và frontend StadiumCard. Giữ nguyên CI, không suy ra CI PASS từ local.
+
+### BD-05 — DONE — 2026-12-16 05:12 (Asia/Bangkok)
+
+- DT-10/11/12/15 đạt. Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, [433/433 trong 66 suite](evidence/bd-05/result.json), 0 failure/error/skip, JAR PASS. [Tên suite và test](evidence/bd-05/suites.json) gồm S2-07, VNPay, checkout, refund, isolation và migration. Không cộng 3 browser IT vào tổng này.
+- [Preflight](evidence/bd-05/push-preflight.json) sau clean verify. origin/main khớp parent ff9a408, blob workflow trùng GitHub, chỉ CI, không thấy auto-deploy. Một commit detached và push thường HEAD:refs/heads/main. SHA và trạng thái remote sau push ghi riêng trong docs/evidence/bd-05/remote-verification.json untracked.
+- Chỉ BD-05. Chưa kiểm thử toàn bộ Playwright, không tuyên bố CI xanh, DEMO_READY hay hoàn tất production. Không mở BD-06.

@@ -5,6 +5,7 @@ interface Capabilities {
   paymentMode: 'MOCK' | 'VNPAY'
   mockObservations: boolean
   mockCheckout: boolean
+  bookingCancellation?: boolean
 }
 
 export interface MockCommand {

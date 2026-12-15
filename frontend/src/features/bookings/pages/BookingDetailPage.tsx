@@ -17,6 +17,7 @@ import {
   formatBookingPrice,
   formatBookingTime,
 } from '../components'
+import { CancellationAction } from '../components/CancellationAction'
 import { BookingPaymentPanel } from '../../payments'
 import { BookingReviewPanel } from '../../reviews'
 import { useCancelMyBooking, useMyBooking } from '../hooks/useBooking'
@@ -166,7 +167,10 @@ export function BookingDetailPage() {
 
         <footer className="booking-detail-card__actions">
           <Link className="button button--secondary" to="/bookings">Về danh sách</Link>
-          {isCancellable && (
+          {isCancellable && booking.pricingMode === 'FIXED_SLOT' && (
+            <CancellationAction key={booking.id} bookingId={booking.id} />
+          )}
+          {isCancellable && booking.pricingMode !== 'FIXED_SLOT' && (
             <button
               className="button button--danger-outline"
               type="button"

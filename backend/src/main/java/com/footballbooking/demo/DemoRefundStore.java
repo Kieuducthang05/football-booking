@@ -56,8 +56,7 @@ public class DemoRefundStore {
             return OptionalLong.of((Long)row.get("refund_id"));
         }
         // Include legacy, failed, review, pending and acknowledged rows alike.
-        long used = db.queryForObject("SELECT coalesce(sum(amount),0) FROM refunds WHERE payment_id=?",
-                BigDecimal.class, paymentId).longValueExact();
+        long used = reservedOrRefunded(paymentId);
         if (target <= used) return OptionalLong.empty();
         long delta = target - used;
         var now = Timestamp.from(clock.instant());
@@ -74,6 +73,16 @@ public class DemoRefundStore {
             """, id,paymentId,bookingId,paid.method,delta,target,key,correlation,now);
         if (paid.method.equals("MOCK")) enqueue(id, null);
         return OptionalLong.of(id);
+    }
+
+    public long previewUsed(long bookingId, long paymentId) {
+        lockPaid(paymentId, bookingId, null);
+        return reservedOrRefunded(paymentId);
+    }
+
+    private long reservedOrRefunded(long paymentId) {
+        return db.queryForObject("SELECT coalesce(sum(amount),0) FROM refunds WHERE payment_id=?",
+                BigDecimal.class, paymentId).longValueExact();
     }
 
     private Paid lockPaid(long paymentId, long bookingId, Long owner) {

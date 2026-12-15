@@ -71,8 +71,12 @@ abstract class DemoHttpFixture {
         return json.readTree(r.body()).path("accessToken").asText();
     }
     HttpResponse<String> call(String method,String path,String token,String body) throws Exception {
+        return call(method,path,token,body,null);
+    }
+    HttpResponse<String> call(String method,String path,String token,String body,String preview) throws Exception {
         var b=HttpRequest.newBuilder(URI.create("http://localhost:"+port+path));
         if(path.equals("/api/bookings")) b.header("Idempotency-Key",UUID.randomUUID().toString());
+        if(preview!=null) b.header("Cancellation-Preview",preview);
         if(token!=null) b.header("Authorization","Bearer "+token);
         if(body!=null) b.header("Content-Type","application/json");
         return http.send(b.method(method,body==null?HttpRequest.BodyPublishers.noBody():HttpRequest.BodyPublishers.ofString(body)).build(),HttpResponse.BodyHandlers.ofString());

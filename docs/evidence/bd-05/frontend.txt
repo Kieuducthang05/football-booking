@@ -1,0 +1,14 @@
+bd05-vitest.log
+> football-booking-frontend@0.0.0 test
+> vitest run --maxWorkers=4
+ ✓ src/features/bookings/components/CancellationAction.test.tsx (4 tests) 5582ms
+ ✓ src/features/stadiums/components/StadiumCard.test.tsx (1 test) 1221ms
+ Test Files  35 passed (35)
+      Tests  119 passed (119)
+   Duration  143.42s (transform 29.57s, setup 64.49s, collect 164.21s, tests 175.23s, environment 109.68s, prepare 7.85s)
+bd05-build-final.log
+> football-booking-frontend@0.0.0 build
+> tsc -b && vite build
+dist/assets/OwnerBookingDetailPage-D6wQij-1.js               9.14 kB │ gzip:   3.24 kB
+dist/assets/BookingDetailPage-W46Auadb.js                   17.96 kB │ gzip:   6.02 kB
+✓ built in 4.49s

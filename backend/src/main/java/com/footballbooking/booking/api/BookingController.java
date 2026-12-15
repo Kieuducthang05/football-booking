@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.footballbooking.booking.application.BookingService;
+import com.footballbooking.booking.application.DemoCancellationService;
+import io.swagger.v3.oas.annotations.Operation;
 import com.footballbooking.booking.application.OnlineBookingCreateResult;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ErrorResponse;
@@ -37,8 +39,11 @@ public class BookingController {
 
 	private final BookingService bookingService;
 
-	public BookingController(BookingService bookingService) {
+	private final java.util.Optional<DemoCancellationService> cancellations;
+
+	public BookingController(BookingService bookingService, java.util.Optional<DemoCancellationService> cancellations) {
 		this.bookingService = bookingService;
+		this.cancellations = cancellations;
 	}
 
 	@PostMapping
@@ -86,7 +91,12 @@ public class BookingController {
 	}
 
 	@PatchMapping("/{id}/cancel")
-	public BookingResponse cancel(@PathVariable Long id) {
+	@Operation(summary="Cancel my booking", description=DemoCancellationService.ERRORS)
+	public BookingResponse cancel(@PathVariable Long id,
+			@RequestHeader(value="Cancellation-Preview", required=false) String expected,
+			@RequestBody(required=false) byte[] body) {
+		if (body != null) throw new BusinessException("CANCEL_BODY_INVALID", "No body expected", HttpStatus.BAD_REQUEST);
+		if (cancellations.isPresent()) return cancellations.get().cancel(id, null, expected);
 		return bookingService.cancel(id);
 	}
 
