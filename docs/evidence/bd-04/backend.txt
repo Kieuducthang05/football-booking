@@ -1,0 +1,29 @@
+bd04-isolation.log
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:38 min
+[INFO] Finished at: 2026-12-16T02:48:42+07:00
+bd04-http.log
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:10 min
+[INFO] Finished at: 2026-12-16T03:20:34+07:00
+bd04-targeted.log
+BD04 Chromium 151.0.7922.34 customer login + pending OK
+BD04 FAILURE refresh + reload OK
+BD04 TIMEOUT refresh + reload OK
+BD04 ACK_SUCCESS refresh + reload OK
+BD03 browser login OK 151.0.7922.34
+BD03 real create + SUCCESS double-click + reload PAID/CONFIRMED OK
+BD03 FAILURE + reload + explicit retryOf + SUCCESS + reload OK
+BD03 TIMEOUT + read + reload PENDING, no additional charge OK
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  03:02 min
+[INFO] Finished at: 2026-12-16T03:56:42+07:00
+bd04-clean.log
+[INFO] Tests run: 426, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\Users\ADMIN\.codex\worktrees\0e99\football-booking\backend\target\football-booking-api-0.0.1-SNAPSHOT.jar
+[INFO] BUILD SUCCESS
+[INFO] Total time:  09:10 min
+[INFO] Finished at: 2026-12-16T04:05:54+07:00

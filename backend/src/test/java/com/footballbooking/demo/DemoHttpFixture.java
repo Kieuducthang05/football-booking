@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.*;
 import org.springframework.context.ApplicationContext;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties={
-    "app.payment.mock.enabled=true", "app.auth.jwt-secret=test-only-jwt-secret-with-at-least-32-bytes",
+    "app.payment.mock.enabled=true", "app.payment.mock.refund-delay-ms=3600000", "app.auth.jwt-secret=test-only-jwt-secret-with-at-least-32-bytes",
     "app.security.login-rate-limit.enabled=false", "app.payment.online-effect-retry-delay-ms=3600000",
     "app.booking.completion.delay-ms=3600000"})
 @ActiveProfiles("demo")

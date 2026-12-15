@@ -9,8 +9,8 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 | BD-00 | DONE (DOCS ONLY) | Đã rà code/docs và lập plan/deferred ledger; kiểm tra tài liệu ghi dưới đây |
 | BD-01 | DONE | 389 backend + 107 frontend tests PASS; build PASS; chứng cứ và biên nhận remote dưới đây |
 | BD-02 | DONE | V43 trên bf9e7e5/V42; clean verify 408/408 PASS; SHA bàn giao nằm trong receipt sau push |
-| BD-03 | BLOCKED_DEPENDENCY | Chờ BD-02 |
-| BD-04 | BLOCKED_DEPENDENCY | Chờ BD-03 |
+| BD-03 | DONE | V44, checkout MOCK trên f6137b2. Xem kết quả BD-03 bên dưới |
+| BD-04 | DONE | V45, reserve và worker MOCK, Owner CASH. Xem [bằng chứng BD-04](evidence/bd-04/README.md) |
 | BD-05 | BLOCKED_DEPENDENCY | Chờ BD-04 |
 | BD-06 | BLOCKED_DEPENDENCY | Chờ BD-05 |
 | BD-07 | BLOCKED_DEPENDENCY | Chờ BD-06 |
@@ -121,3 +121,21 @@ Worktree b7bd sạch, detached tại 74a30cc0325a8ae6d8ac0a6ba9ad9ceca2e0e3c0 (B
 - DT-08/09 đạt trên base 74a30cc0325a8ae6d8ac0a6ba9ad9ceca2e0e3c0. Root `mvn.cmd -f backend/pom.xml clean verify`, exit 0, **417/417, 64 suites**, 0 failure/error/skip, JAR PASS. [Maven](evidence/bd-03/clean-verify.txt), [suite/test](evidence/bd-03/suites.json), [kết quả](evidence/bd-03/result.json). Bao gồm VNPay, CASH, worker S2-07, migration fresh/upgrade V44 và startup isolation. Browser và frontend chạy riêng như trên.
 - [Preflight](evidence/bd-03/push-preflight.json) đối chiếu SHA của main và blob workflow GitHub với bản đã đọc. Không thấy tự deploy trong CI, webhook, môi trường, deployment và status. Chỉ stage file BD-03 khớp manifest và tài liệu liên quan. Biên nhận Git sau push giữ untracked tại docs/evidence/bd-03/remote-verification.json để tránh commit tự tham chiếu.
 - Chỉ BD-03. TIMEOUT giữ pending cho tới khi có bằng chứng mới. Không triển khai hoặc mở BD-04, không ghi DEMO_READY.
+
+## BD-04 — IN_PROGRESS — 2026-12-16 02:43 (Asia/Bangkok)
+
+Worktree 0e99 detached sạch tại f6137b273c7043d609ff8793a417b76fa994f764. Chỉ DT-13/14 và phần Owner ACK của DT-12. Gate gồm reservation trong transaction gọi, worker riêng, rollback/restart, quyền HTTP, PostgreSQL fresh/upgrade, regression và rà remote. Không mở hủy, expiry hoặc luồng tiền thật.
+
+### BD-04 — VERIFYING → FIXING (môi trường) → VERIFYING
+
+- [Hợp đồng và thứ tự khóa](demo-refunds.md). V45 additive, giữ V42..44. Tái sử dụng payment queries, kiểm tra ownership và nguồn, hai capability, UI chỉ đọc refund trên checkout MOCK. Không sửa chính sách hủy hoặc tạo API đặt entitlement.
+- Lần Maven targeted đầu trong sandbox dừng ở testCompile, exit 1, javac không tìm thấy nhiều lớp ứng dụng dù đã compile main. Docker pipe trả Access denied. Chạy ngoài sandbox theo quyền nền tảng, không sửa quyền hay dependency, migration/isolation 11/11 và HTTP 6/6 exit 0. Sau đó bổ sung test giới hạn batch, số lần thử, trigger chống ghi vượt tiền từ writer cũ và test browser.
+- npm ci offline thành công. Vite không đọc được thư mục cha khi nạp vite.config.ts trong sandbox, exit 1 trước test. Chạy lại ngoài sandbox, MockCheckout 8/8, Vitest 115/115 và build đều exit 0. Vitest dùng VITE_API_BASE_URL=http://localhost:8080 như BD-03. Build và Chromium không đặt biến này.
+- Plugin GitHub trả 404, Git sandbox trả SEC_E_NO_CREDENTIALS. Đọc trực tiếp origin và metadata GitHub cùng repo qua Git đã xác thực, không lưu token. [Kiểm tra remote](evidence/bd-04/push-preflight.json) ghi CI **failure** của parent. Kết quả local độc lập với CI.
+
+### BD-04 — DONE — 2026-12-16 04:06 (Asia/Bangkok)
+
+- [Nguồn đã test](evidence/bd-04/tested-source.json) trên đúng base f6137b273c7043d609ff8793a417b76fa994f764. [Targeted cuối](evidence/bd-04/backend.txt) exit 0, 9/9 gồm 7 ca HTTP/PostgreSQL và 2 browser IT. Chromium 151 đọc đúng pending, failed, timeout, ACK và reload sau từng bước. Luồng checkout BD-03 vẫn đạt. [Frontend](evidence/bd-04/frontend.txt) 115/115 và production build exit 0.
+- Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, **426/426, 65 suite, 0 failure/error/skip**, đóng gói JAR thành công. [Tổng kết](evidence/bd-04/result.json) và [tên từng test](evidence/bd-04/suites.json). Bao gồm fresh và upgrade qua V44 tới V45, VNPay, S2-07 và isolation.
+- DT-13/14 và phần Owner ACK trong DT-12 đạt. Giới hạn bằng chứng, cách dựng entitlement trong test, lệnh và kiểm tra quyền tại [ma trận BD-04](evidence/bd-04/README.md). Chưa kiểm chứng riêng CI revision mới, toàn bộ Playwright hoặc vòng đời hủy. Không đóng task production, không mở BD-05.
+- Sau clean verify, origin/main đúng parent, workflow chỉ CI, không thấy auto-deploy. Bàn giao bằng một commit từ detached HEAD, push thường. Biên nhận sau push nằm ngoài commit tại `docs/evidence/bd-04/remote-verification.json`.

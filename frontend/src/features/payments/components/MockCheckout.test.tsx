@@ -94,3 +94,21 @@ it('withholds retry at expiry', async () => {
   expect(await screen.findByText(/đã đóng/)).toBeVisible()
   expect(screen.queryByRole('combobox')).toBeNull()
 })
+
+it('reads each reserved amount and refreshes unresolved refunds without issuing a command', async () => {
+  get.mockResolvedValueOnce({ data: enabled })
+  for (const status of ['NEEDS_REVIEW', 'REFUNDED']) {
+    const refunds = [{ id: 1, status, amount: 50000 }, { id: 2, status: 'REFUND_FAILED', amount: 10000 },
+      { id: 3, status: 'REFUND_PENDING', amount: 15000 }]
+    get.mockResolvedValueOnce({ data: [{ ...payment, status: 'PAID', refunds }] })
+      .mockResolvedValueOnce({ data: [{ ...failure, outcome: 'SUCCESS', effectStatus: 'APPLIED' }] })
+  }
+  mount()
+  expect(await screen.findByText(/Chưa rõ kết quả hoàn.*50.000/)).toBeVisible()
+  expect(screen.getByText(/Hoàn thất bại.*10.000/)).toBeVisible()
+  expect(screen.getByText(/Đang chờ hoàn.*15.000/)).toBeVisible()
+  expect(screen.queryByText(/Đã hoàn mô phỏng/)).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Kiểm tra lại' }))
+  expect(await screen.findByText(/Đã hoàn mô phỏng.*50.000/)).toBeVisible()
+  expect(post).not.toHaveBeenCalled()
+})

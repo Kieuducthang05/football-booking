@@ -8,6 +8,14 @@ import { bookingQueryKeys } from '../../bookings/hooks/useBooking'
 import type { BookingStatus } from '../../bookings/types/booking'
 import { checkout, getMockState, type MockCommand } from '../api/mockCheckout'
 import { paymentQueryKeys } from '../hooks/usePayments'
+import type { RefundStatus } from '../types/payment'
+
+const refundLabels: Record<RefundStatus, string> = {
+  REFUND_PENDING: 'Đang chờ hoàn',
+  REFUND_FAILED: 'Hoàn thất bại, vẫn cần xử lý',
+  NEEDS_REVIEW: 'Chưa rõ kết quả hoàn, cần kiểm tra',
+  REFUNDED: 'Đã hoàn mô phỏng',
+}
 
 const errors: Record<string, string> = {
   MOCK_PAYMENT_NOT_OPEN: 'Đã hết hạn hoặc booking không còn chờ thanh toán.',
@@ -86,6 +94,9 @@ export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: P
                   <span>{payment.status}</span>
                 </div>
                 {paid && <p>Đã thanh toán mô phỏng.</p>}
+                {payment.refunds?.map((refund) => (
+                  <p key={refund.id}>{refundLabels[refund.status]} · {formatBookingPrice(refund.amount)}</p>
+                ))}
                 {retry && <p>Lần thanh toán gần nhất thất bại.</p>}
                 {unresolved && <p>Chưa rõ kết quả do quá thời gian chờ. Không tạo giao dịch mới.</p>}
                 {resume && <p>Đã nhận kết quả thành công. Cần xác nhận lại cùng giao dịch.</p>}
@@ -111,7 +122,7 @@ export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: P
               </div>
             )}
             {submit.isError && <p role="alert">{error ?? 'Chưa xác minh được kết quả. Kiểm tra lại trước khi thử tiếp.'}</p>}
-            {(unresolved || submit.isError) && (
+            {(unresolved || submit.isError || payment?.refunds?.some((r) => r.status !== 'REFUNDED')) && (
               <button type="button" className="button button--secondary" disabled={busy}
                 onClick={() => void refresh()}>Kiểm tra lại</button>
             )}

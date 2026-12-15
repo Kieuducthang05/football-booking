@@ -1,0 +1,25 @@
+{
+  "repo": "Kieuducthang05/football-booking",
+  "parent": "f6137b273c7043d609ff8793a417b76fa994f764",
+  "checked": "2026-12-16T04:06:19.6050790+07:00",
+  "remote": "f6137b273c7043d609ff8793a417b76fa994f764\trefs/heads/main",
+  "workflows": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+    }
+  ],
+  "hookCount": 0,
+  "deploymentCount": 0,
+  "environmentCount": 0,
+  "statusCount": 0,
+  "runs": [
+    {
+      "name": "Community and chat CI",
+      "path": ".github/workflows/ci.yml",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "ciBlob": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+}

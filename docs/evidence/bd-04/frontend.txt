@@ -1,0 +1,20 @@
+bd04-component.log
+> football-booking-frontend@0.0.0 test
+> vitest run --maxWorkers=4 MockCheckout
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  03:41:56
+   Duration  3.47s (transform 238ms, setup 411ms, collect 609ms, tests 801ms, environment 1.24s, prepare 113ms)
+bd04-vitest.log
+> football-booking-frontend@0.0.0 test
+> vitest run --maxWorkers=4
+ Test Files  34 passed (34)
+      Tests  115 passed (115)
+   Start at  03:51:46
+   Duration  54.05s (transform 3.42s, setup 21.40s, collect 33.29s, tests 44.00s, environment 83.86s, prepare 7.94s)
+bd04-build.log
+> football-booking-frontend@0.0.0 build
+> tsc -b && vite build
+transforming...
+✓ 451 modules transformed.
+✓ built in 2.90s
