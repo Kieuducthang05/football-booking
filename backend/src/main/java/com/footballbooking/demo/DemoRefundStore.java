@@ -99,7 +99,7 @@ public class DemoRefundStore {
               AND ((p.method='CASH' AND p.provider IS NULL AND p.provider_transaction_id IS NULL
                     AND b.occupancy_source_type='OFFLINE_BOOKING')
                 OR (p.method='MOCK' AND p.provider='MOCK' AND b.occupancy_source_type='ONLINE_BOOKING'
-                    AND EXISTS (SELECT FROM mock_payment_completions c WHERE c.payment_id=p.id
+                    AND EXISTS (SELECT FROM mock_applied_charges c WHERE c.payment_id=p.id
                         AND c.booking_id=b.id AND p.provider_transaction_id='MOCK-'||c.attempt_id)))
             FOR UPDATE OF p
             """, (rs,n) -> new Paid(rs.getString(1),rs.getBigDecimal(2)),paymentId,bookingId);

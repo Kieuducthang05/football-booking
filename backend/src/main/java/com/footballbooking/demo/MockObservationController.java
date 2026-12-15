@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.footballbooking.booking.application.MockPaymentService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,8 +21,11 @@ import io.swagger.v3.oas.annotations.Operation;
 @PreAuthorize("hasRole('CUSTOMER')")
 public class MockObservationController {
     private final MockObservationStore store;
+    private final MockPaymentService service;
 
-    public MockObservationController(MockObservationStore store) {
+    public MockObservationController(MockObservationStore store,
+            MockPaymentService service) {
+        this.service = service;
         this.store = store;
     }
 
@@ -34,20 +38,26 @@ public class MockObservationController {
     }
     public record Observation(UUID attemptId, UUID eventId, long paymentId, long bookingId,
             BigDecimal amount, String currency, String provenance, Outcome outcome, UUID retryOf,
-            String commandKey, String effectStatus, Instant observedAt) {}
+            String commandKey, String effectStatus, Instant observedAt, boolean callback) {}
 
     @GetMapping
     @Transactional(readOnly=true)
     @Operation(summary="Read durable MOCK observations owned by the customer")
     public List<Observation> list(@PathVariable long paymentId) {
-        return store.list(paymentId);
+        return store.history(paymentId);
     }
 
     @PostMapping
     @Transactional
-    @Operation(summary="Persist a MOCK observation only; never marks paid or confirms a booking",
-        description="400 invalid/unknown payload; 401 unauthenticated; 403 wrong role; 404 foreign object; 409 non-MOCK, finalized, expired, conflicting key or unresolved attempt. Same key+payload replays identity. New attempt requires FAILURE and retryOf. TIMEOUT/SUCCESS block a new charge. No automatic retry or provider I/O.")
-    public Observation observe(@PathVariable long paymentId, @Valid @RequestBody Command command) {
-        return store.observe(paymentId, command);
+    @Operation(summary="Record a MOCK observation or deliver a result for an existing attempt",
+        description="""
+            Without attemptId record an attempt while open. Redeliver an unapplied SUCCESS after closure to settle it. With attemptId deliver a callback (no retryOf).
+            SUCCESS applies once, confirms before expiry or reserves full refund after cancellation/expiry.
+            Other paid identities require review. 400 invalid body, 401 login, 403 role, 404 foreign object,
+            409 non-MOCK, conflicting key, unknown attempt, closed checkout or unresolved retry.
+            """)
+    public Observation observe(@PathVariable long paymentId, @Valid @RequestBody Command command,
+            @RequestParam(required=false) UUID attemptId) {
+        return service.observe(paymentId, command, attemptId);
     }
 }

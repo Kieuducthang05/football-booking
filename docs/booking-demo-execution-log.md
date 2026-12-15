@@ -12,8 +12,8 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 | BD-03 | DONE | V44, checkout MOCK trên f6137b2. Xem kết quả BD-03 bên dưới |
 | BD-04 | DONE | V45, reserve và worker MOCK, Owner CASH. Xem [bằng chứng BD-04](evidence/bd-04/README.md) |
 | BD-05 | DONE | [HTTP, Chromium, rollback và hồi quy](evidence/bd-05/README.md) |
-| BD-06 | BLOCKED_DEPENDENCY | Chờ BD-05 |
-| BD-07 | BLOCKED_DEPENDENCY | Chờ BD-06 |
+| BD-06 | DONE | [V46, expiry và callback MOCK](evidence/bd-06/README.md) |
+| BD-07 | Chưa mở | Ngoài phạm vi lượt BD-06 |
 | BD-08 | BLOCKED_DEPENDENCY | Chờ BD-07 |
 | BD-09 | BLOCKED_DEPENDENCY | Chờ BD-08; DT-01..32 chưa chạy |
 | BD-10 | BLOCKED_DEPENDENCY | Chờ BD-09; chưa có runbook thực thi hoặc DEMO_READY |
@@ -156,3 +156,21 @@ Worktree 2446 sạch, detached tại ff9a40899562d6f51e9f35a8c06bc632844a1721. D
 - DT-10/11/12/15 đạt. Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, [433/433 trong 66 suite](evidence/bd-05/result.json), 0 failure/error/skip, JAR PASS. [Tên suite và test](evidence/bd-05/suites.json) gồm S2-07, VNPay, checkout, refund, isolation và migration. Không cộng 3 browser IT vào tổng này.
 - [Preflight](evidence/bd-05/push-preflight.json) sau clean verify. origin/main khớp parent ff9a408, blob workflow trùng GitHub, chỉ CI, không thấy auto-deploy. Một commit detached và push thường HEAD:refs/heads/main. SHA và trạng thái remote sau push ghi riêng trong docs/evidence/bd-05/remote-verification.json untracked.
 - Chỉ BD-05. Chưa kiểm thử toàn bộ Playwright, không tuyên bố CI xanh, DEMO_READY hay hoàn tất production. Không mở BD-06.
+
+## BD-06 — IN_PROGRESS — 2026-12-16 05:44 (Asia/Bangkok)
+
+Worktree bade sạch, detached tại 0e06f967bee8b50adc7c60963286cbcf925aad48. Chỉ DT-16..19, hết hạn đúng Clock, retry bền vững, callback MOCK và refund BD-04, replay, race, rollback và kiểm tra hiển thị. Gate local với PostgreSQL riêng, HTTP, Chromium, Vitest, build, clean verify và kiểm tra remote.
+
+### BD-06 — VERIFYING → FIXING → VERIFYING
+
+- [Thiết kế](demo-expiry.md), [ma trận](evidence/bd-06/README.md) và [manifest](evidence/bd-06/tested-source.json). V46 additive, worker và ADMIN POST expiry, callback theo attemptId trên observations, hiển thị review. Giữ contract VNPay và CASH. S2-04/S2-06 chỉ có bằng chứng nhánh demo.
+- Ngoài sandbox theo approval nền tảng vì Docker pipe bị chặn và Vite không đọc được thư mục cha của vite.config.ts. Không thay quyền, settings hoặc workflow. npm ci offline exit 0. Trước khi sửa frontend, build và Vitest nhỏ trong sandbox exit 1 khi nạp config, chạy lại ngoài sandbox exit 0 và 8/8 MockCheckout.
+- [Targeted](evidence/bd-06/targeted.txt) từ root. Lượt đầu trên V46, regression observation/checkout/migration/isolation 22/22 exit 0. ExpiryHttpTests 7/8 exit 1. Sai role phải nhận 403, method security chặn nhưng GlobalExceptionHandler trả 500. Bổ sung ADMIN matcher cụ thể tại SecurityConfig. Chạy lại 10 HTTP + 4 Chromium exit 0. Bổ sung rollback sau flush và replay sau S2-07. Lượt cuối trên manifest 11 HTTP + 4 Chromium exit 0, gồm 10 race bốn luồng. [Browser](evidence/bd-06/chromium.txt) không intercept.
+- [Frontend](evidence/bd-06/frontend.txt) build và full Vitest hai lượt đều exit 0, 120/120 trong 35 file. Chỉ Vitest dùng VITE_API_BASE_URL=http://localhost:8080. Lượt chẩn đoán StadiumCard riêng không đặt biến này exit 1, nhận localhost:3000, expected localhost:8080 như CI của parent.
+- Plugin GitHub trả 404, Git sandbox báo SEC_E_NO_CREDENTIALS. Dùng Git và GitHub API chỉ đọc theo quyền nền tảng. CI parent lỗi backend 126 ở bước chạy wrapper (mode 100644) và lỗi frontend nói trên. Không thay wrapper, test StadiumCard hoặc cấu hình CI.
+
+### BD-06 — DONE — 2026-12-16 06:44 (Asia/Bangkok)
+
+- DT-16/17/18/19 đạt. Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, JAR thành công, [444/444 trong 67 suite](evidence/bd-06/result.json), 0 failure/error/skip, kể cả VNPay, S2-07, CASH, isolation và migration. [Tên từng test](evidence/bd-06/suites.json). Bốn browser IT chạy riêng.
+- [Preflight](evidence/bd-06/push-preflight.json) sau clean verify khớp parent 0e06f96. Tree chỉ có ci.yml, khớp blob GitHub, không thấy auto-deploy. Bàn giao một commit từ detached HEAD, push thường HEAD:refs/heads/main. Biên nhận SHA thực và CI sau push nằm ngoài commit ở docs/evidence/bd-06/remote-verification.json.
+- Không xác nhận CI xanh, toàn bộ Playwright, DEMO_READY, provider thật hay production. Không mở BD-07.

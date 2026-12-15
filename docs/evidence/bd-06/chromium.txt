@@ -1,0 +1,13 @@
+BD03 browser login OK 151.0.7922.34
+BD03 real create + SUCCESS double-click + reload PAID/CONFIRMED OK
+BD03 FAILURE + reload + explicit retryOf + SUCCESS + reload OK
+BD03 TIMEOUT + read + reload PENDING, no additional charge OK
+BD04 Chromium 151.0.7922.34 customer login + pending OK
+BD04 FAILURE refresh + reload OK
+BD04 TIMEOUT refresh + reload OK
+BD04 ACK_SUCCESS refresh + reload OK
+BD05 Chromium 151.0.7922.34 customer /Chưa ghi nhận thanh toán/ cancel + reload OK
+BD05 Chromium 151.0.7922.34 customer /Được hoàn 75\.000/ cancel + reload OK
+BD05 Chromium 151.0.7922.34 owner /Được hoàn 150\.000/ cancel + reload OK
+BD06 Chromium 151.0.7922.34 initial expired + paid + full pending + review OK
+BD06 Chromium 151.0.7922.34 reload expired + paid + full pending + review OK

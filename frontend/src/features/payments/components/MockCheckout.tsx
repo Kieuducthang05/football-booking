@@ -61,7 +61,7 @@ export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: P
     retry: false,
     onSettled: async () => { await refresh() },
   })
-  const { payment, last } = state.data ?? {}
+  const { payment, last, review } = state.data ?? {}
   const paid = payment?.status === 'PAID' && last?.effectStatus === 'APPLIED'
   const pending = bookingStatus === 'PENDING_PAYMENT' && (!payment || payment.status === 'PENDING')
   const retry = last?.outcome === 'FAILURE'
@@ -94,6 +94,7 @@ export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: P
                   <span>{payment.status}</span>
                 </div>
                 {paid && <p>Đã thanh toán mô phỏng.</p>}
+                {review && <p>Có giao dịch mô phỏng khác cần kiểm tra. Số tiền đã ghi nhận không đổi.</p>}
                 {payment.refunds?.map((refund) => (
                   <p key={refund.id}>{refundLabels[refund.status]} · {formatBookingPrice(refund.amount)}</p>
                 ))}

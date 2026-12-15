@@ -112,3 +112,19 @@ it('reads each reserved amount and refreshes unresolved refunds without issuing 
   expect(await screen.findByText(/Đã hoàn mô phỏng.*50.000/)).toBeVisible()
   expect(post).not.toHaveBeenCalled()
 })
+
+it('keeps applied payment and review visible despite out-of-order callbacks', async () => {
+  get.mockResolvedValueOnce({ data: enabled }).mockResolvedValueOnce({ data: [{ ...payment, status: 'PAID' }] })
+    .mockResolvedValueOnce({ data: [
+      { ...failure, outcome: 'TIMEOUT' },
+      { ...failure, callback: true, outcome: 'SUCCESS', effectStatus: 'APPLIED' },
+      { ...failure, callback: true, attemptId: 'other', outcome: 'SUCCESS', effectStatus: 'NEEDS_REVIEW' },
+      { ...failure, callback: true },
+    ] })
+  mount()
+  expect(await screen.findByText('Đã thanh toán mô phỏng.')).toBeVisible()
+  expect(screen.getByText(/giao dịch mô phỏng khác cần kiểm tra/)).toBeVisible()
+  expect(screen.queryByText(/thất bại|Chưa rõ kết quả/)).toBeNull()
+  expect(screen.queryByRole('combobox')).toBeNull()
+  expect(post).not.toHaveBeenCalled()
+})

@@ -16,6 +16,7 @@ class DefaultMockIsolationTests extends PostgresIntegrationTest {
     @Autowired MockMvc http;
     @Test @WithMockUser(username="4",roles="ADMIN")
     void noRefundWorkerOrObservationRoute() throws Exception {
+        http.perform(post("/api/demo/jobs/expiry/run")).andExpect(status().isNotFound());
         http.perform(post("/api/demo/jobs/refund/run")).andExpect(status().isNotFound());
         http.perform(post("/api/demo/refunds/1/observations")).andExpect(status().isNotFound());
         http.perform(get("/api/demo/refunds/1")).andExpect(status().isNotFound());

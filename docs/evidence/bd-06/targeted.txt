@@ -1,0 +1,33 @@
+bade-baseline.log
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.87 s -- in com.footballbooking.demo.DefaultMockIsolationTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.99 s -- in com.footballbooking.demo.MockCheckoutHttpTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.51 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.664 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:30 min
+[INFO] Finished at: 2026-12-16T05:51:26+07:00
+bade-expiry.log
+[INFO] BUILD FAILURE
+[INFO] Total time:  45.825 s
+[INFO] Finished at: 2026-12-16T05:57:58+07:00
+bade-target.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.81 s -- in com.footballbooking.demo.CancellationBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.003 s -- in com.footballbooking.demo.DemoRefundBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.442 s -- in com.footballbooking.demo.ExpiryBrowserIT
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.41 s -- in com.footballbooking.demo.ExpiryHttpTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.27 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:37 min
+[INFO] Finished at: 2026-12-16T06:00:21+07:00
+bade-target-final.log
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 55.82 s -- in com.footballbooking.demo.CancellationBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.80 s -- in com.footballbooking.demo.DemoRefundBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.411 s -- in com.footballbooking.demo.ExpiryBrowserIT
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.53 s -- in com.footballbooking.demo.ExpiryHttpTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.14 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:56 min
+[INFO] Finished at: 2026-12-16T06:23:04+07:00

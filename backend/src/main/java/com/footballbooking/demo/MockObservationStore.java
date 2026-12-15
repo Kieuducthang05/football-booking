@@ -29,9 +29,28 @@ public class MockObservationStore {
         return observations(paymentId);
     }
 
+    public List<Observation> history(long paymentId) {
+        var history = new ArrayList<>(list(paymentId));
+        history.addAll(callbacks(paymentId));
+        return history;
+    }
+
+    public List<Observation> callbacks(long paymentId) {
+        return db.query("""
+            SELECT c.*,a.amount,a.currency FROM mock_payment_callbacks c
+            JOIN mock_payment_attempts a USING(attempt_id,payment_id,booking_id)
+            WHERE c.payment_id=? AND a.customer_id=? ORDER BY c.sequence_number
+            """, (rs,n) -> new Observation(rs.getObject("attempt_id",UUID.class),rs.getObject("event_id",UUID.class),
+                paymentId,rs.getLong("booking_id"),rs.getBigDecimal("amount"),rs.getString("currency"),"MOCK",
+                Outcome.valueOf(rs.getString("outcome")),null,rs.getString("command_key"),
+                rs.getString("effect_status"),rs.getTimestamp("observed_at").toInstant(),true),paymentId,users.requireUserId());
+    }
+
     public Observation observe(long paymentId, Command command) {
         var payment = own(paymentId, true);
         var prior = observations(paymentId);
+        if (callbacks(paymentId).stream().anyMatch(o -> o.commandKey().equals(command.commandKey())))
+            throw conflict("MOCK_COMMAND_CONFLICT");
         for (var o : prior) if (o.commandKey().equals(command.commandKey())) {
             if (o.outcome()!=command.outcome() || !Objects.equals(o.retryOf(), command.retryOf()))
                 throw conflict("MOCK_COMMAND_CONFLICT");
@@ -66,8 +85,15 @@ public class MockObservationStore {
         return rows.getFirst();
     }
     private List<Observation> observations(long id) {
-        return db.query("SELECT a.*,e.event_id,e.outcome,CASE WHEN c.event_id IS NULL THEN e.effect_status ELSE 'APPLIED' END effect_status,e.observed_at FROM mock_payment_attempts a JOIN mock_payment_events e USING(attempt_id,payment_id) LEFT JOIN mock_payment_completions c ON c.event_id=e.event_id WHERE a.payment_id=? ORDER BY a.sequence_number",
-            (rs,n) -> new Observation(rs.getObject("attempt_id",UUID.class),rs.getObject("event_id",UUID.class),id,rs.getLong("booking_id"),rs.getBigDecimal("amount"),rs.getString("currency"),"MOCK",Outcome.valueOf(rs.getString("outcome")),rs.getObject("retry_of",UUID.class),rs.getString("command_key"),rs.getString("effect_status"),rs.getTimestamp("observed_at").toInstant()),id);
+        return db.query("""
+                SELECT a.*,e.event_id,e.outcome,e.observed_at,
+                    CASE WHEN e.outcome<>'SUCCESS' OR c.event_id IS NULL THEN e.effect_status
+                         WHEN c.attempt_id=a.attempt_id THEN 'APPLIED' ELSE 'NEEDS_REVIEW' END effect_status
+                FROM mock_payment_attempts a JOIN mock_payment_events e USING(attempt_id,payment_id)
+                LEFT JOIN mock_applied_charges c ON c.payment_id=a.payment_id
+                WHERE a.payment_id=? ORDER BY a.sequence_number
+                """,
+            (rs,n) -> new Observation(rs.getObject("attempt_id",UUID.class),rs.getObject("event_id",UUID.class),id,rs.getLong("booking_id"),rs.getBigDecimal("amount"),rs.getString("currency"),"MOCK",Outcome.valueOf(rs.getString("outcome")),rs.getObject("retry_of",UUID.class),rs.getString("command_key"),rs.getString("effect_status"),rs.getTimestamp("observed_at").toInstant(),false),id);
     }
     private BusinessException conflict(String code) { return new BusinessException(code,code,HttpStatus.CONFLICT); }
 }

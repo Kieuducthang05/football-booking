@@ -1,0 +1,47 @@
+npm.cmd --prefix frontend run build
+> football-booking-frontend@0.0.0 build
+> tsc -b && vite build
+vite v7.3.6 building client environment for production...
+✓ 452 modules transformed.
+✓ built in 3.43s
+VITE_API_BASE_URL=http://localhost:8080
+npm.cmd --prefix frontend test -- --maxWorkers=4
+ ✓ src/features/stadiums/components/StadiumCard.test.tsx (1 test) 477ms
+ ✓ src/features/bookings/pages/CreateBookingPage.test.tsx (8 tests) 2622ms
+ ✓ src/features/stadium-application/StadiumApplicationPage.test.tsx (6 tests) 4169ms
+ ✓ src/features/community/CommunityForum.test.tsx (9 tests) 3826ms
+ ✓ src/features/owner/OwnerBookingManagement.test.tsx (8 tests) 2314ms
+ ✓ src/features/owner/OwnerSchedules.test.tsx (4 tests) 2347ms
+ ✓ src/features/profile/ProfilePages.test.tsx (5 tests) 3196ms
+ ✓ src/features/auth/LoginPage.test.tsx (6 tests) 2945ms
+ ✓ src/features/admin/AdminManagement.test.tsx (4 tests) 2087ms
+ ✓ src/features/auth/ForgotPasswordPage.test.tsx (1 test) 1599ms
+ ✓ src/features/bookings/components/CancellationAction.test.tsx (4 tests) 1277ms
+ ✓ src/features/owner/components/CancellationPolicyForm.test.tsx (4 tests) 2584ms
+ ✓ src/features/admin/ContentModeration.test.tsx (2 tests) 4112ms
+ ✓ src/routes/AppRoutes.test.tsx (2 tests) 1999ms
+ ✓ src/features/owner/components/StadiumDiagramUploader.test.tsx (2 tests) 1213ms
+ ✓ src/features/owner/OwnerStadiumManagement.test.tsx (4 tests) 3289ms
+ ✓ src/features/stadiums/pages/StadiumListPage.test.tsx (2 tests) 1207ms
+ ✓ src/features/chat/components/MessageList.test.tsx (1 test) 609ms
+ ✓ src/features/chat/components/MessageComposer.test.tsx (1 test) 1593ms
+ ✓ src/features/owner/components/StadiumCoverImageUploader.test.tsx (2 tests) 1302ms
+ ✓ src/features/payments/components/MockCheckout.test.tsx (9 tests) 3144ms
+ ✓ src/features/chat/components/ConversationView.test.tsx (1 test) 1026ms
+ ✓ src/features/payments/components/BookingPaymentPanel.test.tsx (1 test) 1066ms
+ ✓ src/components/layout/PublicHeader.test.tsx (2 tests) 927ms
+ ✓ src/features/bookings/pages/CustomerBookings.test.tsx (3 tests) 1927ms
+ ✓ src/features/owner/pages/OwnerDashboardPage.test.tsx (2 tests) 309ms
+ ✓ src/features/chat/hooks/useMarkConversationRead.test.tsx (1 test) 34ms
+ ✓ src/features/chat/hooks/useSendMessage.test.tsx (2 tests) 180ms
+ ✓ src/routes/RouteGuards.test.tsx (8 tests) 193ms
+ ✓ src/features/auth/AuthProvider.test.tsx (1 test) 47ms
+ ✓ src/features/chat/context/ChatProvider.test.tsx (1 test) 150ms
+ ✓ src/features/chat/hooks/useTyping.test.tsx (1 test) 41ms
+ ✓ src/features/notifications/NotificationsCommunity.test.ts (1 test) 5ms
+ ✓ src/features/chat/services/chatEventRouter.test.ts (4 tests) 10ms
+ ✓ src/features/bookings/components/bookingActions.test.ts (7 tests) 3ms
+ Test Files  35 passed (35)
+      Tests  120 passed (120)
+   Start at  06:21:28
+   Duration  51.19s (transform 5.32s, setup 16.31s, collect 42.61s, tests 53.83s, environment 65.33s, prepare 7.37s)

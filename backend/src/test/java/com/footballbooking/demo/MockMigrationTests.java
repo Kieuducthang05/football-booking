@@ -48,7 +48,7 @@ class MockMigrationTests {
                 try(var c=DriverManager.getConnection(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword());var s=c.createStatement()) {
                     s.execute(Files.readString(Path.of("../scripts/demo/bootstrap-marker.sql")));
                     var config=Flyway.configure().dataSource(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword()).baselineOnMigrate(true).baselineVersion("0");
-                    config.target(baseline.equals("fresh")?"45":baseline).load().migrate();
+                    config.target(baseline.equals("fresh")?"46":baseline).load().migrate();
                     if(!baseline.equals("fresh")) {
                         s.execute("""
                             INSERT INTO users(id,email,password_hash,full_name,role,status) VALUES(1,'o@demo.test','hash','Owner','OWNER','ACTIVE'),(2,'c@demo.test','hash','Customer','CUSTOMER','ACTIVE');
@@ -100,6 +100,7 @@ class MockMigrationTests {
                         Flyway.configure().dataSource(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword()).target("44").load().migrate();
                         assertThat(snapshot(s)).isEqualTo(before44);
                         s.execute("INSERT INTO refunds(payment_id,original_paid_amount,amount,method,provider,status,attempt_reference) VALUES(1,150000,50000,'VNPAY','VNPAY','NEEDS_REVIEW','HISTORICAL')");
+                        Flyway.configure().dataSource(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword()).target("45").load().migrate();
                         String legacy=value(s,"SELECT to_jsonb(r)::text FROM refunds r");
                         Flyway.configure().dataSource(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword()).load().migrate();
                         assertThat(snapshot(s)).isEqualTo(before44);
@@ -112,10 +113,10 @@ class MockMigrationTests {
                         assertThatThrownBy(() -> s.execute("INSERT INTO payment_attempts(attempt_id,payment_id,provider,merchant_transaction_reference,merchant_account_fingerprint,expected_amount,currency,request_ip_address,request_created_at,request_expires_at,created_at) SELECT '00000000-0000-0000-0000-000000000002',payment_id,'MOCK','FB-REJECT',merchant_account_fingerprint,expected_amount,currency,request_ip_address,request_created_at,request_expires_at,created_at FROM payment_attempts LIMIT 1")).hasMessageContaining("check constraint");
                     }
                     assertThat(value(s,"SELECT count(*) FROM mock_payment_completions")).isEqualTo("0");
-                    assertThat(value(s,"SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1")).isEqualTo("45");
+                    assertThat(value(s,"SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank DESC LIMIT 1")).isEqualTo("46");
                     // Existing explicit policy seed still requires marker, owner and stadium; never inserts defaults.
                     assertThat(value(s,"SELECT count(*) FROM stadium_cancellation_policies")).isEqualTo(baseline.equals("fresh")?"0":"1");
-                    assertThat(value(s,"SELECT string_agg(version,',' ORDER BY installed_rank) FROM flyway_schema_history WHERE version IN ('38','39','40','41','42','43','44','45') AND success")).isEqualTo("38,40,42,43,44,45");
+                    assertThat(value(s,"SELECT string_agg(version,',' ORDER BY installed_rank) FROM flyway_schema_history WHERE version IN ('38','39','40','41','42','43','44','45','46') AND success")).isEqualTo("38,40,42,43,44,45,46");
                     var finalFlyway=Flyway.configure().dataSource(pg.getJdbcUrl(),pg.getUsername(),pg.getPassword()).load();
                     finalFlyway.validate(); assertThat(finalFlyway.migrate().migrationsExecuted).isZero();
                 }

@@ -124,10 +124,20 @@ public class BookingCompletionBoundary {
 	public void release(FieldSlotOccupancy occupancy, Booking booking, BookingTransitionCommand command) {
 		if (occupancy == null) return;
 		boolean cancelled = command.targetStatus() == BookingStatus.CANCELLED;
-		occupancy.release(cancelled ? booking.getCancelledAt() : booking.getCompletedAt(),
+		releaseAt(occupancy, booking, command, cancelled ? booking.getCancelledAt() : booking.getCompletedAt());
+	}
+
+	void releaseAt(FieldSlotOccupancy occupancy, Booking booking, BookingTransitionCommand command, java.time.Instant at) {
+		String prefix = switch (command.targetStatus()) {
+			case CANCELLED -> "BOOKING-CANCEL:";
+			case COMPLETED -> "BOOKING-COMPLETION:";
+			case EXPIRED -> "BOOKING-EXPIRY:";
+			default -> throw new IllegalArgumentException("Not a release transition");
+		};
+		occupancy.release(at,
 				command.actorType() == BookingTransitionActor.SYSTEM ? OccupancyActorType.SYSTEM : OccupancyActorType.USER,
 				command.actor(), command.reason(), UUID.nameUUIDFromBytes(
-						((cancelled ? "BOOKING-CANCEL:" : "BOOKING-COMPLETION:") + booking.getId() + ":" + command.correlationId())
+						(prefix + booking.getId() + ":" + command.correlationId())
 						.getBytes(StandardCharsets.UTF_8)));
 		occupancies.flush();
 	}
