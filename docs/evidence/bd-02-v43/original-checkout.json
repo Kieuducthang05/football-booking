@@ -1,0 +1,4006 @@
+{
+  "head": "71307f7febdac72f55abe65de0244b670e0225a2",
+  "indexHash": "0707FABFF72184E81D76EDF76589E6D94EF85CF496EAFB6D9B195C93AEAE6C7D",
+  "files": [
+    {
+      "path": "backend/compose.demo.yaml",
+      "hash": "D286C8C444FD6F27173CFEC93319E0C145BA971605FE0EDDF89DFBA6773897D3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingAutoCompletionJob.java",
+      "hash": "77DA84C718F6CE7EE4D6CDC7F0B8EF2F9973AFDD0B999CE33F07D35C7AA40AFB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCompletionAttemptStore.java",
+      "hash": "3497EA6106490EA9B07EBA9A158179F08E747B63875B0D81D34001D817F3E10D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCompletionBoundary.java",
+      "hash": "DBA3931E1F395BDA75DC7F04717125BBE815BB762A4486D472B96961234ADBA4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/CapabilitiesController.java",
+      "hash": "070B18AF1019ADF4D44E2C261803C1D75440C079F40F89ED8376FEF4B2806B08"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/DemoConfiguration.java",
+      "hash": "10F1D44957BA9B4701C6B4D760F9AA8D80AE5D8DCC6386702E307ED6A530729F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/DemoIsolation.java",
+      "hash": "5AD375A48256DA597B12DFCACD2D0AD1872B7A23A9D88C355A5DB187C4BF422E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/DemoSafetyConfiguration.java",
+      "hash": "A9892A03F4A8A50CB4C76D9A8CC124DFA80D45D1102489EB618D3633DCC13FCB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/MockObservationController.java",
+      "hash": "F1D4D905A76D9F2F9E1B51D693B690307E165BE176C72F7FA4F3AEBA98C8B48D"
+    },
+    {
+      "path": "backend/src/main/resources/application-demo.yaml",
+      "hash": "EBD8AA8EE031CFE4F87B87DB1274CB5CF7D2DB556CC80568729557647CF8D848"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V39__booking_completion_worker.sql",
+      "hash": "485DD885A2C6B9D0B4803D87439FC7A6990CE4AD3F863D3FF2ED1C3C7A43DE4D"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V41__mock_observation_foundation.sql",
+      "hash": "215878BAF0FD379136E0F05CEFC2994BC64374C952DA28DDD729E5F0BBFFBC78"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingAutoCompletionIntegrationTests.java",
+      "hash": "0D4F630A23916760A1693E5750621A61E22D2B94EDA1A7764643E75F424986E4"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingCompletionMigrationTests.java",
+      "hash": "6074C6238E6975635747C6D2E19E41DD9773AF6BCE79B4C1A2AE25C0564425BE"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DefaultMockIsolationTests.java",
+      "hash": "E8F5F22E56EC5FA60E2C64EC3C812FE98B26A12DA7A1FAE4BF3E043D5503E649"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DemoIsolationTests.java",
+      "hash": "D273A12FD3A596A57A55D25AF114B1C26C1F00C842890D931F8F89D66001EAA0"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/MockMigrationTests.java",
+      "hash": "027410A175EC08877D2ED767610FFDE3AFCFCE24DA3563D5FD7A479CC268FB2E"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/MockObservationHttpTests.java",
+      "hash": "06869824FAFC5802BD90C52D5A3F8087521302ECB1DC70A069CE80820F3A9C93"
+    },
+    {
+      "path": "docs/evidence/bd-01/remote-verification.json",
+      "hash": "89588C6C35F20647BF4EDF8388F4BDFD89483F803B2795A49904601C84FF165A"
+    },
+    {
+      "path": "docs/evidence/bd-02/README.md",
+      "hash": "7333968C0DB5092A2B3098A6DAF655EDB0519B2FE997A2E9BC50685894791F36"
+    },
+    {
+      "path": "docs/evidence/bd-02/baseline.json",
+      "hash": "AD9B1AAEDFDB49C59FF5288919C90A24794BC20BEDBE961F3337C0512E092AC1"
+    },
+    {
+      "path": "docs/evidence/bd-02/candidate-full.txt",
+      "hash": "B9408B87B7AC5622CFC9A2DED82F4589B3130CF79B335539F5BDBAD2BCAB2A4E"
+    },
+    {
+      "path": "docs/evidence/bd-02/candidate-paths.json",
+      "hash": "76E33400D9E1ABF27E7CB817384560E85E801B722F8B1B1B0F7CC7BEBE31593B"
+    },
+    {
+      "path": "docs/evidence/bd-02/candidate-snapshot.json",
+      "hash": "1AF6F0C1006A697B2CB1B043317E591568B8A141492E50B8490859D1C6365842"
+    },
+    {
+      "path": "docs/evidence/bd-02/candidate-suites.json",
+      "hash": "424274DE29BB05F50ADA9687BAB88CC5170F52B0F87DA822736364A699CE08E3"
+    },
+    {
+      "path": "docs/evidence/bd-02/candidate-targeted.txt",
+      "hash": "0169E0503E23CA71FD5808490C6933F07FABB172B8F420814D1ACD329A06B0E3"
+    },
+    {
+      "path": "docs/evidence/bd-02/compile.txt",
+      "hash": "551AF2DB25A1EA221B62CFD05B98C79C7DD0289C6A842EA961733296F482CB8F"
+    },
+    {
+      "path": "docs/evidence/bd-02/migration-inventory.json",
+      "hash": "D3096BB296B28D2A4DA34634CC2AE511634D24F74FCD144E5566114EFDDDC37E"
+    },
+    {
+      "path": "docs/evidence/bd-02/ordered-v39-s207.txt",
+      "hash": "1FC4D1C1336136B69567223069CB0193A4A3D741886D6772F40115E0D06A45F9"
+    },
+    {
+      "path": "docs/evidence/bd-02/preservation.json",
+      "hash": "5E510156FCA95794889606E2752D4A2741685CDC687B0CE30730100063E2851B"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/README.md",
+      "hash": "8930EA704E0D6579E760C67E0E78EE218FDD5409CDE3DAB4EC6228DCF2E7E55B"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/assertion-preservation.json",
+      "hash": "CC9807C822F53ED743BE72F2B49231912ED7C7C8998CD38B9192BDCA7C98092C"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/candidate-paths.json",
+      "hash": "A4BFDD745812A2240A26499A4DE031A6FAD7B3DF1C38002F3BC842C6BAD24C58"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/candidate-snapshot.json",
+      "hash": "3A5B54D1AA1E70639AE07E2817BDCB81B16FCBE4A12082DB0CA88E04E76D60D4"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/clean-full.txt",
+      "hash": "660D8935262D58F351CB4019F4768996AD4915EC8A20668EA192B84044F09A53"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/clean-migrations.txt",
+      "hash": "CF23783B8B6BA04BDD51E436E056C396C6B30961824A781FC08D269CF6322A60"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/clean-suites.json",
+      "hash": "6CB7AC431CFE98F629DA3D8AB2E276F6226265322DC85B4E03D0D11CB7DA75F3"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/dependency-audit.md",
+      "hash": "41EA4F7BB2860D8EFF3FF7C9BC8E831A3AB73D4D618702EA8D0955D9DC00C65C"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/preservation.json",
+      "hash": "5E510156FCA95794889606E2752D4A2741685CDC687B0CE30730100063E2851B"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/prior-runtime-preservation.json",
+      "hash": "4F66D3D370F6191F6FF787D0E08169841E9671D8CFEDFEAE7969B1B1119529EC"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/result.json",
+      "hash": "7A6FFD3C4AA7DB6072C2DCADD79F61E830E083C325B731842C772747BCF2DCFD"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/tested-code.json",
+      "hash": "CE5F6693F5F9BDCBD6E65784CB3083AF8B8A995045C6E1C439C76CA0455642ED"
+    },
+    {
+      "path": "docs/evidence/bd-02/recheck/with-v39-migrations.txt",
+      "hash": "E55D439BBC853F6442F0CCDAD70DAC6C5CE20EBC7F5D17E5324F25AAC75287A7"
+    },
+    {
+      "path": "docs/evidence/bd-02/targeted-final.txt",
+      "hash": "7A7C146B565416D8D64A924173CE26C8B6B5DE109E5D2FC3006F5B1622D63481"
+    },
+    {
+      "path": "docs/evidence/bd-02/targeted-final2.txt",
+      "hash": "93FBED49DBBC15E0C7E9CDD8E47DB90CD807868E1915CCC96859A90001A4047C"
+    },
+    {
+      "path": "docs/evidence/bd-02/targeted-rerun.txt",
+      "hash": "34BEC9034F811D2A9AEF7E5143098AC40B29FF830F780F0413C007076C4E4E7B"
+    },
+    {
+      "path": "docs/evidence/bd-02/targeted.txt",
+      "hash": "BC71C0D8CD65FE4A5743096AA146086A2A5674A0B1BA731D626E925FA6BA8F7A"
+    },
+    {
+      "path": "docs/evidence/bd-02/tested-code.json",
+      "hash": "608F23A1BF879946D29CEA2B21696EE5E20C7C83B2DF1560DEC13655BE25B80D"
+    },
+    {
+      "path": "docs/evidence/bd-02/v39-upgrade.txt",
+      "hash": "AD2BF4A699C9F1154463CA7147CCBF9B917DCF7E47D35C353B8161E0772BB1FA"
+    },
+    {
+      "path": "docs/mock-payment-foundation.md",
+      "hash": "EE7950FDBF4E8B463BD7D12DF7CDE45955298C76D85838EFBCC5963087DEEB58"
+    },
+    {
+      "path": "docs/system-auto-completion.md",
+      "hash": "856F84419A072D0AE4E87F884EA58E294D57A1EF61BA885B728C64A95389512C"
+    },
+    {
+      "path": "scripts/demo/bootstrap-marker.sql",
+      "hash": "98C2C45E66ED7DD10F976D8BCEBDABFFCD3BBE8573C9632E5A9579A82793E788"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "hash": "E42F3B5A00475343B37367D337EC3D6BA33215753532F6DD1B8CDFF918077396"
+    },
+    {
+      "path": ".gitignore",
+      "hash": "200439A3F9E8D62FCDB00959ED19EB0E52EC535E1064B6DEB9899F847F0B60F8"
+    },
+    {
+      "path": "CURRENT_STATE.md",
+      "hash": "D92963BCFD45108E56DD7FBF8A8FC62E7E7B89D962C96D211AE2C8802082EC33"
+    },
+    {
+      "path": "DECISION_LOG.md",
+      "hash": "3F49EBDC185A8E622B59B11F369E6A0C95B46E211B96AF0114212C74BA21FDA9"
+    },
+    {
+      "path": "IMPLEMENTATION_BACKLOG.md",
+      "hash": "D44962D132CBE800FE8E3896CE2E444D30F39DC74B228FEA9BAE00FEFB4A7256"
+    },
+    {
+      "path": "RISK_REGISTER.md",
+      "hash": "7F73DD306ECF2C1CD68894284B87E4656A31E1EBBE42373BB11197524CA4C846"
+    },
+    {
+      "path": "backend/.dockerignore",
+      "hash": "AF6EB9907AD227ED986B7B46ABF5327179B4680DACEF1C44098901FBA6D07326"
+    },
+    {
+      "path": "backend/.env.example",
+      "hash": "E24392294F45DC204B2CE2F12C4BCCDAE81FD0C6DE37528E9C5F24B7EAF9ED03"
+    },
+    {
+      "path": "backend/.env.staging.example",
+      "hash": "FC7E782DBF50CF9A3D7D6F5A9DED82ABB9603538C88732F3C0D3309B1E98A2DC"
+    },
+    {
+      "path": "backend/.gitattributes",
+      "hash": "5775A77AD2F6D12DDE053A3FB0CCA4309189163F0888F4E7E984CD0AB327028B"
+    },
+    {
+      "path": "backend/.gitignore",
+      "hash": "1EAAA05960EAC88DC6D63C5E467FAB0F390CAFC87E02515B1E40C14D154032B1"
+    },
+    {
+      "path": "backend/.mvn/wrapper/maven-wrapper.properties",
+      "hash": "488E1B3F2E641779D4636ABF9390845F901E64607261BC3C0B0BFE4FE96E6706"
+    },
+    {
+      "path": "backend/Dockerfile",
+      "hash": "82F313CF5C0988CBE96DD10AA06E58082966AEA82A992F30241A4D39B2F350DA"
+    },
+    {
+      "path": "backend/README.md",
+      "hash": "22F350B0A08E590AEDF1632F8FB0F8E8EA108558709F3DED441CD19B4293F25F"
+    },
+    {
+      "path": "backend/compose.backup.yaml",
+      "hash": "092D0867B20E3A380BA4C3E7CB69170E5AD66AE74690BB9775E69E504635C8C6"
+    },
+    {
+      "path": "backend/compose.prod.yaml",
+      "hash": "F76F9FDBEC51B871C438BACB3F5D0B00FB4710B20A84A3D4D9E524EDB43CBB58"
+    },
+    {
+      "path": "backend/compose.yaml",
+      "hash": "EC4DB04E1A4A534E33D9ED75A86132183CB6061D10FB2C6208FB1B1F52B4A7FC"
+    },
+    {
+      "path": "backend/deploy/Caddyfile",
+      "hash": "3BC1B1038550A239D4798CFD2D6C4819D042AF618F9BDD4549EC046F8ED34800"
+    },
+    {
+      "path": "backend/deploy/DEPLOYMENT.md",
+      "hash": "4F6803920717D55FB13AC73FAFA221EA99290E2E6E87C588F3E45AB949E8553C"
+    },
+    {
+      "path": "backend/deploy/chat-load-test.js",
+      "hash": "A9344AE213463E75AFE2429246AB25ABEFCED9F9ACF67418B57958BED017E79A"
+    },
+    {
+      "path": "backend/mvnw",
+      "hash": "CAE96CEF89EBEA3531221F4AE17C23CF8EDF67D00EAE8306D4186AE1BBED4D02"
+    },
+    {
+      "path": "backend/mvnw.cmd",
+      "hash": "4A361E1374A3E5AD6D03E18E9ADC0CF181AC5058AC6203B76F0BA3B456B56481"
+    },
+    {
+      "path": "backend/pom.xml",
+      "hash": "47F27D41E23B4030C0CA4361238D520B5157E8B0358F6A3BBF232BBDB346D27A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/FootballBookingApiApplication.java",
+      "hash": "36FB87474CA8483F8483DD20E4B5A61EC7F18A3740D2B6C4428D92BC2D3D3BC5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/api/AdminBookingResponse.java",
+      "hash": "11A266ACD703227F0B4A12276C9BE41A12BF5903BD2732B2F13B447530BD4735"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/api/AdminController.java",
+      "hash": "59DB49430C227E9AB58311A3761D4724120154276780330A1195C0C78149A9B7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/api/AdminUserResponse.java",
+      "hash": "C64999C297845C69C94C43B0DF95B9484D3B0EBE0FF1D120DB5F4AC435047565"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/api/ChangeUserStatusRequest.java",
+      "hash": "2031CFA55F3B4355D355752D5EA4DE0C69D8872D306E352DB806115A0B919CA7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/application/AdminAuditService.java",
+      "hash": "71156F85D9B0AF5E1838624AC3CD9718B4E9EAA398B7BF53D1E46833FF4779D6"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/application/AdminService.java",
+      "hash": "DB059F33455D6FCDAA54B57C0FDD90F8688ABA8F0077A3076C2E3238ADED1B3A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/domain/AdminAuditLog.java",
+      "hash": "4BF9D78FDE703B945A7C066B916B9887D28A8DD4A5D8B8C90AFB175BBF327618"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/infrastructure/AdminAuditLogRepository.java",
+      "hash": "C9B04605C147518231C91C73D9679A2549CBFAAC72B2B8369AE116AE1927C22B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/admin/package-info.java",
+      "hash": "282AFF9F6C37AB198EA3772BABAEFCA8DF3E404A60FBC689D238EC11DD7A3994"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/AuthController.java",
+      "hash": "F389B5905DFBDF479E8F5FBFB1E7792F5A93335C0A06C80E66B14434219D9222"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/AuthResponse.java",
+      "hash": "D8F82B2CA31FC7C223DF84EF1E042D516717E4F2C74E3AE753E366E7015714B9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/ForgotPasswordRequest.java",
+      "hash": "A1F8B1BE00EFA1ECDDECF4B9FCD32FA37D9079F553201D8BA868DE268B540064"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/GoogleLoginRequest.java",
+      "hash": "E7F4249E8B12525EF7D053A43CBC93600CCDFD2D46F84D2EDD358005376A3327"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/LoginRequest.java",
+      "hash": "05D4E549828D086D5538490A543FF62483182EAABFD70D88BF3A78632EAD268E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/MessageResponse.java",
+      "hash": "29C1F07F412206490F1AC9BEF1F0D658D70742557076E1C1B9DE8D985629D38D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/RefreshTokenRequest.java",
+      "hash": "964DBBF7F1EFF3DF6A53B8969D3B484D27906D63232B905FC903A369481C0F57"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/RegisterRequest.java",
+      "hash": "8463D3EB64AF6C49C5B0243529D2353DB913360C38F8A0B43AC4C0162389255B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/ResetPasswordRequest.java",
+      "hash": "40C9457420AB1F11117F6BA7DC886701226E425B923C9703173DE97AB04E6F1A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/api/UserResponse.java",
+      "hash": "04E37CB743A64489D9460850EEAD3438EF0B2DE44FC08CB29A24A7013E0E796A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/AuthService.java",
+      "hash": "62395BD8A8EDAF8106A85A3DBCC88A5B57B85B529C47FA2A22E18BF635FC6974"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/ClientMetadata.java",
+      "hash": "F53A715471AFD3F7EE2FCA8DB1760FC3F4B3C2D8A94BAB7A0605022D4A72EC3D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/CredentialNormalizer.java",
+      "hash": "B73FE91CD07E5662645396E60391BFCD186E8E74A47587D317EED71B3DE001C1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/GoogleAuthService.java",
+      "hash": "FE145BC2260BF507EA6577712242005F54344829704009F4F87F7E119AF1C76C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/GoogleCredentialVerifier.java",
+      "hash": "BECEF6CE4D765D9A0F7FBA3E3E969BB49D5D5F7D006F81A7A0EE102C93739E12"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/GoogleIdTokenVerifier.java",
+      "hash": "337F642C29C4D6A65D96F7B2C4BFBABA1E0612E6FE993901DB23B1DCA20EE340"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/GoogleUserProfile.java",
+      "hash": "B6F3F6DECCCC1409D497B35ECFFC26484F9627B17D6B63601729D767ADCD70B1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/InvalidPasswordResetCodeException.java",
+      "hash": "4D299AF47E8A10F3495A0C8D1E8365131E9779CE106CA5BBF7E952AA5D413A2A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/InvalidRefreshTokenException.java",
+      "hash": "4E562FDCA3B95340146505F605156ECC82BD676DC1349B6A95D33306C2B754C0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/MailProperties.java",
+      "hash": "3E490483826C1D0D984A73E424CB5B323001FD997526CCABF72CF6048FCF5941"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/PasswordResetMailSender.java",
+      "hash": "AFC775626D4429F712BDE2AE708CE6981DD62186E733453BF6C59596FAABEF36"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/PasswordResetService.java",
+      "hash": "0B5EC4A9F4FB1F6178CDEFB0874216E32387DD150A36AB9F108E00C343C7DF9D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/SmtpPasswordResetMailSender.java",
+      "hash": "5BBF416CF6B047469D785EB175DAA6F81E57E54F30806AB8F842E62893D4793A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/TokenService.java",
+      "hash": "A9243DD6607BB831398522E02E609FA95BA8EBC66477F81271031B7789F7AE44"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/domain/IdentityProvider.java",
+      "hash": "127BB1A06480E95D3CABA087B7E23B4C299892663E26F9302FEE8FDE39D6F8F8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/domain/PasswordResetCode.java",
+      "hash": "7EF25B095AF086890D577D3D30FB541EDC072636D210C02A6C2ABDE5CBD22AAC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/domain/RefreshToken.java",
+      "hash": "C1091E0EF1EA749F870539FBD8C3CFD86AC0DCBA3EF42BCC9E8D367E64BC27DF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/domain/UserIdentity.java",
+      "hash": "CE958BA9E336ECB180135ED1208C41F23BD2AC873DB27314938351C3D3C77441"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/infrastructure/PasswordResetCodeRepository.java",
+      "hash": "CB459AF7CF839BF7F314F312865B33268314C9E416DE856856773623A28F70BA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/infrastructure/RefreshTokenRepository.java",
+      "hash": "C2CAEBF412223FB553F52075E6398EDA831E89633897CDB5BF1CA79664BAC7B5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/infrastructure/UserIdentityRepository.java",
+      "hash": "68500B966B3FBEA084383BE62289C57BE71D3F1D3173D4A89F113A35F16BF199"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/package-info.java",
+      "hash": "664F79B91C4249FC993D826DE50D2C0F509BAF103F96BD8707DD1849147495A6"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/AvailabilitySlotResponse.java",
+      "hash": "CCED1235CFAB1C30341E6416CD0678E51557760F0D5B696BCE3E348670CED093"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/AvailableFieldSlotResponse.java",
+      "hash": "77D2C387F2670E7AA4666772CB91013677E44C014D53FAD5B34E8BEC52DAD55B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/BookingController.java",
+      "hash": "7C8232D6BDA482B8D077262CD552EA29E1344B29F6B47B04C5C8C2F529C8F11E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/BookingResponse.java",
+      "hash": "6FA5CA38C4570A23765B3185B4E48C398B4948BC49FA634053598A3972BBC1D3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/CancellationPolicySnapshotResponse.java",
+      "hash": "0C7AB08669BB7B2FEE8FA6103D5C837873481F84D1E67F3C32E69938042FFD5A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/CancellationPolicyTierSnapshotResponse.java",
+      "hash": "05892191ACECC5E91BC045AABE9EE4D3C22618CE82FCF3C22ACC38856E9E47A9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/CreateBookingRequest.java",
+      "hash": "E52830212C9787B5F80A49914CB7402A4D5FE9675762D3499DE29F0E1DC89089"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/CreateOwnerOfflineBookingRequest.java",
+      "hash": "DF61502C330766E18821324B7CE42554E3263EB1F7B6DF86EF503D80C2891229"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/FieldAvailabilityController.java",
+      "hash": "B23A4BBF6B01777ABE4B737FA71A75750C2C35537958F2107B1174E4C594E089"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/OwnerBookingController.java",
+      "hash": "D3FBD7E7F6A1E082EA9928F5FD9B491D6DFBC4E4D99A3ACB953520E6626A8796"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/RejectBookingRequest.java",
+      "hash": "851AC840FFFC16A8BCFCB57F6470209B505D09EC25394C1172D8BA8B2A353D68"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/StadiumAvailabilityController.java",
+      "hash": "76362EB011D04285193591EDB79614B2068F3B54ACB01472210DC82EDEA2AC01"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/api/StadiumAvailabilitySlotResponse.java",
+      "hash": "D7922D32DC647F2184BD4CA6D6AD2204DE5C0E08ADD6A6F9373C109F588F0AE4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingConflictService.java",
+      "hash": "C2479ADC7A00933BE78D750DE19166E2A73A61458DE2A36AE62416417106EC98"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCreatedEvent.java",
+      "hash": "96A6ED8BFBE44E637BB8CC1112A382EB748D38B6966FB46311DAF08E1DAD2066"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingService.java",
+      "hash": "35665B7DEBCE4F48936195F7C7724297AA07FD7D996A34EEFA7D2BCC5AB0DA73"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingStatusChangedEvent.java",
+      "hash": "4806D7F4EB8CFF6EF4D9A0EEC76BB5D9BDD0A4C3B4F5C60F74BBD933D3CDA311"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingTransitionCommand.java",
+      "hash": "A53F7D19D48A4AE2F99245C7742E7A81D2D375ED8E0996BC47C0E24E7A2AEAC2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingTransitionFacts.java",
+      "hash": "DDE8A989DD21BFCC56757CF795B3DED4392652F57F69B4E3C09B74706900E87F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingTransitionPolicy.java",
+      "hash": "0762FD91C996633C61CB7708693549DBDDCAC18EFC20E6FA599DE5F9D40D79A7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingTransitionService.java",
+      "hash": "67CCF1C48B77D9ED96751DB965C08955A059700289DFD028BED26B1A6F8A5469"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/FieldAvailabilityService.java",
+      "hash": "6F46372331A32241C7D63D49DB586D29830776D23E4E9EF66A1AA644148AFA77"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/OnlineBookingCancellationPolicyGate.java",
+      "hash": "DC0E3B1E26877534D1D9726FF77A168E69552A1F9ADC549AEB3CD9F28E455A9D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/OnlineBookingCreateIntent.java",
+      "hash": "2BD61C057C35AA9C057D2E2D0D52BA3269B6749AEFBC49FD9A308C97B56DE20C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/OnlineBookingCreateResult.java",
+      "hash": "532FB9BFD810BEAAC21A42376F16E3EBE96DCB919A0679FDDE8537A7D49B95BF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/OwnerBookingManagementService.java",
+      "hash": "D5552A9DCB332821A695BBB436443EDE5CC8154C4169745A69D0029075566E93"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/OwnerOfflineBookingService.java",
+      "hash": "7E08286574CB1E9984A7191EE380A36D21BF3AD761F09D5504B5765BA3ED7B4A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/PaidBookingRefundRequestedEvent.java",
+      "hash": "EEBE55DE0B1E4CCF05BEAAA3E1D0412C13B1FC27D05E705C3378FEA29F1C8D17"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/StadiumAvailabilityService.java",
+      "hash": "F9913FAFC677AE3F27D541F9F9C651D947ED91878CD36648B8B920EAEEA7EF4E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/Booking.java",
+      "hash": "D159BA0F60EFCC396A24ED77EFB9E7F84F4951135A94D30AF124D042677F84FE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingFinancialSnapshot.java",
+      "hash": "08B5B945DD062DC7C525327BDCBBA37FC6EC187B669FACC7198AE0EC97E04B3C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingPricingMode.java",
+      "hash": "B57F7A49676FD9F3C76EAC692318A294FBAE67F99528632039E4A94EC0BB281E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingStatus.java",
+      "hash": "1E14720E157CF4FEF4FE5E94D3AEB88ADB533170A02A7F49890A38F2A096AF31"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingStatusHistory.java",
+      "hash": "E660EA23610EB27EED6B1B53A0C16D5C319F81660FBACF8C7B759477BC02AD8F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingTemporalSnapshot.java",
+      "hash": "69D24C94D0BAEE832B6BD5569E81D79920B9DF86BC25731548A74356340933B0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingTransitionActor.java",
+      "hash": "CE0762458137D83925E497F0032A5EB4BDC67CF3DF4132B12617A17D4E43DDAC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/BookingTransitionSource.java",
+      "hash": "5E5F9DFD8AD66AE1D2B0E58F06265D3852E4F808474937A2018B8EC3BA2617D2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/CancellationPolicySnapshot.java",
+      "hash": "6EBFA4CE7C2AA9F82B6040421FC5FDA5E521793CC90711E9205B5B4D945398DA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/CancellationPolicyTierSnapshot.java",
+      "hash": "7CCCEC8B553D7D749BE8CBD21FB1CC51396D1A81E3A2EF178BD4B7745754DC5B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/ProvenancedCancellationPolicySnapshot.java",
+      "hash": "E275B2645C636E1DEA7212D1AB19A4D8C563CE69415E724C7B1124D080DDD248"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/domain/SnapshotProvenance.java",
+      "hash": "BCE6C4F2C69F304E6C0221B6B248C804601FDEBE8B81F3EB59549054CF3E6671"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/infrastructure/BookingAvailabilityRepository.java",
+      "hash": "C1ECF046B51D17DBA059B46CA58B1C55A7A8A8E2E9254875BC80E77E3C585792"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/infrastructure/BookingRepository.java",
+      "hash": "5F6FE1945DFDC9615912D1D884F6ABFD10D0372B1DF5E36603C8FC642D966AFA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/infrastructure/BookingStatusHistoryRepository.java",
+      "hash": "E62908C337A46D243AB9156E17B2DA99D22C16B08DDB6D39E141044FF6EB54FA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/infrastructure/FixedSlotAvailabilityCandidate.java",
+      "hash": "2071994DF0C60DDF66B3691C58D6D93B9050FA764C68D99035AD8330F71E9DD6"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/infrastructure/OccupiedBookingInterval.java",
+      "hash": "C202A5D769CE25549C0CA86500ADDA329C5B10CB20F0B7F3CFF3C3A3D7971CDF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/package-info.java",
+      "hash": "FD2EB08829BCF87C00376EC588CF31D3BD2252773982BBD63E3DA5D39F33FBFA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/AdminChatContextMessageResponse.java",
+      "hash": "359D88C2F310D94D185383ED94FC748DD828EBF56CDA5DCE28EAC975C93B25FA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/AdminChatReportContextResponse.java",
+      "hash": "B38F45CAE657E656BFCEF9C77DA3962EB38F77014322D53C599D27F182B6E40E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatAttachmentResponse.java",
+      "hash": "6F4A2409B96F357746B7AA297D4074DFD128B1641FB6F711BBE5CA759C961C42"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatContextRequest.java",
+      "hash": "DDD4ABAF7FBE5B3DD242326331CB820BA4C804A5000BCE936CDBF3FC0C302AF2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatConversationController.java",
+      "hash": "BB447A0B9EADFC12D999CE213D6FF479D142AAA7BF9C5308B99201AABAD055CD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatMessageController.java",
+      "hash": "57C56F97E77F9D631693EC4C35C97470795138778615B04967771E06FF3E2B26"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatUnreadCountResponse.java",
+      "hash": "143D97169CE073877962E381E067DF4D30A55C11001EB666462D965A8F4C7E40"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatUserResponse.java",
+      "hash": "ADB8C8BDF6FBD6279CCFBEC85C514D4D5CB6FD04108CEF60819C92E8515AECE5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatUserSearchController.java",
+      "hash": "B12C39190BE3B686B436EF2892B13DC73139455A95432789323B87E8DC40F344"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ChatUserSearchResponse.java",
+      "hash": "C6E4327A1D9420A6119F67D5591AEC6D517E3388DB2E199454B5929024E24378"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ConversationPreferenceRequest.java",
+      "hash": "7B27EE54DF17BA95026FEB6B51C560DD6B2869AEE9A78FECA07D9224793EE4A9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ConversationResponse.java",
+      "hash": "EC16FCFEE50CD3AC1D914D793CB152BEB3FFF9CE80A72CE7F2418AD149D63AA8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/CreateDirectConversationRequest.java",
+      "hash": "F014448E5B5A1945A457000127FFFAB83BA9976311C271B993619766020247F5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/LastMessageResponse.java",
+      "hash": "0C92834D69A5F83373C679F02ED0D3B6082CB2340C77E874745E425A61293348"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/MarkConversationReadRequest.java",
+      "hash": "16EB993A1EE23388846501F3AD31B7EF2F508F5413E25C985E5941FD9673FACA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/MessageResponse.java",
+      "hash": "5165C7A54E96A3CD2845DCD1DB7AB37541A29118CBB3418033BEC3B46E6645C9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/ReadStateResponse.java",
+      "hash": "FB6FE41E3037AB07AF89A15BFE035A26CF5AF3064BBE076705FAE3D117A74885"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/SendMessageRequest.java",
+      "hash": "2489E9DF1E05E8B7BF8A075D6CC987D41CE6094CB1C929B8C791BE260A8D4AAC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/api/UpdateMessageRequest.java",
+      "hash": "3F07DD01ED47E1DDAB4E087627E3956C6BA9EFD80EABE4A5A95F26243534EED3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/AdminChatReportContextService.java",
+      "hash": "10BE96CE052008EF5E6041666211627FA3902696C59B9886370BAEC8BA8971F3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatAccessService.java",
+      "hash": "8A2D2395B2D88DDF70F8E07E4A039306C84149899F58747A2A3511991886813D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatAttachmentAccessPolicy.java",
+      "hash": "301434330212C27D7285D4B9F2A1017BF68BA038BE7AEB3EE361765557C8E32D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatConfiguration.java",
+      "hash": "AD5F50842646071605B9145DE45B87F7652691F35901426A11FD70A34223D78A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatConversationService.java",
+      "hash": "FDF5827DD06A6723902FF4B8E18E7EEBC79CCFE0C2DBEF9EA9B56F732DEC9F10"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatCursorSupport.java",
+      "hash": "00CBCA5424C01A8ABCA2E69F62BA44A3383CB57D0DBBA67D918C4B39A08B0F41"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatHistoryService.java",
+      "hash": "26C02FB6FD1276DCD8C7A1809727A16A21F626C259829C73E9C225026158149B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatMessageReportTargetValidator.java",
+      "hash": "F78DBD058CB0251F0B5F1BA60A3E0F2D19C2CA6AEE31524CCB38FE617D70E6D2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatMessageService.java",
+      "hash": "6E893939EAB7E8B80ABF49EE59C1365FBA46D82B7B2562C7A8757CEA9A6D4001"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatMetrics.java",
+      "hash": "E7BC80D46EF3C9C8DD99C328FB92B08E4FCCF5EB6F56870E42C9B0C9E1B193EE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatPresenceService.java",
+      "hash": "7057CBFF7961B4688A89AD660122F72A6263BF087A78324A695595E8DA1BCE56"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatProperties.java",
+      "hash": "AE2D48440ABC47649B78A5936C190DD1C65BB03502E65938BC0282575DCCECEF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatReadService.java",
+      "hash": "A681587EF8ECDD6F4386B82C8E8F6A405B2B484C8501E72FA50D03FB57336623"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatResponseAssembler.java",
+      "hash": "3F4E275B107FC37E483BA1B324BFFF818B16E9A6C82E4E5D7BC205F43ED6B331"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatTypingService.java",
+      "hash": "433B5B186CB32DF01BFF2E817D3DF996B75E01B6B293DA1486DC76CD75638436"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/ChatUserSearchService.java",
+      "hash": "FF19DA51E0B5CF7A453F075513619F3099C4CD7110BA679D2EFAA2E49785CB0F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/event/ChatMessageCreatedEvent.java",
+      "hash": "EFEC1783DE5CEB6F23E78805162A56326F59F71A5A8D79509C5A25CA1237FEB5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/event/ChatMessageUpdatedEvent.java",
+      "hash": "DA3F41EE416DA939E100A133954E16E7B4B0323D4718E238449D21EBE97C62E1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/event/ChatNotificationRequestedEvent.java",
+      "hash": "D099558382EE867FAD1C162AC1603382AF4F3C1D1819649AEA7FD507E0B386E8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/application/event/ChatReadUpdatedEvent.java",
+      "hash": "C7C939510883740BE80DA23A39E3EE7E89F2B278BA301F12AFB8B31171093D37"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ChatConversation.java",
+      "hash": "045B0A8819E87E062786C968B29CC70C1CFEE9BDAB43360E139BC52981B4E59C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ChatConversationMember.java",
+      "hash": "A6E3C65106D375F51473E529A32294849599D7C03ABA17A0883181CF68CFE1AF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ChatConversationMemberId.java",
+      "hash": "21295A2955DCBC23BF1AF3CF5D6A980B44EE502F806733CDC84CD31062FA2360"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ChatMessage.java",
+      "hash": "4AF86443DE41383CB26D36103D8C880EED8DB7B5E9AABEFFADC5DA2F31DD0DA7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ChatMessageAttachment.java",
+      "hash": "045AB088766CB9DC18C5C6DDB70C307AF67CA5D6000006C11A0A9804BEA723FE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ChatMessageAttachmentId.java",
+      "hash": "0EE91995319B38BEA734ADE8CCB25C4378B5D9C6AE5B33CF5AFF07C3AC32BF1C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/ConversationType.java",
+      "hash": "2E195F4BC965C7F6D776A90A087A105E091AEFB53632788435F0F8BCB6A5C261"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/MessageStatus.java",
+      "hash": "816C7D6D9D65C6B46DB559A322FB051F4B3A04C1A14D982EBB55C8E2EA5170D2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/domain/MessageType.java",
+      "hash": "48E502C5F6098C64C8832DB28DCCDF97B846417C310834B53ADAED311DAA1D9A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/infrastructure/ChatConversationMemberRepository.java",
+      "hash": "7C8D6B1AB2168DAB21C7B15561984A92545C3CEBB53EE5E4E7AF91638AD3FF20"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/infrastructure/ChatConversationRepository.java",
+      "hash": "4A6987413500D0F9C2DA3E7A750DA1A47A9C0C5BEA737504E4CD9A8922E90257"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/infrastructure/ChatMessageAttachmentRepository.java",
+      "hash": "78526F4C9E7EEB8DA159D57BF64F59D6F966EB22D27D5BD309B1AAB5E335F780"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/infrastructure/ChatMessageRepository.java",
+      "hash": "EFFC923A1676EE33C1A138E1111BB939AD2426B7AF641ABD671D2BA65A8F416B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/infrastructure/ChatUserSearchRepository.java",
+      "hash": "D40F2EB86D3013DEBB996C8D386210D10BE7AB53F9F0AE872272B01D3534947E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatBlockPayload.java",
+      "hash": "97437BEEC2D4B1C8586E3BB7791F8CF6C85E815A207DE4C74ECD27BCCA43DC37"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatMessageAuthorizationInterceptor.java",
+      "hash": "7A4142EBC9C555D19E132F9908124E3DB45FA4B0807152201194F6E44867D5E4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatPresencePayload.java",
+      "hash": "87372A89796F689679E8B3F5FDF3CCB042B4F04CCD6BC93E74863F84BBC2F62C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatPresenceRequest.java",
+      "hash": "E413B6541C69F9A145287504A3FD1EF6BB41F0D503C772813E07FD92B56CF2A3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatRealtimeEventListener.java",
+      "hash": "3BD7064B6900F636A4C8F54BF441AABD66DA526D07BD70CFB8082B816D57F25A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatRealtimePublisher.java",
+      "hash": "BFE45B9F1BE740876AC6CC3C26A144C7A733ED54D5BCE1AB095F3737CA4EF344"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatSocketErrorResponse.java",
+      "hash": "CC395DB95C5E1A4FA2A24DA50B6EC904BC410FAC1DA9DCEEB24A3D7C28CAF9EF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatTypingPayload.java",
+      "hash": "B2946CB80938B373F933153232988BFC40F93147486A4265785DE19E6715236C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatTypingRequest.java",
+      "hash": "1516EC2B0628A1D565EB7A2149C5CBFE1129678C1C828CCDDF6FB37D57DB6B1B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatWebSocketConfig.java",
+      "hash": "6D53FB14E56D43BBCD0B2BE557FB52E7BDBD5E42A29BF06D5A438794B14DB672"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatWebSocketController.java",
+      "hash": "46984569C9A6BC6CCBEC33E7506757FBC28074BD0B77F8EA8965AE070DE04CF4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/ChatWebSocketEvent.java",
+      "hash": "BE2848509972EC91D3163D390E89C9908A40CF1C001DB447C8EF5133760F5284"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/JwtStompAuthenticationInterceptor.java",
+      "hash": "AF435096B386EFEF07BA5643E3FC2A44B5F03DBBBBCE068315D1CE4DB3BD5DC0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/chat/websocket/WebSocketSessionEventListener.java",
+      "hash": "5077F99083086C93953E329FDFE6D4394CC84CA0AF02524464DAFDCBD09C9B4E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/api/CursorPageResponse.java",
+      "hash": "F043D4EF5ADF1AE63CFD6D33B6EC6D86319C1714092E296CB7C0017D7D9CDED8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/api/HealthController.java",
+      "hash": "31B08B37A5BF35EEA70B900F48F135EE9408D33B42453AD0EC30002C952AE3F6"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/api/HealthResponse.java",
+      "hash": "4B838D3992EDB1A540102A7969866CC5FD8A500A5E6642C7CA837277DD370879"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/api/PageResponse.java",
+      "hash": "524A14F90DC30BF4C750B7BB2A47DCB77C51045F727E6AC7806A70DBB026B8DE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/exception/BusinessException.java",
+      "hash": "0C64072DAF70BACCCD0A36596F839C4490AF890210F3291C4A8709AEF09164E3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/exception/ErrorResponse.java",
+      "hash": "655624D45C010C4CB876EF210A7BB24E38D3E0AEB4D3C6DD3DCDA609F0D42B13"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/exception/GlobalExceptionHandler.java",
+      "hash": "B8BABE07A5B22A492AE219FDE0E56F0FDAEFFDA1381ECB09010F115901E7704B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/exception/ResourceNotFoundException.java",
+      "hash": "F862770F25326231F14112D53F6E31246F3969869D1C350ED33429FD9F4B8F19"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/logging/RequestIdFilter.java",
+      "hash": "E5DFABB42BB3AB176FEF8B5EA0DAC8D2DAF80DD6813CDB0DC02DC1AADD4CB32E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/pagination/CreatedAtIdCursor.java",
+      "hash": "32DC0D34B17CD044119138A0FC22A6C48D7CECCDD775A4653EDF7BB0E33395BE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/pagination/CursorCodec.java",
+      "hash": "03491DF8CA5C1915C04F7933609DA2865B9EEF3D67FFB6BAC0A586AE4320E280"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/ratelimit/ActivityRateLimitAction.java",
+      "hash": "415DF71BD06ADA6C9821BFADEEB49AF9B5D8D93CB04DB2BE1B3FB532A7F8271B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/ratelimit/ActivityRateLimitExceededException.java",
+      "hash": "7A3D2AC0AA21E1593586B21B6B8F08CBA6259804DFE0010895FB1235FDDC2C08"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/ratelimit/ActivityRateLimitProperties.java",
+      "hash": "8FFF93B22440CDEBF8D47177A979E36C8650C60CC7F0FD7A62B3E8F6B54315CE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/common/ratelimit/ActivityRateLimitService.java",
+      "hash": "8C388CF8BE5D72FE8D2CC63BEB254F1814EEB4C3BE56C4090D8D301C3B2E729C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/AdminCommunityController.java",
+      "hash": "11E71F6FA307AB7B4CD5CEA5F1124B3FA223E7114B3D704A6EB39CB123EFE99F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommentPermissionsResponse.java",
+      "hash": "263D860F01CE8C872A2CBDE8962D09A70DC5727CDF76AD33B5A7A08D46F40D43"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommentResponse.java",
+      "hash": "893A00535CA19790D003E25BFBE7B6F70A343248B82D2E50CF678887F20386A0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommunityAuthorResponse.java",
+      "hash": "729D8511856D0525093244A7F3BB6BB1E0464A01023538091C2B0454F19FFDA5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommunityCommentController.java",
+      "hash": "6FDB34CE968DD6AEF382CE1E53498FFF57919A38CA9E2B7C32375B4A6C46C0B0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommunityMediaResponse.java",
+      "hash": "7832D042F81E2EA9C2C582F9027C2E48C4F320B3DA7455AFCC1EA062332D4B5B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommunityModerationResponse.java",
+      "hash": "2A9E2D7FBCEEF8D6A7582A76476B7F3BE7025A78BE9249981A689F983B8F12FA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommunityPostController.java",
+      "hash": "AA1B8232702382ED6317A633C266C9AA4E32CAFC10BDC6F438EB3E62A40052C4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CommunityReactionController.java",
+      "hash": "B7338EFDABAF682FF4B3DB2100C5F6AA111386BE95FCBD3889203537F2908142"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CounterRebuildResponse.java",
+      "hash": "A0A082A9509CD78624D2B300CD8B5F12490415D1373B7469DFCE4676EE03B667"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CreateCommentRequest.java",
+      "hash": "C2421AF02A5ECB685FFF133B3424C0E3EBE961187DD0FE27BDEB45C6BD4690E1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CreatePostRequest.java",
+      "hash": "82B1C53268B9331F937034E205BE9D387551DE366A55D11DBAA8EDB279B04D35"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/CreateShareRequest.java",
+      "hash": "939AC9D03E4B05807C20A0E33EAD64FB0E7A3E6D5696340529601DC39F07DA48"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/ModerateCommunityContentRequest.java",
+      "hash": "00D820479F113B78D21055A5EF4D50DEA832D867D2B5FD8F768C8CE052C512B5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/PostPermissionsResponse.java",
+      "hash": "824CCF3F168E2585341E76469631E3B13DE5202C0DA039FA0010D0BBC96D077E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/PostResponse.java",
+      "hash": "7C0332DB494DEA2FE9BF81DC671FE6C52C0AD488D368CDF128EA35B22765CA75"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/ReactionResponse.java",
+      "hash": "8E6D596DD8D34DF7396246845DC8A7367A1D845D95CFA9E007FFA568156B2C27"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/ReactionSummaryResponse.java",
+      "hash": "76EC98A9017D4B04F88A60623531FC0731EB5A4FF06FD807C7BD3F892873CF1F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/SetReactionRequest.java",
+      "hash": "A69A4D7B6E9DA7B6FF69401F7469917C20B5520C16C410C2D1E598123F923D58"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/SharedPostResponse.java",
+      "hash": "5626B0A461C49B8F8CB7CE8B00B64B4FE3A919C030E4A63B4A7D1F37A03D61F4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/UpdateCommentRequest.java",
+      "hash": "7189A2E27A4452D0FB3A105C2CC2D46144E9C16BFA03E8CC5BA8BB3DE5302486"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/api/UpdatePostRequest.java",
+      "hash": "3DE32EB99243610AAD9D3A1DF16A9B8F78F671A529A4DBC36DDA483D185F44A0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityAccessService.java",
+      "hash": "8C0F06F30F0DA4C0DAA076E36DC122C83E941761FEBDC0B360B0DA9F8AA1C87A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityCommentService.java",
+      "hash": "44FB9403B145F69DB2BD1DFC8150A9129D7173E61E6E8C316571072C47D07C5C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityCounterService.java",
+      "hash": "3EBBD8E609590EDC767231EE2187F65A659A77AEE46A7497E495F9141C24B846"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityCursorSupport.java",
+      "hash": "62917E965C2327A63D0E07955E373A86A056DF63757DA9B4DD2829DD77BAB681"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityFeedService.java",
+      "hash": "70256D6072FE941B4C4D39322671DFBB1F76FEBCD4C5920023C6513FB40DDF53"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityModerationService.java",
+      "hash": "540EB7D6C703CDAD208154BB21AC32FDAAB086D194C8F40DB156552C365AA845"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityPostMediaAccessPolicy.java",
+      "hash": "DFC617F8167F36534638288916D55812949418FDCDC227F306045B8C38FE0FF9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityPostService.java",
+      "hash": "E2E0C54AFFBACF9ABB48E428CDBC670C86B3538159E3BA77E6B16AD1B605397F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityReactionService.java",
+      "hash": "82DA6396A97AC34432AF72EFFB12CFB7A6F8E1E2DCABC68221C5183469195D29"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityReportTargetValidator.java",
+      "hash": "AED8A74296DB4EEFBE8D122E7B2D7554A6D5A593FDC11452B978921C8935ACD4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityResponseAssembler.java",
+      "hash": "4AE5C866696A9E06023548DB9B0E5303C1BA7292DEDBAC64695DB559B2F35618"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/CommunityShareService.java",
+      "hash": "3D423188AA2D772103A4E6FD87AD289009D6A4A7A60C1CA038ACE967408F28D0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/event/CommentRepliedEvent.java",
+      "hash": "1A59681041BB19A97A4FBA89CC7BDDF12F5A99AB2C362026571090DCF5A9A399"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/event/CommunityContentModeratedEvent.java",
+      "hash": "6496C777BE06C731CB0F54D963D1E54D2935E191F6F013C55EE0A7E58843C22E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/event/PostCommentedEvent.java",
+      "hash": "ADA1D2D041767DF06330A29D2FFE910F107C632E878FC29030D7DB5CBAF19552"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/event/PostReactedEvent.java",
+      "hash": "598FB98D2E43D1557FE82C29D9EB05535A52E779BF506E40F9C7F461C8CB9813"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/application/event/PostSharedEvent.java",
+      "hash": "F84F1E79ADCA70A7748C6CA4182D641B17C57380F4BC63219CEF0CE982E7315E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/CommunityComment.java",
+      "hash": "E02C9FCA25ADAF145807FBFBF2DE0E0E3810478545ECF6D627DD216842120481"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/CommunityContentStatus.java",
+      "hash": "A726656F33267D01DAFE901DD8764C2AB7DFC3A44D056D9C5295D6507B11ED83"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/CommunityPost.java",
+      "hash": "DA4213A2A8613B570CBC22ACC24AD05F808FAA60398DD562E11B17665F8955E5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/CommunityPostMedia.java",
+      "hash": "E0C8E9BB1DD74453A609DD2386C023483B17A714868182DF623B31BDA7041AD6"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/CommunityPostMediaId.java",
+      "hash": "C262A5A133FCB19A60EB7AAF6063B3A7D5421DDCFCC349405D607A71513C1F4D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/PostReaction.java",
+      "hash": "00C014F72EB6C9C6652CD49924009778519F2193EEDC7F25526A91712A3DE3B9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/PostReactionId.java",
+      "hash": "3A41ADC64453E4D7F417EDC07778FBF6484F6630F58A2C79C19C64CDF7B98B70"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/PostReactionType.java",
+      "hash": "14A175C5514F0160210ADC1C969116508304EDCC04826F777628C7BA3DDEB750"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/domain/PostVisibility.java",
+      "hash": "316DA8D733A769A6F1DE19A69A0874E9C7BD76BB1DE42635FA64744D7DAEF253"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/infrastructure/CommunityCommentRepository.java",
+      "hash": "1264839B3A2C706FF159E8868A7BB8A165EA2D6331B6F9A9C6DD68AFA2320F16"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/infrastructure/CommunityPostMediaRepository.java",
+      "hash": "18990C35210202DA395ED464BB1390E9652D18A51C862DED7B83C9A707CA7B80"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/infrastructure/CommunityPostRepository.java",
+      "hash": "FCAC9848C1973B50173C8EABD88FC3A9C08E6064AFC0B5617E0FB6903DE46492"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/infrastructure/PostReactionRepository.java",
+      "hash": "740F7C238A75BA43846BA914F39248A0C0AD459CEA81D935CA9E437CA322ACBD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/community/package-info.java",
+      "hash": "AD9918BF8BAEBA7800D174F324E98BC05A9328594CE8D6BDD44F8EDB2C851FE2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/AdminAccountInitializer.java",
+      "hash": "A4D10BB8BACDCA14AFFE7008DF1335BCFDB713121B4A9AD64AC55F0F6CCF1D76"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/AdminAccountProperties.java",
+      "hash": "DF1D791552D9475854A30FBED19228AAC5FEFBF825260DA81D946FC452674365"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/OpenApiConfig.java",
+      "hash": "3A7EDFA35EB6906F3B2D6ECF579C40FF1F7B05569F4BEAE5C80241F067D94C61"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/package-info.java",
+      "hash": "3A34570641D73EFAEBCA43D2D5B22FB460DCDDC66262F52346D1B8BE20AD073C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/AuthProperties.java",
+      "hash": "A668E4E011742F9B9C76D363289A33BFD4617CD99A228493F372B1BDEE785244"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/CorsProperties.java",
+      "hash": "310EBF5FF832F266976FF287D18575DAD4DA16ABAFA9DCE7F24F2C15005D7312"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/CurrentUserProvider.java",
+      "hash": "A12E5FF81E897AD27D05886854FCFC6BA81625522AEA529E36A23862F0F39A7D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/DatabaseUserJwtAuthenticationConverter.java",
+      "hash": "C88FFFD5A42E2EBB092A7E92C9792CA375B8A4F08C8DB382B4C8826B3C1360F3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/LoginRateLimitFilter.java",
+      "hash": "AB4106109137B60527D4B84302426D75B31825FAC9529F99E546BC54463AC1D5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/LoginRateLimitProperties.java",
+      "hash": "CF75F7EABE734E3F0E2BD563F4A0A837C416CA40C0AE49E7753E25BBEEF59B42"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/RestAccessDeniedHandler.java",
+      "hash": "6842F7FBEF4ABF17A74102288A442F82D2AA60BC618B3AA56B0E6B2C2EADEB62"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/RestAuthenticationEntryPoint.java",
+      "hash": "61FDD5C452B1C9F61D153D9E419599FB61C3059AFDB78B22B1C81AC70A80BD4E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/SecurityConfig.java",
+      "hash": "CAC57A6B45E2F6E7E0610FA44A68E5318999AFEA925756FF0DF7778AE73CCC23"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/SecurityErrorWriter.java",
+      "hash": "228B30F85495F3E55CA114A0A674785551338D9BE4ADAFDD8D91912A0C4AF30F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/api/ChangeFieldStatusRequest.java",
+      "hash": "DD17545EA824AC856A8A04605BDA208DCEA19EDAD4708F3A5CF6CD5CCE823F27"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/api/FieldResponse.java",
+      "hash": "FD08F6AC73065136840C21DFCC609C4EEBC243BD52935E8FA7A95572DCA52411"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/api/OwnerFieldController.java",
+      "hash": "83A3AD068B0013E8585C673846E8EB2BCC401A43AC238F7E6054F04356D0950C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/api/UpsertFieldRequest.java",
+      "hash": "D0883F9A4CE3A288EAF76AAA7D0A8405CAF69BBFD30351CD17A2DFC19DA91318"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/application/FieldService.java",
+      "hash": "E44D99F4C331B0F4286EF4ED552A20DF7878E6C296F5ECF4EE80148D2CDC4372"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/domain/Field.java",
+      "hash": "3A61FDBE5A953910BDC910DB34453AF7D99E2545C1ED95C4FA6D5636137A072A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/domain/FieldStatus.java",
+      "hash": "ED2BAFA057C2DBA294DA3F5EFE2928A8B946C0AA4C57A4532C00CEB92BF143A7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/domain/FieldType.java",
+      "hash": "6CD32FE286C38B2CC1DE7B4075BB2B0239E01CB1260FB22AF519A36103CB5356"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/infrastructure/FieldRepository.java",
+      "hash": "880EFC38E7DE9FA8F4FA3D4303DB7D4B6D745327980E238730470FCB50B92C16"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/field/package-info.java",
+      "hash": "E5B0AC46144B735F741809F5481DA2BB6DA6C27AB377F22EF23EE9B4F1DB8A4B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/api/FileController.java",
+      "hash": "F4477DE7CFE29485E0FEA940FA7E16E38AA4FB0915216B0C91FDE777D76093CA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/api/PublicAvatarController.java",
+      "hash": "D7E401FA05EBCE6181F4EACBDBEEF202AFCB5A5CC0B8EF238239A831607F924B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/api/StoredFileResponse.java",
+      "hash": "C45B48C513BF14507F1A25DCBA6DF06BF3FD45CAB4D861656942A72E02EB94BC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/AuthorizedStoredFileContent.java",
+      "hash": "AF1B1B9ECF14057CCB51F1A5875AD6D77C14785A983D04E841377B0223209D51"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/FileAccessService.java",
+      "hash": "DB97DFBE595C172C031CA02D7AA8FE42886D70EFC6C532B4289B7E843F89029F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/InspectedFile.java",
+      "hash": "AB4FB612B570D2DE976CEF187505EE7CA45D2C101166A00E87BB59AFDA17598A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/StoredFileAccessPolicy.java",
+      "hash": "7F6B7DA90275CFB2CCA6366F5C6949829241023351A7039CDD427F5801D17E03"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/StoredFileConfiguration.java",
+      "hash": "7A930002DEAAAE14C6DC1B53747E504F056B43003C22355837F00637C8E03D5D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/StoredFileDescriptor.java",
+      "hash": "B7ABD6DB5057E5CCF108E11E3A7F2D1FEEB744232F4ED0A6DA1C89954A78C5B4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/StoredFileInspectionService.java",
+      "hash": "4BF5D5656E05295825E3257CB6C4C8BA5721ABF63B298DD20BFE5D9EE6D3E9F0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/StoredFileProperties.java",
+      "hash": "F33DB9AD9B5C04EA3438F6F802CD71C30A2B65A22CC052B51C2B0EFAD67B28F5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/StoredFileService.java",
+      "hash": "82CB39D4AEB537D2B752DDED3ECF7E5C58E027E226EEB9758F513ED2E73130CB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/application/TemporaryFileCleanupJob.java",
+      "hash": "FA754897DFE085EE7C05E56A6B40731C35C16BBB710A77EC43025365E3D70AE7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/domain/StoredFile.java",
+      "hash": "C42697929F2E832A0810C9F672D43D94A186A1B3CAC050E633ECC30FAA70AE21"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/domain/StoredFilePurpose.java",
+      "hash": "4BE48D31EE11424B5C7EB5B7E140AB9E19508F1E34B6B5EDB7CE1DED4547C726"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/domain/StoredFileStatus.java",
+      "hash": "28E0DD5F289F94BBB79FF683E1E20118DF69456E5F056470F1C7944A8F8DE25A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/infrastructure/StoredFileRepository.java",
+      "hash": "AF120F4ED3214D8684A4A20F8EF3D31C9D9354B370909ED26D5EB475B6563F9B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/file/package-info.java",
+      "hash": "C99098E66C61B4F323067A0ACA5CDC3021EAC81F29A5E885AD04A7495CF0776A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/api/MarkAllReadResponse.java",
+      "hash": "21F0ED3B9FCDD22BFDB6A9668DFC3195187CB268F12D6EAF9515FD2DDF2C0279"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/api/NotificationController.java",
+      "hash": "06BB480B558A4E53331AC5893B54E25100CB6DE9CD54CA7E4992690C374BE6B7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/api/NotificationResponse.java",
+      "hash": "90234810D7FB29843E4CE115B62B93653FFAD6C8B251FA18CC26644CE0494D37"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/api/UnreadCountResponse.java",
+      "hash": "1B8BF16AFFC5660858A43E855DFCED424DC762FB0074A6CF9F4BCBD1AB515A92"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/application/NotificationCreatedEvent.java",
+      "hash": "1B6AA3E93B02B3B28DC420C983B1CB409468AE231A88D11D79D2E022557B1CAC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/application/NotificationEmailDeliveryListener.java",
+      "hash": "B914B49BE9B8809460006C99FBDCBCC572A92F29F51864C010D5C6D3B8DD5F74"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/application/NotificationEmailSender.java",
+      "hash": "4A247FA85D145487EC0F357620FC9931B70EE44B232DF2CE6740711F10C909ED"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/application/NotificationService.java",
+      "hash": "1B0CDB54F2C51511EC634AF0A6939E409DBA6340E28FBD43E3CB4F4CED1B76E4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/domain/Notification.java",
+      "hash": "34229DCD69948398589FC1A152FC343A073B2D10556E7BB60DD7ABD4E81E525E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/domain/NotificationType.java",
+      "hash": "71ECBD4BC816A87D581071EE268C4419E32496926345B926DA150F2D2DF044FF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/infrastructure/LoggingNotificationEmailSender.java",
+      "hash": "8A13ECBBADB7A2621DD804904ACFF6E1E2DF9CAC82C7489513C454086BDF0289"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/infrastructure/NotificationRepository.java",
+      "hash": "63CB994B2566C65622FF79C0E532E7D259E7012782404BDB4922F82D9B2F1CCF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/notification/package-info.java",
+      "hash": "255029C9FB48FAEBC8D48CA351A41453E89EFD2F8269CC93EBB14437CCFB8B33"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyClaim.java",
+      "hash": "B6363727754543AA6BAA3D6CC13C84C94F2AD3B15F0DBA0D43BCEA3679E8400D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyCommandExecutionException.java",
+      "hash": "7B166263996C594F1E69DE1C008BC8BA0616FC67A3F4EF9F4B25EDEDB9920141"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyCommandOutcome.java",
+      "hash": "CF04FD18BF6F70F31A3ED1BA458FFE14F3D586435B89EE8F6DFC167BE45187B8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyCommandResult.java",
+      "hash": "12BCB17E277BA4EFBAED3CF10A1C63550A89B05369DF94B10EC98AB43C60ECCB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyCommandValidation.java",
+      "hash": "509C7B06186DA4DA237349B81C8CF73A95183E84612EFA1DA8204DACC3A8D353"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyFailureKind.java",
+      "hash": "1C38C5F5271D6866CCFB2F6E0C7621A8BF3A84A67F0C6D7EDC68C05B01ED1575"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/OccupancyKey.java",
+      "hash": "C594A9910F6003D1DDF48B46FECE1678607EA8AE05D4F66AD2E1F8414F71139E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/ReleaseOccupancyCommand.java",
+      "hash": "8CA820EE7C6AC23E2288303529CD0D34792AC0FE798D052BC4ACB2AC12F23A0D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/ReleaseOccupancyWork.java",
+      "hash": "64FCF702D7E2EC3E48A5310DDFFE009C735B03924D337929F2E8E1BA9BC23113"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/ReplaceOccupancyCommand.java",
+      "hash": "94BE4D87A50CCB60B331A1010E64D3B11E08022B64A4090FEDBA6245F3C3CF6D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/ReplaceOccupancyWork.java",
+      "hash": "3DD19606445957AAEFB054D521D51BF01E3B083AC7F43C64E379D70C8FB6DC15"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/ReserveOccupancyCommand.java",
+      "hash": "1EFD4BF272B61ACC419EE630BD8A42A646C138A85310AA0AA92832B41191AB90"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/ReserveOccupancyWork.java",
+      "hash": "54582AC9A3525C6DED7AA6BF25121921A3EEBCB3806CD7249CD598302402BBBB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/application/UnifiedOccupancyCommandService.java",
+      "hash": "5F7AAA1DEDE41822F3CE9ED6B9FC1C871BF853FA44C5FE9C6217434039693DCC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/FieldOccupancyDay.java",
+      "hash": "84F6BBC124F73D08EAD3369411D844BC0E5553311480A9A44CF836853AEA1B25"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/FieldOccupancyDayId.java",
+      "hash": "1AA957E42823A22A9BA5AD620B13197B15CD736A8BC5AD6298E3B0DACC38F9EA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/FieldSlotOccupancy.java",
+      "hash": "8B3BE74DFFDB92E7347C72F4ABDFD35F1F02DA859E0756FDFEF6452DD3FF46B8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/LegacyOccupancyCase.java",
+      "hash": "C92979A9AB89BFF44531257293B54A4D6E6F6A53BD4D4E9A314BC35E7729C968"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/LegacyOccupancyCaseKind.java",
+      "hash": "230F798BE208E5FBBEFD4A04670D3F95EAFC228D9E8786F533AD706A4BE6887F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/LegacyOccupancyCaseStatus.java",
+      "hash": "6404A475E12D74B7BA45A308B175F1054D826978B61AE99139EDD934480FE7F1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/OccupancyActorType.java",
+      "hash": "D3221DBE286E6B1AB8F906D2F61708E9C5085BEC797B2CD3180E999E054BE9F4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/OccupancyReference.java",
+      "hash": "DB46B97F4C4376313EDA8A9758F0FA1D418BF56A103412161BCCB2A9F7865130"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/OccupancySourceAggregate.java",
+      "hash": "7AD080E20FB5BE469FF499A596D4D745AC7D119094B9419B0AE6E93D97EF30C3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/OccupancySourceGeneration.java",
+      "hash": "A3CAB967FD0ECD4CA991349626425FD671E37D98EF45B1EE13740DFBBF863D00"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/domain/OccupancySourceType.java",
+      "hash": "7326ECAFFD6B87302450800DB82148F88DE8C41FC08C6AB60ACA72AE810CC346"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/FieldOccupancyDayRepository.java",
+      "hash": "FD8ED4368A18E653451766FB0C0E1B6DCAC2E985024B73EEB88E3E66D0EFF017"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/FieldSlotOccupancyRepository.java",
+      "hash": "9FCD81B36F5D7339CDFF5FD0CB3760C2F7A223EC0D7EAB3CA47B877DEEA7AFB7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/LegacyOccupancyCaseRepository.java",
+      "hash": "D0377CA38A960C8E17ABF2CE51BF12964BA41786B9ACDB35E88BF3FE0B953E35"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/OccupancyConstraintViolationTranslator.java",
+      "hash": "0E435AFED86183F4FF020ABADA2F634F06547E3C32726ED8C2FAFA9C5B915C08"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/OccupancyDatabaseFailureClassifier.java",
+      "hash": "203B8713496799944A43D196AD696B198A80A5E8EF66C3D52D5CA3F5BE4A02A4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/OccupancyScopeProjection.java",
+      "hash": "66CBC4A32DD23F82EACC8A2B3D6ADED1E01D39DE182A2772080BE4F7801FBAF8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/OccupancySourceGenerationRepository.java",
+      "hash": "D5D1494CFFEA2AFA2CA0AB4E985A90D1B77B64D3370C3829990B983463059EBF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/package-info.java",
+      "hash": "6F8CBFE17F8F48EBE4A6804DA696E04AF6715F818A75435951FD45A99D079614"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/AdminStadiumApplicationController.java",
+      "hash": "F10A86FB689CD59C822D775C493D80718EBC5DC861CEC7C47C519A31C3672FED"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/CreateStadiumApplicationEvidenceLinkRequest.java",
+      "hash": "2C379C6761536F79BECBBC44FF78449007F62D623E4BC45950C01D61E0CFD916"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/CreateStadiumApplicationEvidenceRequest.java",
+      "hash": "4F193A87F14BBDAE92D0F29D0E0DB6115F6003B41B99C8C8BD3E931C65BD292A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/CreateStadiumApplicationRequest.java",
+      "hash": "596DE579A2636BDC7135768976B66E1CFAF6F8FC729E48AE47104D488757D4BD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/RejectStadiumApplicationRequest.java",
+      "hash": "4BFFD8474B8BB56CEC6EE04127098843E2C4D715E5825758525F3C0042E0A25B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/StadiumApplicationController.java",
+      "hash": "6BC32C41F6B7B67BA3E4A65A0F2DE21456CEFB1FB3405FBAE000D852AB89A545"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/StadiumApplicationEvidenceController.java",
+      "hash": "41E9C367717C6AE937620E852094701C61479576BB726FB3A416825DD5B4875E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/StadiumApplicationEvidenceResponse.java",
+      "hash": "8B79D223E3215BB0A257A621F5B8FBC67C77DBDEA400D71BCE8349C7244D0088"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/StadiumApplicationResponse.java",
+      "hash": "666AB27C00A38729ABE01DFE387C8ADD87876571D6A3ADA662649B1472DA60FC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/api/UploadStadiumApplicationEvidenceResponse.java",
+      "hash": "AF61D65970AFE759ED0FD58B1BF4E7FC9BADDD4FB7B9AC99DD2DE400B6AC1A83"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/application/StadiumApplicationDecisionEvent.java",
+      "hash": "4926F99373ED9342B21DEBFAE25C12289CDCA18526A7F9668B7A7FB09E0ED8C5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/application/StadiumApplicationEvidenceCleanupJob.java",
+      "hash": "4F59A9DE0F9635AF5D511AE5A79D65E07A2916042BCCC7CCF9E71B7B4F0DF925"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/application/StadiumApplicationEvidenceService.java",
+      "hash": "4C83E65BEF5324C6B8E4F984ABE4A57AFF2F6274D3797C48A48B8A5F1882B926"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/application/StadiumApplicationService.java",
+      "hash": "37C27CBFA3435618E8C048B42E52C0851EF2F3C37CE3E24675FE50D7A9714704"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/application/StadiumApplicationSubmittedEvent.java",
+      "hash": "1208A2959A5F8220D7E098FD43BA0118288C7ABC5E170CC8E8867FBD34822E46"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/domain/EvidenceCategory.java",
+      "hash": "AF667BC14289BBA1A32F655B5F57DA74A84C56A29EAA0C5A3613220064A35AC3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/domain/EvidenceSourceType.java",
+      "hash": "AF896C109926F374C82752063E152AE41BD26269E6C1B13C54D7E84AC4BA5E2A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/domain/EvidenceStatus.java",
+      "hash": "44DDD059A34DB8F8B232983C638EB4E853E51CDDA84FA7EEF8B46C6140DBB9DF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/domain/StadiumApplication.java",
+      "hash": "756745ED542B6CCCC50E6366E11F3383F4A0DC33D173192A0DD2F0449572E17B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/domain/StadiumApplicationEvidence.java",
+      "hash": "52439115128BFB07CE0783CB35F86D807C9FF424C78765F33FC085DA01F67E67"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/domain/StadiumApplicationStatus.java",
+      "hash": "DEB2CB5A449AFE55F1EBD69430D1982DC6670F1BCE3DE89767B5714ADE5B848A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/infrastructure/StadiumApplicationEvidenceRepository.java",
+      "hash": "43BAAE86C46B8C47BDDDC20E6E8B89165FEF2270D48FC0710FDB5EC09B414EB4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/infrastructure/StadiumApplicationRepository.java",
+      "hash": "83066A6D8CB926E61DA2DBB96D92E24EB06FC2D2B15623F09822C8531F9D38ED"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/owner/package-info.java",
+      "hash": "B87A707A07D6937311B38FD859930DE9F0EE67281D49F9E16561BC886C4A2900"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/CreatePaymentRequest.java",
+      "hash": "367DB5F0D501A3442569F289B24CC841BA74E2FDB225D3A70400F87DCB1C94B2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/OwnerPaymentController.java",
+      "hash": "B127323A500F9F8076CF4F5106F57409825B98F16AEDFC9D0D6891DCE4822B73"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/PaymentController.java",
+      "hash": "517264044F1815508B7FD5C898C065B32ACD382341F9F2532D9DD796D2BA0E3D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/PaymentResponse.java",
+      "hash": "0421D2BE6DCE1AE49CE566CEBE22AA4C510F90E6EB6A4860603D3232207EE124"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/RefundResponse.java",
+      "hash": "51128C028C14AC05D9EBBF460B4ABCC984C1BF1BCDFB406EF4E67AE40730CC9E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/VnPayController.java",
+      "hash": "25008E72B6DB0C03352A413FA8876B23E8DBFA1D0634924D445349F1E7A160DE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/VnPayIpnResponse.java",
+      "hash": "14577BB21B7C7322C0E22221B252DBDE9AEAB01047EA2F770A7B2924504C93E5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/VnPayReturnResponse.java",
+      "hash": "46A033AB468243E74E7F64ED334271735FF90BBD2E09DB50F2CC2CB641DF6F6E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/GatewayCheckout.java",
+      "hash": "DFB2F3A2A162660A646534C14F9E21CC4BF7474E501E338B7AB07EDFD6F2984A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/GatewayObservation.java",
+      "hash": "CD102C92079A692B2D2C3962D22B2CA404ACE81CC6B1C266460CEF6F019E29E7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/OnlinePaymentEffectDispatcher.java",
+      "hash": "6B97937C0229A518BB85E0DEF651E32A42498056CBEC91D10E0D02625F00233D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/OnlinePaymentEffectRetryJob.java",
+      "hash": "6E287EC0E4B598984B9FB7E888C2CA70AD181B85FD689B303269CDF924E41512"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/OnlinePaymentEffectService.java",
+      "hash": "43DBD7C979B4477BC905B2A83DFA0CD54D1A4452106BE7DF5AAFEF61F3A7BA51"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentAttemptService.java",
+      "hash": "217A9CD487DD7BC693FC85DF6841A1733E18CB15806D2BE772C8B212B67EB8CF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentConfiguration.java",
+      "hash": "0D467BBBE974F5D328634CEBAC8F147A9D28EC2E5E01824D11BA58F2E6B186BD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentGateway.java",
+      "hash": "34530F61091960A7556FC4F1946A88C0D3A09D50ED87538194280329E2C2A2F1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentService.java",
+      "hash": "B0A0218B7315C327DE6953BB333CE207D8F1117326F8213F836933321DD22A94"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentStatusChangedEvent.java",
+      "hash": "097A2970A7A365CFC5C6ECB8F7F288A4804D829794F70AF416C0CA5F66EDECF4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/ProviderEventRawEvidenceCleanupJob.java",
+      "hash": "C3DCBC35BB577620778239CE9218069BC19B0DF3B9EC918BDEFC8D287E3F2A2C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/VnPayEventService.java",
+      "hash": "2773433E93D80BD77863C399FBD7AB9BCE34B7AEE2D3F96BE074250A2995C6AD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/VnPayObservationService.java",
+      "hash": "963091ACCBAD7E80272E75FC77481565017D1A7BDCE2DF4E29F5F7147A59187C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/Payment.java",
+      "hash": "E9477438E900298C81A39AEA17EB2DAFB047DC2534ACB3913E91318299B7EA77"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentAttempt.java",
+      "hash": "B1B20DCA699E506DEC5AF37EBC87F9AC0FEA0E2A16DFFE7D95BE8F61E468704B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentMethod.java",
+      "hash": "B49301D4330B7C71D47523CC27EC30A57AE7E3123E585D3ADB9D11E182EDADF3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentProvider.java",
+      "hash": "E8B9D4D044E1705AC80FC1EFC7A3571DEA7BA5C5F81984FDFC1D5F8B6D008EC1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentProviderEvent.java",
+      "hash": "EF12FD93F55395E2C0D5B75B2A516968C7F502671B9863CB816AC8C7914E6D7F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentStatus.java",
+      "hash": "25CE3C0CFD86BF5FBD697D20230F7ADFB48E3257C87B2864BADBB3B74F655767"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/ProviderEventEffectStatus.java",
+      "hash": "02BF78F58327352571551C5D52345CE2B57CB065B7AB11BC4ECA8C4A29CDC489"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/ProviderEventResult.java",
+      "hash": "E8FAD2DFA542CE1C2F950646DBF4B1AA025EE15FD0A7A079884B0C7007121E60"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/ProviderEventVerificationStatus.java",
+      "hash": "9CAE8E3410BAD5E48C97B7E818A5885D3B3CEC4409505770F725CAC0F9CEC4F8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/Refund.java",
+      "hash": "19EA6A49159A62DAFC6F15C9AA0F17901931E44605E4D0533818F78BAB0168FD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/RefundStatus.java",
+      "hash": "1CF5DB5E5B590505A0F4900AEE26D58BC794DCBC3F29F39C8A80C26E36BC8A56"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/PaymentAttemptRepository.java",
+      "hash": "461E70CB1C98BDFE354FFEE90F47A060BD1E0637CF1A9D8ADA507B74C687AA45"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/PaymentProviderEventRepository.java",
+      "hash": "788D1AD1941A0D2CEEFECBF57602F99535396662391DC50C81FA64BE53F80D8F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/PaymentRepository.java",
+      "hash": "2479B98510B9589BA5B9A36C3069828DF94028F5F645CD135598B12363BB6822"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/ProviderEventEvidenceStore.java",
+      "hash": "BFA62F8ADB679716BADA0FF87AFEFFB67BE46237B61016951D147FAEAACA74AE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/RefundRepository.java",
+      "hash": "F5E2C3F2D44C2168AC1DCC922BEED68BC3A8C097BC5F1540CFE49F818EDD9C7B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/vnpay/VnPayPaymentGateway.java",
+      "hash": "0854A648432243EE7B95118723B55709875F37885A6B7CB2D823B5DA1BE4E67F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/vnpay/VnPayProperties.java",
+      "hash": "0239D17E273A650E27550E388FB30AE469065C26705DE3746D186A97A0B3A80E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/package-info.java",
+      "hash": "A4052BAE9F7AA2C42A1779A883950AB3114A42ACF3BCB364C78C83016231D30E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/policy/api/CancellationPolicyDocument.java",
+      "hash": "E3062F7CFC9AF7063B07309E6ACC96B556B9E0D3C654DEF8189087DB455180C8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/policy/api/OwnerCancellationPolicyController.java",
+      "hash": "A5302281A9BBA2D9586888EBC2CB00ADFD5A7D03048D73152848C7332D3EFE41"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/policy/application/CancellationPolicyService.java",
+      "hash": "4B081D7B242F44339753840507D0A622DD6F22861C496FD470C7324CAF51C792"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/BulkUpdateSlotPriceRequest.java",
+      "hash": "58CAC5855DB5ECE2645B3378AB16F2A7314E1C64BE495F5A9062007BF24C6C3F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/ChangeSlotPlanStatusRequest.java",
+      "hash": "B489249E17E155E3B1E85F21A31B5FFF45CDD04F0EBD1076D1CFA787FAFC3255"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/CopySlotPlanRequest.java",
+      "hash": "2B1A71D6D5F0C7A7613D0F57F7BAFEE142CD69B74DCCEB2A8E4FFE0E4EA08BEB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/CreateFieldSlotPlanRequest.java",
+      "hash": "2A58577CD05084D70DB0ECBC0E406591664B1A9CC7A36FEFE136970B548CDA0E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/CreateSlotPlanVersionRequest.java",
+      "hash": "AA636DAADD7F9C648A7B3B2EA1B803E819C20A52D57EB3CAC516EAE85EF27CC8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/FieldSlotOverrideResponse.java",
+      "hash": "1C5A00954F91FEF9DF7B5A2E78F05573C39E1B8CEA5CA51443A9F1F0F5A4B89A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/FieldSlotPlanDetailResponse.java",
+      "hash": "65F45131EB3CAE136A38C0EBA17CEB77EA682FD9CAAFD804EA45C56EB08B2A52"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/FieldSlotPlanSummaryResponse.java",
+      "hash": "90F6D9AF6F683F0F65EBD9E4B93FAEBA458AC088FF08B85836C15B94FAA607D8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/FieldSlotTemplateRequest.java",
+      "hash": "DF4368634533C7F8C01F9E2F1AEA7FEB1DB68CD263EC8F7D98731173F87F32D9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/FieldSlotTemplateResponse.java",
+      "hash": "68A1D6F5BAE2C7117864DB1257E680C67E7CB58523415C7F8F0183083F4F5319"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/GenerateSlotPreviewRequest.java",
+      "hash": "144DDE7DFC5083CD79E186D8D37005C9ACF6D7060D0B8B7A567C951CF104FC99"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/GeneratedSlotResponse.java",
+      "hash": "E2E6AD46F9515554731801AB150B68B071F0667C5C408599B309BA1F8D4BB2EB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/OperatingHoursItemRequest.java",
+      "hash": "8BB14D3421046FBC63B07EA79DA50A5F4F6A5BD331B35FF0F9BC8421060D1297"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/OperatingHoursResponse.java",
+      "hash": "2D809CFDDF32F750530100176A0855A5B634C3C374871FED8447BE363DD58F87"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/OwnerFieldSlotController.java",
+      "hash": "444AA5CE27949149AFC78BB64DED94E14D831B185450DFA91FB01933BEE1376A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/OwnerFieldSlotOverrideController.java",
+      "hash": "209D9A7B7E6EF968F252E37010A36E99F45FCDCB7309D1C3E2DF8B86889CFCBE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/OwnerOperatingHoursController.java",
+      "hash": "2075764164CE4202EF8EEC521813B3E9F6C44129B379C60BCB5394B4EF1E552E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/PublicOperatingHoursController.java",
+      "hash": "B9865DC71DAB78E485945A58B560165A62139ACA4EDFF51DACEA4AA9F4998CF8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/SlotPlanPreviewResponse.java",
+      "hash": "F825AE22FF3DC6D66C8280EB6EDC904E3CA261017BEF5856B617C65C2A5F27CD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/UpdateFieldSlotPlanRequest.java",
+      "hash": "601C3849A30DCD55DF51BD89518CDD6E7E5A5B65E17D38C8DC5F5E4E7A16A760"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/UpdateOperatingHoursRequest.java",
+      "hash": "711EAE99DBBD40E6E4A5CBE90C4C5456ADDFCA5F2CF889227C7B6D8539915836"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/UpdateSlotTemplateRequest.java",
+      "hash": "8460C65CA17F6306E54E8DC43A2E8F324B7AD14B41DF319BD9F65493774B11CA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/api/UpsertFieldSlotOverrideRequest.java",
+      "hash": "FA52E2CBDB5890612127426EE824F9A7E4F389B3AC63F516EBBE29DE45B2A3FE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/FieldSlotGenerationService.java",
+      "hash": "F1FE53B5FF528F1B36FB4E532A1FAC5186EE9EF7EB19C3B84BB95F506C62E869"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/FieldSlotOverrideService.java",
+      "hash": "23ED140F75688C7350C3E2561A3DCF38E68E19C3262DC38F2656C24CA3445A69"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/FieldSlotPlanService.java",
+      "hash": "A22305740E2FAEFF8500C0DE31B5B4CB287ECA9C5107343C602C118718AAD5EF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/FieldSlotResolutionService.java",
+      "hash": "EC3F6E8E46C4A0D3C196F59779538B5C343D4EA95110A8009996FDF7721D4450"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/FixedSlotBookingResolver.java",
+      "hash": "4707AB734334F8E7866CC9CA4225FDFC3AF18AFA8544459E0C89B7687B182D63"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/FixedSlotBookingSnapshot.java",
+      "hash": "EF1CCF0B0CBCBCBD6C6F4FF2CE21F21A657B18E4449E352D74A799B1BCE019D9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/OperatingHoursService.java",
+      "hash": "39F372CC4834051929ACFEF36EE7AAB49E430672642BA4FB6A9923CB296A518B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/ResolvedFieldSlot.java",
+      "hash": "AE63C7065B8ED7CC19BCA5CBEC3525292FC5688D92624B4840C1CD197E7B7559"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/application/ResolvedFieldSlotSchedule.java",
+      "hash": "31D8527F5B3CB961E2DEE5535646E4299BE8E3BBCBB7A6495314418DC52610B9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/FieldSlotOverride.java",
+      "hash": "77F6E7CC9B8E985F04742F7C58901E7394053EB448E27A82A055F82A4CC997C7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/FieldSlotPlan.java",
+      "hash": "C52E2ACE1149CA1812B710630DC36AA2648CD59FA699722931BAEA1AD1CDE84D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/FieldSlotPlanDay.java",
+      "hash": "74AD65BA7686FE6B9E6A3F3FE9671EDAA426CAFFBBA21CC7C180E478ED5DB405"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/FieldSlotPlanStatus.java",
+      "hash": "6749F132ECDE969119A1F0454EDA963F29298BEC42FB4CE1FDC188674E6936E4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/FieldSlotTemplate.java",
+      "hash": "00858615B9974FA85257E3E8DA5FCDB9625A2352FF1C835E542D708CFE766617"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/SlotAvailabilityStatus.java",
+      "hash": "5A8757872989FCD5BD4456606C517A57AD380CE756608142F002D90544400FAD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/SlotOverrideScope.java",
+      "hash": "FA7B6F407B05837D075D67905807975EFCD903ED78D2014E5094FE7CEEE94F39"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/domain/StadiumOperatingHours.java",
+      "hash": "990F927CAAC1A8B7EDD420224E96F1A65763972A298D831D07FFCACE00BF1C6F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/infrastructure/FieldSlotOverrideRepository.java",
+      "hash": "7625CC9C040BF40082933F14BDBBA08BD26CE03EF06FF9DC21EE44884480D10C"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/infrastructure/FieldSlotPlanRepository.java",
+      "hash": "0C88FA46146D375698F611D840DD7E00DE5F0F665720480373ACBC401F847F99"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/infrastructure/FieldSlotPriceRangeProjection.java",
+      "hash": "DFD71C8CB6079055F63ACD51074FCDFC010B4D87A8110A46C0874D47D471FAAD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/infrastructure/FieldSlotTemplateRepository.java",
+      "hash": "7F5364E24FD5BA5695C756FEB9FE380F556AA823BA6AEFAC00FF0A4050468959"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/infrastructure/StadiumOperatingHoursRepository.java",
+      "hash": "FF3D8D12782C3B66818C41B28268AADC99A1653A7527D38F9DB3DE8A27B14BEA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/pricing/package-info.java",
+      "hash": "98FCBD79ADDCE649CF1CDAB92EFE21122467CA4DDD4A9B80A38C1708D46BD487"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/api/BookingReviewController.java",
+      "hash": "08A127944F4FED178ED65A0A239E9F0CBE616CD9DB01243A5A47C0B25B1762E7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/api/CreateReviewRequest.java",
+      "hash": "E6AE6BEA90D2A21284925D54F9F3A3BC95B4999CC740229823EC87D1CC7CA065"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/api/PublicStadiumReviewController.java",
+      "hash": "B8A009E4DF0B41C7F4446BEBC772A1D1B655F3FFBFD8BDD1674E355451016A2A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/api/ReviewController.java",
+      "hash": "B78D8B1F2C05A6D0A43DA58576FDA4A8A22E4B178B9A8713C6D222833040E8D7"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/api/ReviewResponse.java",
+      "hash": "1F5251D9F3E39997601104B4CDC415555C58F486EB4F5519900ADF379CABEDD1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/api/UpdateReviewRequest.java",
+      "hash": "BEB54D37BE47AF4979CA3F52A5EF09C403E543DA5F8852CADEC6D133AD6A46BD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/application/ReviewService.java",
+      "hash": "057CCE7842722B633EDC1EE63E3FEF09F5EBBD95AD43B56DDF423BD9E246F4DA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/domain/Review.java",
+      "hash": "65DC96DC9453CB3CB6E796C1980F7FD66F68134921E38A2E6A0E6BD06C1F9E17"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/domain/ReviewStatus.java",
+      "hash": "998B941039CBC96DB5CAFC88C0F3BEC90DB5E0A62CDB80E8988D9E2CB412B499"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/infrastructure/ReviewRepository.java",
+      "hash": "073201AEC1AB3E93A1D39BA54AA38986B88F3B03BCEF62ACD717D8F78A23CB1E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/review/package-info.java",
+      "hash": "9C504A1933FF48820DA14E84489283B87B06A4A19F509AC88AC0E07A656768CC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/AdminContentReportController.java",
+      "hash": "3B1FD03548EB4A8BC958467B690B870FD6FBCE49880FDDAF278F522C05C9F184"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/BlockedUserResponse.java",
+      "hash": "3348F2BC5E57AEDAED9D72F17CA4763DF2C26A0002CE5209E43550558C43E4EF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/ContentReportController.java",
+      "hash": "76C614D223784C64706EF5412F607E15134B41AD139E4B3912D545B8DEA4561A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/ContentReportResponse.java",
+      "hash": "E6B3B5365DC097E355DEAB23C05817A5A7FF4ACBF09CD33725D5885D08B26A12"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/CreateContentReportRequest.java",
+      "hash": "41CE7A4340AF1651A87F2D34870DE82996611DD23FDFD5D78EC5612D99B5A165"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/ResolveContentReportRequest.java",
+      "hash": "A0693E8314D9C3D4BB3AA79D8EB4CA13B8FF4031EA6BB86CB2A9DA346B9CC037"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/api/UserBlockController.java",
+      "hash": "6EC99DAB79CD9FFFD15AE451C95CA1BBF55CF01FDB31A384433528733A3A380D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/AdminContentReportService.java",
+      "hash": "1126B5D2FD2FFED5D3F1A5CB12BFFA11E9F8472F27470BF0994F567A41AFE35F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/ContentReportService.java",
+      "hash": "5639D87CD291969EFF60DC814319E060D4039F39C2BB8D3AB2A05A40C320941B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/ContentReportTargetValidator.java",
+      "hash": "F9CF1F946ACE13D2979D854D3F813F5DF1A21289E139D70CA317BCBEED521ACB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/ContentReportTargetValidatorRegistry.java",
+      "hash": "3A06D989F369EB2899ED4E204670185273ED7F9275E99152626E0BDBA471CC92"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/UserBlockService.java",
+      "hash": "12925B1F24D62D400D3D2197D1247949569032C33B8C067C846E450856942F3B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/UserContentReportTargetValidator.java",
+      "hash": "A239C7F7CD7350758534206A2ADD8644A4CF20C7E7506570C0EDAB77DBF64CB3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/application/event/UserBlockChangedEvent.java",
+      "hash": "81E3715F33C6A99C60D973DDD8656A635055173E9C56C3DE3FA14BFEEB1AF630"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/domain/ContentReport.java",
+      "hash": "0EB05A8A67692E4D37B51FA69617271A51CE5B531F089387E1A9BF4E75E8A82A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/domain/ContentReportReason.java",
+      "hash": "4F53512BCB1A5006358D24DA37E06B640133FAC48CC5E861EC43763D92403554"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/domain/ContentReportStatus.java",
+      "hash": "E5CA21FE1E774D47E98D870903D664D2331D4B65E1DA399CDC5752C10D947C68"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/domain/ContentReportTargetType.java",
+      "hash": "72CE0D41C0CDAAE5ECD54E0703F60BE3043463436351A5B40A1A3C0BE39D4A38"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/domain/UserBlock.java",
+      "hash": "7503F2385337E9B5400DF7182271FF3A28E7CA5DC0B27463518AD0DB486DFD57"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/domain/UserBlockId.java",
+      "hash": "4A0081D1D7848509E6797F1B4026EDCE0E8048AF946DE0EB07BBF500D668BAEB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/infrastructure/ContentReportRepository.java",
+      "hash": "4E4831D0CBE52F0E69EF6ADEB919990774E3C5DA63C6F34D7B00D02AE72B4223"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/infrastructure/UserBlockRepository.java",
+      "hash": "9017E6784DFF709197F5F0CD0AA77D9D63F43F234F1F28E0DCFFCCD1A3A2A236"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/safety/package-info.java",
+      "hash": "FDB52DCB29CA62F688F55182B07CFCC20529E6728D61148025140981774F4EAA"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/ChangeStadiumStatusRequest.java",
+      "hash": "7946596CC682C4F668A87236C416182035529894F82B25264139E488D56C79A5"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/OwnerStadiumController.java",
+      "hash": "9B0F18ACE4B49EEE05DFA6513A43DB851EB2651E3B682AAE97A532B9F73615B2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicFieldResponse.java",
+      "hash": "ADCA430BA1F1AA4A2C6FF1B931B7A9A43E492C34F2674BEFE337133FF5960548"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicStadiumController.java",
+      "hash": "4576F36D9F365C4F4CA42C5AB8178D5B8AD1BAE80C2AB86B18ADB375584AA7A4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicStadiumCoverImageController.java",
+      "hash": "F8CFA88B8B226568DE8B480F629DBA5C2AE276116E1718B5DE3D85F38F0007EF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicStadiumDetailResponse.java",
+      "hash": "CB574A1CE5ECC2B52D2E43D01ED16B9D54CDEDEEA91C5653704DA489509DE5E6"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicStadiumDiagramController.java",
+      "hash": "A4F9B427E6EB86DA012640D6FAA1470E2304EE8BE5D5030DCBBC069D6C73D30F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicStadiumOwnerResponse.java",
+      "hash": "DE4ACD277F40B3AD530E8CB78D3A1B26AB008498D9DC760C4BDB40460C5E68DD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/PublicStadiumSummaryResponse.java",
+      "hash": "0D9D3B04B9B7F9F0037243C3E904309DAEEB577D5F8BADE5AD929448D961AEF1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/StadiumImageUrl.java",
+      "hash": "5432234F864D1F8FDC771143E51B8CEC0431EC46666BA417B2EBEABD3290449A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/StadiumResponse.java",
+      "hash": "2824B93C1009D30D8026752A0ED02A81865FB61598705A9CBF7BFC88D92DDB61"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/api/UpsertStadiumRequest.java",
+      "hash": "03D4264896ACCA2917C5F0A1610962DB64E3BC1C17E9A730832EF43C7C7233F4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/application/PublicStadiumSearchCriteria.java",
+      "hash": "D0111B2F4ABDCC13B98E133C860590C5062DBF9398C33173090189E31261B3EB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/application/StadiumCoverImageService.java",
+      "hash": "3EE8929F8FA195104D1A15526604DD925CC251412E4BAD7E036DDF4307E66EBC"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/application/StadiumDiagramService.java",
+      "hash": "8CBCC8AC91E8A036B810BD01835B87F0AF6962C7938F9FB90C7E92B5762A7478"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/application/StadiumService.java",
+      "hash": "BCCCC7AF525B9A9018EF3B4EC32AF93F54762DF3C2D66A836ED8BCB0E4D6FC6B"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/domain/Stadium.java",
+      "hash": "AC4078CD6D24CE5241556766DF50E52025AB282D1756EE8EB502CA9E00B6F198"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/domain/StadiumStatus.java",
+      "hash": "42D27B4329955128452B044FA8E765ADA7CCEC090DC48F3B0114626B264F0CB8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/infrastructure/PublicStadiumSearchRepository.java",
+      "hash": "FED04A89E4E39E600146622895619ED4131BFCE44754C274B0724C1165ED69EE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/infrastructure/StadiumRepository.java",
+      "hash": "D36B71DC920C9A637F645BC3E4C897556265A21DD1432627E128B7E14852EAED"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/stadium/package-info.java",
+      "hash": "B4C416A726597C45D7BE3328B4E00157441FB8299E049DE50178E7E3592CF9C9"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/storage/FileStorageProperties.java",
+      "hash": "901D2A3F167DB5171301F9604ADFC1C6190EC977B35248A48DF4514861CAAE79"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/storage/FileStorageService.java",
+      "hash": "5393B766D6E8013BBC1DB993C17EE89B7704B9E88C25BD87A8D22B071F7B0C81"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/storage/LocalFileStorageService.java",
+      "hash": "2E73AA135905A7CCFB33C7F8FB1ADC6C432DE431625EE3F68DF662B8D0A4F615"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/api/ChangePasswordRequest.java",
+      "hash": "AB8FAAA490A52EBC0DADB76C1D8116E65ED85B88B6E29463C7CC37C576CD36E8"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/api/ProfileResponse.java",
+      "hash": "C898E035AD789905904FD035D1D7631D0F5FBBACCF808F58E0AFA80C5287AB2D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/api/UpdateProfileRequest.java",
+      "hash": "41025425A6AEBABC00E687DDC2CD28DA15D9DF44B10B12EF43A99E3470EE2A6F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/api/UserProfileController.java",
+      "hash": "C0DE2ADA4795CE87186C0D84DD00FA7F9273922EAC4CED15113D60C8D2837AE0"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/application/UserProfileService.java",
+      "hash": "A5DD54FDFCCAFAFA6684247EB0A906E4692DAE470DAA4CCCFFDD75BB4355A671"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/domain/User.java",
+      "hash": "411BD8D720843D5292953FF0E9C02C63C0D2A90662AEC6E83C3A56355E8BA352"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/domain/UserRole.java",
+      "hash": "ED83352B855B61D0E7EC8B0ABF8307143C578F7E995B227F8FC3894FFB490CC2"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/domain/UserStatus.java",
+      "hash": "E167E76A7A2F15DBAA66A398F2D60FB3BE05DD69127BB220F2E331766A87BD96"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/infrastructure/UserRepository.java",
+      "hash": "5768223F497CC435685132B8C2A7B6F6B1CDC1245428D939AF52E1D2D0D0C504"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/user/package-info.java",
+      "hash": "8C40F3AA193DE701AF9EEBA8685E38B9409800C3E5B99CE40923B481D1E5F360"
+    },
+    {
+      "path": "backend/src/main/resources/application-local.yaml",
+      "hash": "E39030339A6796E4BC920791BDCE8C89BE29CA94863636EB35A178EAFF9B5B3C"
+    },
+    {
+      "path": "backend/src/main/resources/application-prod.yaml",
+      "hash": "48B8AF14C8014C8956EEDCE4E36812B4FCDCD1E144A08845829E610D588A1198"
+    },
+    {
+      "path": "backend/src/main/resources/application-test.yaml",
+      "hash": "0618B6ADF9AC5DFDF6C8A7754C35130FD74294A0F8F4F355B11345697B42A1DC"
+    },
+    {
+      "path": "backend/src/main/resources/application.yaml",
+      "hash": "C6032AA779D78833777E45206DC9AFB6081D0414071224A4BB89D312424D0026"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V10__create_payments.sql",
+      "hash": "41A4D6CFBF66B9A39F0C2FDA6B5B38E18923545B1074AE0F8716600F5F85F94F"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V11__create_reviews.sql",
+      "hash": "2EDF2789A67FB6804BAD43AE113E8C6580B550AC21D1591485DDB0C7074E6950"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V12__create_admin_audit_logs_and_notifications.sql",
+      "hash": "689E59B7470EFFB295759ABD54900FD367DB2EF607DCB6907DC6F5C31974E41E"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V13__extend_owner_requests_and_create_verification_documents.sql",
+      "hash": "367138BA7DE96B01996F24EB4F3EF7F7AC56950EA376BD08136DC06F03526FC4"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V14__create_password_reset_codes_and_user_identities.sql",
+      "hash": "5E137308340687308BF446EDB22DDF01177AE776667EFA47CC94FBAB7FB513B7"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V15__create_shared_files_and_social_safety.sql",
+      "hash": "ECF42A7E78466A11D108C72AC4D5748942E2B6107BB0B51B858F9437A8BF9BF5"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V16__create_community_forum.sql",
+      "hash": "759179404FC42C0CC52E5A0C47D063C267D05B392DB4589DE40F1E643547FF5C"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V17__create_direct_chat.sql",
+      "hash": "AE6F9335567DD3287250BB38BC289C097D3D28E39DCE0D71076D8660335F9525"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V18__make_stadium_district_optional.sql",
+      "hash": "1D08BDC6C97C4C855FA87EE67EF93A9F726D2E0884CCB2C7E490B72F01A277BD"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V19__create_fixed_field_slots.sql",
+      "hash": "C03E3F0ADFDF59F84F75EBFF64BB74D2468963088DA78B7718D7DEAE816DB72E"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V1__initialize_database.sql",
+      "hash": "7DD11A47BCF6D7C164DB189FAF6176BAEAF1D3AFC423DE00DA8ADC97E7A97AA0"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V20__add_stadium_verification_profiles.sql",
+      "hash": "5EB8ED848CE548304BF60F6A25FCAA5481C686B82C81DD4B768586F5ACA70D88"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V21__rename_owner_requests_to_stadium_applications.sql",
+      "hash": "3FE04A8B7AA62296E9384DFA7A82AF000F5F3299A0B44B2E13833A3E1B370A5D"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V22__remove_field_capacity.sql",
+      "hash": "C529FD693E5EA8D1F266A0B5F0C6B0991570D1D9478004C8556D4AE39F5880B6"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V23__remove_stadium_coordinates.sql",
+      "hash": "472AC209EC7222E98C4D1BD771CB2614477E7C312BB543608BB60CB3D58A66ED"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V24__add_stadium_cover_images.sql",
+      "hash": "F6585E26BD52D0BD71CF056B1CEEB0F409818DED530CC43735D20544700C1586"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V25__add_stadium_diagrams.sql",
+      "hash": "F2DBA9F41A76F9ECF636212BDC3262EEE77E3EDD1F6B61AC9A85A13F31504FE1"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V26__add_immutable_booking_snapshots.sql",
+      "hash": "5E10F8C998E233024B1EF5DDB2A0F0BBE0ACC41729D90A85A6A733C118C95CFF"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V27__add_canonical_booking_timestamps.sql",
+      "hash": "9BE95B44601B6CB04BBACB7C912EDFBE13877B861902463A7A7B8A565E58B116"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V28__protect_canonical_booking_timestamps.sql",
+      "hash": "906378D7462635EA58441A25A80B2BC4EB023A14215154C3DAEDA49EB6057271"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V29__create_occupancy_persistence_foundation.sql",
+      "hash": "28CABB70E9755C22F2A9AD030F4BABD9EAE889A18CABA5BD2FF4198A597AC579"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V2__create_authentication_tables.sql",
+      "hash": "AA8ABFB5F2891EE4E3E31054BC31452BD82856B9151ED69BE37D1DA0862B1409"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V30__preflight_and_backfill_legacy_occupancy.sql",
+      "hash": "C2C3BB57632BAC37CE745CD53311604C6D8F6AFCA6298922390E4BA6B6226A8D"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V31__activate_gated_occupancy_constraints.sql",
+      "hash": "6C16751AD4C990C3AD06BAE18C1B46D12CCF163CE403C27B5831A199A63B8EB7"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V32__add_occupancy_source_generation_history.sql",
+      "hash": "4F8E515A286600E95D48AE687E419F5574513EC5581DE47E04C8916B12C0EE5A"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V33__add_online_booking_create_idempotency.sql",
+      "hash": "D740BDF9EACB2E19D5A451894DC16018EAE336C5916008BE22D36F168890C842"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V34__add_owner_override_tombstones.sql",
+      "hash": "71399701DDCDBC7F8730074EF7E3E99034F2B5F0E4C0FDF977C21DF1102BEC97"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V35__separate_payment_and_refund_lifecycles.sql",
+      "hash": "E02BC750DEFEDBB432112418B6EEEA8274F27741D4F483E1621E234E3DDD59D3"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V36__centralize_booking_transition_audit.sql",
+      "hash": "0670D11A36D85554E31742AC76FC464A4746DB4E096C71C419DB79AB61021E45"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V37__create_vnpay_attempt_and_event_foundation.sql",
+      "hash": "1BAE26153C4C47486345EFB8B77DA1E2748A6BB7BE563E65E4E4D67AC51CFA03"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V38__atomic_online_payment_completion.sql",
+      "hash": "F883C9FA49C1871F0B711C825FC081005BDDBDDBCDC9DE984781B4F0C27DEE65"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V3__add_user_profile_fields.sql",
+      "hash": "2F97A2C591E8DD73DDBCD128D93AF13EA7C29A2B61033CB9197BB2C1C47C2570"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V40__stadium_cancellation_policy_versions.sql",
+      "hash": "408EB4E062E4A9BCC0D1607CB1567C418B47E44A226D053757EFAE8054D18820"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V4__create_owner_requests.sql",
+      "hash": "94B7FE0C293F22F2AB6783FFFC6B74B0AC97D7BE08B92BE64A9DA3737F81E667"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V5__create_stadiums.sql",
+      "hash": "B2AE36534794A6DCA140201B40B3FB2FF006A997F3C619AED76FE4AF22F29E3E"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V6__create_fields.sql",
+      "hash": "0751A13635A2C3FE2B41DDC9360ACEB37BE245A2D7CF2ED0C5A482E42B022A3F"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V7__create_pricing_and_operating_hours.sql",
+      "hash": "C0283C14B54C8D223E1B7E1032864D6A4F7367423735D20538FBC2605B805476"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V8__create_bookings.sql",
+      "hash": "C02C838E27536BBAFE16266957F7EE2298CD0B482078FBF379DAF4294A0D099C"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V9__create_booking_status_history.sql",
+      "hash": "3C8327CA00A5F2A59CB465ADEAF1EB940CC03CEE79670E748B040A955B1F5A2A"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/FootballBookingApiApplicationTests.java",
+      "hash": "DC9E1480EA44991B48F7A2450D093F58EA2CB8DF3F374745933CFB95CA0C4B06"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/FreshDatabaseMigrationTests.java",
+      "hash": "C2586881904FF88AF397D9FFA48AEAD1900B1A719460FDFF5FC0BD9876F39502"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/OpenApiContractIntegrationTests.java",
+      "hash": "2F347475107EC4B960C6707805BEDA419F863214CF657B1DB1F673D5C3134595"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/PaymentRefundMigrationTests.java",
+      "hash": "97549FC2E6A8ED5EFD4B6E1E613B1E2722152282C88698629A8B1AA5CE6C8F71"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/PostgresIntegrationTest.java",
+      "hash": "9B1007BF2E58C309370FB690C2D7B20D011832A13EA0401799C6BC773852409E"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/admin/AdminNotificationIntegrationTests.java",
+      "hash": "8B9A44295EDC0ED3AC1C5693F56B87B4AB6C59BEB08436BD96C8128DC309A6B7"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/auth/AuthIntegrationTests.java",
+      "hash": "F86C8CCBC765F884C84C7433CFF769266CB3824567BC5CD438A6C95C08478279"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/auth/application/AuthServiceTests.java",
+      "hash": "A02460D49BF2F616E7179CBB3008E98867FF5A7E09D1AB02829ECBA2D01DBAAF"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/auth/application/PasswordResetServiceTests.java",
+      "hash": "C20C70330F7DE0042455912BB06D82554E53EDE7564E18C47821A9534EEE06B1"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingConflictServiceTests.java",
+      "hash": "4071FC90FECE572821DBA29CED767919D8D8FC5AF9E427ECA6E195DBCA06CE2A"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingIntegrationTests.java",
+      "hash": "387EE36AF4E4A7CFE977957562DBB872F057B7F140CD7DCEB9E044C606FD0806"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/CancellationPolicyMigrationTests.java",
+      "hash": "80E4852D60F39891E558E1671B195F4D4DA3D07519B07E2B8217CB676F8B45CD"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/CanonicalAvailabilityRepositoryIntegrationTests.java",
+      "hash": "EC76982779300328DDA8CCAFA7AC2D4E8AB552283CFBF68BF16EEAF615649661"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/FixedSlotAvailabilityIntegrationTests.java",
+      "hash": "D36C83CDA90F71BA602301254DF025B87B67F320EA9580044DCDA6273CEE3799"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/FixedSlotBookingIntegrationTests.java",
+      "hash": "7C390CA2FAED04CEBD6E95EC61F7ED9A600146A51B23DC42F3B572FDDC19F674"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/OnlineBookingCancellationPolicyGateIntegrationTests.java",
+      "hash": "33270558E1487303EEC9358ACF70825DBA5B53E0C82932DB2C6ECC4A61357B91"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/OwnerBookingManagementIntegrationTests.java",
+      "hash": "B301FE4934AE95FCD0408AC91CBDA64AB03DA5B11CE5F2B7577D5D8EC7E2FD51"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/OwnerOfflineBookingIntegrationTests.java",
+      "hash": "E84A0FCEA3419D9DDD57C0007A50D6E5621959678726EF6E4595E77224D8E43C"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/application/BookingServiceTests.java",
+      "hash": "7E8CF094A56850145555A752C7BCE2CAD43952B09E3C2C5D34308DA106AB519A"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/application/BookingTransitionPolicyTests.java",
+      "hash": "36A1CDEC3B7244F746E4C899688DF28F13BB96A3825464D79E84565F21D169DA"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/application/BookingTransitionServiceTests.java",
+      "hash": "532EE79E44111A202E0259250AD0F941BA743BEF763277EB001E8E038FFB290C"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/domain/BookingSnapshotTests.java",
+      "hash": "E2BF2C84596C46FB0D5BFAB14F68B95D507716480E382EC043A428CDF6232AEE"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/domain/BookingTemporalSnapshotTests.java",
+      "hash": "527943743313CD8075B331AF1B8F2F90D3C85D3089DD47D784E48A1C950C7E42"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/chat/ChatIntegrationTests.java",
+      "hash": "16F6307B4884533B48EF6FE83B62B58319CEDE5BBDDB709E887DC27A8C5C7400"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/chat/application/ChatPresenceServiceTests.java",
+      "hash": "E60DB5F660E0E1F85C22AAFD21E7917C002D60DD7B500106A31E8ECFBCE42ADF"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/chat/websocket/ChatWebSocketIntegrationTests.java",
+      "hash": "1A01CC05CCC724D4CE2BA12C4572C419CEC76A92F67EF1392ED46C1359452134"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/chat/websocket/ChatWebSocketSecurityTests.java",
+      "hash": "DE82A600AB23BDA3C67452619AC6F8C95A1EF62694B4ECE957BE5D62C34465E4"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/common/api/HealthControllerTests.java",
+      "hash": "49F1341392E7166BCD8F3C6929463A17C57FA2DA195A6F0056AAC9496F704514"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/common/exception/GlobalExceptionHandlerTests.java",
+      "hash": "0753EDEF2AC7A8B4248A39A1A98A99A154F849CE147F0B5A1D0624ECE500553F"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/common/logging/RequestIdFilterTests.java",
+      "hash": "15B1C602BED02F12C90549F7065C49C5DC989F607BC64FBF5BC7E17B11D78978"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/common/pagination/CursorCodecTests.java",
+      "hash": "FACE3C957324A28E3DA5B219E855D4AAD313D4C0EB992264F6B52EDA79DB18CC"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/common/ratelimit/ActivityRateLimitServiceTests.java",
+      "hash": "F8F8F7D1A819F511EF47A0E964C7E0D5F5090C07FBA7989DA70E40C37B3D73AE"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/community/CommunityIntegrationTests.java",
+      "hash": "25AD794C89982D680CA7CD0F3E6453E305A59BF0D2667E3E96211F918DB118E7"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/community/CommunityNotificationServiceTests.java",
+      "hash": "256D359DED8AE4FD9745A2319D4499EA113295965ECD8BE5E21EB711C9171729"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/config/AdminAccountInitializerIntegrationTests.java",
+      "hash": "902C6EF825F868EBECCF23F841FBC10315B4C29AB7018AB651429C4F1C66A44F"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/config/security/CorsPropertiesTests.java",
+      "hash": "0F39FF0A79CAC23ACBFC702E906F0E7E811749338C790DCBE27BDC9E1896B736"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/config/security/LoginRateLimitFilterTests.java",
+      "hash": "4C5C9BB0BD3905A821706291A12BEE4A4F1C9FD69BF1E35848F8FC4B56E54F9A"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/field/FieldIntegrationTests.java",
+      "hash": "65B295421D58CD5B20C87C02609A1B9962D83B6DC8A43C13B63FDC80CA98F5C6"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/file/StoredFileIntegrationTests.java",
+      "hash": "2474A583EB22CBEAB35D22477C34D994C253A6B073EACD98BCDC278643CBB230"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/occupancy/OccupancyPersistenceIntegrationTests.java",
+      "hash": "E89758A8E472A2E05E3A9196D56251FAD33CD37D9824FDF83977F4C398728E13"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/occupancy/UnifiedOccupancyCommandIntegrationTests.java",
+      "hash": "82C8B9138D103E7D9E225CF74C5744ED93D2241E346B6D3DE574A89A92455A85"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/occupancy/application/UnifiedOccupancyCommandServiceTests.java",
+      "hash": "4EE3E92122CE5BE8F93D1066175DFA187D59BCE0FFD6416AC911E787AEB384F8"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/owner/StadiumApplicationIntegrationTests.java",
+      "hash": "A65AA592C5A7225E75EC62B72D6C1ABFAA67F65B992FF80B2CF7F92FD8DE67F0"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/OnlinePaymentCompletionMigrationTests.java",
+      "hash": "00187CC432AE857292024B1608452164A5DC0216E7550B2CBF60E0F9EFFD4838"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/OnlinePaymentEffectIntegrationTests.java",
+      "hash": "81351FEACEAD42F4F2BFFB34D187815A595C50862E0E5B6593E9A272777BD156"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/PaymentRefundPersistenceIntegrationTests.java",
+      "hash": "B1390500971C926E98810374A9C6FC5DAC0E78C0746A5ECE8CE149A333BB28DF"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/VnPayEventIntegrationTests.java",
+      "hash": "00B1FD8648C7A4FFDADDD59EDB1B40051BACC40C8DA51B9E7E4FE874C1BC300C"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/VnPayPaymentGatewayTests.java",
+      "hash": "0BED03A53FEFFDDF6A4743EAC780C4F15617F818DCEC1831A036E9882C1411BC"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/application/PaymentServiceTests.java",
+      "hash": "EF2F6019B637F92A0F1F4BD481C9DC57064C2857D9E266ADEDB5A0FE14710B30"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/pricing/FieldSlotPlanIntegrationTests.java",
+      "hash": "992CABE5EF2B8573210A018CA9A989DEC25FF9396FF5DBA991B1D9EE966057F6"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/pricing/OwnerOverrideOccupancyIntegrationTests.java",
+      "hash": "73BD4304A640804BB19C9891A99FED6F0EF12B28BA30E5E53F6AD2B3031E6407"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/pricing/PricingIntegrationTests.java",
+      "hash": "9C9A15C177BDF7DEBF5B773591FCF115F1411C08DC1065BC3CA67FB18D3DAC3A"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/pricing/application/FieldSlotGenerationServiceTests.java",
+      "hash": "1C9E3A215A4A4FB238695E0FF93FF302B8CED0322FD803B0C6B9A021652086AC"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/review/ReviewIntegrationTests.java",
+      "hash": "55BEF7BB32D216BB7456BA9295A05ADE2CB7BF83117689A511C3BCC9C3697C2B"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/safety/SafetyIntegrationTests.java",
+      "hash": "218B4A535833D91E7197E50A7A08B803050B00F3CB1EE7BD431B2C8B75512B4B"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/stadium/StadiumIntegrationTests.java",
+      "hash": "9F008FDB0A13122B6620DD9028EBE2A25DDAB1AB41B64D53B5B9E5203F77545C"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/stadium/StadiumSearchIntegrationTests.java",
+      "hash": "CB0A88727EA4A390D204295ED02F5866D4F970D558DB3C93E8F732CA6095C189"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/user/UserProfileIntegrationTests.java",
+      "hash": "F1CA4B5414CD6871A175B49E3899ACE9B236A0285A1865D2B4A50ECD9900F94D"
+    },
+    {
+      "path": "docs/atomic-paid-to-confirmed.md",
+      "hash": "331BD9C6B3917891D1549DE55FD7FBA8C412B117C88A06EF04AC81A0B1B8CFE9"
+    },
+    {
+      "path": "docs/booking-demo-deferred-work.md",
+      "hash": "F71890C31161C27D6334C366F9A3520F8BB849FF88AA250C84B35AF4F8F7AE1F"
+    },
+    {
+      "path": "docs/booking-demo-execution-log.md",
+      "hash": "77EB53F7069DF9E4CE4B2BA3754B199E6757509C88C98A635A180F9A5033905D"
+    },
+    {
+      "path": "docs/booking-demo-implementation-plan.md",
+      "hash": "D0893495BD320EB861B2305AD8A5F8273AAE3FFBD973FB4B386C3C6621638488"
+    },
+    {
+      "path": "docs/booking-transition-guard.md",
+      "hash": "D371F4583ADD5652960A3AA9A0F6E3689E97FE6490E4F88DAC460A308D613F97"
+    },
+    {
+      "path": "docs/cancellation-policy.md",
+      "hash": "7D6FEE00A310645915418C0621336C996DE2F361774DB8D2787C6E1CB2254A2C"
+    },
+    {
+      "path": "docs/chat-websocket-contract.md",
+      "hash": "91981A6631E142D1E16CF4EE92CF69FBC73A5756FA73EABD397314BA2D17C393"
+    },
+    {
+      "path": "docs/evidence/bd-01/backend-final.txt",
+      "hash": "3F82864D0106F5E77ECDBBF42707DB14A3328F4DF35AFF0E23C7DB8A0A686D1D"
+    },
+    {
+      "path": "docs/evidence/bd-01/backend-full.txt",
+      "hash": "5315CD96384A1071FF43943A118F66D9832E996880D999B2CF1AC88A1316A193"
+    },
+    {
+      "path": "docs/evidence/bd-01/backend-suites.json",
+      "hash": "8A48CEAE11DFA750AE2DF6D44CE57BA35ADAE12EF74B4F2FF078DDA0FC843F2C"
+    },
+    {
+      "path": "docs/evidence/bd-01/baseline.json",
+      "hash": "EB0AC2A5E5C76B240FC569049A5D44E6FA6BE2391409C62852CDB8E00C9EF434"
+    },
+    {
+      "path": "docs/evidence/bd-01/commit-paths.json",
+      "hash": "80DF637564015A6C8A1D6CE1F413528225B597920DE4E70384553AC0F3FCBFF0"
+    },
+    {
+      "path": "docs/evidence/bd-01/frontend-build-final2.txt",
+      "hash": "D1C9F3AF1F6C4935D94FDCBC2896ED2E71DD971B669CCC742FDC29BAB14CABDE"
+    },
+    {
+      "path": "docs/evidence/bd-01/frontend-tests-final2.txt",
+      "hash": "6C3D7ED1FBC48070740C1F821BBFE51420FB2EEA3D2D59FF411D0ADB22148586"
+    },
+    {
+      "path": "docs/evidence/bd-01/git-recovery.json",
+      "hash": "C8542961F97D61E2320DBDCE18DA1A15753340092E6CD0A15F69D5CDB6C4DB68"
+    },
+    {
+      "path": "docs/evidence/bd-01/policy-final.txt",
+      "hash": "019D794C1408576C42C3592F779F7D1E5134409C8D7F7F09728E7BF88B426862"
+    },
+    {
+      "path": "docs/evidence/bd-01/policy-migrations.txt",
+      "hash": "CEC17C9D375E4FB723EA894FB0007D9632C63E9A7E6D88F5E0D0EC1D79B5447B"
+    },
+    {
+      "path": "docs/evidence/bd-01/policy-rerun.txt",
+      "hash": "C2591FB440C80937157D7FBC76F0A44662BCF16ACB580565D2E0D7BC003DB558"
+    },
+    {
+      "path": "docs/evidence/bd-01/preservation.json",
+      "hash": "3B4198C53D7957BBBD31A11A813AAF1801345885F885A540CB2F99A2E130F1C6"
+    },
+    {
+      "path": "docs/evidence/bd-01/targeted.txt",
+      "hash": "B96623AA11ECBA761287B17B2B4856321851ECF20F58E9441CFAC2083561F5B8"
+    },
+    {
+      "path": "docs/evidence/bd-01/tested-code.json",
+      "hash": "A31E00BC9BED5D44AEF4FB999BAD109BE6F9B59E18EF7910CA817446B30AEF6C"
+    },
+    {
+      "path": "docs/fixed-slot-booking.md",
+      "hash": "991B11CCF1050606C658E1A8C759A77A308B2F516AA967B4C140370D95D3783B"
+    },
+    {
+      "path": "docs/frontend-api-map.md",
+      "hash": "AC3C7D6430632D9CDEA596582C2A1496590416DDF70BB32EF107C14199E8B9C2"
+    },
+    {
+      "path": "docs/occupancy-postgresql-design.md",
+      "hash": "06F14CC9082CBFDD0E2A4ABA09947CB1A3F7EBF29C274C50ED65A904CF0F4692"
+    },
+    {
+      "path": "docs/p0-test-traceability.md",
+      "hash": "88A3A806842BD7701D17D2E1C0804790F83B8C20AB72307C2E1616EA2AC8BEA1"
+    },
+    {
+      "path": "docs/payment-refund-persistence.md",
+      "hash": "37F523C4E7BFA1BC451FCC7D95BDFE5AA1C3AF1DAFD461D74C0E2E1BB684C607"
+    },
+    {
+      "path": "docs/production-scale-plan.md",
+      "hash": "1D32852AE9E558C902DF91068A9DFFBACFC7A91778407B570A4A606F44909045"
+    },
+    {
+      "path": "docs/s0-10-formal-gate-review.md",
+      "hash": "D06ED0C67D8E9C9BBC380746E7F256EF97DD94AFB7EDAB73950023ACECC65389"
+    },
+    {
+      "path": "docs/vnpay-integration.md",
+      "hash": "706D295EF564DF0ACBA6D5F6658E6405129958D2746A7096E9CCDD6BC94B88E3"
+    },
+    {
+      "path": "docs/vnpay-sandbox-closure-runbook.md",
+      "hash": "1306DCBE318F947BBFF558D5222E4F1AC56E062C7BB95A227477922E961BFD41"
+    },
+    {
+      "path": "frontend/.env.example",
+      "hash": "F12458F397A1DCA77FA171A2BFD7FECB2E85E1D70DA26AD6EBDE42139E904A50"
+    },
+    {
+      "path": "frontend/e2e/customer-booking-flow.spec.ts",
+      "hash": "19DAC9AF1A61AA8F9B2C95209DEA2139AE84B82FF3B866C08C05734E5C88B171"
+    },
+    {
+      "path": "frontend/e2e/owner-booking-flow.spec.ts",
+      "hash": "29BCBB54C52DAC7E1BA28F7F5DB1188822E72B46E03D5FD01CA54656B9385BF3"
+    },
+    {
+      "path": "frontend/index.html",
+      "hash": "B96B8FD1E294C542B86A7CC4146CE43C8DF49AAF284E93FCFE4B30E8C9583B95"
+    },
+    {
+      "path": "frontend/openapi.json",
+      "hash": "A55075E626EA3FF0204AAC54C5CD05263FE7272B62B020B2DA6B8E4989912F4A"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "hash": "CF7A98D140862B2616304D1C44DC1BB9B5FFD108F41C63C6A3E55560992D70E0"
+    },
+    {
+      "path": "frontend/package.json",
+      "hash": "A3351106A2D726F44C75F2A5F7625710E8C0226C5364F7F3CCF371EEB8EBA55D"
+    },
+    {
+      "path": "frontend/playwright.config.ts",
+      "hash": "389BA53EF104007011C5CFA05835F802FFE5AF647965AF923618594B7A860E86"
+    },
+    {
+      "path": "frontend/src/api/apiClient.ts",
+      "hash": "19D7C2D75FA880B1E940C3DF4F76F4F824CEE367548C77342AB25BD3CFEAAA79"
+    },
+    {
+      "path": "frontend/src/api/apiError.ts",
+      "hash": "348CA7E0F3AF6BEB5FE95C1AE821B4F5B9918C8F335C981C623C4CEBD758D1D9"
+    },
+    {
+      "path": "frontend/src/api/assetUrl.ts",
+      "hash": "F6C1D4939A3EB327C12B4743DD5D815609B53FB9EDB04D9FEC06B6781B0E2D25"
+    },
+    {
+      "path": "frontend/src/api/axios.d.ts",
+      "hash": "E157AC8BB2F9C506F506B679A007799858E40B9F4B83F1FD37A832A1DA78990F"
+    },
+    {
+      "path": "frontend/src/app/App.tsx",
+      "hash": "66153CB784FEE301C7FCE67171B472993603A8BD0BF2B4BD14D2DCEFBE1F3F17"
+    },
+    {
+      "path": "frontend/src/app/providers.tsx",
+      "hash": "667B095E5EB0A5A185C18E18EDAF5877B96BB30FFE2C746DB5B95FEFC6E9C457"
+    },
+    {
+      "path": "frontend/src/components/layout/AdminSidebar.tsx",
+      "hash": "9753A9980F0E89F3FBEF4993A9C8CE266BCD18A4E8486842C4D809AFEC1DCFFE"
+    },
+    {
+      "path": "frontend/src/components/layout/AppLayout.tsx",
+      "hash": "B3D47927AC641160D6578AD05FCDAC9FD0D4701B771B64F9B9DE560636AE7F8F"
+    },
+    {
+      "path": "frontend/src/components/layout/Brand.tsx",
+      "hash": "6DFCD5E8B2027CB259F1EFE5EEBDC2EF1062DDCBF49E2378E8F696816473AD8E"
+    },
+    {
+      "path": "frontend/src/components/layout/CustomerHeader.tsx",
+      "hash": "FCA821B004C66A6C3F6C4D4E2ED2DEA5F2334248AD207623EF385647309FB899"
+    },
+    {
+      "path": "frontend/src/components/layout/Footer.tsx",
+      "hash": "2610DA65D6382F7D589F9151D4338522BBA52CD88FF3C970008BC46D1225FF5E"
+    },
+    {
+      "path": "frontend/src/components/layout/NavigationLinks.tsx",
+      "hash": "EF7F0F13C1E5E5A2FEDCAF25762CB81F258AB3F40192B646EF431EE2C6056689"
+    },
+    {
+      "path": "frontend/src/components/layout/OwnerLayout.tsx",
+      "hash": "848509A84E8E2C5E11A5BE8AFF0A4C799B869055E328C626A14A560839A9201E"
+    },
+    {
+      "path": "frontend/src/components/layout/OwnerSidebar.tsx",
+      "hash": "184A18C83A906AD299FE3A3B625610D9503A4C29899B928E24DA7479F022682C"
+    },
+    {
+      "path": "frontend/src/components/layout/PageContainer.tsx",
+      "hash": "E2C3EB0C69D9C23F0859DB7EFC09568AF02CB876FB917A1D4B986B5DAF564FF9"
+    },
+    {
+      "path": "frontend/src/components/layout/PublicHeader.test.tsx",
+      "hash": "377EC43B9745B713A56F64FDBA5FFFCAB11966EF733DE600D04A8B97523D6AC6"
+    },
+    {
+      "path": "frontend/src/components/layout/PublicHeader.tsx",
+      "hash": "94FF1BD41CBBF2D1860ECE30D5F8E2FF1C954A249FA3FE6AD9E9BA42A8698B74"
+    },
+    {
+      "path": "frontend/src/components/layout/Sidebar.tsx",
+      "hash": "EA0833BCD6AECAD19971777298F7F1341068617BB971673DC5C77F4C1D1A05FB"
+    },
+    {
+      "path": "frontend/src/components/layout/index.ts",
+      "hash": "2B8079CFB40971DAB9B82DA312C235A918A9E56DB56DE2DBF26BE9A133233C23"
+    },
+    {
+      "path": "frontend/src/components/ui/ConfirmDialog.tsx",
+      "hash": "F1D1216E162A74D819E660B16AFB4F8FEC29C56BBE0FB81771CF4823AF3F388B"
+    },
+    {
+      "path": "frontend/src/components/ui/DataTable.tsx",
+      "hash": "5D2226DA00CC42FA71AD38E754614D47269F7CAC818EA07EC1FD38E7AB6B41E9"
+    },
+    {
+      "path": "frontend/src/components/ui/EmptyState.tsx",
+      "hash": "4B7BF62B0FB4BA12EB346710594DA5DD1255E3F9AACA42B296CB45AA2F288025"
+    },
+    {
+      "path": "frontend/src/components/ui/ErrorMessage.tsx",
+      "hash": "F03E772384E2586F13936575C14312100A5431181E90058F66E5ADC0CFB1EABE"
+    },
+    {
+      "path": "frontend/src/components/ui/FormField.tsx",
+      "hash": "D31A0CBA0B79B73A866C0D2DF8E47B202F7E20856F88C8D8D73FB0EC940BE3B2"
+    },
+    {
+      "path": "frontend/src/components/ui/LoadingSpinner.tsx",
+      "hash": "5CDA559C61B662E590776279FFF42D921F318016A76E1F6F969F53091B6ADF65"
+    },
+    {
+      "path": "frontend/src/components/ui/Modal.tsx",
+      "hash": "839733D0DE699621206EA563056BA95878BC96C574B7BEFB9A9E136F8F4E1061"
+    },
+    {
+      "path": "frontend/src/components/ui/Pagination.tsx",
+      "hash": "B11489D9D8F385814FF20A626D4CA30E5F2F0B739010983EFDA09794A5ADD831"
+    },
+    {
+      "path": "frontend/src/components/ui/StatusBadge.tsx",
+      "hash": "FE335A2D5D0B2FC257034D74B623AE2B48DCF959BEFACB09B2333444C8DF77D4"
+    },
+    {
+      "path": "frontend/src/components/ui/Toast.tsx",
+      "hash": "4BCDC5C4AC65EDF9BEFBAF4E8C489B6B387A5440ADD18D78A319628DEF4C0B2E"
+    },
+    {
+      "path": "frontend/src/components/ui/index.ts",
+      "hash": "1B6FEABBE22E44133B0E850012AA238F11B8B3F47A3BBBAC95F40F6F3D7CD5C6"
+    },
+    {
+      "path": "frontend/src/config/navigation.ts",
+      "hash": "257A1213FBF82B8DDB8CF30C0E10663837D3D159963B9C7B2D9FB6893617900D"
+    },
+    {
+      "path": "frontend/src/features/admin/AdminManagement.test.tsx",
+      "hash": "415CF47B7C4C4476D674E14C640E3155681E321046FB40FC7212A0135A0F9C8B"
+    },
+    {
+      "path": "frontend/src/features/admin/ContentModeration.test.tsx",
+      "hash": "CCEEFE2A313B2C243CEEA82FB1C43D5CE3AA601E646CAA5C3893AE02DBF5816F"
+    },
+    {
+      "path": "frontend/src/features/admin/api/adminApi.ts",
+      "hash": "D06A8034F94B96EC8E11809DA0577D67F417E377267E55234D8222CCE7F313F0"
+    },
+    {
+      "path": "frontend/src/features/admin/api/moderationApi.ts",
+      "hash": "6294868F72F85FB9EFB15D02B27B08C29F4A6C349214FE8A30B56846952D5D9B"
+    },
+    {
+      "path": "frontend/src/features/admin/components/AdminActionModal.tsx",
+      "hash": "907DD1057529F843BA6AE9347E6229F4B23BE1C590E5F2982BDC434949489A22"
+    },
+    {
+      "path": "frontend/src/features/admin/components/AdminPageHeader.tsx",
+      "hash": "4F0771F942D03D38222446B2DD371FD855CC6BC50AFBF7856BCFF41D63492E1B"
+    },
+    {
+      "path": "frontend/src/features/admin/components/adminFormatters.ts",
+      "hash": "47454D87115F2F71552EEA91C04C4BE6404613ED380B8D0B1318A5E6643B9FFB"
+    },
+    {
+      "path": "frontend/src/features/admin/hooks/useAdmin.ts",
+      "hash": "767D48CDE8C35CC7CBADCD1F46D7543B0A1FBB8CF01D4EE331A7A0811FC26C6D"
+    },
+    {
+      "path": "frontend/src/features/admin/hooks/useContentReports.ts",
+      "hash": "E3113CED380B0E972D0CB7574C8372AB8193869E3A964009773DEBFFC771D2BB"
+    },
+    {
+      "path": "frontend/src/features/admin/index.ts",
+      "hash": "F802F00C354ED91FB91B4870564437B00A2C9B1109265D109C7F74638EBD9EF6"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminBookingsPage.tsx",
+      "hash": "701C7E9A01E7A085E82CA431DDBD2897F89079C2693B27F698B9AE7D632C2244"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminContentReportsPage.tsx",
+      "hash": "F878444610142BC057054469B027022F7E95305D26D8CF28604C7F6AF816BCFB"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminDashboardPage.tsx",
+      "hash": "411F7CAFB8C80D66CBEB287B03B18DECEED0D4C0B069D0F03E55384ECA5A340E"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminStadiumApplicationDetailPage.tsx",
+      "hash": "83E28D44C9A179CCFFF3790CA06A54E4FCAA61AF3A8B883431316560EBA3ED1A"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminStadiumApplicationsPage.tsx",
+      "hash": "5A686611CB66DBA418D0BADB126CCC0FF09B6CC5A99F04258E33A05BAC55255D"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminStadiumsPage.tsx",
+      "hash": "E10E88A3536F62DAB1B76C3C7ABA012688FDC192767D18AE17D2B6DB40B65F4E"
+    },
+    {
+      "path": "frontend/src/features/admin/pages/AdminUsersPage.tsx",
+      "hash": "70DDB9648651CACEA4EA8C750EE8BD0095D5622F4F3FDAF2B238D20B94860335"
+    },
+    {
+      "path": "frontend/src/features/admin/types/admin.ts",
+      "hash": "5426C04FA938FE116E117A29AE508F29443EA0FE5F188C0AF9885D45DBD50AEC"
+    },
+    {
+      "path": "frontend/src/features/admin/types/contentReport.ts",
+      "hash": "ECD1973EA21C2921FEFCAB7099CAD31757C8D09F15EEE30C7C0ECFE3BAF8C678"
+    },
+    {
+      "path": "frontend/src/features/auth/AuthProvider.test.tsx",
+      "hash": "51FBFA565828C9CA1258701EE335E2BCF2AE9AC4FFDC9DC5350C51735B6D5921"
+    },
+    {
+      "path": "frontend/src/features/auth/AuthProvider.tsx",
+      "hash": "405601FE09CE74319AB0030F22C0F8F785CB2AB37BD2154AC652B78285CFCBEE"
+    },
+    {
+      "path": "frontend/src/features/auth/ForgotPasswordPage.test.tsx",
+      "hash": "BFD7EC04D07947F7490E64CB30901292FAA7BA42F680C10FFC6076E28981E48A"
+    },
+    {
+      "path": "frontend/src/features/auth/ForgotPasswordPage.tsx",
+      "hash": "B8DE3AD27AC1A6F9C27290569C2F0C3B0C4996AC81BF394091B963052D1232C4"
+    },
+    {
+      "path": "frontend/src/features/auth/GoogleSignInButton.tsx",
+      "hash": "9AE9B81B87FD0660D20D5C70269B6E6E423DA86C3F7D66B70964B1D2ED11520E"
+    },
+    {
+      "path": "frontend/src/features/auth/LoginPage.test.tsx",
+      "hash": "75ACB3FC5DDEE807815736ADE1F712F9A331C6E773CFAC2F2901F3CFEC839B86"
+    },
+    {
+      "path": "frontend/src/features/auth/LoginPage.tsx",
+      "hash": "5D574CF3AE96B86DBE557636E84420B39F6A5F070C495F06C8A7A8AB9ED30B32"
+    },
+    {
+      "path": "frontend/src/features/auth/RegisterPage.tsx",
+      "hash": "076BC156D98AF5DB528590C1433501C6ADEB8F442121A87479DBF499B5D64A07"
+    },
+    {
+      "path": "frontend/src/features/auth/SessionPage.tsx",
+      "hash": "B5C82699D61C250DB31240BE57A096EEB9ACA8B689537A980C105D245AABB60E"
+    },
+    {
+      "path": "frontend/src/features/auth/authApi.ts",
+      "hash": "2E6B0FA8D74ACCF53C1A31DE07E6A05025EC70BADA7F5543BD1F097E181AA30E"
+    },
+    {
+      "path": "frontend/src/features/auth/authContext.ts",
+      "hash": "CF03187145C235E8E2B4FBA2C111AFCB7B27F7494D7BC04A3FB606DFD044CB49"
+    },
+    {
+      "path": "frontend/src/features/auth/authErrors.ts",
+      "hash": "2CE0BE33470E6D2691D4ADCD5396643284F8A17F71F7A798E79CD369551BF8A8"
+    },
+    {
+      "path": "frontend/src/features/auth/authRouting.ts",
+      "hash": "65295588F7BA2885CD429B3ED5528688D2361F916E7580C1EE3D36C72122BDC1"
+    },
+    {
+      "path": "frontend/src/features/auth/authSchemas.ts",
+      "hash": "A5B466B9884D7D74FE939D4C53CA4909F897C314517F0E510A7C2800FE9D5B95"
+    },
+    {
+      "path": "frontend/src/features/auth/authStorage.ts",
+      "hash": "3302878487B2625FBA664C10F2DC99A96B4E1E6C12053F6D07B97288E9FF8016"
+    },
+    {
+      "path": "frontend/src/features/auth/index.ts",
+      "hash": "75B9EB1A4F66D73AEF946347CF048E50EDD47846D4B6229416830BDF8D7A57AE"
+    },
+    {
+      "path": "frontend/src/features/auth/types.ts",
+      "hash": "017F343A0D3E6AA54D8C95A71494CDE53282DBB5F5D8452CD4F207EFA5D4323B"
+    },
+    {
+      "path": "frontend/src/features/auth/useAuth.ts",
+      "hash": "81C4EF0B8A216C05C1D3F2AB3F4D9318C054D15BB7C8279679ACB769EB85611E"
+    },
+    {
+      "path": "frontend/src/features/bookings/api/bookingApi.ts",
+      "hash": "03BC32444C6679266088272210848CA3A5F9425FFD37042B9E6E83D5D988505D"
+    },
+    {
+      "path": "frontend/src/features/bookings/bookingSchemas.ts",
+      "hash": "797CD644E4E97993EE0BE16ECE86629A7AE030578B2880096C38AC1AA3092FB3"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/AvailabilityGrid.tsx",
+      "hash": "54E418D1E4B774BC8F76EC3755CCDA73BF6EF031AC4397EA41D58C1F14AA4C22"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/AvailableFieldGrid.tsx",
+      "hash": "719ABD96BD694418D1963D880403C0FD8B0E3F5734E7958A087FE8FB3AB43D97"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/BookingStatusBadge.tsx",
+      "hash": "C3C7AAAC0E156BEDCC1CB703BD08D5EA28D508F6BA7C7241C8C3E8D9BEFDE25E"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/BookingSummary.tsx",
+      "hash": "9A42D3070AB0733DF3866D4D4B14355BFED7906AC5FCC4C814E6ED6A856B211B"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/DatePicker.tsx",
+      "hash": "C6243A21B12C5D53CE7E0B11506D02E27A88C60A19A5401575B8F8729C7F79DB"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/FieldSelector.tsx",
+      "hash": "6C041866247EF883827CDBF6C67D635A6C6F2E14200678A1E743433C1CF6DA4C"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/StadiumShiftGrid.tsx",
+      "hash": "CC9BFB7588990EBC7CDC02CA8923E3B35966D7FBCB38C229097A51224DA6966B"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/bookingActions.test.ts",
+      "hash": "A0CC4041AB284100279A132F2808B0B680E9A6AEB4BB863A5F0DB07A4F8DE881"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/bookingActions.ts",
+      "hash": "777E7C7DB556F641B6B22700081DE98E8EF50BC8B6ACB35660D63B9EC05DE96F"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/bookingFormatters.ts",
+      "hash": "DA9608669FC21EE4AEF1685C2A6AE8DC423D53CD200B2AADD99C4EEC1AF057C7"
+    },
+    {
+      "path": "frontend/src/features/bookings/components/index.ts",
+      "hash": "28ADEE7254B2C0860336A37FB6691019645BBF41456C38BA8D2FB47615131F58"
+    },
+    {
+      "path": "frontend/src/features/bookings/hooks/useBooking.ts",
+      "hash": "A61FA2022C7A67393C8EF52CB972CAD791673CDE83072C89A07BDF511055C48B"
+    },
+    {
+      "path": "frontend/src/features/bookings/index.ts",
+      "hash": "8A33BFDFCA7A72129940E15CCB34DCC23F27F10FA6AC12BEB86B08751E8943A4"
+    },
+    {
+      "path": "frontend/src/features/bookings/pages/BookingDetailPage.tsx",
+      "hash": "01ABBE5E518003E333292D4E206B40CE865BB466E340A7B0D1CF74A2100A88E7"
+    },
+    {
+      "path": "frontend/src/features/bookings/pages/BookingSuccessPage.tsx",
+      "hash": "08A29B04C03BE3615B4B7B22C60C31BB1F46B2A3117CF6901F30D1A31CE12867"
+    },
+    {
+      "path": "frontend/src/features/bookings/pages/CreateBookingPage.test.tsx",
+      "hash": "DF783E9B24640355B31991A8590B6427891F27AEB63CD37F251C17C4004046D2"
+    },
+    {
+      "path": "frontend/src/features/bookings/pages/CreateBookingPage.tsx",
+      "hash": "E8838BEC83762CFAAF5CB2D1172D7782C24FCAAE082C8705DA849583D3CE376E"
+    },
+    {
+      "path": "frontend/src/features/bookings/pages/CustomerBookings.test.tsx",
+      "hash": "D9B2F9BFF505D323CA47B623CB3BA85128231846E7E180F6728C4349232A2A0E"
+    },
+    {
+      "path": "frontend/src/features/bookings/pages/MyBookingsPage.tsx",
+      "hash": "1F7CD4F998532BEF6032AA151714747BE6ABED524D90BD9B056C76138DAF6C50"
+    },
+    {
+      "path": "frontend/src/features/bookings/types/booking.ts",
+      "hash": "C77F5FC635FA36D0C2FDA19D4482E132918419D9F8A052B4F0A802B6B288BC1F"
+    },
+    {
+      "path": "frontend/src/features/chat/api/chatConversationApi.ts",
+      "hash": "CE632E2295922C5EF1357AFBCE25FF4A5221B5DB28A69A7F100DF020CE279681"
+    },
+    {
+      "path": "frontend/src/features/chat/api/chatFileApi.ts",
+      "hash": "FF83E23CD9D128238811EBF80A0179F3BA16FF14B34B30EDCB8A86958826D0D3"
+    },
+    {
+      "path": "frontend/src/features/chat/api/chatMessageApi.ts",
+      "hash": "D9FB3B2685024CE0E9D4C8C8EF89613FDB08B28A2DDCA2D562321FFE4AA1202C"
+    },
+    {
+      "path": "frontend/src/features/chat/api/chatSafetyApi.ts",
+      "hash": "C379C372C11A016CF528991CE22DE4D137EBC692A7380FB11947C35E1B4D0BC8"
+    },
+    {
+      "path": "frontend/src/features/chat/api/chatUserApi.ts",
+      "hash": "3C5FA25D1B348D7ECDF11231F3DF1D601E7EB8098F5E2C42993C2B89C964FB41"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ChatAttachmentView.tsx",
+      "hash": "2453C250F59181C5DE13A852B251E24A2094985E0AA4E036FAA5BF422CFB916B"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ChatErrorBanner.tsx",
+      "hash": "12FDAD628923F03C4E9AEA3D512EE9F6EC44CD3AEBEC7D19B8AE07C53C951723"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ChatHeader.tsx",
+      "hash": "80CECEC826AF14D39DFEFC2F7738861B4B4CA7D2F20633C4E14D49FDDF6A29C5"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ChatLauncher.tsx",
+      "hash": "56DAE28F6F9108999428ECD6D08011142B825C0E5580B3C48131977CA07F7136"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ChatUnreadLink.tsx",
+      "hash": "0DF19A00C1B5351A99714644BEAF5D012ACAD39E5F3AAF6BAC8FF5521C7B57A4"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ConversationList.tsx",
+      "hash": "B22BB93EBAD42F2E50C2F7767E2D59A3834BAD86E58E9B79029C5B8D8D98135F"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ConversationListItem.tsx",
+      "hash": "B9D1168107B123C9D23686FE6E0BC73B90D44673F3CF27EC75B16ED65B9AAB57"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ConversationView.test.tsx",
+      "hash": "491FEA7E57967778D557FD5655302B4CBF53072C332E6FDE65686BBB51D1FBD5"
+    },
+    {
+      "path": "frontend/src/features/chat/components/ConversationView.tsx",
+      "hash": "3910552B0A09B0F35237FC62AF56F4C82EC50B4BD94B4EAC525C455816DB146E"
+    },
+    {
+      "path": "frontend/src/features/chat/components/MessageBubble.tsx",
+      "hash": "413DCBAA6B6FBCC1F22F0A8E3EA879B6207E8FBF589D5137E93AB2AD4E4DE97B"
+    },
+    {
+      "path": "frontend/src/features/chat/components/MessageComposer.test.tsx",
+      "hash": "D036424656AF7A53B97F88DD89DDFB470054763EA5D8DC2B249AE91E036A14A6"
+    },
+    {
+      "path": "frontend/src/features/chat/components/MessageComposer.tsx",
+      "hash": "A56D96AD3F8811677BC1AAEE19F92E548EA17F859B74C20EC5AC34708A3F7DDA"
+    },
+    {
+      "path": "frontend/src/features/chat/components/MessageList.test.tsx",
+      "hash": "A0B84B92225A5B54A36633A14D218AC1901DF0894F6B82D5BEF8505AAD9C4A11"
+    },
+    {
+      "path": "frontend/src/features/chat/components/MessageList.tsx",
+      "hash": "79C08E11BFF521C7FFD5A29E46437914C2C0FF0B75C761EA61440BE05F05595C"
+    },
+    {
+      "path": "frontend/src/features/chat/components/PresenceBadge.tsx",
+      "hash": "E38A469E829A991175A0B1237879F13022563E087FB7F0668C3EBB6D1DF20FA8"
+    },
+    {
+      "path": "frontend/src/features/chat/components/TypingIndicator.tsx",
+      "hash": "180D57C598A339EB304473C395FF4347F67B47EC33E38186D591089DB5B6F3F1"
+    },
+    {
+      "path": "frontend/src/features/chat/context/ChatProvider.test.tsx",
+      "hash": "E831DA85DAE1B2DDBE8498244795ADDE5A35383B2FED00DEAB39C6D775AC0A7A"
+    },
+    {
+      "path": "frontend/src/features/chat/context/ChatProvider.tsx",
+      "hash": "EA803E7E568F10334CB6EADE41E47A22F7D8B68400EC07E1C9CBA19C6902D260"
+    },
+    {
+      "path": "frontend/src/features/chat/context/chatContext.ts",
+      "hash": "077C4E38310B0DA094F1C89516A22A16A30366DE27794C4B0A6D60113909B81E"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/chatQueryKeys.ts",
+      "hash": "1C3F9B448CB598B4E0F47103F67B7307BA2F73B315A78E90DEAE4C1B17A13578"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useChat.ts",
+      "hash": "916D4F6C739E0FF2D32F42D9796E31CE80483D8E3A4C8F55C22E773BF65EA312"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useChatUsers.ts",
+      "hash": "54AAAD5DA4D11FC0A1F08BA1705A55567EA9E02DF624A2A07DB5B94071E12016"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useConversations.ts",
+      "hash": "A69C057D1DA446C962A89E506C6C7437E85D6337B51443E925F167609C9DF815"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useMarkConversationRead.test.tsx",
+      "hash": "A5D59241C22CD6C393F858F745A66581484383B87EB7FBC8F6B65F26740F9C69"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useMarkConversationRead.ts",
+      "hash": "C52B49F505E84C6709834CB6A7D9ACDF7184BC0D268B80F55DBDA4582A3DF34D"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useMessages.ts",
+      "hash": "871D83E1E42FF3F2AF6E6ABA168D665C97B10CC794A9A73E37838DC9581C0941"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useSendMessage.test.tsx",
+      "hash": "9FE0BE5B223EBA446A5054B60EE549668A9D60E3AD77519D69370ACF3ABCF0DC"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useTyping.test.tsx",
+      "hash": "4AC06D89497A1B16A5EDEB2454AB1555A681C39949F41F258B246D37345D5D61"
+    },
+    {
+      "path": "frontend/src/features/chat/hooks/useTyping.ts",
+      "hash": "6BDB13A8EBC370E075545788792FF7E3DAF6ECCB91496EC8E72D3BBDC580BFF7"
+    },
+    {
+      "path": "frontend/src/features/chat/index.ts",
+      "hash": "6112FCB67A77F70CA81FD7031ADE2A7FBCE7EF643C06979AAEB24E05F82BA935"
+    },
+    {
+      "path": "frontend/src/features/chat/pages/ConversationPage.tsx",
+      "hash": "CF7DD951F740E399F06F686AF163AE3C36AB425073BB5570E9572AA087DAD0A2"
+    },
+    {
+      "path": "frontend/src/features/chat/pages/MessagesPage.tsx",
+      "hash": "5B87957A5FA36F447C9DB0522919B024F60236FD353CF3AE418453C4EEDC337C"
+    },
+    {
+      "path": "frontend/src/features/chat/services/chatCache.ts",
+      "hash": "044552400837EEC623C5D2D35730418958C8B4874D3414CDFB791F72EB465B68"
+    },
+    {
+      "path": "frontend/src/features/chat/services/chatEventRouter.test.ts",
+      "hash": "06071FB0388C45A8E4CC6181DDE01E28DB0E42EF12E3E0E0C2349C81AE8DCAC9"
+    },
+    {
+      "path": "frontend/src/features/chat/services/chatEventRouter.ts",
+      "hash": "1B5F913AD0191C5131BF0941A96031F320ECE5A7C70BD5770AB72BB7BE8A940A"
+    },
+    {
+      "path": "frontend/src/features/chat/services/stompClient.ts",
+      "hash": "1D7E0F390E676D36512620D71857B3092955CD28588501F8E3C72FC367349909"
+    },
+    {
+      "path": "frontend/src/features/chat/types/chat.ts",
+      "hash": "E492B506ADD7D1D1AAE5736599DEC79DCDC346025E6B4FB5BCBC5BEB3D35EF6F"
+    },
+    {
+      "path": "frontend/src/features/community/CommunityForum.test.tsx",
+      "hash": "03D918A5221B2FAC6B43EB3ECA4D0C17F7680FFCD8782ACEEDCE29AC408981A0"
+    },
+    {
+      "path": "frontend/src/features/community/api/communityCommentApi.ts",
+      "hash": "1E79CB15C9C2B7315E34DC30C76CC475823EE36985E0D077CA794AA034EC6538"
+    },
+    {
+      "path": "frontend/src/features/community/api/communityFileApi.ts",
+      "hash": "7F3D0064BA7EFDFFF50221CBA78D516FFB7B93766744434BC4796C417BDD3A4C"
+    },
+    {
+      "path": "frontend/src/features/community/api/communityPostApi.ts",
+      "hash": "2221FEBFAE939F45455EA43D1656297BAFDA8D6E07707BBEDC78EE9BDBF8BD43"
+    },
+    {
+      "path": "frontend/src/features/community/api/communityReactionApi.ts",
+      "hash": "C6B566F4392B11EB22FD94858189799715661581FC3CA3293C0BFCD7283B684E"
+    },
+    {
+      "path": "frontend/src/features/community/api/communityReportApi.ts",
+      "hash": "F7E33E8C24BA62BBB7BC49CF469527C87596CB6715F4712E1A3D3BACFA2CAC4F"
+    },
+    {
+      "path": "frontend/src/features/community/components/AuthenticatedMedia.tsx",
+      "hash": "DC4D26E82596207DE07FF333E4654E98B7947CC8EB3B76264CBA0BDF25437EFF"
+    },
+    {
+      "path": "frontend/src/features/community/components/CommentComposer.tsx",
+      "hash": "7A0CEF5E314788BFF0F7E664179C93E8E345C46AC2EBB63DDAD057A7768EBDE4"
+    },
+    {
+      "path": "frontend/src/features/community/components/CommentItem.tsx",
+      "hash": "EB8B79A45171F772578F31BE3A503E090BF751810D83301EC984AB87C31FDCD7"
+    },
+    {
+      "path": "frontend/src/features/community/components/CommentThread.tsx",
+      "hash": "181C8161A460221582BC2235D03C6AB81C71CDE4D825DBAEC6889E2928700EE4"
+    },
+    {
+      "path": "frontend/src/features/community/components/CommunityFeedSkeleton.tsx",
+      "hash": "4000A3523F5276775DE217F69BCBB95FC45707164B88FEDBB392FC6D2397E7AE"
+    },
+    {
+      "path": "frontend/src/features/community/components/PostActions.tsx",
+      "hash": "082B6C9A206334BFA4B77CEE335B4493D9C1ABD03D79C069477273D34DA8BC0B"
+    },
+    {
+      "path": "frontend/src/features/community/components/PostCard.tsx",
+      "hash": "BA8123D88A96C239D4719EF9F4783625B04EE17AB774C46E3A42CF93C9C6818B"
+    },
+    {
+      "path": "frontend/src/features/community/components/PostComposer.tsx",
+      "hash": "B2C1355B17BE51E5277775B8548B365B11CAB9D41305225C05B9F2042AF28553"
+    },
+    {
+      "path": "frontend/src/features/community/components/PostHeader.tsx",
+      "hash": "2D2412C1EF113792DD170C05E2F8CFB59C56556CA3E92C7029D1AF2CD95F951E"
+    },
+    {
+      "path": "frontend/src/features/community/components/PostMediaGallery.tsx",
+      "hash": "5605B012238850AD9AB3134931F63A60A9A0988FDE1E9CC98D542998878DB9D6"
+    },
+    {
+      "path": "frontend/src/features/community/components/ReactionPicker.tsx",
+      "hash": "727D0A8855AB6D74485BCA435BFF39BAA41D7B5CE566D018819601217DE422F8"
+    },
+    {
+      "path": "frontend/src/features/community/components/ReactionSummary.tsx",
+      "hash": "CA864D6A175BE89EF226F9B97A20EACCF356556266D6D9CAE00B6289B1252C3E"
+    },
+    {
+      "path": "frontend/src/features/community/components/ReportContentModal.tsx",
+      "hash": "98CD1B38772902B9C33A0404303AE608BA6A98D7B558CAEC6F327ED09C42A6D1"
+    },
+    {
+      "path": "frontend/src/features/community/components/SharePostModal.tsx",
+      "hash": "CBB1783C2DD26EBC3553980C7A5771A7BA55CEE3E73AC81BF1CE5CA8C40328A4"
+    },
+    {
+      "path": "frontend/src/features/community/components/communityFormatters.ts",
+      "hash": "19C5227D32158BC029C66F2A1168D7BEEC7C1BE991D519136A66F02CA65E21DA"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/communityCache.ts",
+      "hash": "21C605987E99B5B518D67C1191BAE632CBD615BBD22413DBBA2787E7AD7861CB"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/communityQueryKeys.ts",
+      "hash": "E6F883A455DD11459DE4335DCBF89A90D7C56CADDA9B1CCCC62AAC1FF6E3F34B"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/useAuthenticatedMedia.ts",
+      "hash": "8FC394DA8806B1180ED135749CFFADDA8F3D72FEB6C826D454D7431168AE167F"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/useCommunityFeed.ts",
+      "hash": "2A1C41E8CB3209213536C9A91391265A7B3CFF64F32B7CFCCD1F3D23A500B0E6"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/useCommunityReport.ts",
+      "hash": "8017DF35D436ECDB30A666C61934076AAF59383D59C6380E61419D791D119F86"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/useCreatePost.ts",
+      "hash": "9C746494388CB4327134BF9E469E3E5A2F95037F6D61592C04BAD2F34A525F13"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/usePostComments.ts",
+      "hash": "653AC56B5C78FA41A1F30CF059E3F4F358ABE56A22494042A7B3C248108ECFC8"
+    },
+    {
+      "path": "frontend/src/features/community/hooks/usePostReaction.ts",
+      "hash": "A510CF41E1A4AFB058E916FDB4EF53A8C470C86BD68171DF3886388AE69C8253"
+    },
+    {
+      "path": "frontend/src/features/community/index.ts",
+      "hash": "C32CD5CE334C207899314655C61D35B7200243423E9E6460BBA4D4CD979BF6FE"
+    },
+    {
+      "path": "frontend/src/features/community/pages/CommunityFeedPage.tsx",
+      "hash": "C72B1A28F244C0A9CBC428FC18E7AFB0D1B5FC1CF2C619DC6081006ED18352BB"
+    },
+    {
+      "path": "frontend/src/features/community/pages/CommunityPostDetailPage.tsx",
+      "hash": "E7FF10FDE3E0D99CF33EEB906C07A12D621A28BBC120F11A6E05165C2065488B"
+    },
+    {
+      "path": "frontend/src/features/community/schemas/commentSchemas.ts",
+      "hash": "2C16842339937B0CB8F0131C31AAE8B8CC782B311BD8B3738579D9965AF8752A"
+    },
+    {
+      "path": "frontend/src/features/community/schemas/postSchemas.ts",
+      "hash": "F95E47EB135E4390A6261E55CBB43E32417FD93E59C21BDE2EA33D4D90F104C5"
+    },
+    {
+      "path": "frontend/src/features/community/types/community.ts",
+      "hash": "B3E8AA6BEA71155FD39D616FB1E4E24C3663C3E7B206ECE689434AA9F7A56C58"
+    },
+    {
+      "path": "frontend/src/features/notifications/NotificationsCommunity.test.ts",
+      "hash": "6CFED18F671E90554DE91F8F4F275B58ACE92C330C6500278BA375E0F85BB449"
+    },
+    {
+      "path": "frontend/src/features/notifications/api/notificationApi.ts",
+      "hash": "2A50747EC0DD9D2A11B5784D275DB14F633C80D607372440C601DA4F0979C875"
+    },
+    {
+      "path": "frontend/src/features/notifications/components/NotificationBell.tsx",
+      "hash": "875EEE7914772BB4BD9C5A622C3762FADDA95F5DEA0FF5D34DD22155DA3959C2"
+    },
+    {
+      "path": "frontend/src/features/notifications/hooks/useNotifications.ts",
+      "hash": "F14512578E31A8ADB7E55843E230EFF1E15DCCCE791E5A887161AA78A92535F8"
+    },
+    {
+      "path": "frontend/src/features/notifications/index.ts",
+      "hash": "51307E477ACF88BD75C0BF248FB5D3DD55A8FBF07C6229CBD13951CF535EF586"
+    },
+    {
+      "path": "frontend/src/features/notifications/pages/NotificationsPage.tsx",
+      "hash": "19F3B01651582F10FE05210CDD708BC2CDBFF8F9E236E8F410ACF13944130300"
+    },
+    {
+      "path": "frontend/src/features/notifications/types/notification.ts",
+      "hash": "2397466235ABEF33C5DB985739CF49110CC372EFF5B926AF4FB45E2C67877028"
+    },
+    {
+      "path": "frontend/src/features/owner/OwnerBookingManagement.test.tsx",
+      "hash": "4BCAA4C54F042A252053C85FE3A14FEAB62CF5B39539483E39C73E79C980FCF2"
+    },
+    {
+      "path": "frontend/src/features/owner/OwnerSchedules.test.tsx",
+      "hash": "D40CF9AFE8F663A52673382B5B63CA0D1F64A83E011223FFD74CC4AD649CE76E"
+    },
+    {
+      "path": "frontend/src/features/owner/OwnerStadiumManagement.test.tsx",
+      "hash": "4162DFCEBA57E837ED6171DB9A4E918E47154867597EFB550F95BE2A85C51280"
+    },
+    {
+      "path": "frontend/src/features/owner/api/ownerBookingApi.ts",
+      "hash": "19AA38CE0C7AF901C32D90D51639A29B21AC10E78E5373D9022BBB4654DE5613"
+    },
+    {
+      "path": "frontend/src/features/owner/api/ownerCancellationPolicyApi.ts",
+      "hash": "5740C27EE8B4964624FE5ADFC8F3A17B280C63D9C83EFCF61017A941F5C58DD5"
+    },
+    {
+      "path": "frontend/src/features/owner/api/ownerDashboardApi.ts",
+      "hash": "5394A309B6D00CDF09FF8C9C190D9E11173ABFA7EAA8F9EE46F137A90AE24941"
+    },
+    {
+      "path": "frontend/src/features/owner/api/ownerOperatingHoursApi.ts",
+      "hash": "E60749C02F32F149DDEA2EED702A5C322D470A7D72CA9C6E864A54018796D44E"
+    },
+    {
+      "path": "frontend/src/features/owner/api/ownerSlotPlanApi.ts",
+      "hash": "10A21F8EDB381E1734716B3B8DED8A8035A4F174692386EE5FCA8AC453AD83D2"
+    },
+    {
+      "path": "frontend/src/features/owner/api/ownerStadiumApi.ts",
+      "hash": "60566E2C95CCAEEE7D045B255E4BEF52958617CE5F782A33B9B23D8F3F288E4E"
+    },
+    {
+      "path": "frontend/src/features/owner/components/CancellationPolicyForm.test.tsx",
+      "hash": "BA9CCE58293277234CE50B18A1AE82FCE016F34A3E60768F762BD1203045080C"
+    },
+    {
+      "path": "frontend/src/features/owner/components/CancellationPolicyForm.tsx",
+      "hash": "C317C76DD2316D57B0A6A897AE86A998DF3D2359BA814050631673C53A0D9D51"
+    },
+    {
+      "path": "frontend/src/features/owner/components/FieldForm.tsx",
+      "hash": "2E0F8C36255FE9CE3615B9CE6625EC5451AF3253B132B36EADB91094BA1899D3"
+    },
+    {
+      "path": "frontend/src/features/owner/components/OperatingHoursForm.tsx",
+      "hash": "D949E14A350A3E37FB133F639392DFFB19E0355458A266202DEC0CA372429889"
+    },
+    {
+      "path": "frontend/src/features/owner/components/OwnerFormControls.tsx",
+      "hash": "6B760A39890E85AAB9082D9716AA14D4BAD552C0D88BC452A3B0506AD138FBA0"
+    },
+    {
+      "path": "frontend/src/features/owner/components/OwnerOfflineBookingForm.tsx",
+      "hash": "140C4CA2C0E58CB32137FD26489AB3CB2BC12DD0985672F714A56BDAD5DD3620"
+    },
+    {
+      "path": "frontend/src/features/owner/components/SlotOverrideManager.tsx",
+      "hash": "2832347FE4E96F0D3048A6F109E3B1241DCAEB2D51D7673B3271B494D7416049"
+    },
+    {
+      "path": "frontend/src/features/owner/components/SlotPlanList.tsx",
+      "hash": "C0FBDF2386E7FE4E4D2608D7949053657E229262CA5CC587EB6E394B693287DE"
+    },
+    {
+      "path": "frontend/src/features/owner/components/SlotPlanStatusBadge.tsx",
+      "hash": "D7B299C84B580A02994941ECBA785CFA90439B53A7764D8A70895008A45F87CC"
+    },
+    {
+      "path": "frontend/src/features/owner/components/SlotPlanWizard.tsx",
+      "hash": "2D0CC8F6E3F90BAA139341BEEE0BFF468553E11425F598583747A185FC272C13"
+    },
+    {
+      "path": "frontend/src/features/owner/components/StadiumCoverImageUploader.test.tsx",
+      "hash": "6ED63BBA418C356B9FC7C56ACF2F0453BA9031F162B809A5D813A4CAEB8DB8EC"
+    },
+    {
+      "path": "frontend/src/features/owner/components/StadiumCoverImageUploader.tsx",
+      "hash": "E07CB1E300711B8640A9588C6CC8CA33A40B9D82659E19E5DFE967DD80BF1C6E"
+    },
+    {
+      "path": "frontend/src/features/owner/components/StadiumDiagramUploader.test.tsx",
+      "hash": "2D5097C30B6D50A3221EB4E70CD70F27092B62D583955BF497BBC3DA7C197533"
+    },
+    {
+      "path": "frontend/src/features/owner/components/StadiumDiagramUploader.tsx",
+      "hash": "BB63EB75390342BFB9D8086EF011C66A13DD1524E4CAE5AC701607180ABF13EC"
+    },
+    {
+      "path": "frontend/src/features/owner/components/StadiumForm.tsx",
+      "hash": "1E0EF34978AEC024EC4FB5D05680C6C6BE0EFCCAE11B8E379F201644B324C1A6"
+    },
+    {
+      "path": "frontend/src/features/owner/components/StadiumStatusActionButton.tsx",
+      "hash": "AE22E145CA4DE3A50169927247F63DF4333283BA3C74F8A3485B44D16BF2A21F"
+    },
+    {
+      "path": "frontend/src/features/owner/components/WeeklyScheduleTable.tsx",
+      "hash": "5C718253669EA2844906B57C30E351E1BE0E3AD7B467E0E53C752EB4015044E3"
+    },
+    {
+      "path": "frontend/src/features/owner/components/ownerBookingActions.ts",
+      "hash": "2DDA439E12E3251B5D45CBF427510297E86103F2174F7ED8FC906B5331BC7EF1"
+    },
+    {
+      "path": "frontend/src/features/owner/components/ownerStadiumFormatters.ts",
+      "hash": "D00BAE2FFEEA8FA7301232E23AE6FA99417E6C8DDDCEBF6541C02D847039B538"
+    },
+    {
+      "path": "frontend/src/features/owner/hooks/useOwnerBookings.ts",
+      "hash": "43DA53695A66EDB6E390FFBA4EB836C365094B348C5BDE69C9B26A84287E93EB"
+    },
+    {
+      "path": "frontend/src/features/owner/hooks/useOwnerDashboard.ts",
+      "hash": "FCC887B384BC2379631D081080F9099170E067541B737CAF136A3A354A26A9E4"
+    },
+    {
+      "path": "frontend/src/features/owner/hooks/useOwnerOperatingHours.ts",
+      "hash": "55C504D0986915324B748862589CABA4A0E15B6D81B4D9EA2828BAC04E8DDA70"
+    },
+    {
+      "path": "frontend/src/features/owner/hooks/useOwnerSlotPlans.ts",
+      "hash": "3169C3C059528191DB36FB98C8A01DAD009A6DE3D3DC58436E223A7BC2596EF1"
+    },
+    {
+      "path": "frontend/src/features/owner/hooks/useOwnerStadiums.ts",
+      "hash": "6097CDBB58F16C3709795F9BD29E7E0E405EFADBA4FC00DF50CA429A0651BE94"
+    },
+    {
+      "path": "frontend/src/features/owner/index.ts",
+      "hash": "58641E239E1B43C5DBABEB23F5C8E9EA108C6110A9A2A176653CAC6F1B880D54"
+    },
+    {
+      "path": "frontend/src/features/owner/ownerOperatingHoursValidation.ts",
+      "hash": "3AE5C2D923D3939D42637D3C9CDA89AA227EDB7F572B798C4E86E08BF85557E7"
+    },
+    {
+      "path": "frontend/src/features/owner/ownerSlotPlanValidation.ts",
+      "hash": "3346885F6FD7BD836950A6761C0E9C190BD5BE968798A4719FBB01F7C8979769"
+    },
+    {
+      "path": "frontend/src/features/owner/ownerStadiumSchemas.ts",
+      "hash": "D9987BD07893D26A60831E1B8BFD8E8728BF3D20647B5194E1EC919DA6854660"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerBookingDetailPage.tsx",
+      "hash": "142D01EB610A633DBA9B7833315D40390A5494D69EEE9CFEE4782B455D2D0906"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerBookingListPage.tsx",
+      "hash": "C22AA14C612714854473FDD597F1510EB5B46BB1B06D560AA4043889744F6227"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerDashboardPage.test.tsx",
+      "hash": "C47BCA1F73FF06C18E8BA9C3A59136BE9EF7F84FA8DD4D79D2EEEBCBFDEBC001"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerDashboardPage.tsx",
+      "hash": "694003550D9D392D303AE71D917B1E96229B513498631E8C8CD509AAC6B4B182"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerRoutePlaceholderPage.tsx",
+      "hash": "BCF85262601DEFED1B7ED4C9F6656E52F8ABE17DEC2D7346239912151090DA06"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerSchedulesPage.tsx",
+      "hash": "50550C05582113FDAF6D5C2233C110C78017F467A51047B02BA6D13ACEDD37C8"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerStadiumDetailPage.tsx",
+      "hash": "3B9A69564E2FD334F9F01C96783D172CFF314BE9F678550C5747C534D87D80CA"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerStadiumFormPage.tsx",
+      "hash": "121AD268DB5E72630C4ABDBF0E76D269E463A1C96AD4B1916B0ADB209E573442"
+    },
+    {
+      "path": "frontend/src/features/owner/pages/OwnerStadiumListPage.tsx",
+      "hash": "B7D88318D59EB2EDB83AA2EA69CD71CB5A8246F33D4AC208ACCD1F5E48103D0F"
+    },
+    {
+      "path": "frontend/src/features/owner/types/ownerBooking.ts",
+      "hash": "D742F7BF7D0E0C02810C05409F6D2E8E1BBD7ED0ABEBE87B9E095BA50D2E2283"
+    },
+    {
+      "path": "frontend/src/features/owner/types/ownerDashboard.ts",
+      "hash": "37117B1A7CAA3D24A6D71362FF8A8B76D8047336F614CA4569AF454A9482CA1F"
+    },
+    {
+      "path": "frontend/src/features/owner/types/ownerOperatingHours.ts",
+      "hash": "47B60949300C97FE0E52E7E3C72F05B09494F269DC30D3A3F95D667FDDDD688C"
+    },
+    {
+      "path": "frontend/src/features/owner/types/ownerSlotPlan.ts",
+      "hash": "6495AE9DB3DC14CF230E57CC82C3F09884C68C8DAE5770E0134C707E445A76B2"
+    },
+    {
+      "path": "frontend/src/features/owner/types/ownerStadium.ts",
+      "hash": "B905E45C48F6D9EFBECD90ACD77E9DC875C5E5E5A3EED982F039386B31530873"
+    },
+    {
+      "path": "frontend/src/features/payments/api/paymentApi.ts",
+      "hash": "600A41874E1A7814DCEEA3081C947527EDBE7B3669C22F4E7FF3402D41D294FD"
+    },
+    {
+      "path": "frontend/src/features/payments/components/BookingPaymentPanel.test.tsx",
+      "hash": "E2F79AC11CF87FFB9268475FD98F5BC5A7F10E8DDA3B45E5002369DA5319A503"
+    },
+    {
+      "path": "frontend/src/features/payments/components/BookingPaymentPanel.tsx",
+      "hash": "65513C529F295100F68E145C4CF5C148E6416008A83383F9C7560834F6D9D9A9"
+    },
+    {
+      "path": "frontend/src/features/payments/hooks/usePayments.ts",
+      "hash": "FF16C96681235D794FD22D8839E70F7835CE1E30ADF24F2191D7908F9AB1E8BD"
+    },
+    {
+      "path": "frontend/src/features/payments/index.ts",
+      "hash": "52C5A6D8138E5E19318930EEA87DF17544FCC98E2AC88583EDE7515F4B9B94C5"
+    },
+    {
+      "path": "frontend/src/features/payments/types/payment.ts",
+      "hash": "7E390813B8A8B27A025456F15C3B62B0ABB277E0D6DD4B35E5CB57584AEC798B"
+    },
+    {
+      "path": "frontend/src/features/profile/ChangePasswordPage.tsx",
+      "hash": "72707FE793CF96F66320581DC7E2423AC012315418429639ED88BBA4B7CA490E"
+    },
+    {
+      "path": "frontend/src/features/profile/ProfilePage.tsx",
+      "hash": "593A5FCF36A940E7F25710C821EE682013F7A684FBAB0868FA8BD3ECCB548DF9"
+    },
+    {
+      "path": "frontend/src/features/profile/ProfilePages.test.tsx",
+      "hash": "1A24D957F89488F9F31E92C521ED34CBF7AAB4BA7AF058D6634B5908675392F6"
+    },
+    {
+      "path": "frontend/src/features/profile/index.ts",
+      "hash": "D13B18AFAB904A266812C0E691F108CE8E543093866591250512B172D57088C6"
+    },
+    {
+      "path": "frontend/src/features/profile/profileApi.ts",
+      "hash": "13CC40AED4E0E3CED89BE4D8172041AD4A3EDF657774A3BA11518B6FAC64778C"
+    },
+    {
+      "path": "frontend/src/features/profile/profileSchemas.ts",
+      "hash": "84BF4BA6FF71E37D145CB90A542F5D39A2C436BE32F2A719659D78BEBCDA53FA"
+    },
+    {
+      "path": "frontend/src/features/profile/types.ts",
+      "hash": "F39B581414646BACC5EF5884E4D8459923A2CDED86BC423ED2A08F2530429A51"
+    },
+    {
+      "path": "frontend/src/features/profile/useProfile.ts",
+      "hash": "56A02F5D36ED69898AE1D1F1AAAB86FC9C34F776221E4098B86F6B1C95DECCD5"
+    },
+    {
+      "path": "frontend/src/features/reviews/api/reviewApi.ts",
+      "hash": "8BAE4705726663A4CA8DDFA8F1D20A49C7B409998BF4B2336622F97F964AC390"
+    },
+    {
+      "path": "frontend/src/features/reviews/components/BookingReviewPanel.tsx",
+      "hash": "1A0AAD23E671E795ED7CCBFF57E18AA8394432CEEF58517FD419A2C1CA28420E"
+    },
+    {
+      "path": "frontend/src/features/reviews/components/RatingInput.tsx",
+      "hash": "76FE00E5D72634A419FBD4458058063C795B62D6A8AE9239631B3C63227EA2D1"
+    },
+    {
+      "path": "frontend/src/features/reviews/components/StadiumReviewList.tsx",
+      "hash": "E3E1D7B07D7FDA4F1767585536EEAF6BB034721F111D0D96D7007092C7DDCC72"
+    },
+    {
+      "path": "frontend/src/features/reviews/hooks/useReviews.ts",
+      "hash": "21AA4B37BA772222FEB1095E8A9275E2992DBFF82433158F59A659130F897FDB"
+    },
+    {
+      "path": "frontend/src/features/reviews/index.ts",
+      "hash": "09B901A9A7DEF63CA09EAEBD7C64AA332231341F3E6846EBF7CF8F50662C0447"
+    },
+    {
+      "path": "frontend/src/features/reviews/types/review.ts",
+      "hash": "7DBE627C65E9852F06C71A8333B40A3B66772F2DF8DE565D420E17DB2FC00276"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/StadiumApplicationPage.test.tsx",
+      "hash": "68EAA27B3116880EE7335782C247029456A18DC7708BB308F5803D7D24A67856"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/api/stadiumApplicationApi.ts",
+      "hash": "5F9ABA3C95E93F518317D9D5FD49C93B7F8564D1090C8FE7998D540F4D698320"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/EvidenceLinkForm.tsx",
+      "hash": "776FD24055B2AA22B9B9391A2DEDE571DA15DB77CABF444363570EF4F51B3482"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/EvidenceList.tsx",
+      "hash": "35FF815FFF8C1AFCAB05DA33701B5B6263FEB87FF9DBD2DC421AD992A64941CD"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/EvidenceUploader.tsx",
+      "hash": "18D43E9F2BFE02692EF4A2FE6499FC41B2AD0DE646DE6DC81E8725657BB5E3AE"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/StadiumAddressStep.tsx",
+      "hash": "FD4398C55243C5D1B52CF77150CF4C3C5B12C4BC011CFB72A345348A00DFCA20"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/StadiumApplicationReviewStep.tsx",
+      "hash": "F6FF3BA852AE15456F9783FA4B257A3792E1AB836CBEAE4259353217CF82E0E2"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/StadiumBusinessStep.tsx",
+      "hash": "E5EA6B9D585EB4F2E45DC3AFDB0DF7925D2805A937C721070AD1E510F35FCBB0"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/StadiumEvidenceStep.tsx",
+      "hash": "E0A6F76C1E86DE6F41DC10EA684B574505D0153B5B32771128EF0D95FA954A52"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/components/stadiumEvidenceLabels.ts",
+      "hash": "A51E5E3DBC72BA6F824218E5995D7BC03268F98AEFE91E511F14A0F2CAC5BA0F"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/hooks/useStadiumApplication.ts",
+      "hash": "9F39E1478784C4EC728FE25EC31389BDB35B052C1139974ECF6BABB7C9212595"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/index.ts",
+      "hash": "1656CC532996E523F4C144FF849016D8D7AAA3053710BE9FB9C4836EF3B687BF"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/pages/StadiumApplicationPage.tsx",
+      "hash": "5933728788BF5CE90DF91ED5AA6241E0B4CA451558C3E3901EA9B7B8FA75DCD5"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/stadiumApplicationSchemas.ts",
+      "hash": "4BDFD5B309D8AE3807A360A6C7377CA9377A94A2E591C9400F40A5D19D8422DB"
+    },
+    {
+      "path": "frontend/src/features/stadium-application/types/stadiumApplicationTypes.ts",
+      "hash": "BB1C9ADF3E09AD146156532C6851A0A05CB9D44AD423975476227EDAFD8448AF"
+    },
+    {
+      "path": "frontend/src/features/stadiums/api/stadiumApi.ts",
+      "hash": "61AEDD18ECAA29A57B89C1917AEDC5C984C73C369F1D8C82D86F8549C8E76BAC"
+    },
+    {
+      "path": "frontend/src/features/stadiums/components/StadiumCard.test.tsx",
+      "hash": "F07671D970432D66171069D236BFB6A739A5FC0F053E2DECCCED28553C9BD24C"
+    },
+    {
+      "path": "frontend/src/features/stadiums/components/StadiumCard.tsx",
+      "hash": "4E8099C73AAA853D9BE15AB003B61FC3345FE075CCFF69E9A8C9212F8F845C0B"
+    },
+    {
+      "path": "frontend/src/features/stadiums/components/StadiumFilters.tsx",
+      "hash": "9F9C8877068AC4B4449C7C247B15CE7AF4FB827A4EBD8B0B653E1DA9C86ACFD5"
+    },
+    {
+      "path": "frontend/src/features/stadiums/components/stadiumFormatters.ts",
+      "hash": "6F4E71431AD6FD1C2413FCBB7D7913BB974F461C87A7F981949859C7791CF817"
+    },
+    {
+      "path": "frontend/src/features/stadiums/hooks/useStadiums.ts",
+      "hash": "628DB8106E6EE11401F310899BBB2B116497275A04DB6C2A9949EE453B227D52"
+    },
+    {
+      "path": "frontend/src/features/stadiums/index.ts",
+      "hash": "E1DA7145F6EF7FCC29E6A7A4EC16F5A2D1B5F970FB9759153FE883FB42B5A04D"
+    },
+    {
+      "path": "frontend/src/features/stadiums/pages/StadiumDetailPage.tsx",
+      "hash": "78F21DC9ACFF1BC11E1509277C2122DB51B542EF4ABA6D56040B27B1E0BFFB1B"
+    },
+    {
+      "path": "frontend/src/features/stadiums/pages/StadiumListPage.test.tsx",
+      "hash": "7BBC437B1AA089B6A2A32E5EA84B4BF35D33A1B57D11FFBBBD8925855CFB333E"
+    },
+    {
+      "path": "frontend/src/features/stadiums/pages/StadiumListPage.tsx",
+      "hash": "60CAA40FFF96C9B6319178B196CB901DB7914D37EBB4115C3A70E05CB01C0DB8"
+    },
+    {
+      "path": "frontend/src/features/stadiums/types/stadium.ts",
+      "hash": "089DDE9F8E35898CFC6A576617B20D429CFB22363195B574D9C7B2CCBBD89F47"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "hash": "7347F67834719A4A03A1314A5CEB611C46A3B715AB53641096C94125AF0931B9"
+    },
+    {
+      "path": "frontend/src/pages/HomePage.tsx",
+      "hash": "17F9C082E269EC334A490730376173A0B546C9FEC2CD194CC70ED0D71C7813D8"
+    },
+    {
+      "path": "frontend/src/routes/AppRoutes.test.tsx",
+      "hash": "95667DE5B0E7724C5C78BD9F730C24CFFFC08F76480F174D2DFBEE503675DE2F"
+    },
+    {
+      "path": "frontend/src/routes/AppRoutes.tsx",
+      "hash": "9E0FAF22A5B4CBAA8F61D046455F3701A44609876A388F43D3A547B77950D665"
+    },
+    {
+      "path": "frontend/src/routes/ProtectedRoute.tsx",
+      "hash": "7539CF66B0EAD6EE1A01AE94801E2AC65E61B07AB5D9093DDAC268D1FA3BDBEA"
+    },
+    {
+      "path": "frontend/src/routes/RoleRoute.tsx",
+      "hash": "DD81246D097CEA514491F98228C542512C7FEF5D0CF1CD70EEA85C13E600FFE6"
+    },
+    {
+      "path": "frontend/src/routes/RouteGuards.test.tsx",
+      "hash": "F2BA2A805289DF58754367EB2CEA3685115C68C9AE3B3DE5605376ED6A2D73C4"
+    },
+    {
+      "path": "frontend/src/styles/components.css",
+      "hash": "2C0DFE5B40D74477FFF810E0A5E29402746A958D5E5C11BDC1009BF74328DC96"
+    },
+    {
+      "path": "frontend/src/styles/global.css",
+      "hash": "68DF666E0705D965D6CCF034A5F6BEF2C2D25C6A4511B7BA4D6630FF4A8EB875"
+    },
+    {
+      "path": "frontend/src/styles/index.css",
+      "hash": "037E36EB9368660DBC7F66E5BD265E479231621A26AF9099DAB66DD9500F6F43"
+    },
+    {
+      "path": "frontend/src/styles/layout.css",
+      "hash": "E65BDD7EDD075C7C983F2F3112CF2D314810B1CE5B496E28B0D6F6A088827394"
+    },
+    {
+      "path": "frontend/src/styles/tokens.css",
+      "hash": "292FA4C0E5D757A22F3A5F16E1CA8031EF14F82DF470B0EE9255B6A7CAD44632"
+    },
+    {
+      "path": "frontend/src/test/setup.ts",
+      "hash": "CB5E14B85457C09433E5CC92C8FBADB3B34B32FC8855EA997352F9AEEA704D65"
+    },
+    {
+      "path": "frontend/src/vite-env.d.ts",
+      "hash": "227D5944220A22DB58883611843467D483928E3D759A3F8A9AE700CB53174E4D"
+    },
+    {
+      "path": "frontend/tsconfig.app.json",
+      "hash": "1EF548F49EC4AE21325000B60B0B711C4F3D94BEFA37B1157F94E4628E3F398C"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "hash": "770B4140BBB581E2DFD9EA9946FFC9C75A1D86BA7D2DB5F77C83E37CBDF9D808"
+    },
+    {
+      "path": "frontend/tsconfig.node.json",
+      "hash": "67F094334D3642E5845B176EB7B0309255CF6530B935DAD14DD0C158A902070A"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "hash": "1D34C647DC0B61E86360228831D7C5436516C67D4B128AFC35C889D4F734AEDA"
+    },
+    {
+      "path": "rerun_backend.md",
+      "hash": "E42040851F59000E5D048804729D0238A54B9B3AAD2761F7B24EA35A35852501"
+    },
+    {
+      "path": "scripts/demo/seed-cancellation-policy.sql",
+      "hash": "76EE31996923B7432F86BCA266D9FB1D5466F3E9A9694D12414B039DA58EDBE4"
+    },
+    {
+      "path": "tools/Test-VnPaySandboxReadiness.ps1",
+      "hash": "42E3A4840FF51FD616175A103D61B82F974C02999AC802805B80C8C4DFDEFD0D"
+    }
+  ]
+}

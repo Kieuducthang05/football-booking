@@ -15,6 +15,7 @@ import com.footballbooking.payment.application.VnPayEventService;
 
 @RestController
 @RequestMapping("/api/payments/vnpay")
+@org.springframework.context.annotation.Profile("!demo")
 public class VnPayController {
 
 	private final VnPayEventService eventService;

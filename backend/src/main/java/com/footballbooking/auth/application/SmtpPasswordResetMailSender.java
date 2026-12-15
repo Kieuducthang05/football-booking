@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 import com.footballbooking.common.exception.BusinessException;
 
 @Component
+@org.springframework.context.annotation.Profile("!demo")
 public class SmtpPasswordResetMailSender implements PasswordResetMailSender {
 
 	private final JavaMailSender mailSender;

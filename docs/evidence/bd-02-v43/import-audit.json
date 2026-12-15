@@ -1,0 +1,151 @@
+[
+  {
+    "path": "backend/compose.demo.yaml",
+    "destination": "backend/compose.demo.yaml",
+    "action": "COPY_BD02",
+    "sourceHash": "D286C8C444FD6F27173CFEC93319E0C145BA971605FE0EDDF89DFBA6773897D3"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/auth/application/SmtpPasswordResetMailSender.java",
+    "destination": "backend/src/main/java/com/footballbooking/auth/application/SmtpPasswordResetMailSender.java",
+    "action": "COPY_BD02",
+    "sourceHash": "5BBF416CF6B047469D785EB175DAA6F81E57E54F30806AB8F842E62893D4793A"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/config/security/SecurityConfig.java",
+    "destination": "backend/src/main/java/com/footballbooking/config/security/SecurityConfig.java",
+    "action": "COPY_BD02",
+    "sourceHash": "CAC57A6B45E2F6E7E0610FA44A68E5318999AFEA925756FF0DF7778AE73CCC23"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/CapabilitiesController.java",
+    "destination": "backend/src/main/java/com/footballbooking/demo/CapabilitiesController.java",
+    "action": "COPY_BD02",
+    "sourceHash": "070B18AF1019ADF4D44E2C261803C1D75440C079F40F89ED8376FEF4B2806B08"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/DemoConfiguration.java",
+    "destination": "backend/src/main/java/com/footballbooking/demo/DemoConfiguration.java",
+    "action": "COPY_BD02",
+    "sourceHash": "10F1D44957BA9B4701C6B4D760F9AA8D80AE5D8DCC6386702E307ED6A530729F"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/DemoIsolation.java",
+    "destination": "backend/src/main/java/com/footballbooking/demo/DemoIsolation.java",
+    "action": "COPY_BD02",
+    "sourceHash": "5AD375A48256DA597B12DFCACD2D0AD1872B7A23A9D88C355A5DB187C4BF422E"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/DemoSafetyConfiguration.java",
+    "destination": "backend/src/main/java/com/footballbooking/demo/DemoSafetyConfiguration.java",
+    "action": "COPY_BD02",
+    "sourceHash": "A9892A03F4A8A50CB4C76D9A8CC124DFA80D45D1102489EB618D3633DCC13FCB"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/MockObservationController.java",
+    "destination": "backend/src/main/java/com/footballbooking/demo/MockObservationController.java",
+    "action": "COPY_BD02",
+    "sourceHash": "F1D4D905A76D9F2F9E1B51D693B690307E165BE176C72F7FA4F3AEBA98C8B48D"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/api/VnPayController.java",
+    "destination": "backend/src/main/java/com/footballbooking/payment/api/VnPayController.java",
+    "action": "COPY_BD02",
+    "sourceHash": "25008E72B6DB0C03352A413FA8876B23E8DBFA1D0634924D445349F1E7A160DE"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentAttemptService.java",
+    "destination": "backend/src/main/java/com/footballbooking/payment/application/PaymentAttemptService.java",
+    "action": "COPY_BD02",
+    "sourceHash": "217A9CD487DD7BC693FC85DF6841A1733E18CB15806D2BE772C8B212B67EB8CF"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentConfiguration.java",
+    "destination": "backend/src/main/java/com/footballbooking/payment/application/PaymentConfiguration.java",
+    "action": "COPY_BD02",
+    "sourceHash": "0D467BBBE974F5D328634CEBAC8F147A9D28EC2E5E01824D11BA58F2E6B186BD"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentMethod.java",
+    "destination": "backend/src/main/java/com/footballbooking/payment/domain/PaymentMethod.java",
+    "action": "COPY_BD02",
+    "sourceHash": "B49301D4330B7C71D47523CC27EC30A57AE7E3123E585D3ADB9D11E182EDADF3"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentProvider.java",
+    "destination": "backend/src/main/java/com/footballbooking/payment/domain/PaymentProvider.java",
+    "action": "COPY_BD02",
+    "sourceHash": "E8B9D4D044E1705AC80FC1EFC7A3571DEA7BA5C5F81984FDFC1D5F8B6D008EC1"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/vnpay/VnPayPaymentGateway.java",
+    "destination": "backend/src/main/java/com/footballbooking/payment/infrastructure/vnpay/VnPayPaymentGateway.java",
+    "action": "COPY_BD02",
+    "sourceHash": "0854A648432243EE7B95118723B55709875F37885A6B7CB2D823B5DA1BE4E67F"
+  },
+  {
+    "path": "backend/src/main/resources/application-demo.yaml",
+    "destination": "backend/src/main/resources/application-demo.yaml",
+    "action": "COPY_BD02",
+    "sourceHash": "EBD8AA8EE031CFE4F87B87DB1274CB5CF7D2DB556CC80568729557647CF8D848"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V41__mock_observation_foundation.sql",
+    "destination": "backend/src/main/resources/db/migration/V43__mock_observation_foundation.sql",
+    "action": "COPY_BD02",
+    "sourceHash": "215878BAF0FD379136E0F05CEFC2994BC64374C952DA28DDD729E5F0BBFFBC78"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/booking/CancellationPolicyMigrationTests.java",
+    "action": "RETAIN_PUBLISHED_S207",
+    "copied": false
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/DefaultMockIsolationTests.java",
+    "destination": "backend/src/test/java/com/footballbooking/demo/DefaultMockIsolationTests.java",
+    "action": "COPY_BD02",
+    "sourceHash": "E8F5F22E56EC5FA60E2C64EC3C812FE98B26A12DA7A1FAE4BF3E043D5503E649"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/DemoIsolationTests.java",
+    "destination": "backend/src/test/java/com/footballbooking/demo/DemoIsolationTests.java",
+    "action": "COPY_BD02",
+    "sourceHash": "D273A12FD3A596A57A55D25AF114B1C26C1F00C842890D931F8F89D66001EAA0"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/MockMigrationTests.java",
+    "destination": "backend/src/test/java/com/footballbooking/demo/MockMigrationTests.java",
+    "action": "COPY_BD02",
+    "sourceHash": "027410A175EC08877D2ED767610FFDE3AFCFCE24DA3563D5FD7A479CC268FB2E"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/MockObservationHttpTests.java",
+    "destination": "backend/src/test/java/com/footballbooking/demo/MockObservationHttpTests.java",
+    "action": "COPY_BD02",
+    "sourceHash": "06869824FAFC5802BD90C52D5A3F8087521302ECB1DC70A069CE80820F3A9C93"
+  },
+  {
+    "path": "docs/booking-demo-execution-log.md",
+    "destination": "docs/booking-demo-execution-log.md",
+    "action": "COPY_BD02",
+    "sourceHash": "77EB53F7069DF9E4CE4B2BA3754B199E6757509C88C98A635A180F9A5033905D"
+  },
+  {
+    "path": "docs/booking-demo-implementation-plan.md",
+    "destination": "docs/booking-demo-implementation-plan.md",
+    "action": "COPY_BD02",
+    "sourceHash": "D0893495BD320EB861B2305AD8A5F8273AAE3FFBD973FB4B386C3C6621638488"
+  },
+  {
+    "path": "docs/mock-payment-foundation.md",
+    "destination": "docs/mock-payment-foundation.md",
+    "action": "COPY_BD02",
+    "sourceHash": "EE7950FDBF4E8B463BD7D12DF7CDE45955298C76D85838EFBCC5963087DEEB58"
+  },
+  {
+    "path": "scripts/demo/bootstrap-marker.sql",
+    "destination": "scripts/demo/bootstrap-marker.sql",
+    "action": "COPY_BD02",
+    "sourceHash": "98C2C45E66ED7DD10F976D8BCEBDABFFCD3BBE8573C9632E5A9579A82793E788"
+  }
+]

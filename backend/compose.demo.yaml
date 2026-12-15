@@ -1,0 +1,20 @@
+name: football-booking-demo
+services:
+  postgres-demo:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: football_booking_demo_local
+      POSTGRES_USER: football_booking_demo
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?DEMO_DB_PASSWORD is required}
+    ports:
+      - "127.0.0.1:5544:5432"
+    volumes:
+      - football-booking-demo-data:/var/lib/postgresql/data
+      - ../scripts/demo/bootstrap-marker.sql:/docker-entrypoint-initdb.d/001-demo-marker.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U football_booking_demo -d football_booking_demo_local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  football-booking-demo-data:

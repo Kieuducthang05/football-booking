@@ -1,0 +1,112 @@
+[
+  {
+    "path": "backend/compose.demo.yaml",
+    "testedGitBlob": "d8c22f7c445a842d2173a7aedc666d52a2b8fc6d",
+    "stagedGitBlob": "d8c22f7c445a842d2173a7aedc666d52a2b8fc6d"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/auth/application/SmtpPasswordResetMailSender.java",
+    "testedGitBlob": "6b02d2ae5876eed1ea9904cd6b25392723c350a1",
+    "stagedGitBlob": "6b02d2ae5876eed1ea9904cd6b25392723c350a1"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/config/security/SecurityConfig.java",
+    "testedGitBlob": "5817ec5627cffcfbb5dce4644771cc5914fe6878",
+    "stagedGitBlob": "5817ec5627cffcfbb5dce4644771cc5914fe6878"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/CapabilitiesController.java",
+    "testedGitBlob": "1945f3a321e05619acb212a6d46a95f9c98351dc",
+    "stagedGitBlob": "1945f3a321e05619acb212a6d46a95f9c98351dc"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/DemoConfiguration.java",
+    "testedGitBlob": "886657a018948194de5a9962671d5343a9b39e9d",
+    "stagedGitBlob": "886657a018948194de5a9962671d5343a9b39e9d"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/DemoIsolation.java",
+    "testedGitBlob": "c20ee0ad02dc50f0d84867577c52259e6fdb82dd",
+    "stagedGitBlob": "c20ee0ad02dc50f0d84867577c52259e6fdb82dd"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/DemoSafetyConfiguration.java",
+    "testedGitBlob": "1dce17ffcf4dc3f147d867bb27a7e9f931445133",
+    "stagedGitBlob": "1dce17ffcf4dc3f147d867bb27a7e9f931445133"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/demo/MockObservationController.java",
+    "testedGitBlob": "6a281e07e3595934d8bf8345e5818d4e993634e9",
+    "stagedGitBlob": "6a281e07e3595934d8bf8345e5818d4e993634e9"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/api/VnPayController.java",
+    "testedGitBlob": "20e196bc6571ebcd887ab723621a41cc05b23cd7",
+    "stagedGitBlob": "20e196bc6571ebcd887ab723621a41cc05b23cd7"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentAttemptService.java",
+    "testedGitBlob": "f2f8ea69046c59948cb63cb8e649c07bad702ad3",
+    "stagedGitBlob": "f2f8ea69046c59948cb63cb8e649c07bad702ad3"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentConfiguration.java",
+    "testedGitBlob": "56d6d93fa56b6e8f7afdfb74ed900aab9632c8a1",
+    "stagedGitBlob": "56d6d93fa56b6e8f7afdfb74ed900aab9632c8a1"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentMethod.java",
+    "testedGitBlob": "83f9006577df05603e93d68b9d84fcac631e5960",
+    "stagedGitBlob": "83f9006577df05603e93d68b9d84fcac631e5960"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentProvider.java",
+    "testedGitBlob": "c70ccf3d2b01e397af3027dc8c931814f94a3ff5",
+    "stagedGitBlob": "c70ccf3d2b01e397af3027dc8c931814f94a3ff5"
+  },
+  {
+    "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/vnpay/VnPayPaymentGateway.java",
+    "testedGitBlob": "1bea9f2542b499cce29771da8199069a27b6bcd9",
+    "stagedGitBlob": "1bea9f2542b499cce29771da8199069a27b6bcd9"
+  },
+  {
+    "path": "backend/src/main/resources/application-demo.yaml",
+    "testedGitBlob": "b0b8d8fa0bb50d18c8a4ebd52f7def28453129ae",
+    "stagedGitBlob": "b0b8d8fa0bb50d18c8a4ebd52f7def28453129ae"
+  },
+  {
+    "path": "backend/src/main/resources/db/migration/V43__mock_observation_foundation.sql",
+    "testedGitBlob": "d9a690efda3b27f213baf5c10856d62f7b911909",
+    "stagedGitBlob": "d9a690efda3b27f213baf5c10856d62f7b911909"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/DefaultMockIsolationTests.java",
+    "testedGitBlob": "356ce7ab0aa14ed7c79db573d5d95d98b01ef15e",
+    "stagedGitBlob": "356ce7ab0aa14ed7c79db573d5d95d98b01ef15e"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/DemoIsolationTests.java",
+    "testedGitBlob": "2f761898faa7b8233f33cfeff40406a374ceafcb",
+    "stagedGitBlob": "2f761898faa7b8233f33cfeff40406a374ceafcb"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/MockMigrationTests.java",
+    "testedGitBlob": "b083956e521d689540f405ac339ddb77e74f9047",
+    "stagedGitBlob": "b083956e521d689540f405ac339ddb77e74f9047"
+  },
+  {
+    "path": "backend/src/test/java/com/footballbooking/demo/MockObservationHttpTests.java",
+    "testedGitBlob": "0b805a540e3be817995be817ca617fc8492acc38",
+    "stagedGitBlob": "0b805a540e3be817995be817ca617fc8492acc38"
+  },
+  {
+    "path": "backend/src/test/resources/legacy-bd02/V41__mock_observation_foundation.sql",
+    "testedGitBlob": "d9a690efda3b27f213baf5c10856d62f7b911909",
+    "stagedGitBlob": "d9a690efda3b27f213baf5c10856d62f7b911909"
+  },
+  {
+    "path": "scripts/demo/bootstrap-marker.sql",
+    "testedGitBlob": "4a517a9ca71c7ec79e45d89605e8c908c8b39408",
+    "stagedGitBlob": "4a517a9ca71c7ec79e45d89605e8c908c8b39408"
+  }
+]

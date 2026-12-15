@@ -1,0 +1,407 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] --------------< com.footballbooking:football-booking-api >--------------
+[INFO] Building football-booking-api 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ football-booking-api ---
+[INFO] Copying 5 resources from src\main\resources to target\classes
+[INFO] Copying 41 resources from src\main\resources to target\classes
+[INFO]
+[INFO] --- compiler:3.15.0:compile (default-compile) @ football-booking-api ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 501 source files with javac [debug parameters release 21] to target\classes
+[INFO] /C:/Users/ADMIN/.codex/worktrees/bd02-v43/football-booking/backend/src/main/java/com/footballbooking/common/exception/GlobalExceptionHandler.java: C:\Users\ADMIN\.codex\worktrees\bd02-v43\football-booking\backend\src\main\java\com\footballbooking\common\exception\GlobalExceptionHandler.java uses or overrides a deprecated API.
+[INFO] /C:/Users/ADMIN/.codex/worktrees/bd02-v43/football-booking/backend/src/main/java/com/footballbooking/common/exception/GlobalExceptionHandler.java: Recompile with -Xlint:deprecation for details.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ football-booking-api ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO]
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ football-booking-api ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 64 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/ADMIN/.codex/worktrees/bd02-v43/football-booking/backend/src/test/java/com/footballbooking/OpenApiContractIntegrationTests.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/ADMIN/.codex/worktrees/bd02-v43/football-booking/backend/src/test/java/com/footballbooking/OpenApiContractIntegrationTests.java: Recompile with -Xlint:deprecation for details.
+[INFO]
+[INFO] --- surefire:3.5.6:test (default-test) @ football-booking-api ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.footballbooking.demo.DefaultMockIsolationTests
+00:44:42.457 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.footballbooking.demo.DefaultMockIsolationTests]: DefaultMockIsolationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:44:43.463 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.footballbooking.FootballBookingApiApplication for test class com.footballbooking.demo.DefaultMockIsolationTests
+00:44:43.664 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.footballbooking.demo.DefaultMockIsolationTests]: DefaultMockIsolationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:44:43.666 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.footballbooking.PostgresIntegrationTest]: PostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+00:44:43.670 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.footballbooking.FootballBookingApiApplication for test class com.footballbooking.demo.DefaultMockIsolationTests
+00:44:43.854 [main] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+00:44:43.858 [main] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+00:44:43.978 [main] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 2.0.5
+00:44:44.637 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.NpipeSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+00:44:45.873 [main] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Npipe socket (npipe:////./pipe/docker_engine)
+00:44:45.876 [main] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+00:44:45.906 [main] INFO org.testcontainers.DockerClientFactory -- Connected to docker:
+  Server Version: 28.0.4
+  API Version: 1.48
+  Operating System: Docker Desktop
+  Total Memory: 7701 MB
+  Labels:
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+00:44:46.204 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Creating container for image: testcontainers/ryuk:0.14.0
+00:44:48.162 [main] INFO org.testcontainers.utility.RegistryAuthLocator -- Credential helper/store (docker-credential-desktop) does not have credentials for https://index.docker.io/v1/
+00:44:50.496 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 is starting: f18858c7a2d6f6f528b7d8c678f762d381479e3327dbde38900d294e776502b4
+00:44:53.347 [main] INFO tc.testcontainers/ryuk:0.14.0 -- Container testcontainers/ryuk:0.14.0 started in PT7.1439031S
+00:44:53.406 [main] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+00:44:53.407 [main] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+00:44:53.408 [main] INFO org.testcontainers.DockerClientFactory -- ?? Docker server version should be at least 1.6.0
+00:44:53.411 [main] INFO tc.postgres:17-alpine -- Creating container for image: postgres:17-alpine
+00:44:54.087 [main] INFO tc.postgres:17-alpine -- Container postgres:17-alpine is starting: 8b3fbebf5097163668dc5592fcdc42e59c1c3945bcd9f28c64111cc788b41ed6
+00:45:02.332 [main] INFO tc.postgres:17-alpine -- Container postgres:17-alpine started in PT8.9213529S
+00:45:02.333 [main] INFO tc.postgres:17-alpine -- Container is started (JDBC URL: jdbc:postgresql://localhost:61229/football_booking_test?loggerLevel=OFF)
+00:45:02.453 [main] INFO org.springframework.boot.devtools.restart.RestartApplicationListener -- Restart disabled due to context in which it is running
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-16T00:45:03.076+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.demo.DefaultMockIsolationTests       : Starting DefaultMockIsolationTests using Java 21.0.12.1 with PID 31064 (started by ADMIN in C:\Users\ADMIN\.codex\worktrees\bd02-v43\football-booking\backend)
+2026-12-16T00:45:03.078+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.demo.DefaultMockIsolationTests       : The following 1 profile is active: "test"
+2026-12-16T00:45:22.956+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-12-16T00:45:22.956+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@4b5f3b82]]
+2026-12-16T00:45:22.958+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-12-16T00:45:22.994+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.demo.DefaultMockIsolationTests       : Started DefaultMockIsolationTests in 20.578 seconds (process running for 43.566)
+2026-12-16T00:45:23.656+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.config.AdminAccountInitializer       : Default admin account created successfully
+2026-12-16T00:45:23.659+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T00:45:23.659+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\ADMIN\.m2\repository\net\bytebuddy\byte-buddy-agent\1.18.10\byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 45.21 s -- in com.footballbooking.demo.DefaultMockIsolationTests
+[INFO] Running com.footballbooking.demo.DemoIsolationTests
+2026-12-16T00:45:26.982+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Mock payments require the demo profile
+2026-12-16T00:45:27.089+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Mock payments require the demo profile
+2026-12-16T00:45:27.094+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Mock payments require the demo profile
+2026-12-16T00:45:27.098+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Mock payments require the demo profile
+2026-12-16T00:45:27.101+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Mock payments require the demo profile
+2026-12-16T00:45:27.105+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Mock payments require the demo profile
+2026-12-16T00:45:27.108+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.116+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.123+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.128+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.133+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.135+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.140+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.145+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo cannot be mixed with other deployment profiles
+2026-12-16T00:45:27.167+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo requires a dedicated local football_booking_demo_* database without URL options
+2026-12-16T00:45:27.169+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo requires a dedicated local football_booking_demo_* database without URL options
+2026-12-16T00:45:27.171+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo requires a dedicated local football_booking_demo_* database without URL options
+2026-12-16T00:45:27.173+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] s.c.a.AnnotationConfigApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'demoProfileGuard' defined in com.footballbooking.demo.DemoSafetyConfiguration: Failed to instantiate [org.springframework.beans.factory.config.BeanFactoryPostProcessor]: Factory method 'demoProfileGuard' threw exception with message: Demo requires the dedicated football_booking_demo database role
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.225 s -- in com.footballbooking.demo.DemoIsolationTests
+[INFO] Running com.footballbooking.demo.MockMigrationTests
+BD02_UPGRADE baseline=40 via42=true target=43 evidence=populated
+BD02_UPGRADE baseline=42 via42=true target=43 evidence=populated
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.38 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Running com.footballbooking.demo.MockObservationHttpTests
+2026-12-16T00:46:09.277+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopping...
+2026-12-16T00:46:09.277+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=false, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@4b5f3b82]]
+2026-12-16T00:46:09.277+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Stopped.
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.0)
+
+2026-12-16T00:46:09.311+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.demo.MockObservationHttpTests        : Starting MockObservationHttpTests using Java 21.0.12.1 with PID 31064 (started by ADMIN in C:\Users\ADMIN\.codex\worktrees\bd02-v43\football-booking\backend)
+2026-12-16T00:46:09.311+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.demo.MockObservationHttpTests        : The following 1 profile is active: "demo"
+2026-12-16T00:46:09.637+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-16T00:46:09.714+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 74 ms. Found 37 JPA repository interfaces.
+2026-12-16T00:46:10.072+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-16T00:46:10.098+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-16T00:46:10.098+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.22]
+2026-12-16T00:46:10.245+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 934 ms
+2026-12-16T00:46:10.439+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-16T00:46:10.459+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@1266c406
+2026-12-16T00:46:10.459+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-16T00:46:10.473+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:56347/football_booking_demo_bd02 (PostgreSQL 17.11)
+2026-12-16T00:46:10.511+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-16T00:46:10.514+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 41 migrations (execution time 00:00.018s)
+2026-12-16T00:46:10.533+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" with baseline ...
+2026-12-16T00:46:10.552+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbBaseline     : Successfully baselined schema with version: 0
+2026-12-16T00:46:10.582+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 0
+2026-12-16T00:46:10.586+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - initialize database"
+2026-12-16T00:46:10.589+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Football Booking database initialized
+2026-12-16T00:46:10.608+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - create authentication tables"
+2026-12-16T00:46:10.659+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - add user profile fields"
+2026-12-16T00:46:10.675+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - create owner requests"
+2026-12-16T00:46:10.694+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - create stadiums"
+2026-12-16T00:46:10.721+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - create fields"
+2026-12-16T00:46:10.739+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - create pricing and operating hours"
+2026-12-16T00:46:10.758+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - create bookings"
+2026-12-16T00:46:10.775+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - create booking status history"
+2026-12-16T00:46:10.790+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - create payments"
+2026-12-16T00:46:10.809+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - create reviews"
+2026-12-16T00:46:10.825+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - create admin audit logs and notifications"
+2026-12-16T00:46:10.852+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - extend owner requests and create verification documents"
+2026-12-16T00:46:10.870+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - create password reset codes and user identities"
+2026-12-16T00:46:10.893+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - create shared files and social safety"
+2026-12-16T00:46:10.924+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "16 - create community forum"
+2026-12-16T00:46:10.960+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "17 - create direct chat"
+2026-12-16T00:46:10.995+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "18 - make stadium district optional"
+2026-12-16T00:46:11.004+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "19 - create fixed field slots"
+2026-12-16T00:46:11.039+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20 - add stadium verification profiles"
+2026-12-16T00:46:11.058+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "21 - rename owner requests to stadium applications"
+2026-12-16T00:46:11.086+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "22 - remove field capacity"
+2026-12-16T00:46:11.095+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "23 - remove stadium coordinates"
+2026-12-16T00:46:11.104+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "24 - add stadium cover images"
+2026-12-16T00:46:11.118+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "25 - add stadium diagrams"
+2026-12-16T00:46:11.140+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "26 - add immutable booking snapshots"
+2026-12-16T00:46:11.162+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "27 - add canonical booking timestamps"
+2026-12-16T00:46:11.179+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "28 - protect canonical booking timestamps"
+2026-12-16T00:46:11.190+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "29 - create occupancy persistence foundation"
+2026-12-16T00:46:11.250+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "30 - preflight and backfill legacy occupancy"
+2026-12-16T00:46:11.316+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "31 - activate gated occupancy constraints"
+2026-12-16T00:46:11.377+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "32 - add occupancy source generation history"
+2026-12-16T00:46:11.403+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "33 - add online booking create idempotency"
+2026-12-16T00:46:11.415+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "34 - add owner override tombstones"
+2026-12-16T00:46:11.433+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "35 - separate payment and refund lifecycles"
+2026-12-16T00:46:11.464+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "36 - centralize booking transition audit"
+2026-12-16T00:46:11.478+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "37 - create vnpay attempt and event foundation"
+2026-12-16T00:46:11.506+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "38 - atomic online payment completion"
+2026-12-16T00:46:11.532+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "40 - stadium cancellation policy versions"
+2026-12-16T00:46:11.549+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "42 - booking completion worker"
+2026-12-16T00:46:11.564+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "43 - mock observation foundation"
+2026-12-16T00:46:11.595+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 41 migrations to schema "public", now at version v43 (execution time 00:00.671s)
+2026-12-16T00:46:11.631+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-16T00:46:11.651+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-16T00:46:11.674+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://localhost:56347/football_booking_demo_bd02]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: football_booking_demo_bd02/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-16T00:46:12.034+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-16T00:46:12.067+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-16T00:46:13.013+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-12-16T00:46:13.029+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Starting...
+2026-12-16T00:46:13.029+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : BrokerAvailabilityEvent[available=true, SimpleBrokerMessageHandler [org.springframework.messaging.simp.broker.DefaultSubscriptionRegistry@65f125ad]]
+2026-12-16T00:46:13.030+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.m.s.b.SimpleBrokerMessageHandler     : Started.
+2026-12-16T00:46:13.077+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 56359 (http) with context path '/'
+2026-12-16T00:46:13.077+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] o.s.s.config.TaskSchedulerRouter         : More than one TaskScheduler bean exists within the context, and none is named 'taskScheduler'. Mark one of them as primary or name it 'taskScheduler' (possibly as an alias); or implement the SchedulingConfigurer interface and call ScheduledTaskRegistrar#setScheduler explicitly within the configureTasks() callback: [clientInboundChannelExecutor, clientOutboundChannelExecutor, messageBrokerTaskScheduler, chatBrokerTaskScheduler]
+2026-12-16T00:46:13.077+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.demo.MockObservationHttpTests        : Started MockObservationHttpTests in 3.8 seconds (process running for 93.655)
+2026-12-16T00:46:13.153+07:00  INFO [requestId:] 31064 --- [football-booking-api] [           main] c.f.config.AdminAccountInitializer       : Default admin account created successfully
+2026-12-16T00:46:13.153+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-16T00:46:13.153+07:00  WARN [requestId:] 31064 --- [football-booking-api] [           main] o.s.core.events.SpringDocAppInitializer  : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-12-16T00:46:13.669+07:00  INFO [requestId:] 31064 --- [football-booking-api] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-16T00:46:13.669+07:00  INFO [requestId:] 31064 --- [football-booking-api] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-16T00:46:13.670+07:00  INFO [requestId:] 31064 --- [football-booking-api] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-16T00:46:15.510+07:00  INFO [requestId:c2c02404-ab51-462d-a83b-63c6c6477fd3] 31064 --- [football-booking-api] [o-auto-1-exec-2] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 720 ms
+2026-12-16T00:46:17.488+07:00 ERROR [requestId:52ce51eb-f2e9-4faf-ae91-a7fc5138c032] 31064 --- [football-booking-api] [-auto-1-exec-10] c.f.c.exception.GlobalExceptionHandler   : Unexpected error while processing /api/demo/payments/1/observations
+
+org.springframework.jdbc.UncategorizedSQLException: PreparedStatementCallback; uncategorized SQLException for SQL [INSERT INTO mock_payment_events(event_id,attempt_id,payment_id,outcome,observed_at) VALUES (?,?,?,?,?)]; SQL state [P0001]; error code [0]; ERROR: injected event failure
+  Where: PL/pgSQL function fail_mock_event_test() line 1 at RAISE
+	at org.springframework.jdbc.core.JdbcTemplate.translateException(JdbcTemplate.java:1550) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:689) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:966) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1010) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	at org.springframework.jdbc.core.JdbcTemplate.update(JdbcTemplate.java:1020) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	at com.footballbooking.demo.MockObservationController.observe(MockObservationController.java:81) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359) ~[spring-aop-7.0.8.jar:7.0.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190) ~[spring-aop-7.0.8.jar:7.0.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158) ~[spring-aop-7.0.8.jar:7.0.8]
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133) ~[spring-tx-7.0.8.jar:7.0.8]
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371) ~[spring-tx-7.0.8.jar:7.0.8]
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130) ~[spring-tx-7.0.8.jar:7.0.8]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.8.jar:7.0.8]
+	at org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor.proceed(AuthorizationManagerBeforeMethodInterceptor.java:271) ~[spring-security-core-7.1.0.jar:7.1.0]
+	at org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor.attemptAuthorization(AuthorizationManagerBeforeMethodInterceptor.java:266) ~[spring-security-core-7.1.0.jar:7.1.0]
+	at org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor.invoke(AuthorizationManagerBeforeMethodInterceptor.java:197) ~[spring-security-core-7.1.0.jar:7.1.0]
+	at org.springframework.security.config.annotation.method.configuration.DeferringMethodInterceptor.invoke(DeferringMethodInterceptor.java:44) ~[spring-security-config-7.1.0.jar:7.1.0]
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179) ~[spring-aop-7.0.8.jar:7.0.8]
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:719) ~[spring-aop-7.0.8.jar:7.0.8]
+	at com.footballbooking.demo.MockObservationController$$SpringCGLIB$$0.observe(<generated>) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:934) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:853) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:903) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:649) ~[tomcat-embed-core-11.0.22.jar:6.1]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874) ~[spring-webmvc-7.0.8.jar:7.0.8]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.22.jar:6.1]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:128) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:53) ~[tomcat-embed-websocket-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:491) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:353) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:84) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:131) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:100) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.doFilterInternal(BearerTokenAuthenticationFilter.java:207) ~[spring-security-oauth2-resource-server-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.oauth2.server.resource.web.OAuth2ProtectedResourceMetadataFilter.doFilterInternal(OAuth2ProtectedResourceMetadataFilter.java:98) ~[spring-security-oauth2-resource-server-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.CorsFilter.doFilterInternal(CorsFilter.java:91) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:90) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:75) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:336) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195) ~[spring-security-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317) ~[spring-security-config-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:101) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at com.footballbooking.common.logging.RequestIdFilter.doFilterInternal(RequestIdFilter.java:36) ~[classes/:na]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:101) ~[spring-web-7.0.8.jar:7.0.8]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:107) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:492) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:113) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:83) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:72) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:341) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:397) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:63) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1272) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1801) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:52) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:946) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:480) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:57) ~[tomcat-embed-core-11.0.22.jar:11.0.22]
+	at java.base/java.lang.Thread.run(Thread.java:1583) ~[na:na]
+Caused by: org.postgresql.util.PSQLException: ERROR: injected event failure
+  Where: PL/pgSQL function fail_mock_event_test() line 1 at RAISE
+	at org.postgresql.core.v3.QueryExecutorImpl.receiveErrorResponse(QueryExecutorImpl.java:2904) ~[postgresql-42.7.11.jar:42.7.11]
+	at org.postgresql.core.v3.QueryExecutorImpl.processResults(QueryExecutorImpl.java:2589) ~[postgresql-42.7.11.jar:42.7.11]
+	at org.postgresql.core.v3.QueryExecutorImpl.execute(QueryExecutorImpl.java:431) ~[postgresql-42.7.11.jar:42.7.11]
+	at org.postgresql.jdbc.PgStatement.executeInternal(PgStatement.java:534) ~[postgresql-42.7.11.jar:42.7.11]
+	at org.postgresql.jdbc.PgStatement.execute(PgStatement.java:437) ~[postgresql-42.7.11.jar:42.7.11]
+	at org.postgresql.jdbc.PgPreparedStatement.executeWithFlags(PgPreparedStatement.java:196) ~[postgresql-42.7.11.jar:42.7.11]
+	at org.postgresql.jdbc.PgPreparedStatement.executeUpdate(PgPreparedStatement.java:157) ~[postgresql-42.7.11.jar:42.7.11]
+	at com.zaxxer.hikari.pool.ProxyPreparedStatement.executeUpdate(ProxyPreparedStatement.java:61) ~[HikariCP-7.0.2.jar:na]
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeUpdate(HikariProxyPreparedStatement.java) ~[HikariCP-7.0.2.jar:na]
+	at org.springframework.jdbc.core.JdbcTemplate.lambda$update$0(JdbcTemplate.java:971) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	at org.springframework.jdbc.core.JdbcTemplate.execute(JdbcTemplate.java:670) ~[spring-jdbc-7.0.8.jar:7.0.8]
+	... 157 common frames omitted
+
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.36 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  02:31 min
+[INFO] Finished at: 2026-12-16T00:46:19+07:00
+[INFO] ------------------------------------------------------------------------

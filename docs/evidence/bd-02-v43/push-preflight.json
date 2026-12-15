@@ -1,0 +1,30 @@
+{
+  "actions/workflows": [
+    {
+      "name": "Backend CI",
+      "path": ".github/workflows/backend-ci.yml",
+      "state": "active"
+    },
+    {
+      "name": "Community and chat CI",
+      "path": ".github/workflows/ci.yml",
+      "state": "active"
+    }
+  ],
+  "hooks": null,
+  "deployments": null,
+  "environments": null,
+  "commits/bf9e7e58577ddc69a6a0d99f3bb424860a6c2283/status": null,
+  "commits/bf9e7e58577ddc69a6a0d99f3bb424860a6c2283/check-runs": [
+    {
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ]
+}

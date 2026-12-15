@@ -8,7 +8,7 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 |---|---|---|
 | BD-00 | DONE (DOCS ONLY) | Đã rà code/docs và lập plan/deferred ledger; kiểm tra tài liệu ghi dưới đây |
 | BD-01 | DONE | 389 backend + 107 frontend tests PASS; build PASS; chứng cứ và biên nhận remote dưới đây |
-| BD-02 | BLOCKED_DEPENDENCY | Chờ BD-01 |
+| BD-02 | DONE | V43 trên bf9e7e5/V42; clean verify 408/408 PASS; SHA bàn giao nằm trong receipt sau push |
 | BD-03 | BLOCKED_DEPENDENCY | Chờ BD-02 |
 | BD-04 | BLOCKED_DEPENDENCY | Chờ BD-03 |
 | BD-05 | BLOCKED_DEPENDENCY | Chờ BD-04 |
@@ -87,3 +87,19 @@ DT-06..29 (ngoài phần policy/offline create nêu trên), full real-stack demo
 - `git -c core.safecrlf=false diff --check` và kiểm tra staged diff PASS. Chỉ một commit BD-01; push thường `git push origin main`; không force-push. Biên nhận sau push (SHA/local/remote/count và kết quả xác minh): [remote-verification.json](evidence/bd-01/remote-verification.json), tạo sau khi Git trả kết quả để tránh self-reference SHA trong commit.
 - Dừng sau BD-01 theo yêu cầu. Không bắt đầu BD-02; bootstrap demo marker/isolation/mock và các task còn lại giữ nguyên phạm vi/dependency trong kế hoạch.
 - Bàn giao Git: thao tác bị ngắt đã tạo commit cục bộ nhưng ref `main` chứa 41 byte zero. Đã kiểm chứng object/parent/reflog, khôi phục ref đúng commit, rồi bổ sung các tài liệu/chứng cứ cuối vào chính commit chưa push (amend). Lịch sử cuối vẫn đúng một commit BD-01 sau baseline; không đổi file nguồn đã test. [Biên bản khôi phục](evidence/bd-01/git-recovery.json).
+## BD-02 — 2026-12-16 — bàn giao trên base S2-07/V42
+
+- Chỉ BD-02. Base chính xác `bf9e7e58577ddc69a6a0d99f3bb424860a6c2283`, parent `71307f7`; worktree detached riêng `C:/Users/ADMIN/.codex/worktrees/bd02-v43/football-booking`, không dùng lại worktree S2-07. Checkout gốc giữ nguyên file/index/main/dirty S2-07/V39/receipt và thử nghiệm BD-02.
+- Thử nghiệm trước trên base cũ dùng V41 và từng có 382/382 PASS; chỉ là lịch sử đối chứng, không phải gate bàn giao này. V41 chưa xuất bản đã chuyển thành V43 sau V42. Runtime không có V39/V41; fixture test giữ legacy riêng. Không hỗ trợ nâng tại chỗ DB đã chạy V39/V41; không sửa history, tolerance/outOfOrder hoặc cutover. Không truy cập DB/provider thật, không deploy.
+- Import theo candidate/recheck manifest gốc. [Import audit](evidence/bd-02-v43/import-audit.json): bỏ hunk CancellationPolicyMigrationTests cũ, giữ nguyên bản S2-07 đã xuất bản; application.yaml, PostgresIntegrationTest, worker, ledger V42 và regression S2-07 không chép đè. V43 chỉ mở rộng provenance và lưu immutable observation NOT_APPLIED.
+- Test mới kiểm tra fresh→V43; V40 có dữ liệu→V42→V43 và V42 có dữ liệu→V43, preservation booking/history/policy/payment/attempt/provider evidence/raw/online completion và completion attempt; thứ tự 38,40,42,43, validation/restart no-op. V41 legacy bị từ chối trước khi áp dụng V42/V43 và không sửa history. Test lịch sử V39 đã xuất bản giữ nguyên; fixture V39 không thuộc runtime.
+- Signed-in HTTP thật (TCP random port, login/JWT, PostgreSQL17 riêng) kiểm tra capabilities/OpenAPI, quyền customer/Owner/Admin/anonymous, payload unknown, authoritative amount/relation, durable identity/replay/failure retry/TIMEOUT, concurrent same key, rollback attempt/event và không có payment/booking effect. Không API interception; không giả evidence VNPay. Frontend/checkout/payment application/refund/full demo E2E thuộc BD-03 trở đi, chưa xác minh.
+- Gate full cuối phải là clean verify trên đúng candidate V43 mới. Chi tiết và biên nhận tại [evidence BD-02/V43](evidence/bd-02-v43/README.md). Chưa DONE/push cho đến khi gate và remote preflight đạt.
+
+### BD-02 — DONE — 2026-12-16 00:52 (Asia/Bangkok)
+
+- AC BD-02 đạt trên candidate mới; không dùng 382 tests cũ làm gate. `mvn.cmd -f backend/pom.xml clean verify`, worktree riêng, exit **0**, **408 passed / 63 suites / 0 failures / 0 errors / 0 skipped**, đóng gói JAR PASS; [clean-verify.txt](evidence/bd-02-v43/clean-verify.txt), [suite/test names](evidence/bd-02-v43/suites.json), [result](evidence/bd-02-v43/test-result.json). Trong đó 16 test BD-02 bao gồm ca legacy V41 mới; toàn bộ S2-07/VNPay regressions trên base đã xuất bản cũng PASS.
+- Fresh đến V43 và cả hai nhánh có dữ liệu V40→V42→V43, V42→V43 PASS, thứ tự 38,40,42,43, validation/restart PASS. Legacy V39/V41 chỉ fixture riêng; runtime từ chối nâng tại chỗ lịch sử cũ, không sửa history hoặc tắt validation/outOfOrder.
+- [Manifest/hash nguồn đã test](evidence/bd-02-v43/tested-source.json), [import audit](evidence/bd-02-v43/import-audit.json), [preservation](evidence/bd-02-v43/preservation.json). Checkout gốc 1000 file/index/main không đổi; mọi file S2-07 đã xuất bản giữ nguyên. Source staged phải khớp Git blob chuẩn hóa của nguồn test; chỉ khác chuẩn hóa CRLF/LF của Git, không hunk khác.
+- [Push preflight](evidence/bd-02-v43/push-preflight.json), [workflow tại đúng parent](evidence/bd-02-v43/remote-workflows.json): remote parent bf9e7e5; chỉ CI build/test/validate, không webhook/deployment/environment/status deploy quan sát được. Một commit BD-02 từ detached HEAD, push thường HEAD:refs/heads/main, không đổi local main. SHA/local/remote và số commit được ghi sau push trong `docs/evidence/bd-02-v43/remote-verification.json` untracked, không tạo thêm commit.
+- User entry đã kiểm thử: HTTP TCP loopback, login/JWT thật, PostgreSQL riêng; scope chỉ observation/provenance/auth/retry/no-effect. Không browser checkout/payment effect/refund/full demo E2E, không deploy hoặc DB/provider thật. Frontend không đổi. Không bắt đầu/mở BD-03. Không tuyên bố CI remote sau push đã xanh; kết quả này là gate local PostgreSQL sạch.

@@ -1,0 +1,94 @@
+{
+  "base": "bf9e7e58577ddc69a6a0d99f3bb424860a6c2283",
+  "runtimeMigration": "43",
+  "paths": [
+    {
+      "path": "backend/compose.demo.yaml",
+      "sha256": "D286C8C444FD6F27173CFEC93319E0C145BA971605FE0EDDF89DFBA6773897D3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/auth/application/SmtpPasswordResetMailSender.java",
+      "sha256": "5BBF416CF6B047469D785EB175DAA6F81E57E54F30806AB8F842E62893D4793A"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/config/security/SecurityConfig.java",
+      "sha256": "CAC57A6B45E2F6E7E0610FA44A68E5318999AFEA925756FF0DF7778AE73CCC23"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/CapabilitiesController.java",
+      "sha256": "070B18AF1019ADF4D44E2C261803C1D75440C079F40F89ED8376FEF4B2806B08"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/DemoConfiguration.java",
+      "sha256": "10F1D44957BA9B4701C6B4D760F9AA8D80AE5D8DCC6386702E307ED6A530729F"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/DemoIsolation.java",
+      "sha256": "5AD375A48256DA597B12DFCACD2D0AD1872B7A23A9D88C355A5DB187C4BF422E"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/DemoSafetyConfiguration.java",
+      "sha256": "A9892A03F4A8A50CB4C76D9A8CC124DFA80D45D1102489EB618D3633DCC13FCB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/demo/MockObservationController.java",
+      "sha256": "F1D4D905A76D9F2F9E1B51D693B690307E165BE176C72F7FA4F3AEBA98C8B48D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/api/VnPayController.java",
+      "sha256": "25008E72B6DB0C03352A413FA8876B23E8DBFA1D0634924D445349F1E7A160DE"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentAttemptService.java",
+      "sha256": "217A9CD487DD7BC693FC85DF6841A1733E18CB15806D2BE772C8B212B67EB8CF"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/application/PaymentConfiguration.java",
+      "sha256": "0D467BBBE974F5D328634CEBAC8F147A9D28EC2E5E01824D11BA58F2E6B186BD"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentMethod.java",
+      "sha256": "B49301D4330B7C71D47523CC27EC30A57AE7E3123E585D3ADB9D11E182EDADF3"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/domain/PaymentProvider.java",
+      "sha256": "E8B9D4D044E1705AC80FC1EFC7A3571DEA7BA5C5F81984FDFC1D5F8B6D008EC1"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/payment/infrastructure/vnpay/VnPayPaymentGateway.java",
+      "sha256": "0854A648432243EE7B95118723B55709875F37885A6B7CB2D823B5DA1BE4E67F"
+    },
+    {
+      "path": "backend/src/main/resources/application-demo.yaml",
+      "sha256": "EBD8AA8EE031CFE4F87B87DB1274CB5CF7D2DB556CC80568729557647CF8D848"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V43__mock_observation_foundation.sql",
+      "sha256": "215878BAF0FD379136E0F05CEFC2994BC64374C952DA28DDD729E5F0BBFFBC78"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DefaultMockIsolationTests.java",
+      "sha256": "E8F5F22E56EC5FA60E2C64EC3C812FE98B26A12DA7A1FAE4BF3E043D5503E649"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DemoIsolationTests.java",
+      "sha256": "D273A12FD3A596A57A55D25AF114B1C26C1F00C842890D931F8F89D66001EAA0"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/MockMigrationTests.java",
+      "sha256": "68CEF8F523572F82985EBB184AE5A48A2A2C76817F73AD10C9EBDBFA076EE4FA"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/MockObservationHttpTests.java",
+      "sha256": "06869824FAFC5802BD90C52D5A3F8087521302ECB1DC70A069CE80820F3A9C93"
+    },
+    {
+      "path": "backend/src/test/resources/legacy-bd02/V41__mock_observation_foundation.sql",
+      "sha256": "215878BAF0FD379136E0F05CEFC2994BC64374C952DA28DDD729E5F0BBFFBC78"
+    },
+    {
+      "path": "scripts/demo/bootstrap-marker.sql",
+      "sha256": "98C2C45E66ED7DD10F976D8BCEBDABFFCD3BBE8573C9632E5A9579A82793E788"
+    }
+  ]
+}
