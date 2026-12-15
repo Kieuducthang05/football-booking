@@ -1,8 +1,11 @@
+import { useQuery } from '@tanstack/react-query'
+import { getCapabilities } from '../api/mockCheckout'
+import { MockCheckout } from './MockCheckout'
 import { useState } from 'react'
 
 import { ApiError } from '../../../api/apiError'
 import { ErrorMessage, LoadingSpinner } from '../../../components/ui'
-import type { BookingStatus } from '../../bookings/types/booking'
+import type { Booking, BookingStatus } from '../../bookings/types/booking'
 import { useBookingPayments, useCreatePayment } from '../hooks/usePayments'
 import type {
   OnlinePaymentMethod,
@@ -14,6 +17,8 @@ import type {
 interface BookingPaymentPanelProps {
   bookingId: number
   bookingStatus: BookingStatus
+  source?: Booking['source']
+  expiresAt?: string | null
 }
 
 const payableBookingStatuses: BookingStatus[] = [
@@ -23,6 +28,7 @@ const payableBookingStatuses: BookingStatus[] = [
 ]
 
 const paymentMethodLabels: Record<PaymentMethod, string> = {
+  MOCK: 'Thanh toán mô phỏng — không phát sinh giao dịch thật',
   CASH: 'Tiền mặt tại sân',
   BANK_TRANSFER: 'Chuyển khoản ngân hàng',
   VNPAY: 'VNPay',
@@ -123,10 +129,28 @@ function PaymentResult({ payment }: { payment: Payment }) {
   )
 }
 
-export function BookingPaymentPanel({
+export function BookingPaymentPanel(props: BookingPaymentPanelProps) {
+  const capabilities = useQuery({
+    queryKey: ['payment-capabilities'],
+    queryFn: getCapabilities,
+    retry: false,
+  })
+  if (capabilities.isPending) return <LoadingSpinner label="Đang tải phương thức thanh toán..." />
+  if (capabilities.isError || !capabilities.data?.paymentMode) {
+    return <ErrorMessage message="Chưa tải được phương thức thanh toán." onRetry={() => void capabilities.refetch()} />
+  }
+  const { paymentMode, mockObservations, mockCheckout } = capabilities.data
+  if (paymentMode === 'MOCK' && props.source === 'ONLINE_BOOKING') {
+    return <MockCheckout key={props.bookingId} {...props} enabled={mockObservations === true && mockCheckout === true} />
+  }
+  return <PaymentPanel {...props} allowCreate={paymentMode === 'VNPAY'} />
+}
+
+function PaymentPanel({
+  allowCreate,
   bookingId,
   bookingStatus,
-}: BookingPaymentPanelProps) {
+}: BookingPaymentPanelProps & { allowCreate: boolean }) {
   const paymentsQuery = useBookingPayments(bookingId)
   const createPaymentMutation = useCreatePayment()
   const [method, setMethod] = useState<OnlinePaymentMethod>('VNPAY')
@@ -140,7 +164,7 @@ export function BookingPaymentPanel({
     || payment.status === 'PAID'
     || payment.status === 'NEEDS_REVIEW'
   ))
-  const canCreatePayment = payableBookingStatuses.includes(bookingStatus)
+  const canCreatePayment = allowCreate && payableBookingStatuses.includes(bookingStatus)
     && !hasActivePayment
 
   const submitPayment = async () => {

@@ -1,0 +1,21 @@
+browser2.log
+BD03 browser login OK 151.0.7922.34
+BD03 real create + SUCCESS double-click + reload PAID/CONFIRMED OK
+BD03 FAILURE + reload + explicit retryOf + SUCCESS + reload OK
+BD03 TIMEOUT + read + reload PENDING, no additional charge OK
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.96 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  41.666 s
+[INFO] Finished at: 2026-12-16T02:01:09+07:00
+
+browser-final.log
+BD03 browser login OK 151.0.7922.34
+BD03 real create + SUCCESS double-click + reload PAID/CONFIRMED OK
+BD03 FAILURE + reload + explicit retryOf + SUCCESS + reload OK
+BD03 TIMEOUT + read + reload PENDING, no additional charge OK
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 33.01 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  37.159 s
+[INFO] Finished at: 2026-12-16T02:12:58+07:00

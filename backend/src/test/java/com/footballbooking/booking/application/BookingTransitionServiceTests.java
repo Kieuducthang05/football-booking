@@ -146,6 +146,18 @@ class BookingTransitionServiceTests {
 	}
 
 	@Test
+	void paidMockCannotEnterVerifiedProviderBoundary() {
+		Booking booking = fixture().online();
+		Instant at = booking.getCreatedAt().plusSeconds(20);
+		Payment mock = Payment.create(booking, new BigDecimal("150000"), PaymentMethod.MOCK, "MOCK-1");
+		mock.markPaid("MOCK-transaction", at);
+		assertThatThrownBy(() -> serviceAt(at).confirmAfterVerifiedPayment(booking, mock, "event"))
+				.isInstanceOf(BusinessException.class);
+		assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING_PAYMENT);
+		verify(historyRepository, never()).saveAndFlush(any());
+	}
+
+	@Test
 	void amountMismatchCannotConfirmBookingEvenWhenPaymentRowIsPaid() {
 		Fixture fixture = fixture();
 		Booking booking = fixture.online();

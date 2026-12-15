@@ -1,6 +1,7 @@
 package com.footballbooking.demo;
 
 import org.junit.jupiter.api.Test;
+import com.footballbooking.booking.application.MockCheckoutController;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import static org.assertj.core.api.Assertions.*;
 
@@ -8,9 +9,10 @@ class DemoIsolationTests {
     @Test void noObservationBeanUnlessBothProfileAndFlagArePresent() {
         for(String profile: new String[]{"local","demo"}) for(boolean flag:new boolean[]{false,true}) {
             if(profile.equals("demo") && flag) continue;
-            new ApplicationContextRunner().withUserConfiguration(MockObservationController.class)
+            new ApplicationContextRunner().withUserConfiguration(MockObservationController.class, MockCheckoutController.class, MockObservationStore.class)
                 .withPropertyValues("spring.profiles.active="+profile,"app.payment.mock.enabled="+flag)
-                .run(c -> assertThat(c).doesNotHaveBean(MockObservationController.class));
+                .run(c -> assertThat(c).doesNotHaveBean(MockObservationController.class)
+                    .doesNotHaveBean(MockCheckoutController.class).doesNotHaveBean(MockObservationStore.class));
         }
     }
     private ApplicationContextRunner runner(String profiles, boolean flag) {

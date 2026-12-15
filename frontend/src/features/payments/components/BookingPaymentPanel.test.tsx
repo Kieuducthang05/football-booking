@@ -7,6 +7,10 @@ import { createPayment, getBookingPayments } from '../api/paymentApi'
 import type { Payment } from '../types/payment'
 import { BookingPaymentPanel } from './BookingPaymentPanel'
 
+vi.mock('../api/mockCheckout', () => ({
+  getCapabilities: vi.fn().mockResolvedValue({ paymentMode: 'VNPAY', mockCheckout: false }),
+}))
+
 vi.mock('../api/paymentApi', () => ({
   createPayment: vi.fn(),
   getBookingPayments: vi.fn(),

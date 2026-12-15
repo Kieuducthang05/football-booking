@@ -1,11 +1,11 @@
-export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO'
+export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'VNPAY' | 'MOMO' | 'MOCK'
 export type OnlinePaymentMethod = 'VNPAY'
 
 export type PaymentStatus = 'UNPAID' | 'PENDING' | 'PAID' | 'FAILED' | 'NEEDS_REVIEW'
 
 export type RefundStatus = 'REFUND_PENDING' | 'REFUNDED' | 'REFUND_FAILED' | 'NEEDS_REVIEW'
 
-export type PaymentProvider = 'BANK_TRANSFER' | 'VNPAY' | 'MOMO'
+export type PaymentProvider = 'BANK_TRANSFER' | 'VNPAY' | 'MOMO' | 'MOCK'
 
 export interface Refund {
   id: number

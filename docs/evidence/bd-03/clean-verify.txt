@@ -1,0 +1,87 @@
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 45.94 s -- in com.footballbooking.admin.AdminNotificationIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.941 s -- in com.footballbooking.auth.application.AuthServiceTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.846 s -- in com.footballbooking.auth.application.PasswordResetServiceTests
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.57 s -- in com.footballbooking.auth.AuthIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.690 s -- in com.footballbooking.booking.application.BookingServiceTests
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.228 s -- in com.footballbooking.booking.application.BookingTransitionPolicyTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.209 s -- in com.footballbooking.booking.application.BookingTransitionServiceTests
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 26.01 s -- in com.footballbooking.booking.BookingAutoCompletionIntegrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.28 s -- in com.footballbooking.booking.BookingCompletionMigrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.footballbooking.booking.BookingConflictServiceTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.909 s -- in com.footballbooking.booking.BookingIntegrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.67 s -- in com.footballbooking.booking.CancellationPolicyMigrationTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.819 s -- in com.footballbooking.booking.CanonicalAvailabilityRepositoryIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.footballbooking.booking.domain.BookingSnapshotTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.footballbooking.booking.domain.BookingTemporalSnapshotTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.533 s -- in com.footballbooking.booking.FixedSlotAvailabilityIntegrationTests
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.32 s -- in com.footballbooking.booking.FixedSlotBookingIntegrationTests
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.10 s -- in com.footballbooking.booking.OnlineBookingCancellationPolicyGateIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.405 s -- in com.footballbooking.booking.OwnerBookingManagementIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.737 s -- in com.footballbooking.booking.OwnerOfflineBookingIntegrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.footballbooking.chat.application.ChatPresenceServiceTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.625 s -- in com.footballbooking.chat.ChatIntegrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.849 s -- in com.footballbooking.chat.websocket.ChatWebSocketIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.345 s -- in com.footballbooking.chat.websocket.ChatWebSocketSecurityTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.footballbooking.common.api.HealthControllerTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.371 s -- in com.footballbooking.common.exception.GlobalExceptionHandlerTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.footballbooking.common.logging.RequestIdFilterTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.footballbooking.common.pagination.CursorCodecTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.footballbooking.common.ratelimit.ActivityRateLimitServiceTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.739 s -- in com.footballbooking.community.CommunityIntegrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.131 s -- in com.footballbooking.community.CommunityNotificationServiceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.780 s -- in com.footballbooking.config.AdminAccountInitializerIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.footballbooking.config.security.CorsPropertiesTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in com.footballbooking.config.security.LoginRateLimitFilterTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.109 s -- in com.footballbooking.demo.DefaultMockIsolationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.053 s -- in com.footballbooking.demo.DemoIsolationTests
+2026-12-16T02:07:01.174+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 42 migrations to schema "public", now at version v44 (execution time 00:01.078s)
+	Database version: 17.11
+	Database version: 17.11
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.88 s -- in com.footballbooking.demo.MockCheckoutHttpTests
+2026-12-16T02:07:20.585+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 42 migrations to schema "public", now at version v44 (execution time 00:00.793s)
+2026-12-16T02:07:27.430+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v44 (execution time 00:00.031s)
+2026-12-16T02:07:34.512+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v44 (execution time 00:00.021s)
+2026-12-16T02:07:40.730+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 42 migrations to schema "public", now at version v44 (execution time 00:00.873s)
+2026-12-16T02:07:47.108+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 42 migrations to schema "public", now at version v44 (execution time 00:00.751s)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.15 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.978 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.974 s -- in com.footballbooking.field.FieldIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.835 s -- in com.footballbooking.file.StoredFileIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.187 s -- in com.footballbooking.FootballBookingApiApplicationTests
+2026-12-16T02:08:14.922+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 17 migrations to schema "public", now at version v44 (execution time 00:00.520s)
+2026-12-16T02:08:22.041+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 11 migrations to schema "public", now at version v44 (execution time 00:00.168s)
+2026-12-16T02:08:29.391+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 28 migrations to schema "public", now at version v44 (execution time 00:00.921s)
+2026-12-16T02:08:36.889+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 33 migrations to schema "public", now at version v44 (execution time 00:00.986s)
+2026-12-16T02:08:42.920+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 22 migrations to schema "public", now at version v44 (execution time 00:00.618s)
+2026-12-16T02:08:54.897+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 24 migrations to schema "public", now at version v44 (execution time 00:00.695s)
+2026-12-16T02:09:02.984+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 42 migrations to schema "public", now at version v44 (execution time 00:00.804s)
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 63.17 s -- in com.footballbooking.FreshDatabaseMigrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.015 s -- in com.footballbooking.occupancy.application.UnifiedOccupancyCommandServiceTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.996 s -- in com.footballbooking.occupancy.OccupancyPersistenceIntegrationTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.397 s -- in com.footballbooking.occupancy.UnifiedOccupancyCommandIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.footballbooking.OpenApiContractIntegrationTests
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.772 s -- in com.footballbooking.owner.StadiumApplicationIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.276 s -- in com.footballbooking.payment.application.PaymentServiceTests
+2026-12-16T02:09:18.803+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 5 migrations to schema "public", now at version v44 (execution time 00:00.102s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.311 s -- in com.footballbooking.payment.OnlinePaymentCompletionMigrationTests
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.24 s -- in com.footballbooking.payment.OnlinePaymentEffectIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.411 s -- in com.footballbooking.payment.PaymentRefundPersistenceIntegrationTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.963 s -- in com.footballbooking.payment.VnPayEventIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.356 s -- in com.footballbooking.payment.VnPayPaymentGatewayTests
+2026-12-16T02:09:45.141+07:00  INFO [requestId:] 28828 --- [football-booking-api] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 8 migrations to schema "public", now at version v44 (execution time 00:00.134s)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.430 s -- in com.footballbooking.PaymentRefundMigrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.017 s -- in com.footballbooking.pricing.application.FieldSlotGenerationServiceTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.250 s -- in com.footballbooking.pricing.FieldSlotPlanIntegrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.516 s -- in com.footballbooking.pricing.OwnerOverrideOccupancyIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.557 s -- in com.footballbooking.pricing.PricingIntegrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.040 s -- in com.footballbooking.review.ReviewIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.267 s -- in com.footballbooking.safety.SafetyIntegrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.127 s -- in com.footballbooking.stadium.StadiumIntegrationTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.124 s -- in com.footballbooking.stadium.StadiumSearchIntegrationTests
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.335 s -- in com.footballbooking.user.UserProfileIntegrationTests
+[INFO] Tests run: 417, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Building jar: C:\Users\ADMIN\.codex\worktrees\b7bd\football-booking\backend\target\football-booking-api-0.0.1-SNAPSHOT.jar
+[INFO] Replacing main artifact C:\Users\ADMIN\.codex\worktrees\b7bd\football-booking\backend\target\football-booking-api-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] BUILD SUCCESS
+[INFO] Total time:  06:28 min
+[INFO] Finished at: 2026-12-16T02:10:03+07:00

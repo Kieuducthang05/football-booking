@@ -1,0 +1,28 @@
+{
+  "repo": "Kieuducthang05/football-booking",
+  "parent": "74a30cc0325a8ae6d8ac0a6ba9ad9ceca2e0e3c0",
+  "checked": "2026-12-16T02:09:22.4177512+07:00",
+  "workflows": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+    }
+  ],
+  "hooks": [],
+  "environments": [],
+  "deployments": [],
+  "statuses": [],
+  "runs": [
+    {
+      "name": "frontend",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "name": "backend",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "ciBlob": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+}

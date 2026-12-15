@@ -178,7 +178,12 @@ export function BookingDetailPage() {
         </footer>
       </section>
 
-      <BookingPaymentPanel bookingId={booking.id} bookingStatus={booking.status} />
+      <BookingPaymentPanel
+        bookingId={booking.id}
+        bookingStatus={booking.status}
+        source={booking.source}
+        expiresAt={booking.expiresAt}
+      />
 
       {booking.status === 'COMPLETED' && (
         <BookingReviewPanel bookingId={booking.id} />

@@ -15,7 +15,7 @@ public class CapabilitiesController {
     public Capabilities capabilities() {
         boolean demo = env.matchesProfiles("demo");
         boolean observations = demo && env.getProperty("app.payment.mock.enabled", Boolean.class, false);
-        return new Capabilities(demo ? "MOCK" : "VNPAY", observations, false, demo ? LABEL : null);
+        return new Capabilities(demo ? "MOCK" : "VNPAY", observations, observations, demo ? LABEL : null);
     }
 
     public record Capabilities(String paymentMode, boolean mockObservations, boolean mockCheckout, String demoLabel) {}

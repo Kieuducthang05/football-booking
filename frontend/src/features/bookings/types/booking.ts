@@ -67,6 +67,7 @@ export interface Booking {
   slotTemplateId: number | null
   durationMinutes: number | null
   fixedSlotPrice: number | null
+  expiresAt?: string | null
   source?: 'ONLINE_BOOKING' | 'OFFLINE_BOOKING' | null
   status: BookingStatus
   contactName: string

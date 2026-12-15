@@ -75,7 +75,8 @@ export function BookingSuccessPage() {
         </dl>
 
         <div className="booking-success-card__actions">
-          <Link className="button" to="/fields">Đặt sân khác</Link>
+          <Link className="button" to={`/bookings/${booking.id}`}>Chi tiết và thanh toán</Link>
+          <Link className="button button--secondary" to="/fields">Đặt sân khác</Link>
           <Link className="button button--secondary" to="/account">Về tài khoản</Link>
         </div>
       </section>

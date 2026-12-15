@@ -1,0 +1,42 @@
+foundation.log
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.290 s -- in com.footballbooking.booking.application.BookingTransitionPolicyTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.470 s -- in com.footballbooking.booking.application.BookingTransitionServiceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 22.97 s -- in com.footballbooking.demo.DefaultMockIsolationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 32.32 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.12 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO] Tests run: 73, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:23 min
+[INFO] Finished at: 2026-12-16T01:49:42+07:00
+
+targeted.log
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.754 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO] BUILD FAILURE
+[INFO] Total time:  46.084 s
+[INFO] Finished at: 2026-12-16T01:50:50+07:00
+
+rerun.log
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.359 s -- in com.footballbooking.booking.application.BookingTransitionServiceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.44 s -- in com.footballbooking.demo.DefaultMockIsolationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.16 s -- in com.footballbooking.demo.MockCheckoutHttpTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.554 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:05 min
+[INFO] Finished at: 2026-12-16T01:53:12+07:00
+
+extra.log
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.752 s -- in com.footballbooking.demo.DemoIsolationTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 105.2 s -- in com.footballbooking.demo.MockCheckoutHttpTests
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:56 min
+[INFO] Finished at: 2026-12-16T02:03:13+07:00
+
+components.log
+ ✓ src/features/payments/components/BookingPaymentPanel.test.tsx (1 test) 302ms
+ ✓ src/features/payments/components/MockCheckout.test.tsx (7 tests) 822ms
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  01:58:55
+   Duration  4.17s (transform 318ms, setup 902ms, collect 1.47s, tests 1.12s, environment 3.50s, prepare 329ms)

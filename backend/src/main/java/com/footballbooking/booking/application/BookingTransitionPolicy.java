@@ -42,7 +42,18 @@ public class BookingTransitionPolicy {
 
 		validateActorIdentity(booking, command);
 		if (from == BookingStatus.PENDING_PAYMENT && to == BookingStatus.CONFIRMED) {
-			validateOnlineConfirmation(from, to, command, facts);
+			if (command.source() == BookingTransitionSource.MOCK_PAYMENT_SUCCESS) {
+				requireActorSource(command, BookingTransitionActor.SYSTEM,
+						BookingTransitionSource.MOCK_PAYMENT_SUCCESS, from, to);
+				if (!facts.appliedMockPayment() || !facts.hasPaidPayment() || facts.verifiedOnlinePayment()) {
+					throw denied(from, to, "Persisted MOCK success required");
+				}
+				if (booking.getExpiresAt() == null || !now.isBefore(booking.getExpiresAt())) {
+					throw new BusinessException("MOCK_PAYMENT_NOT_OPEN", "Payment window closed", HttpStatus.CONFLICT);
+				}
+			} else {
+				validateOnlineConfirmation(from, to, command, facts);
+			}
 		}
 		else if (from == BookingStatus.PENDING_PAYMENT && to == BookingStatus.CANCELLED) {
 			requireActorSource(command,

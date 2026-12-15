@@ -1,0 +1,10 @@
+{
+  "base": "74a30cc0325a8ae6d8ac0a6ba9ad9ceca2e0e3c0",
+  "command": "mvn.cmd -f backend/pom.xml clean verify",
+  "exit": 0,
+  "suites": 64,
+  "tests": 417.0,
+  "failures": 0.0,
+  "errors": 0.0,
+  "skipped": 0.0
+}

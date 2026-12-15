@@ -1,5 +1,7 @@
 # BD-02 — Hạ tầng và hợp đồng MOCK
 
+> Tài liệu lịch sử tại V43. Xem [checkout BD-03](mock-checkout.md) cho capability, sổ áp dụng V44 và thao tác khách hàng hiện tại.
+
 Chỉ lưu observation; không checkout, không PAID/CONFIRMED, không gọi central guard bằng evidence VNPay giả. BD-03 sẽ bổ sung entry point/source mock và sổ áp dụng effect riêng. BD-04 mới có refund observation/executor. Không có route điều khiển clock/job hoặc setter trạng thái trong BD-02.
 
 ## Isolation và bootstrap

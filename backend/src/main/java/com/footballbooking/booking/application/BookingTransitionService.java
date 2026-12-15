@@ -117,6 +117,7 @@ public class BookingTransitionService {
 						lockedBooking.getFinancialSnapshot().getGrossAmount()) == 0;
 		boolean verified = lockedPayment.getStatus() == PaymentStatus.PAID
 				&& lockedPayment.getMethod().isOnline()
+				&& lockedPayment.getMethod() != PaymentMethod.MOCK
 				&& lockedPayment.getProvider() == lockedPayment.getMethod().provider()
 				&& hasText(lockedPayment.getPaymentReference())
 				&& hasText(lockedPayment.getProviderTransactionId())

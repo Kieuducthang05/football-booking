@@ -1,0 +1,30 @@
+targeted.log
+org.springframework.security.authorization.AuthorizationDeniedException: Access Denied
+[ERROR] Tests run: 5, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 31.71 s <<< FAILURE! -- in com.footballbooking.demo.MockCheckoutHttpTests
+[ERROR] com.footballbooking.demo.MockCheckoutHttpTests.principalStrictPayloadAndEqualityBoundary -- Time elapsed: 3.692 s <<< FAILURE!
+expected: 403
+ but was: 500
+	at com.footballbooking.demo.MockCheckoutHttpTests.principalStrictPayloadAndEqualityBoundary(MockCheckoutHttpTests.java:60)
+[ERROR]   MockCheckoutHttpTests.principalStrictPayloadAndEqualityBoundary:60
+expected: 403
+ but was: 500
+[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 0
+
+build.log
+error: Cannot read directory "../../../../..": Access is denied.
+
+browser.log
+2 !== 1
+  actual: 2,
+  expected: 1,
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 35.44 s <<< FAILURE! -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+
+vitest.log
+  src="http://localhost:8080/api/public/stadiums/12/cover-image?v=41"
+  src="http://localhost:3000/api/public/stadiums/12/cover-image?v=41"
+ FAIL  src/features/stadiums/components/StadiumCard.test.tsx > StadiumCard > renders the stadium cover image returned by the search API
+  src="http://localhost:8080/api/public/stadiums/12/cover-image?v=41"
+  src="http://localhost:3000/api/public/stadiums/12/cover-image?v=41"
+ Test Files  1 failed | 33 passed (34)
+      Tests  1 failed | 113 passed (114)

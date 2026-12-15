@@ -101,7 +101,7 @@ public class SecurityConfig {
 						.requestMatchers("/api/owner/payments/**").hasRole("OWNER")
 						.requestMatchers("/api/owner/**").hasAnyRole("OWNER", "OWNER_STAFF")
 						.requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
-						.requestMatchers("/api/demo/payments/**").hasRole("CUSTOMER")
+						.requestMatchers("/api/demo/payments/**", "/api/demo/bookings/*/checkout").hasRole("CUSTOMER")
 						.requestMatchers("/api/payments", "/api/payments/**").hasRole("CUSTOMER")
 						.requestMatchers("/api/reviews/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())
