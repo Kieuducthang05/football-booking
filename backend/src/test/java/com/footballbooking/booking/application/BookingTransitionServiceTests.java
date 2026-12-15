@@ -52,6 +52,7 @@ class BookingTransitionServiceTests {
 	private final PaymentRepository paymentRepository = mock(PaymentRepository.class);
 	private final ApplicationEventPublisher eventPublisher =
 			mock(ApplicationEventPublisher.class);
+	private final BookingCompletionBoundary completionBoundary = mock(BookingCompletionBoundary.class);
 
 	@Test
 	void invalidTransitionDoesNotMutateBookingOrWriteHistory() {
@@ -60,6 +61,7 @@ class BookingTransitionServiceTests {
 		Instant beforeEnd = booking.getEndAt().minusNanos(1);
 		when(bookingRepository.findOwnerOwnedByIdForUpdate(41L, 51L))
 				.thenReturn(Optional.of(booking));
+		when(completionBoundary.lock(41L, 51L)).thenReturn(booking);
 		when(paymentRepository.findAllByBookingIdOrderByCreatedAtDescIdDesc(booking.getId()))
 				.thenReturn(List.of(Payment.create(
 						booking, new BigDecimal("150000"), PaymentMethod.CASH, "cash-1")));
@@ -86,6 +88,7 @@ class BookingTransitionServiceTests {
 				booking, new BigDecimal("150000"), PaymentMethod.CASH, "cash-2");
 		when(bookingRepository.findOwnerOwnedByIdForUpdate(42L, 52L))
 				.thenReturn(Optional.of(booking));
+		when(completionBoundary.lock(42L, 52L)).thenReturn(booking);
 		when(paymentRepository.findAllByBookingIdOrderByCreatedAtDescIdDesc(booking.getId()))
 				.thenReturn(List.of(cash));
 		when(bookingRepository.saveAndFlush(booking)).thenReturn(booking);
@@ -205,7 +208,7 @@ class BookingTransitionServiceTests {
 				paymentRepository,
 				new BookingTransitionPolicy(),
 				eventPublisher,
-				Clock.fixed(instant, ZoneOffset.UTC));
+				Clock.fixed(instant, ZoneOffset.UTC), completionBoundary);
 	}
 
 	private Fixture fixture() {

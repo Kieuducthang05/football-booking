@@ -3,6 +3,7 @@ package com.footballbooking.booking;
 import static org.assertj.core.api.Assertions.*;
 import java.sql.DriverManager;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.exception.FlywayValidateException;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -10,7 +11,9 @@ class CancellationPolicyMigrationTests {
 	@Test void v39UpgradePreservesPaymentEvidenceCompletionHistoryAndUnknownSnapshots() throws Exception {
 		try (var postgres = new PostgreSQLContainer("postgres:17-alpine").withDatabaseName("football_booking_demo_bd01")) {
 			postgres.start();
-			var config = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()).locations("classpath:db/migration");
+			// Historical branch only. Never add this extra location to the application.
+			var config = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+					.locations("classpath:db/migration", "classpath:legacy-s207");
 			config.target("39").load().migrate();
 			try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()); var sql = connection.createStatement()) {
 				connection.setAutoCommit(false);
@@ -21,6 +24,8 @@ class CancellationPolicyMigrationTests {
 						INSERT INTO fields (id,stadium_id,name,field_type,status) VALUES (1,1,'Field','FIVE_A_SIDE','ACTIVE');
 						INSERT INTO bookings (id,booking_code,customer_id,field_id,booking_date,start_time,end_time,unit_price,total_price,status,contact_name,contact_phone)
 						VALUES (1,'BK-V38',2,1,DATE '2036-01-01',TIME '08:00',TIME '09:00',150000,150000,'CONFIRMED','Customer','+84900000000');
+						INSERT INTO booking_status_history (booking_id,old_status,new_status,actor_type,transition_source,correlation_id,reason)
+						VALUES (1,'PENDING_PAYMENT','CONFIRMED','SYSTEM','VERIFIED_PAYMENT_CALLBACK','fixture-1','Verified payment');
 						INSERT INTO payments (id,booking_id,amount,method,status,provider,payment_reference,provider_transaction_id,paid_at)
 						VALUES (1,1,150000,'VNPAY','PAID','VNPAY','PAY-V38','900001',now());
 						INSERT INTO payment_attempts (id,attempt_id,payment_id,provider,merchant_transaction_reference,merchant_account_fingerprint,expected_amount,currency,request_ip_address,request_created_at,request_expires_at,created_at)
@@ -33,17 +38,28 @@ class CancellationPolicyMigrationTests {
 						VALUES ('00000000-0000-0000-0000-000000000010','[REDACTED]',repeat('d',64),now(),now()+interval '180 days');
 						""");
 				connection.commit(); connection.setAutoCommit(true);
-				boolean hasCompletionLedger = "true".equals(scalar(sql, "SELECT (to_regclass('booking_completion_attempts') IS NOT NULL)::text"));
-                if (hasCompletionLedger) sql.executeUpdate("INSERT INTO booking_completion_attempts VALUES (1, now(), 'SKIPPED', 'UNKNOWN_LEGACY', 1)");
-                String before = snapshot(sql);
-				Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()).locations("classpath:db/migration").load().migrate();
+				sql.executeUpdate("INSERT INTO booking_completion_attempts VALUES (1, now(), 'SKIPPED', 'UNKNOWN_LEGACY', 1)");
+				String before = snapshot(sql);
+				var historical = config.target("40").load();
+				assertThat(historical.migrate().migrationsExecuted).isEqualTo(1);
+				historical.validate();
 				assertThat(snapshot(sql)).isEqualTo(before);
-				if (hasCompletionLedger) assertThat(scalar(sql, "SELECT count(*) FROM booking_completion_attempts")).isEqualTo("1");
+				assertThat(scalar(sql, "SELECT count(*) FROM booking_completion_attempts")).isEqualTo("1");
 				assertThat(scalar(sql, "SELECT temporal_snapshot_provenance || ':' || (end_at IS NULL)::text FROM bookings WHERE id = 1")).isEqualTo("LEGACY_UNKNOWN:true");
-				if (hasCompletionLedger) assertThat(scalar(sql, "SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_bookings_completion_due'")).contains("end_at, id").contains("CONFIRMED");
+				assertThat(scalar(sql, "SELECT indexdef FROM pg_indexes WHERE indexname = 'idx_bookings_completion_due'")).contains("end_at, id").contains("CONFIRMED");
+				String historyQuery = "SELECT jsonb_agg(to_jsonb(h) ORDER BY installed_rank)::text FROM flyway_schema_history h";
+				String history = scalar(sql, historyQuery);
+				assertThat(scalar(sql, "SELECT string_agg(version, ',' ORDER BY installed_rank) FROM flyway_schema_history WHERE version IN ('39','40') AND success")).isEqualTo("39,40");
+				var candidate = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+						.locations("classpath:db/migration").load();
+				assertThatThrownBy(candidate::migrate).isInstanceOf(FlywayValidateException.class)
+						.hasMessageContaining("applied migration not resolved locally: 39");
+				assertThat(scalar(sql, historyQuery)).isEqualTo(history);
+				assertThat(snapshot(sql)).isEqualTo(before);
+				historical.validate();
 				assertThatThrownBy(() -> sql.executeUpdate("UPDATE online_payment_completions SET provider_transaction_id = 'tamper'"))
 						.hasMessageContaining("immutable");
-				if (hasCompletionLedger) assertThatThrownBy(() -> sql.executeUpdate("INSERT INTO booking_completion_attempts VALUES (1,now(),'INVALID','test',1)"))
+				assertThatThrownBy(() -> sql.executeUpdate("INSERT INTO booking_completion_attempts VALUES (1,now(),'INVALID','test',1)"))
 						.hasMessageContaining("check constraint");
 			}
 		}
@@ -83,8 +99,7 @@ class CancellationPolicyMigrationTests {
 	private String snapshot(java.sql.Statement sql) throws Exception {
 		StringBuilder result = new StringBuilder();
 		for (String table : java.util.List.of("bookings", "payments", "payment_attempts", "payment_provider_events", "online_payment_completions", "payment_provider_event_raw_evidence", "booking_completion_attempts", "booking_status_history"))
-			if ("true".equals(scalar(sql, "SELECT (to_regclass('" + table + "') IS NOT NULL)::text")))
-                result.append(scalar(sql, "SELECT jsonb_agg(to_jsonb(t))::text FROM " + table + " t"));
+			result.append(scalar(sql, "SELECT jsonb_agg(to_jsonb(t))::text FROM " + table + " t"));
 		return result.toString();
 	}
 	private String scalar(java.sql.Statement sql, String query) throws Exception { try (var rs = sql.executeQuery(query)) { rs.next(); return rs.getString(1); } }

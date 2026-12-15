@@ -38,6 +38,7 @@ public class BookingTransitionService {
 	private final BookingTransitionPolicy policy;
 	private final ApplicationEventPublisher eventPublisher;
 	private final Clock clock;
+	private final BookingCompletionBoundary completionBoundary;
 
 	public BookingTransitionService(
 			BookingRepository bookingRepository,
@@ -45,13 +46,15 @@ public class BookingTransitionService {
 			PaymentRepository paymentRepository,
 			BookingTransitionPolicy policy,
 			ApplicationEventPublisher eventPublisher,
-			Clock clock) {
+			Clock clock,
+			BookingCompletionBoundary completionBoundary) {
 		this.bookingRepository = bookingRepository;
 		this.historyRepository = historyRepository;
 		this.paymentRepository = paymentRepository;
 		this.policy = policy;
 		this.eventPublisher = eventPublisher;
 		this.clock = clock;
+		this.completionBoundary = completionBoundary;
 	}
 
 	@Transactional
@@ -88,11 +91,8 @@ public class BookingTransitionService {
 			Long bookingId,
 			Long ownerId,
 			String correlationId) {
-		Booking booking = bookingRepository.findOwnerOwnedByIdForUpdate(bookingId, ownerId)
-				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
-		requireDownstreamReleaseOrchestrationAbsent(booking, "S2-08");
-		return execute(
-				booking,
+		Booking booking = completionBoundary.lock(bookingId, ownerId);
+		return complete(booking,
 				new BookingTransitionCommand(
 						BookingStatus.COMPLETED,
 						BookingTransitionActor.OWNER,
@@ -100,7 +100,7 @@ public class BookingTransitionService {
 						booking.getField().getStadium().getOwner(),
 						"OWNER_COMPLETED_OFFLINE_BOOKING",
 						correlationId),
-				paymentFacts(booking.getId()));
+				paymentFacts(booking.getId())).booking();
 	}
 
 	@Transactional
@@ -153,10 +153,13 @@ public class BookingTransitionService {
 
 	@Transactional
 	public Booking completeBySystem(Long bookingId, String correlationId) {
-		Booking booking = bookingRepository.findByIdForUpdate(bookingId)
-				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
-		return execute(
-				booking,
+		return completeDueBySystem(bookingId, correlationId).booking();
+	}
+
+	@Transactional
+	public CompletionResult completeDueBySystem(Long bookingId, String correlationId) {
+		Booking booking = completionBoundary.lock(bookingId, null);
+		return complete(booking,
 				new BookingTransitionCommand(
 						BookingStatus.COMPLETED,
 						BookingTransitionActor.SYSTEM,
@@ -164,7 +167,29 @@ public class BookingTransitionService {
 						null,
 						"BOOKING_END_REACHED",
 						correlationId),
-				paymentFacts(bookingId));
+				new BookingTransitionFacts(false, false, false));
+	}
+
+	public record CompletionResult(Booking booking, boolean changed) {}
+
+	private CompletionResult complete(Booking booking, BookingTransitionCommand command,
+			BookingTransitionFacts facts) {
+		// Replays still validate ownership/source and the released historical claim.
+		if (command.actorType() == BookingTransitionActor.OWNER && !facts.hasOfflineCashPayment()) {
+			throw new BusinessException("BOOKING_STATUS_TRANSITION_NOT_ALLOWED",
+					"Owner completion requires an offline cash booking", HttpStatus.CONFLICT);
+		}
+		if (booking.getStatus() != BookingStatus.CONFIRMED && booking.getStatus() != BookingStatus.COMPLETED) {
+			policy.validate(booking, command, facts, clock.instant());
+		}
+		var occupancy = completionBoundary.validateAndLockOccupancy(booking,
+				command.actorType() == BookingTransitionActor.OWNER);
+		if (booking.getStatus() == BookingStatus.COMPLETED) {
+			return new CompletionResult(booking, false);
+		}
+		Booking saved = execute(booking, command, facts);
+		completionBoundary.release(occupancy, saved, command);
+		return new CompletionResult(saved, true);
 	}
 
 	Booking execute(

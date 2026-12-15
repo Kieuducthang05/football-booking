@@ -556,6 +556,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 ### S2-07 — System auto-completion
 
+- **Status:** CLOSED (LOCAL CODE/TEST SCOPE) 2026-10-08.
 - **Stage:** 2
 - **Task ID:** S2-07
 - **Tên task:** Idempotent booking completion job
@@ -568,6 +569,10 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** có thể cần canonical `end_at` và completion index.
 - **Test cần có:** exact boundary, timezone, retry, concurrent manual/system command, completion có từng financial/recovery blocker và settlement vẫn `BLOCKED`.
 - **Risk nếu triển khai sai:** payout eligibility sớm hoặc booking không bao giờ complete.
+- **Dependency audit:** S2-02 và S1-00B CLOSED; S0-16 DECIDED. Dependency order rút gọn explicitly giữ dependency chi tiết, nên không thêm S2-04/05/06 hoặc Sandbox vào dependency S2-07. Không dùng DEC-007 exception để mở task này.
+- **Implementation:** finite configurable scheduler → proxied central transition → sorted existing day guards → booking re-read → occupancy/source-generation validation. Status/completedAt/history/synchronous persisted publication/release cùng một business transaction; actual Clock timestamp, no backdate, no financial writes. Existing Owner canonical completion shares the same boundary for manual/system concurrency; S2-08 mark-paid/remaining surface stays open. V42 adds only bounded retry metadata and completion lookup index.
+- **Scope limits:** Payment/refund blockers remain byte-for-byte; no settlement/recovery/dispute persistence exists, so production settlement BLOCKED is not claimed or mocked. S2-09 owns independent blocker/24h-anchor/eligibility evaluation. Terminal S2-03 replay contract remains fail closed (`99`), with immutable ledger and pending distinct evidence retained. Unknown/missing canonical legacy evidence is skipped with reason; no repair/reclaim. Contract and named tests: `docs/system-auto-completion.md`.
+- **Historical verification** (see [V42](docs/evidence/s2-07/README.md) for the current run) — final clean targeted 28/28; related regression subset 120/120; full clean backend 347/347 across 58 suites, all 0 failures/errors/skipped (2026-10-07). Fresh/representative and V38 preserved-evidence upgrades 11/11 are included in those counts. Java 21 executable package PASS 2026-10-08; `git diff --check` PASS. Frontend checks not run because frontend/public contract is unchanged. This closure proves the representable model's completion scope; settlement integration, merchant Sandbox and actual-target/Pilot evidence remain downstream.
 
 ### S2-08 — Owner mark-paid và manual completion cho offline booking
 
@@ -583,6 +588,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Migration impact:** none ngoài audit/source fields từ dependencies.
 - **Test cần có:** role/object/source/time matrix, repeated/concurrent calls.
 - **Risk nếu triển khai sai:** giả thu tiền hoặc complete booking chưa diễn ra.
+- **S2-07 integration note:** existing canonical manual completion now uses the same atomic release/idempotency boundary as the system to prevent races. This necessary integration does not close S2-08; mark-paid and its remaining API/frontend/audit work are still unimplemented.
 
 ### S2-09 — Settlement ledger và eligibility
 
@@ -683,6 +689,8 @@ S0-09 và M0-01 đã CLOSED. Planning/decision blockers tìm thấy bởi S0-10 
 Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01 -> S1-08` đã hoàn tất. S1-06 online path vẫn fail closed cho tới policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02. Offline owner flow không đi qua online policy gate và giữ policy provenance legacy-unknown cho tới task policy cutover, không fabricate snapshot.
 
 Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A local foundation PASS -> S2-03 local implementation/test`; S2-02A merchant Sandbox closure chạy độc lập khi có cấu hình và vẫn bắt buộc trước real-payment/Pilot release. Nhánh `S2-02A -> S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` giữ dependency chi tiết của từng task; exception 2026-10-07 chỉ mở S2-03 local work.
+
+S2-07 audit 2026-10-07: nhánh chi tiết `S2-02 + S1-00B + S0-16 -> S2-07` đã đủ prerequisite. Vị trí trong draft rút gọn không thêm dependency S2-04/05/06 hoặc Sandbox; S2-08 vẫn giữ dependency riêng. Đây là đối chiếu dependency hiện hành, không mở rộng DEC-007 exception hoặc đổi financial decision.
 
 Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
 

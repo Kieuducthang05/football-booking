@@ -42,7 +42,7 @@ V36 is additive and legacy-safe. Historical rows retain their original data and 
 
 - Existing legacy `PENDING_CONFIRMATION` and `REJECTED` values remain readable. Owner confirm/reject endpoints preserve object authorization but fail closed with `BOOKING_LEGACY_TRANSITION_UNAVAILABLE`.
 - The generic callback surface was removed by S2-02A. S2-03 now consumes persisted verified VNPay evidence and invokes the guarded paid-to-confirmed command inside one payment/booking/history/completion transaction; see `atomic-paid-to-confirmed.md`.
-- Direct cancellation, expiry, or Owner completion fails closed with `BOOKING_LIFECYCLE_ORCHESTRATION_REQUIRED` when a canonical occupancy exists. S2-05A/S2-04/S2-08 must invoke the guard inside the unified occupancy lifecycle transaction.
+- Direct cancellation and expiry fail closed with `BOOKING_LIFECYCLE_ORCHESTRATION_REQUIRED` when a canonical occupancy exists, pending S2-05A/S2-04 orchestration. Owner offline completion already uses the S2-07 atomic completion/release boundary; see `system-auto-completion.md`. Remaining Owner mark-paid/API/UI work is S2-08.
 - S2-04 owns the expiry worker and atomic release; S2-07 owns system completion; S2-05/S2-06 own refund and late-payment orchestration; S3-01 owns Admin recovery through the same invariant boundary.
 - No scheduler, official provider adapter, refund execution, policy engine, or Admin recovery command is introduced by S2-02.
 

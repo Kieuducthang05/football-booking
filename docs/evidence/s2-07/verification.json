@@ -1,0 +1,363 @@
+{
+  "date": "2026-12-15 +07:00",
+  "base": "71307f7febdac72f55abe65de0244b670e0225a2",
+  "candidate": "Detached worktree, unstaged. Includes every changed path except this self-referencing report. Hashes use UTF-8 with LF line endings.",
+  "files": [
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingAutoCompletionJob.java",
+      "sha256LF": "77DA84C718F6CE7EE4D6CDC7F0B8EF2F9973AFDD0B999CE33F07D35C7AA40AFB"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCompletionAttemptStore.java",
+      "sha256LF": "3497EA6106490EA9B07EBA9A158179F08E747B63875B0D81D34001D817F3E10D"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingCompletionBoundary.java",
+      "sha256LF": "DBA3931E1F395BDA75DC7F04717125BBE815BB762A4486D472B96961234ADBA4"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingTransitionService.java",
+      "sha256LF": "67CCF1C48B77D9ED96751DB965C08955A059700289DFD028BED26B1A6F8A5469"
+    },
+    {
+      "path": "backend/src/main/resources/application.yaml",
+      "sha256LF": "D3B4936434FA26496D66726009EE9977866439A07C76F05CA4E88BF9053AB1E2"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V42__booking_completion_worker.sql",
+      "sha256LF": "485DD885A2C6B9D0B4803D87439FC7A6990CE4AD3F863D3FF2ED1C3C7A43DE4D"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/application/BookingTransitionServiceTests.java",
+      "sha256LF": "532EE79E44111A202E0259250AD0F941BA743BEF763277EB001E8E038FFB290C"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingAutoCompletionIntegrationTests.java",
+      "sha256LF": "3BF180A680EB01676E8718DD2322174C8471D30B9400C5B2293DC7A8544233B9"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingCompletionMigrationTests.java",
+      "sha256LF": "1EECD8336013D878A54BEB033537B8942BB32258A244A50EA1356BF9F045A77E"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/CancellationPolicyMigrationTests.java",
+      "sha256LF": "91A8A40FDA11F55CA7FE73082DC68D54FDBAF10C2C85E4BE8D21536692D11589"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/payment/OnlinePaymentEffectIntegrationTests.java",
+      "sha256LF": "81351FEACEAD42F4F2BFFB34D187815A595C50862E0E5B6593E9A272777BD156"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/PostgresIntegrationTest.java",
+      "sha256LF": "D5C80C698EADF84B11B41FF5BF8E83AFD4D67BFF87688D414E7E1570BE58DC3E"
+    },
+    {
+      "path": "backend/src/test/resources/legacy-s207/V39__booking_completion_worker.sql",
+      "sha256LF": "485DD885A2C6B9D0B4803D87439FC7A6990CE4AD3F863D3FF2ED1C3C7A43DE4D"
+    },
+    {
+      "path": "CURRENT_STATE.md",
+      "sha256LF": "BF06A090686D5085598A8007A467ACABC22E4C185E1C55734E557337DFBD0EB2"
+    },
+    {
+      "path": "docs/atomic-paid-to-confirmed.md",
+      "sha256LF": "331BD9C6B3917891D1549DE55FD7FBA8C412B117C88A06EF04AC81A0B1B8CFE9"
+    },
+    {
+      "path": "docs/booking-transition-guard.md",
+      "sha256LF": "1DAB10B3A21B7F3BB472B3CA5D4D0CB90BF43A7F1C371CFF01FF650E55E67F44"
+    },
+    {
+      "path": "docs/evidence/s2-07/README.md",
+      "sha256LF": "C84E6A9B3A7AD2E67B2C56E5484316BD908B6EB96E404674A225B5F52C84DF29"
+    },
+    {
+      "path": "docs/evidence/s2-07/ScheduledHttpSmoke.java",
+      "sha256LF": "D8EF3EDC05DCFD2BE4E99F23A29A1BE5B84EFC132DBCF3FFC739F77C3DA8F928"
+    },
+    {
+      "path": "docs/p0-test-traceability.md",
+      "sha256LF": "7DF3C0C84EDEAAF767EE71EA18BBBF3BF62BCD5313A6FC81996477571222F833"
+    },
+    {
+      "path": "docs/system-auto-completion.md",
+      "sha256LF": "33BFEEB43827AB6D14B9E01078520927A4F12514231A91860072DCB7ED0EAC3F"
+    },
+    {
+      "path": "IMPLEMENTATION_BACKLOG.md",
+      "sha256LF": "257BE215E638E3539C3B158F61525B022D6EBC9976ED4B46AACD27D1F0501E9B"
+    },
+    {
+      "path": "RISK_REGISTER.md",
+      "sha256LF": "399596D2A2E326F31A828931446C3BCD1473FA5E63A6A341CF9CECB5C09EB59E"
+    }
+  ],
+  "originalBaselineSha256": "AD9B1AAEDFDB49C59FF5288919C90A24794BC20BEDBE961F3337C0512E092AC1",
+  "originalFilesMatchingBaseline": 23,
+  "originalV39Sha256": "485DD885A2C6B9D0B4803D87439FC7A6990CE4AD3F863D3FF2ED1C3C7A43DE4D",
+  "overlapWithBd02CandidatePaths": [],
+  "full": {
+    "command": "mvn.cmd -f backend/pom.xml clean verify",
+    "exit": 0,
+    "finished": "2026-12-15T22:24:44+07:00",
+    "elapsed": "03:59",
+    "suites": 59,
+    "passed": 392.0,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "results": [
+      {
+        "suite": "com.footballbooking.admin.AdminNotificationIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.auth.application.AuthServiceTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.auth.application.PasswordResetServiceTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.auth.AuthIntegrationTests",
+        "passed": 22
+      },
+      {
+        "suite": "com.footballbooking.booking.application.BookingServiceTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.booking.application.BookingTransitionPolicyTests",
+        "passed": 55
+      },
+      {
+        "suite": "com.footballbooking.booking.application.BookingTransitionServiceTests",
+        "passed": 6
+      },
+      {
+        "suite": "com.footballbooking.booking.BookingAutoCompletionIntegrationTests",
+        "passed": 22
+      },
+      {
+        "suite": "com.footballbooking.booking.BookingCompletionMigrationTests",
+        "passed": 3
+      },
+      {
+        "suite": "com.footballbooking.booking.BookingConflictServiceTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.booking.BookingIntegrationTests",
+        "passed": 6
+      },
+      {
+        "suite": "com.footballbooking.booking.CancellationPolicyMigrationTests",
+        "passed": 2
+      },
+      {
+        "suite": "com.footballbooking.booking.CanonicalAvailabilityRepositoryIntegrationTests",
+        "passed": 6
+      },
+      {
+        "suite": "com.footballbooking.booking.domain.BookingSnapshotTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.booking.domain.BookingTemporalSnapshotTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.booking.FixedSlotAvailabilityIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.booking.FixedSlotBookingIntegrationTests",
+        "passed": 29
+      },
+      {
+        "suite": "com.footballbooking.booking.OnlineBookingCancellationPolicyGateIntegrationTests",
+        "passed": 23
+      },
+      {
+        "suite": "com.footballbooking.booking.OwnerBookingManagementIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.booking.OwnerOfflineBookingIntegrationTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.chat.application.ChatPresenceServiceTests",
+        "passed": 3
+      },
+      {
+        "suite": "com.footballbooking.chat.ChatIntegrationTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.chat.websocket.ChatWebSocketIntegrationTests",
+        "passed": 2
+      },
+      {
+        "suite": "com.footballbooking.chat.websocket.ChatWebSocketSecurityTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.common.api.HealthControllerTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.common.exception.GlobalExceptionHandlerTests",
+        "passed": 6
+      },
+      {
+        "suite": "com.footballbooking.common.logging.RequestIdFilterTests",
+        "passed": 2
+      },
+      {
+        "suite": "com.footballbooking.common.pagination.CursorCodecTests",
+        "passed": 2
+      },
+      {
+        "suite": "com.footballbooking.common.ratelimit.ActivityRateLimitServiceTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.community.CommunityIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.community.CommunityNotificationServiceTests",
+        "passed": 2
+      },
+      {
+        "suite": "com.footballbooking.config.AdminAccountInitializerIntegrationTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.config.security.CorsPropertiesTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.config.security.LoginRateLimitFilterTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.field.FieldIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.file.StoredFileIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.FootballBookingApiApplicationTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.FreshDatabaseMigrationTests",
+        "passed": 9
+      },
+      {
+        "suite": "com.footballbooking.occupancy.application.UnifiedOccupancyCommandServiceTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.occupancy.OccupancyPersistenceIntegrationTests",
+        "passed": 7
+      },
+      {
+        "suite": "com.footballbooking.occupancy.UnifiedOccupancyCommandIntegrationTests",
+        "passed": 10
+      },
+      {
+        "suite": "com.footballbooking.OpenApiContractIntegrationTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.owner.StadiumApplicationIntegrationTests",
+        "passed": 14
+      },
+      {
+        "suite": "com.footballbooking.payment.application.PaymentServiceTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.payment.OnlinePaymentCompletionMigrationTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.payment.OnlinePaymentEffectIntegrationTests",
+        "passed": 20
+      },
+      {
+        "suite": "com.footballbooking.payment.PaymentRefundPersistenceIntegrationTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.payment.VnPayEventIntegrationTests",
+        "passed": 9
+      },
+      {
+        "suite": "com.footballbooking.payment.VnPayPaymentGatewayTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.PaymentRefundMigrationTests",
+        "passed": 1
+      },
+      {
+        "suite": "com.footballbooking.pricing.application.FieldSlotGenerationServiceTests",
+        "passed": 3
+      },
+      {
+        "suite": "com.footballbooking.pricing.FieldSlotPlanIntegrationTests",
+        "passed": 2
+      },
+      {
+        "suite": "com.footballbooking.pricing.OwnerOverrideOccupancyIntegrationTests",
+        "passed": 7
+      },
+      {
+        "suite": "com.footballbooking.pricing.PricingIntegrationTests",
+        "passed": 5
+      },
+      {
+        "suite": "com.footballbooking.review.ReviewIntegrationTests",
+        "passed": 3
+      },
+      {
+        "suite": "com.footballbooking.safety.SafetyIntegrationTests",
+        "passed": 4
+      },
+      {
+        "suite": "com.footballbooking.stadium.StadiumIntegrationTests",
+        "passed": 7
+      },
+      {
+        "suite": "com.footballbooking.stadium.StadiumSearchIntegrationTests",
+        "passed": 8
+      },
+      {
+        "suite": "com.footballbooking.user.UserProfileIntegrationTests",
+        "passed": 11
+      }
+    ]
+  },
+  "package": {
+    "name": "football-booking-api-0.0.1-SNAPSHOT.jar",
+    "sha256": "674B2D6FB0AB156E03EC0062D26036D7E35FFFF36CDDF397FA5F6027F9138261",
+    "sqlCount": 40,
+    "lastVersions": [
+      "BOOT-INF/classes/db/migration/V38__atomic_online_payment_completion.sql",
+      "BOOT-INF/classes/db/migration/V40__stadium_cancellation_policy_versions.sql",
+      "BOOT-INF/classes/db/migration/V42__booking_completion_worker.sql"
+    ],
+    "legacyFixtureIncluded": false
+  },
+  "separateSmoke": {
+    "exit": 0,
+    "output": "S207_HTTP PASS login=200 before=CONFIRMED early=409 timer=SYSTEM_COMPLETION after=COMPLETED replay=200 history=1 notification=1"
+  }
+}
