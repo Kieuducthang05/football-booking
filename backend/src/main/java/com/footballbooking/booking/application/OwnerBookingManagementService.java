@@ -18,7 +18,6 @@ import com.footballbooking.common.api.PageResponse;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
-import com.footballbooking.payment.application.CashCollectionService;
 
 @Service
 public class OwnerBookingManagementService {
@@ -26,7 +25,7 @@ public class OwnerBookingManagementService {
 	private static final int MAXIMUM_PAGE_SIZE = 100;
 
 	private final BookingRepository bookingRepository;
-	private final CashCollectionService collections;
+	private final BookingDetailView details;
 	private final CurrentUserProvider currentUserProvider;
 	private final BookingTransitionService transitionService;
 
@@ -34,8 +33,8 @@ public class OwnerBookingManagementService {
 			BookingRepository bookingRepository,
 			CurrentUserProvider currentUserProvider,
 			BookingTransitionService transitionService,
-			CashCollectionService collections) {
-		this.collections = collections;
+			BookingDetailView details) {
+		this.details = details;
 		this.bookingRepository = bookingRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.transitionService = transitionService;
@@ -74,7 +73,7 @@ public class OwnerBookingManagementService {
 				bookingId,
 				currentUserProvider.requireUserId())
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
-		return BookingResponse.from(booking, collections.actions(booking));
+		return details.forOwner(booking);
 	}
 
 	@Transactional

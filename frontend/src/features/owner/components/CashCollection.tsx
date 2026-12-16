@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { ApiError } from '../../../api/apiError'
 import { Modal } from '../../../components/ui'
+import { bookingError } from '../../bookings/components/bookingErrors'
 import { formatBookingPrice } from '../../bookings/components'
 import { paymentQueryKeys } from '../../payments/hooks/usePayments'
 import { markCashPaid } from '../api/ownerBookingApi'
@@ -30,6 +31,7 @@ export function CashCollection({ booking }: { booking: OwnerBooking }) {
   })
   const status = booking.ownerActions?.paymentStatus
   const allowed = booking.status === 'CONFIRMED' && status === 'UNPAID'
+    && (booking.allowedActions?.includes('MARK_PAID') ?? booking.pricingMode === 'HOURLY_LEGACY')
     && booking.ownerActions?.markPaid === true && !booking.ownerActions.complete
   const disabled = !reason.trim() || !reference.trim() || mutation.isPending
   function submit() {
@@ -61,9 +63,9 @@ export function CashCollection({ booking }: { booking: OwnerBooking }) {
           <input id="cash-reason" maxLength={500} value={reason} disabled={mutation.isPending}
             onChange={e => { setReason(e.target.value); setKey(crypto.randomUUID()) }} />
         </div>
-        {mutation.error && <p role="alert">{mutation.error instanceof ApiError && mutation.error.status === 409
+        {mutation.error && <p role="alert">{bookingError(mutation.error, true) ?? (mutation.error instanceof ApiError && mutation.error.status === 409
           ? 'Đã có biên nhận hoặc booking không còn đủ điều kiện thu tiền.'
-          : 'Chưa xác minh được kết quả. Hãy kiểm tra trạng thái trước khi thử lại.'}</p>}
+          : 'Chưa xác minh được kết quả. Hãy kiểm tra trạng thái trước khi thử lại.')}</p>}
       </Modal>
     </section>
   )

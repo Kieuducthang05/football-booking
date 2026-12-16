@@ -25,7 +25,9 @@ import {
   formatBookingPrice,
   formatBookingTime,
 } from '../../bookings/components'
+import { bookingError } from '../../bookings/components/bookingErrors'
 import { CancellationAction } from '../../bookings/components/CancellationAction'
+import { OwnerPaymentSummary } from '../components/OwnerPaymentSummary'
 import { CashCollection } from '../components/CashCollection'
 import { getOwnerBookingStatusActions } from '../components/ownerBookingActions'
 import {
@@ -45,6 +47,7 @@ function readBookingId(value: string | undefined) {
 
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value))
@@ -114,7 +117,7 @@ export function OwnerBookingDetailPage() {
   }
 
   const submitAction = async () => {
-    if (!bookingId || !activeAction || actionInFlightRef.current) return
+    if (!bookingId || !activeAction || !allowedActions.includes(activeAction) || actionInFlightRef.current) return
 
     const normalizedReason = rejectReason.trim()
     if (activeAction === 'reject' && !normalizedReason) {
@@ -145,13 +148,13 @@ export function OwnerBookingDetailPage() {
     } catch (error) {
       const isStatusConflict = error instanceof ApiError
         && error.code === 'BOOKING_STATUS_TRANSITION_NOT_ALLOWED'
-      const message = isStatusConflict
+      const message = bookingError(error, true) ?? (isStatusConflict
         ? 'Booking đã đổi trạng thái ở nơi khác. Danh sách, chi tiết và dashboard đã được làm mới.'
         : error instanceof ApiError && error.status === 404
           ? 'Không tìm thấy booking thuộc tài khoản chủ sân này.'
           : error instanceof Error
             ? error.message
-            : 'Không thể cập nhật booking vào lúc này.'
+            : 'Không thể cập nhật booking vào lúc này.')
 
       if (isStatusConflict) {
         setActiveAction(null)
@@ -302,12 +305,18 @@ export function OwnerBookingDetailPage() {
           <CashCollection key={booking.id} booking={booking} />
         )}
 
+        <OwnerPaymentSummary booking={booking} />
+        {booking.pricingMode === 'FIXED_SLOT' && booking.status === 'CONFIRMED'
+          && booking.cancellationPolicySnapshot === null && <p>Booking thiếu chính sách hủy tại thời điểm đặt.</p>}
+
         <footer className="booking-detail-card__actions owner-booking-detail-actions">
           <Link className="button button--secondary" to="/owner/bookings">
             Về danh sách
           </Link>
           <div>
-            {booking.status === 'CONFIRMED' && booking.pricingMode === 'FIXED_SLOT' && booking.ownerActions?.cancel && (
+            {booking.status === 'CONFIRMED' && booking.pricingMode === 'FIXED_SLOT' && booking.ownerActions?.cancel
+              && (booking.source === 'ONLINE_BOOKING' || booking.source === 'OFFLINE_BOOKING')
+              && booking.allowedActions?.includes('CANCEL') && (
               <CancellationAction key={booking.id} bookingId={booking.id} owner />
             )}
             {allowedActions.includes('reject') && (
@@ -350,7 +359,7 @@ export function OwnerBookingDetailPage() {
       </section>
 
       <ConfirmDialog
-        isOpen={activeAction === 'confirm' || activeAction === 'complete'}
+        isOpen={!!activeAction && activeAction !== 'reject' && allowedActions.includes(activeAction)}
         title={actionDialogContent?.title ?? 'Xác nhận thao tác'}
         message={`${actionDialogContent?.message ?? ''} Bạn có muốn tiếp tục với booking ${booking.bookingCode}?`}
         confirmLabel={actionDialogContent?.confirmLabel}
@@ -361,7 +370,7 @@ export function OwnerBookingDetailPage() {
       />
 
       <Modal
-        isOpen={activeAction === 'reject'}
+        isOpen={activeAction === 'reject' && allowedActions.includes('reject')}
         title="Từ chối booking"
         onClose={closeActionDialog}
         footer={(

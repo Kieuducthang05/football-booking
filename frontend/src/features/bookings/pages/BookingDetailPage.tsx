@@ -30,6 +30,7 @@ function readBookingId(value: string | undefined) {
 
 function formatCreatedAt(value: string) {
   return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(value))
@@ -106,7 +107,13 @@ export function BookingDetailPage() {
   }
 
   const booking = bookingQuery.data
-  const isCancellable = canCancelBooking(booking.status)
+  const fixed = booking.pricingMode === 'FIXED_SLOT'
+  const isCancellable = canCancelBooking(booking.status) && (fixed
+    ? booking.allowedActions?.includes('CANCEL') && (
+      booking.source === 'ONLINE_BOOKING' && booking.status === 'PENDING_PAYMENT'
+      || booking.status === 'CONFIRMED' && (booking.source === 'OFFLINE_BOOKING' || booking.source === 'ONLINE_BOOKING')
+    )
+    : booking.allowedActions == null || booking.allowedActions.includes('CANCEL'))
 
   return (
     <PageContainer className="booking-detail-page">
@@ -165,6 +172,9 @@ export function BookingDetailPage() {
           </section>
         </div>
 
+        {fixed && booking.status === 'CONFIRMED' && booking.cancellationPolicySnapshot === null && (
+          <p>Booking thiếu chính sách hủy tại thời điểm đặt.</p>
+        )}
         <footer className="booking-detail-card__actions">
           <Link className="button button--secondary" to="/bookings">Về danh sách</Link>
           {isCancellable && booking.pricingMode === 'FIXED_SLOT' && (
@@ -187,6 +197,8 @@ export function BookingDetailPage() {
         bookingStatus={booking.status}
         source={booking.source}
         expiresAt={booking.expiresAt}
+        serverTime={booking.serverTime}
+        allowedActions={booking.allowedActions ?? (fixed ? [] : undefined)}
       />
 
       {booking.status === 'COMPLETED' && (
@@ -194,7 +206,7 @@ export function BookingDetailPage() {
       )}
 
       <ConfirmDialog
-        isOpen={isCancelOpen}
+        isOpen={isCancelOpen && !!isCancellable && !fixed}
         title="Xác nhận hủy booking"
         message={`Bạn có chắc muốn hủy booking ${booking.bookingCode}? Hành động này không thể hoàn tác.`}
         confirmLabel="Hủy booking"

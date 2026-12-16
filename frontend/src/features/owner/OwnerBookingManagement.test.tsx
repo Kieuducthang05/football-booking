@@ -511,6 +511,28 @@ describe('owner booking detail actions', () => {
     )).toBeInTheDocument()
   })
 
+  it('never offers legacy confirmation on a fixed slot and keeps server financial evidence visible', async () => {
+    vi.mocked(getOwnerBooking).mockResolvedValue({
+      ...pendingBooking, pricingMode: 'FIXED_SLOT', source: 'ONLINE_BOOKING', allowedActions: [],
+      paymentSummary: { method: 'MOCK', status: 'PAID', amount: 400000,
+        refunds: [{ id: 2, status: 'REFUND_PENDING', amount: 200000 }] },
+    })
+    renderOwnerRoute('/owner/bookings/101', '/owner/bookings/:id', <OwnerBookingDetailPage />)
+    expect(await screen.findByText(/không phát sinh giao dịch thật/)).toBeVisible()
+    expect(screen.getByText(/Đang chờ hoàn mô phỏng.*200.000/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Xác nhận booking|Từ chối booking|Hủy booking/ })).toBeNull()
+  })
+
+  it('denies fixed-slot cash and cancellation when the server action set is empty', async () => {
+    vi.mocked(getOwnerBooking).mockResolvedValue({
+      ...pendingBooking, pricingMode: 'FIXED_SLOT', source: 'OFFLINE_BOOKING', status: 'CONFIRMED',
+      allowedActions: [], ownerActions: { paymentStatus: 'UNPAID', cancel: true, complete: false, markPaid: true },
+    })
+    renderOwnerRoute('/owner/bookings/101', '/owner/bookings/:id', <OwnerBookingDetailPage />)
+    expect(await screen.findByText('Chưa thu tiền')).toBeVisible()
+    expect(screen.queryByRole('button', { name: /Ghi nhận thu tiền|Hủy booking|Đánh dấu hoàn thành/ })).toBeNull()
+  })
+
   it('requires receipt details and submits only once when the server allows cash', async () => {
     const booking: OwnerBooking = {
       ...pendingBooking, source: 'OFFLINE_BOOKING', status: 'CONFIRMED',

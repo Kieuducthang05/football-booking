@@ -1,5 +1,5 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,7 +9,7 @@ import {
   getMyBooking,
   getMyBookings,
 } from '../api/bookingApi'
-import { bookingQueryKeys } from '../hooks/useBooking'
+import { availabilityQueryKeys, bookingQueryKeys } from '../hooks/useBooking'
 import type { Booking, BookingStatus } from '../types/booking'
 import { BookingDetailPage } from './BookingDetailPage'
 import { MyBookingsPage } from './MyBookingsPage'
@@ -117,6 +117,34 @@ describe('customer bookings', () => {
     expect(await screen.findByText('Hoàn thành', {}, { timeout: 3_000 })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Hủy booking' })).not.toBeInTheDocument()
     expect(mockedCancelMyBooking).not.toHaveBeenCalled()
+  })
+
+  it('refreshes active calendars only after the server reports expiry and removes revoked actions', async () => {
+    const current: Booking = {
+      ...booking(1), pricingMode: 'FIXED_SLOT', source: 'ONLINE_BOOKING', allowedActions: ['CANCEL'],
+    }
+    mockedGetMyBooking.mockResolvedValueOnce(current).mockResolvedValue({
+      ...current, status: 'EXPIRED', allowedActions: [],
+    })
+    const client = createQueryClient()
+    client.setQueryData(['payment-capabilities'], { bookingCancellation: true })
+    client.setQueryDefaults(['payment-capabilities'], { staleTime: Infinity })
+    const calendars = [availabilityQueryKeys.detail(21, current.bookingDate), availabilityQueryKeys.stadium(1, current.bookingDate)]
+    const requests = calendars.map(() => vi.fn().mockResolvedValue([]))
+    const unsubscribe = calendars.map((queryKey, i) =>
+      new QueryObserver(client, { queryKey, queryFn: requests[i] }).subscribe(() => {}))
+    try {
+      renderDetail(client)
+      expect(await screen.findByRole('button', { name: 'Hủy booking' })).toBeVisible()
+      requests.forEach(request => expect(request).toHaveBeenCalledTimes(1))
+      await client.invalidateQueries({ queryKey: bookingQueryKeys.detail(1) })
+      expect(await screen.findByText('Đã hết hạn')).toBeVisible()
+      await waitFor(() => requests.forEach(request => expect(request).toHaveBeenCalledTimes(2)))
+      expect(screen.queryByRole('button', { name: 'Hủy booking' })).toBeNull()
+      expect(mockedCancelMyBooking).not.toHaveBeenCalled()
+    } finally {
+      unsubscribe.forEach(stop => stop())
+    }
   })
 
   it('confirms cancellation and updates list/detail query data', async () => {

@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { apiClient } from '../../../api/apiClient'
 import { ApiError } from '../../../api/apiError'
 import { Modal } from '../../../components/ui'
+import { bookingError } from './bookingErrors'
 import { getCapabilities } from '../../payments/api/mockCheckout'
 import { paymentQueryKeys } from '../../payments/hooks/usePayments'
 import { ownerBookingQueryKeys } from '../../owner/hooks/useOwnerBookings'
@@ -37,7 +38,7 @@ export function CancellationAction({ bookingId, owner = false }: { bookingId: nu
   const capabilities = useQuery({
     queryKey: ['payment-capabilities'], queryFn: getCapabilities, retry: false,
   })
-  const enabled = capabilities.data?.bookingCancellation === true
+  const enabled = capabilities.isSuccess && capabilities.data?.bookingCancellation === true
   const path = (owner ? '/api/owner/bookings/' : '/api/bookings/') + bookingId
   const preview = useQuery({
     queryKey: ['cancellation-preview', path],
@@ -86,17 +87,17 @@ export function CancellationAction({ bookingId, owner = false }: { bookingId: nu
         </>
       }>
         {error ? <>
-          <p role="alert">{(error instanceof ApiError && errors[error.code]) || 'Không thể xác nhận hủy. Hãy kiểm tra lại booking.'}</p>
+          <p role="alert">{(error instanceof ApiError && errors[error.code]) || bookingError(error, owner) || 'Không thể xác nhận hủy. Hãy kiểm tra lại booking.'}</p>
           <button type="button" className="button button--secondary" onClick={() => {
             cancel.reset()
             void preview.refetch()
           }}>Xem lại mức hoàn</button>
         </> : preview.isFetching ? <p>Đang tính mức hoàn…</p> : quote && <>
-          <p>Khung giờ sẽ được mở lại. Bạn không thể hoàn tác sau khi hủy.</p>
+          <p>Lượt giữ sân sẽ được giải phóng. Bạn không thể hoàn tác sau khi hủy.</p>
           {quote.method === 'MOCK' && <p>Thanh toán mô phỏng — không phát sinh giao dịch thật</p>}
           {quote.paidAmount > 0 ? <>
             <p>Đã thu {formatBookingPrice(quote.paidAmount)} · Mức hoàn {quote.refundPercentage}%</p>
-            <p><strong>Được hoàn {formatBookingPrice(quote.entitlement)}</strong></p>
+            <p><strong>Được hoàn {formatBookingPrice(quote.entitlement)}{quote.method === 'MOCK' && ' (mô phỏng)'}</strong></p>
             {quote.newRefund !== quote.entitlement && <p>Khoản hoàn bổ sung {formatBookingPrice(quote.newRefund)}</p>}
             {quote.newRefund > 0 && <p>{quote.method === 'CASH'
               ? 'Chủ sân cần giao tiền mặt và xác nhận riêng.'

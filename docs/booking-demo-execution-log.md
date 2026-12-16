@@ -14,8 +14,8 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 | BD-05 | DONE | [HTTP, Chromium, rollback và hồi quy](evidence/bd-05/README.md) |
 | BD-06 | DONE | [V46, expiry và callback MOCK](evidence/bd-06/README.md) |
 | BD-07 | DONE | [V47, Owner offline và completion](evidence/bd-07/README.md) |
-| BD-08 | Chưa mở | Ngoài phạm vi lượt BD-07 |
-| BD-09 | BLOCKED_DEPENDENCY | Chờ BD-08; DT-01..32 chưa chạy |
+| BD-08 | DONE | [DT-23/24, quyền và trạng thái sau reload](evidence/bd-08/README.md) |
+| BD-09 | Chưa mở | Ngoài phạm vi lượt BD-08 |
 | BD-10 | BLOCKED_DEPENDENCY | Chờ BD-09; chưa có runbook thực thi hoặc DEMO_READY |
 
 ## BD-00 — 2026-12-15
@@ -191,3 +191,20 @@ Worktree e2c1 sạch, detached. HEAD, origin/main và ls-remote cùng 926f33e353
 - Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, [449/449 trong 68 suite](evidence/bd-07/result.json), 0 failure/error/skip, JAR PASS. [Danh sách test](evidence/bd-07/suites.json) gồm migration, 22 S2-07, VNPay, CASH ACK và BD-05/06. Browser IT chạy riêng.
 - [Preflight](evidence/bd-07/push-preflight.json) sau clean verify khớp parent 926f33e. GitHub Actions liệt kê cả backend-ci.yml nhưng tree chỉ có ci.yml khớp blob local. Không có hook active, deployment, environment hay dấu hiệu tự deploy. CI parent lỗi backend exit 126, wrapper mode 100644 và frontend StadiumCard dòng 24. Giữ nguyên CI và hai phần này.
 - Một commit detached, push thường HEAD:refs/heads/main. Biên nhận sau push tại docs/evidence/bd-07/remote-verification.json để untracked. Không xác nhận CI xanh, toàn bộ Playwright, settlement/payout, S2-08 production hoặc DEMO_READY. Không mở BD-08.
+
+## BD-08 — IN_PROGRESS — 2026-12-16 16:51 +07:00
+
+Worktree d701 detached sạch tại f561014d812d60e7cf9e6a3207bc6d6d3f0e2bfb, khớp refs/remotes/origin/main và receipt BD-07 lúc 15:57 +07. Chỉ DT-23/24. Kiểm tra thao tác theo quyền và Clock, nhãn MOCK, trạng thái sau reload, lịch trống và lỗi. Giữ S2-07, V47 và CI.
+
+### BD-08 — VERIFYING → FIXING → VERIFYING
+
+- Base đã cài phụ thuộc bằng npm ci offline. Vite không đọc được thư mục cha trong sandbox, build và test nhỏ dừng ở config, exit 1. Chạy lại theo quyền nền tảng trước khi sửa mã, build exit 0 và StadiumCard 1/1. Docker pipe cũng bị chặn trong sandbox, kiểm tra lại Docker Desktop 28.0.4 ngoài sandbox. Không thay quyền hoặc cấu hình CI.
+- [30 file nguồn và test](evidence/bd-08/tested-source.json). GET chi tiết Customer và Owner thêm allowedActions, serverTime và paymentSummary. Giữ ownerActions. UI cập nhật lịch, lỗi và trạng thái lưu bền, chặn thao tác ngoài vai trò và giữ countdown chỉ để hiển thị. Không đổi migration, worker hoặc API lệnh.
+- [Targeted](evidence/bd-08/targeted.txt) lần đầu 13/13 exit 0. Lượt journey 2/3 exit 1. Tại expiresAt của POST dự kiến chỉ còn CANCEL nhưng GET vẫn có MOCK_CHECKOUT. PostgreSQL làm tròn TIMESTAMPTZ tới microsecond, POST dùng Instant chưa làm tròn. Chuẩn hóa thời điểm tạo online theo microsecond trước khi chốt hạn. Thêm fixture dư 900 ns, đối chiếu POST và DB, kiểm tra ngay trước hạn 1 ns và đúng hạn. Lượt actions 25/25 exit 0.
+- [Build và Vitest](evidence/bd-08/frontend.txt) chọn lọc 44/44 rồi 53/53 và đầy đủ 131/131 trong 35 file, exit 0. Chỉ Vitest dùng VITE_API_BASE_URL=http://localhost:8080. [Chromium](evidence/bd-08/chromium.txt) 6 IT cùng 2 HTTP, 8/8 exit 0. Booking 3 từ chọn ca và snapshot v1 qua thanh toán, hủy, refund 1 và ca trống trở lại trên lịch. Đã chọn ca lần nữa để kiểm tra khả dụng, không tạo đơn thứ hai.
+
+### BD-08 — DONE — 2026-12-16 (+07:00)
+
+- DT-23/24 đạt. [Ma trận và cách chạy](evidence/bd-08/README.md). Từ root chạy mvn.cmd -f backend/pom.xml clean verify, exit 0, [451/451 trong 69 suite](evidence/bd-08/result.json), 0 failure/error/skip. [Maven và JAR](evidence/bd-08/backend.txt) · [Tên test](evidence/bd-08/suites.json). Có 22 test S2-07, VNPay, migration và PostgreSQL riêng. Không cộng sáu browser IT vào tổng.
+- Plugin GitHub trả 404. [Đối chiếu Git đã xác thực và API GitHub](evidence/bd-08/push-preflight.json) trên parent f561014. Tree chỉ có ci.yml, đúng blob đã đọc, không thấy tự deploy. CI parent lỗi wrapper mode 100644 exit 126 và StadiumCard dòng 24 với localhost:3000 thay cho localhost:8080. Giữ nguyên workflow, wrapper và test đó.
+- Bàn giao đúng một commit detached và push thường HEAD:refs/heads/main khi parent còn khớp. Biên nhận SHA và CI sau push để ngoài commit tại docs/evidence/bd-08/remote-verification.json. Không xác nhận toàn bộ Playwright, CI xanh, tiền thật hoặc DEMO_READY. Dừng sau BD-08.

@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
+import java.util.Set;
+
+import com.footballbooking.payment.domain.PaymentMethod;
+import com.footballbooking.payment.domain.RefundStatus;
 
 import com.footballbooking.booking.domain.Booking;
 import com.footballbooking.booking.domain.BookingPricingMode;
@@ -51,15 +56,24 @@ public record BookingResponse(
 		Instant cancelledAt,
 		Instant createdAt,
 		Instant updatedAt,
-		OwnerActions ownerActions) {
+		OwnerActions ownerActions,
+		Instant serverTime,
+		Set<Action> allowedActions,
+		PaymentSummary paymentSummary) {
+
+	public enum Action { MOCK_CHECKOUT, CANCEL, MARK_PAID, COMPLETE, VNPAY }
+	public record RefundSummary(Long id, BigDecimal amount, RefundStatus status) {}
+	public record PaymentSummary(PaymentMethod method, PaymentStatus status, BigDecimal amount,
+			List<RefundSummary> refunds) {}
 
 	public record OwnerActions(PaymentStatus paymentStatus, boolean cancel, boolean markPaid, boolean complete) {}
 
 	public static BookingResponse from(Booking booking) {
-		return from(booking, null);
+		return from(booking, null, null, null, null);
 	}
 
-	public static BookingResponse from(Booking booking, OwnerActions actions) {
+	public static BookingResponse from(Booking booking, OwnerActions actions, Instant serverTime,
+			Set<Action> allowedActions, PaymentSummary paymentSummary) {
 		var financialSnapshot = booking.getFinancialSnapshot();
 		var temporalSnapshot = booking.getTemporalSnapshot();
 		return new BookingResponse(
@@ -102,6 +116,6 @@ public record BookingResponse(
 				booking.getCompletedAt(),
 				booking.getCancelledAt(),
 				booking.getCreatedAt(),
-				booking.getUpdatedAt(), actions);
+				booking.getUpdatedAt(), actions, serverTime, allowedActions, paymentSummary);
 	}
 }

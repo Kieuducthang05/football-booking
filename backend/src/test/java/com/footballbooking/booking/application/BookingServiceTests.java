@@ -57,7 +57,7 @@ class BookingServiceTests {
 				currentUserProvider,
 				eventPublisher,
 				new SecureRandom(),
-				clock);
+				clock, mock(BookingDetailView.class));
 		CreateBookingRequest request = new CreateBookingRequest(
 				1L,
 				LocalDate.of(2026, 7, 20),

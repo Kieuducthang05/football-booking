@@ -7,6 +7,8 @@ import {
   formatBookingPrice,
   formatBookingTime,
 } from '../components'
+import { useMyBooking } from '../hooks/useBooking'
+import { BookingStatusBadge } from '../components/BookingStatusBadge'
 import type { Booking } from '../types/booking'
 
 export interface BookingSuccessLocationState {
@@ -27,7 +29,9 @@ function isSuccessLocationState(value: unknown): value is BookingSuccessLocation
 export function BookingSuccessPage() {
   const location = useLocation()
 
-  if (!isSuccessLocationState(location.state)) {
+  const state = isSuccessLocationState(location.state) ? location.state : undefined
+  const detail = useMyBooking(state?.booking.source ? state.booking.id : undefined)
+  if (!state) {
     return (
       <PageContainer className="booking-success-page">
         <EmptyState
@@ -39,7 +43,8 @@ export function BookingSuccessPage() {
     )
   }
 
-  const { booking, fieldName, stadiumName } = location.state
+  const { fieldName, stadiumName } = state
+  const booking = detail.data ?? state.booking
 
   return (
     <PageContainer className="booking-success-page">
@@ -67,7 +72,7 @@ export function BookingSuccessPage() {
               )}</dd>
             </div>
           )}
-          <div><dt>Trạng thái</dt><dd>{booking.status}</dd></div>
+          <div><dt>Trạng thái</dt><dd>{detail.isError ? 'Chưa cập nhật được trạng thái' : <BookingStatusBadge status={booking.status} />}</dd></div>
           <div className="booking-success-details__total">
             <dt>Tổng tiền máy chủ xác nhận</dt>
             <dd>{formatBookingPrice(booking.totalPrice)}</dd>

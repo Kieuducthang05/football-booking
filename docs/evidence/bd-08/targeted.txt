@@ -1,0 +1,48 @@
+== initial ==
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.601 s -- in com.footballbooking.booking.application.BookingServiceTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.67 s -- in com.footballbooking.demo.CancellationHttpTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.424 s -- in com.footballbooking.demo.OfflineHttpTests
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  51.098 s
+[INFO] Finished at: 2026-12-16T16:52:39+07:00
+== journey ==
+[ERROR] Tests run: 2, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 20.00 s <<< FAILURE! -- in com.footballbooking.demo.BookingActionsHttpTests
+Expecting actual:
+  ["MOCK_CHECKOUT", "CANCEL"]
+to contain exactly in any order:
+  ["CANCEL"]
+but the following elements were unexpected:
+  ["MOCK_CHECKOUT"]
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.490 s -- in com.footballbooking.demo.BookingExperienceBrowserIT
+Expecting actual:
+  ["MOCK_CHECKOUT", "CANCEL"]
+to contain exactly in any order:
+  ["CANCEL"]
+but the following elements were unexpected:
+  ["MOCK_CHECKOUT"]
+[ERROR] Tests run: 3, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  37.829 s
+[INFO] Finished at: 2026-12-16T16:56:25+07:00
+== actions ==
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.85 s -- in com.footballbooking.demo.BookingActionsHttpTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.38 s -- in com.footballbooking.demo.CancellationHttpTests
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.09 s -- in com.footballbooking.demo.ExpiryHttpTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.837 s -- in com.footballbooking.demo.OfflineHttpTests
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:03 min
+[INFO] Finished at: 2026-12-16T16:58:18+07:00
+== browser ==
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.51 s -- in com.footballbooking.demo.BookingActionsHttpTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.137 s -- in com.footballbooking.demo.BookingExperienceBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.52 s -- in com.footballbooking.demo.CancellationBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.029 s -- in com.footballbooking.demo.DemoRefundBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.324 s -- in com.footballbooking.demo.ExpiryBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.94 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.343 s -- in com.footballbooking.demo.OfflineBrowserIT
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:23 min
+[INFO] Finished at: 2026-12-16T17:01:58+07:00

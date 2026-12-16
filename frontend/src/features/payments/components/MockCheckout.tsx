@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 
 import { ApiError } from '../../../api/apiError'
 import { ErrorMessage, LoadingSpinner } from '../../../components/ui'
+import { bookingError } from '../../bookings/components/bookingErrors'
 import { formatBookingPrice } from '../../bookings/components'
 import { bookingQueryKeys } from '../../bookings/hooks/useBooking'
-import type { BookingStatus } from '../../bookings/types/booking'
+import type { Booking, BookingStatus } from '../../bookings/types/booking'
 import { checkout, getMockState, type MockCommand } from '../api/mockCheckout'
 import { paymentQueryKeys } from '../hooks/usePayments'
 import type { RefundStatus } from '../types/payment'
@@ -18,6 +19,7 @@ const refundLabels: Record<RefundStatus, string> = {
 }
 
 const errors: Record<string, string> = {
+  MOCK_BOOKING_INELIGIBLE: 'Cần kiểm tra nguồn đặt, chính sách hủy và giá đã chốt của booking.',
   MOCK_PAYMENT_NOT_OPEN: 'Đã hết hạn hoặc booking không còn chờ thanh toán.',
   MOCK_ATTEMPT_UNRESOLVED: 'Lần thanh toán trước chưa có kết quả cuối cùng.',
   MOCK_RETRY_INVALID: 'Lần thử lại không khớp với lần thất bại gần nhất.',
@@ -29,28 +31,44 @@ interface Props {
   bookingId: number
   bookingStatus: BookingStatus
   expiresAt?: string | null
+  serverTime?: Booking['serverTime']
+  allowedActions?: Booking['allowedActions']
   enabled: boolean
 }
 
-export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: Props) {
+function Countdown({ expiresAt, serverTime }: Pick<Props, 'expiresAt' | 'serverTime'>) {
+  const duration = Date.parse(expiresAt ?? '') - Date.parse(serverTime ?? '')
+  const [elapsed, setElapsed] = useState(0)
+  useEffect(() => {
+    if (!(duration > 0)) return
+    const start = performance.now()
+    const timer = setInterval(() => {
+      const ms = performance.now() - start
+      setElapsed(ms)
+      if (ms >= duration) clearInterval(timer)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [duration])
+  if (!Number.isFinite(duration)) return null
+  const seconds = Math.max(0, Math.ceil((duration - elapsed) / 1000))
+  const digits = (n: number) => String(n).padStart(2, '0')
+  return <p role="timer">Thời gian thanh toán còn lại {digits(Math.floor(seconds / 60))}:{digits(seconds % 60)}
+    {seconds === 0 && ' · Chờ cập nhật từ máy chủ.'}</p>
+}
+
+export function MockCheckout({ bookingId, bookingStatus, expiresAt, serverTime, allowedActions, enabled }: Props) {
   const sending = useRef(false)
   const client = useQueryClient()
   const state = useQuery({
     queryKey: [...paymentQueryKeys.booking(bookingId), 'mock'],
     queryFn: () => getMockState(bookingId),
     enabled,
+    refetchInterval: query => bookingStatus === 'PENDING_PAYMENT'
+      || query.state.data?.payment?.refunds?.some(r => r.status === 'REFUND_PENDING') ? 15000 : false,
     retry: false,
   })
   const [outcome, setOutcome] = useState<MockCommand['outcome']>('SUCCESS')
-  const [expired, setExpired] = useState(true)
-  useEffect(() => {
-    const remaining = Date.parse(expiresAt ?? '') - Date.now()
-    setExpired(!(remaining > 0))
-    if (remaining > 0) {
-      const timer = setTimeout(() => setExpired(true), remaining)
-      return () => clearTimeout(timer)
-    }
-  }, [expiresAt])
+  const canCheckout = allowedActions?.includes('MOCK_CHECKOUT') === true
 
   const refresh = () => Promise.all([
     client.invalidateQueries({ queryKey: paymentQueryKeys.booking(bookingId) }),
@@ -68,7 +86,7 @@ export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: P
   const unresolved = last?.outcome === 'TIMEOUT'
   const resume = last?.outcome === 'SUCCESS' && last.effectStatus === 'NOT_APPLIED'
   const busy = submit.isPending || state.isFetching
-  const error = submit.error instanceof ApiError ? errors[submit.error.code] : undefined
+  const error = submit.error instanceof ApiError ? errors[submit.error.code] ?? bookingError(submit.error) : undefined
 
   function send() {
     if (busy || sending.current) return
@@ -100,12 +118,14 @@ export function MockCheckout({ bookingId, bookingStatus, expiresAt, enabled }: P
                 ))}
                 {retry && <p>Lần thanh toán gần nhất thất bại.</p>}
                 {unresolved && <p>Chưa rõ kết quả do quá thời gian chờ. Không tạo giao dịch mới.</p>}
-                {resume && <p>Đã nhận kết quả thành công. Cần xác nhận lại cùng giao dịch.</p>}
+                {pending && resume && canCheckout && <p>Đã nhận kết quả thành công. Cần xác nhận lại cùng giao dịch.</p>}
                 {last && <small>Mã lần thanh toán {last.attemptId}</small>}
               </article>
             )}
-            {pending && expired && <p>Cửa sổ thanh toán đã đóng.</p>}
-            {pending && !expired && (!last || retry || resume) && (
+            {!payment && <p>Booking chưa có giao dịch thanh toán.</p>}
+            {pending && <Countdown key={String(serverTime) + expiresAt} expiresAt={expiresAt} serverTime={serverTime} />}
+            {pending && !unresolved && !canCheckout && <p>Cửa sổ thanh toán đã đóng hoặc chưa được máy chủ cho phép.</p>}
+            {pending && canCheckout && !review && (!last || retry || resume) && (
               <div className="payment-create">
                 {!resume && (
                   <label>Kết quả mô phỏng

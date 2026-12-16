@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query'
 
+import { detailInterval, refreshAvailability, useBookingChanges } from '../../bookings/hooks/useBooking'
 import {
   completeOwnerBooking,
   confirmOwnerBooking,
@@ -42,14 +43,16 @@ export function useOwnerBookings(filters: OwnerBookingFilters) {
 }
 
 export function useOwnerBooking(bookingId: number | undefined) {
-  return useQuery({
+  const query = useQuery({
     queryKey: ownerBookingQueryKeys.detail(bookingId ?? 0),
     queryFn: () => getOwnerBooking(bookingId as number),
-    refetchInterval: query => query.state.data?.status === 'CONFIRMED' ? 15000 : false,
+    refetchInterval: query => detailInterval(query.state.data),
     enabled: bookingId !== undefined
       && Number.isSafeInteger(bookingId)
       && bookingId > 0,
   })
+  useBookingChanges(query.data)
+  return query
 }
 
 export function useOwnerBookingCatalog() {
@@ -66,7 +69,7 @@ export function useCreateOwnerOfflineBooking() {
     mutationFn: (request: CreateOwnerOfflineBookingRequest) => (
       createOwnerOfflineBooking(request)
     ),
-    onSuccess: async (booking) => {
+    onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: ownerBookingQueryKeys.lists(),
@@ -74,9 +77,7 @@ export function useCreateOwnerOfflineBooking() {
         queryClient.invalidateQueries({
           queryKey: ['owner-dashboard'],
         }),
-        queryClient.invalidateQueries({
-          queryKey: ['field-availability', booking.fieldId, booking.bookingDate],
-        }),
+        refreshAvailability(queryClient),
       ])
     },
   })
@@ -108,6 +109,7 @@ export function useOwnerBookingStatusAction(bookingId: number) {
     },
     onSettled: async () => {
       await Promise.all([
+        refreshAvailability(queryClient),
         queryClient.invalidateQueries({
           queryKey: ownerBookingQueryKeys.lists(),
         }),

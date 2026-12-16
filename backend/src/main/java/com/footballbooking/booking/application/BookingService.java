@@ -63,6 +63,7 @@ public class BookingService {
 	private final ApplicationEventPublisher eventPublisher;
 	private final SecureRandom secureRandom;
 	private final Clock clock;
+	private final BookingDetailView details;
 
 	public BookingService(
 			BookingRepository bookingRepository,
@@ -76,7 +77,9 @@ public class BookingService {
 			CurrentUserProvider currentUserProvider,
 			ApplicationEventPublisher eventPublisher,
 			SecureRandom secureRandom,
-			Clock clock) {
+			Clock clock,
+			BookingDetailView details) {
+		this.details = details;
 		this.bookingRepository = bookingRepository;
 		this.statusHistoryRepository = statusHistoryRepository;
 		this.transitionService = transitionService;
@@ -140,7 +143,7 @@ public class BookingService {
 
 	@Transactional(readOnly = true)
 	public BookingResponse getMine(Long bookingId) {
-		return BookingResponse.from(bookingRepository.findByIdAndCustomerId(
+		return details.forCustomer(bookingRepository.findByIdAndCustomerId(
 				bookingId,
 				currentUserProvider.requireUserId())
 				.orElseThrow(() -> new ResourceNotFoundException("Booking not found")));
@@ -235,7 +238,8 @@ public class BookingService {
 			FixedSlotBookingSnapshot slot = fixedSlotBookingResolver.resolve(
 					field.getId(), intent.bookingDate(), intent.slotTemplateId());
 			var policySnapshot = cancellationPolicyGate.requireValidSnapshot(field.getStadium());
-			Instant creationInstant = clock.instant();
+			// Return the same deadline on POST and GET (PostgreSQL TIMESTAMPTZ precision).
+			Instant creationInstant = clock.instant().plusNanos(500).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
 			booking = Booking.createOnlineFixedSlot(
 					generateBookingCode(),
 					customer,

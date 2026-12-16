@@ -13,6 +13,10 @@ public class CapabilitiesController {
     @GetMapping("/api/capabilities")
     @Operation(summary = "Payment capabilities; observation storage does not imply checkout or payment confirmation")
     public Capabilities capabilities() {
+        return current(env);
+    }
+
+    public static Capabilities current(Environment env) {
         boolean demo = env.matchesProfiles("demo");
         boolean observations = demo && env.getProperty("app.payment.mock.enabled", Boolean.class, false);
         return new Capabilities(demo ? "MOCK" : "VNPAY", observations, observations, observations, observations,

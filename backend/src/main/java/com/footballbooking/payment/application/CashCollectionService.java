@@ -44,13 +44,9 @@ public class CashCollectionService {
 
     record Result(Payment payment, boolean applied) {}
 
-    // Called only for the authenticated stadium owner's detail projection.
-    public OwnerActions actions(Booking booking) {
-        if (booking.getOccupancyReference() == null) return null;
-        var rows = payments.findAllByBookingIdOrderByCreatedAtDescIdDesc(booking.getId());
-        if (rows.size() != 1) return null;
+    public OwnerActions actions(Booking booking, List<Payment> rows, Instant now) {
+        if (booking.getOccupancyReference() == null || rows.size() != 1) return null;
         var payment = rows.getFirst();
-        var now = clock.instant();
         boolean cancellable = confirmed(booking) && booking.getStartAt() != null
                 && now.isBefore(booking.getStartAt()) && booking.getCancellationPolicySnapshot() != null;
         if (!offline(booking) || !cash(rows)) {

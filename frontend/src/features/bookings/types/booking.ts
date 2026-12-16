@@ -1,3 +1,6 @@
+import type { Payment, Refund } from '../../payments/types/payment'
+
+export type BookingAction = 'MOCK_CHECKOUT' | 'CANCEL' | 'MARK_PAID' | 'COMPLETE' | 'VNPAY'
 export type BookingPricingMode = 'FIXED_SLOT' | 'HOURLY_LEGACY'
 export type SlotAvailabilityStatus =
   | 'AVAILABLE'
@@ -67,6 +70,12 @@ export interface Booking {
   slotTemplateId: number | null
   durationMinutes: number | null
   fixedSlotPrice: number | null
+  cancellationPolicySnapshot?: { policyVersion: number } | null
+  allowedActions?: BookingAction[] | null
+  serverTime?: string | null
+  paymentSummary?: Pick<Payment, 'method' | 'status' | 'amount'> & {
+    refunds: Pick<Refund, 'id' | 'amount' | 'status'>[]
+  } | null
   expiresAt?: string | null
   source?: 'ONLINE_BOOKING' | 'OFFLINE_BOOKING' | null
   status: BookingStatus

@@ -12,10 +12,11 @@ const enabled = { paymentMode: 'MOCK', mockObservations: true, mockCheckout: tru
 const payment = { id: 7, bookingId: 3, method: 'MOCK', provider: 'MOCK', amount: 150000, status: 'PENDING' }
 const failure = { attemptId: 'previous', outcome: 'FAILURE', commandKey: 'original', effectStatus: 'NOT_APPLIED' }
 
-function mount(expires = Date.now() + 600000) {
+function mount(expires = Date.now() + 600000, allowed = true) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(<QueryClientProvider client={client}>
     <BookingPaymentPanel bookingId={3} bookingStatus="PENDING_PAYMENT" source="ONLINE_BOOKING"
+      allowedActions={allowed ? ['MOCK_CHECKOUT'] : []} serverTime={new Date().toISOString()}
       expiresAt={new Date(expires).toISOString()} />
   </QueryClientProvider>)
 }
@@ -90,7 +91,7 @@ it('resumes unapplied success by replaying the original key', async () => {
 it('withholds retry at expiry', async () => {
   get.mockResolvedValueOnce({ data: enabled }).mockResolvedValueOnce({ data: [payment] })
     .mockResolvedValueOnce({ data: [failure] })
-  mount(Date.now())
+  mount(Date.now(), false)
   expect(await screen.findByText(/đã đóng/)).toBeVisible()
   expect(screen.queryByRole('combobox')).toBeNull()
 })
@@ -125,6 +126,29 @@ it('keeps applied payment and review visible despite out-of-order callbacks', as
   expect(await screen.findByText('Đã thanh toán mô phỏng.')).toBeVisible()
   expect(screen.getByText(/giao dịch mô phỏng khác cần kiểm tra/)).toBeVisible()
   expect(screen.queryByText(/thất bại|Chưa rõ kết quả/)).toBeNull()
+  expect(screen.queryByRole('combobox')).toBeNull()
+  expect(post).not.toHaveBeenCalled()
+})
+
+it('uses the server interval across client clock skew and does not issue a transition at zero', async () => {
+  get.mockResolvedValueOnce({ data: enabled }).mockResolvedValueOnce({ data: [] })
+  const client = new QueryClient()
+  render(<QueryClientProvider client={client}>
+    <BookingPaymentPanel bookingId={3} bookingStatus="PENDING_PAYMENT" source="ONLINE_BOOKING"
+      serverTime="2020-01-01T00:00:00Z" expiresAt="2020-01-01T00:00:01Z" allowedActions={['MOCK_CHECKOUT']} />
+  </QueryClientProvider>)
+  expect(await screen.findByRole('timer')).toHaveTextContent('00:01')
+  await waitFor(() => expect(screen.getByRole('timer')).toHaveTextContent('00:00'), { timeout: 3000 })
+  expect(screen.getByRole('button', { name: 'Thanh toán mô phỏng' })).toBeEnabled()
+  expect(screen.queryByText('Đã hết hạn')).toBeNull()
+  expect(post).not.toHaveBeenCalled()
+  expect(get).toHaveBeenCalledTimes(2)
+})
+
+it('cannot infer permission from a future deadline and capability alone', async () => {
+  get.mockResolvedValueOnce({ data: enabled }).mockResolvedValueOnce({ data: [] })
+  mount(Date.now() + 600000, false)
+  expect(await screen.findByRole('timer')).toBeVisible()
   expect(screen.queryByRole('combobox')).toBeNull()
   expect(post).not.toHaveBeenCalled()
 })

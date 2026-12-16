@@ -1,0 +1,17 @@
+BD03 browser login OK 151.0.7922.34
+BD03 real create + SUCCESS double-click + reload PAID/CONFIRMED OK
+BD03 FAILURE + reload + explicit retryOf + SUCCESS + reload OK
+BD03 TIMEOUT + read + reload PENDING, no additional charge OK
+BD04 Chromium 151.0.7922.34 customer login + pending OK
+BD04 FAILURE refresh + reload OK
+BD04 TIMEOUT refresh + reload OK
+BD04 ACK_SUCCESS refresh + reload OK
+BD05 Chromium 151.0.7922.34 customer /Chưa ghi nhận thanh toán/ cancel + reload OK
+BD05 Chromium 151.0.7922.34 customer /Được hoàn 75\.000/ cancel + reload OK
+BD05 Chromium 151.0.7922.34 owner /Được hoàn 150\.000/ cancel + reload OK
+BD06 Chromium 151.0.7922.34 initial expired + paid + full pending + review OK
+BD06 Chromium 151.0.7922.34 reload expired + paid + full pending + review OK
+BD07 Chromium 151.0.7922.34 America/Los_Angeles owner create, collect and reload OK, ready for endAt
+BD07 Owner manual completion at endAt, paid evidence after reload, two PATCH requests OK
+BD08 Chromium 151.0.7922.34 2026-12-21 06:00 Field 1 booking 3 policy v1 PENDING_PAYMENT + occupied
+BD08 booking 3 PAID CONFIRMED reload -> CANCELLED refund 1 75000 PENDING -> ADMIN ACK_SUCCESS REFUNDED reload -> 06:00 Field 1 available

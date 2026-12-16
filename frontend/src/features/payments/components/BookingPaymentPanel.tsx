@@ -18,6 +18,8 @@ interface BookingPaymentPanelProps {
   bookingId: number
   bookingStatus: BookingStatus
   source?: Booking['source']
+  allowedActions?: Booking['allowedActions']
+  serverTime?: Booking['serverTime']
   expiresAt?: string | null
 }
 
@@ -57,6 +59,7 @@ function formatPaymentAmount(amount: number) {
 
 function formatPaymentTime(value: string) {
   return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
     dateStyle: 'short',
     timeStyle: 'short',
   }).format(new Date(value))
@@ -99,7 +102,7 @@ function getPaymentMessage(payment: Payment) {
   return 'Trạng thái giao dịch cần được kiểm tra.'
 }
 
-function PaymentResult({ payment }: { payment: Payment }) {
+function PaymentResult({ payment, allowResume }: { payment: Payment, allowResume: boolean }) {
   return (
     <article className={`payment-result payment-result--${payment.status.toLowerCase()}`}>
       <div className="payment-result__heading">
@@ -120,7 +123,7 @@ function PaymentResult({ payment }: { payment: Payment }) {
           <dd>{payment.paymentReference}</dd>
         </div>
       </dl>
-      {payment.status === 'PENDING' && payment.paymentUrl && (
+      {allowResume && payment.method === 'VNPAY' && payment.status === 'PENDING' && payment.paymentUrl && (
         <a className="button" href={payment.paymentUrl}>
           Tiếp tục thanh toán
         </a>
@@ -143,7 +146,9 @@ export function BookingPaymentPanel(props: BookingPaymentPanelProps) {
   if (paymentMode === 'MOCK' && props.source === 'ONLINE_BOOKING') {
     return <MockCheckout key={props.bookingId} {...props} enabled={mockObservations === true && mockCheckout === true} />
   }
-  return <PaymentPanel {...props} allowCreate={paymentMode === 'VNPAY'} />
+  const allowCreate = paymentMode === 'VNPAY' && props.source !== 'OFFLINE_BOOKING'
+    && (props.allowedActions == null || props.allowedActions.includes('VNPAY'))
+  return <PaymentPanel {...props} allowCreate={allowCreate} />
 }
 
 function PaymentPanel({
@@ -215,7 +220,7 @@ function PaymentPanel({
       ) : (
         <>
           {latestPayment ? (
-            <PaymentResult payment={latestPayment} />
+            <PaymentResult payment={latestPayment} allowResume={allowCreate && payableBookingStatuses.includes(bookingStatus)} />
           ) : (
             <p className="booking-payment-card__empty">Booking chưa có giao dịch thanh toán.</p>
           )}

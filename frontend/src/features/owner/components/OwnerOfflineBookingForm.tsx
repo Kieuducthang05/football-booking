@@ -4,6 +4,8 @@ import {
   type FormEvent,
 } from 'react'
 
+import { bookingToday } from '../../bookings/components/bookingFormatters'
+import { bookingError } from '../../bookings/components/bookingErrors'
 import { ApiError } from '../../../api/apiError'
 import { AvailabilityGrid } from '../../bookings/components'
 import { useFieldAvailability } from '../../bookings/hooks/useBooking'
@@ -14,12 +16,6 @@ import type { OwnerBookingCatalog } from '../types/ownerBooking'
 interface OwnerOfflineBookingFormProps {
   catalog?: OwnerBookingCatalog
   catalogLoading: boolean
-}
-
-function todayInLocalTime() {
-  const now = new Date()
-  const offset = now.getTimezoneOffset() * 60_000
-  return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
 export function OwnerOfflineBookingForm({
@@ -74,7 +70,6 @@ export function OwnerOfflineBookingForm({
     }, {
       onSuccess: () => {
         setSelectedSlot(null)
-        void availabilityQuery.refetch()
       },
       onError: (error) => {
         if (error instanceof ApiError && error.status === 409) {
@@ -145,7 +140,7 @@ export function OwnerOfflineBookingForm({
               <label htmlFor="offline-date">Ngày sử dụng *</label>
               <input
                 id="offline-date"
-                min={todayInLocalTime()}
+                min={bookingToday()}
                 required
                 type="date"
                 value={bookingDate}
@@ -194,7 +189,7 @@ export function OwnerOfflineBookingForm({
           )}
           {availabilityQuery.isError && (
             <p className="form-field__error" role="alert">
-              Không thể tải lịch trống. Vui lòng thử lại.
+              {bookingError(availabilityQuery.error, true) ?? 'Không thể tải lịch trống. Vui lòng thử lại.'}
             </p>
           )}
           {availabilityQuery.isSuccess && availabilityQuery.data.length === 0 && (
@@ -222,13 +217,7 @@ export function OwnerOfflineBookingForm({
           )}
           {createMutation.isError && (
             <p className="form-field__error" role="alert">
-              {createMutation.error instanceof ApiError && createMutation.error.code === 'CANCELLATION_POLICY_REQUIRED'
-                ? 'Cần cấu hình chính sách hủy tại chi tiết địa điểm trước khi tạo booking.'
-                : createMutation.error instanceof ApiError && createMutation.error.code === 'CANCELLATION_POLICY_INVALID'
-                ? 'Chính sách hủy không hợp lệ. Hãy lưu phiên bản hợp lệ tại chi tiết địa điểm.'
-                : createMutation.error instanceof ApiError && createMutation.error.status === 409
-                ? 'Ca vừa được giữ bởi booking khác. Lịch trống đã được làm mới.'
-                : createMutation.error.message || 'Không thể tạo booking offline.'}
+              {bookingError(createMutation.error, true) ?? (createMutation.error.message || 'Không thể tạo booking offline.')}
             </p>
           )}
 

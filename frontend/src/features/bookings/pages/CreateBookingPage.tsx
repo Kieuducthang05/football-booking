@@ -11,6 +11,8 @@ import {
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
+import { bookingToday } from '../components/bookingFormatters'
+import { bookingError } from '../components/bookingErrors'
 import { ApiError } from '../../../api/apiError'
 import { resolveApiAssetUrl } from '../../../api/assetUrl'
 import { PageContainer } from '../../../components/layout'
@@ -39,28 +41,8 @@ function parsePositiveId(value: string | null) {
   return Number.isSafeInteger(id) && id > 0 ? id : null
 }
 
-function getLocalDateValue(date = new Date()) {
-  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-  return localDate.toISOString().slice(0, 10)
-}
-
 function isDateValue(value: string | null): value is string {
   return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value))
-}
-
-function getConflictMessage(error: ApiError) {
-  if (error.code === 'CANCELLATION_POLICY_REQUIRED') return 'Chủ sân chưa cấu hình chính sách hủy. Vui lòng liên hệ chủ sân trước khi đặt.'
-  if (error.code === 'CANCELLATION_POLICY_INVALID') return 'Chính sách hủy của sân không hợp lệ. Vui lòng liên hệ chủ sân.'
-  if (error.code === 'SLOT_ALREADY_BOOKED') {
-    return 'Sân này vừa được người khác đặt. Danh sách sân trống đã được tải lại, vui lòng chọn sân khác.'
-  }
-  if (error.code === 'SLOT_PRICE_CHANGED') {
-    return 'Giá ca vừa thay đổi. Danh sách sân trống đã được tải lại để bạn kiểm tra giá mới.'
-  }
-  if (error.code === 'FIELD_NOT_AVAILABLE' || error.code === 'SLOT_NOT_AVAILABLE') {
-    return 'Sân đã chọn hiện không còn nhận đặt lịch. Danh sách sân trống đã được tải lại.'
-  }
-  return 'Không thể tạo booking do dữ liệu vừa thay đổi. Danh sách sân trống đã được tải lại, vui lòng chọn lại.'
 }
 
 interface SelectedFieldIdentity {
@@ -79,7 +61,7 @@ export function CreateBookingPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
-  const today = useMemo(() => getLocalDateValue(), [])
+  const today = bookingToday()
   const requestedStadiumId = parsePositiveId(searchParams.get('stadiumId'))
   const requestedFieldId = parsePositiveId(searchParams.get('fieldId'))
   const requestedDate = searchParams.get('date')
@@ -269,10 +251,6 @@ export function CreateBookingPage() {
 
       pendingCreateCommandRef.current = null
 
-      await queryClient.invalidateQueries({
-        queryKey: availabilityQueryKeys.stadium(stadium.id, bookingDate),
-      })
-
       const successState: BookingSuccessLocationState = {
         booking,
         stadiumName: stadium.name,
@@ -288,10 +266,10 @@ export function CreateBookingPage() {
         await queryClient.invalidateQueries({
           queryKey: availabilityQueryKeys.stadium(stadium.id, bookingDate),
         })
-        setSubmissionError(getConflictMessage(error))
+        setSubmissionError(bookingError(error) ?? 'Không thể tạo booking do dữ liệu vừa thay đổi. Vui lòng chọn lại.')
       } else {
         setSubmissionError(
-          error instanceof Error ? error.message : 'Không thể tạo booking. Vui lòng thử lại.',
+          bookingError(error) ?? (error instanceof Error ? error.message : 'Không thể tạo booking. Vui lòng thử lại.'),
         )
       }
     } finally {
@@ -359,9 +337,9 @@ export function CreateBookingPage() {
               {availabilityQuery.isError && (
                 <ErrorMessage
                   title="Không thể tải các ca"
-                  message={availabilityQuery.error instanceof Error
+                  message={bookingError(availabilityQuery.error) ?? (availabilityQuery.error instanceof Error
                     ? availabilityQuery.error.message
-                    : 'Vui lòng thử lại.'}
+                    : 'Vui lòng thử lại.')}
                   onRetry={() => void availabilityQuery.refetch()}
                 />
               )}

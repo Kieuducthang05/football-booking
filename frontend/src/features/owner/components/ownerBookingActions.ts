@@ -15,7 +15,10 @@ const ownerActionsByStatus: Record<
 }
 
 export function getOwnerBookingStatusActions(status: BookingStatus, booking?: OwnerBooking): readonly OwnerBookingStatusAction[] {
+  if (status === 'PENDING_CONFIRMATION' && booking
+    && (booking.pricingMode !== 'HOURLY_LEGACY' || booking.source || booking.allowedActions != null)) return []
   if (status === 'CONFIRMED' && booking?.source === 'OFFLINE_BOOKING'
+    && (booking.allowedActions?.includes('COMPLETE') ?? booking.pricingMode === 'HOURLY_LEGACY')
     && booking.ownerActions?.complete === true) return ['complete']
   return ownerActionsByStatus[status]
 }
