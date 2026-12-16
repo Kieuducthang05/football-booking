@@ -1,0 +1,103 @@
+backend: .\mvnw.cmd -B -Dtest=BookingActionsHttpTests test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 74.03 s -- in com.footballbooking.demo.BookingActionsHttpTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+backend: .\mvnw.cmd -B clean test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 60.26 s -- in com.footballbooking.admin.AdminNotificationIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.547 s -- in com.footballbooking.auth.application.AuthServiceTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.357 s -- in com.footballbooking.auth.application.PasswordResetServiceTests
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.77 s -- in com.footballbooking.auth.AuthIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.465 s -- in com.footballbooking.booking.application.BookingServiceTests
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.765 s -- in com.footballbooking.booking.application.BookingTransitionPolicyTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.425 s -- in com.footballbooking.booking.application.BookingTransitionServiceTests
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 35.13 s -- in com.footballbooking.booking.BookingAutoCompletionIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.01 s -- in com.footballbooking.booking.BookingCompletionMigrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.footballbooking.booking.BookingConflictServiceTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.809 s -- in com.footballbooking.booking.BookingIntegrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.14 s -- in com.footballbooking.booking.CancellationPolicyMigrationTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.418 s -- in com.footballbooking.booking.CanonicalAvailabilityRepositoryIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.footballbooking.booking.domain.BookingSnapshotTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.footballbooking.booking.domain.BookingTemporalSnapshotTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.504 s -- in com.footballbooking.booking.FixedSlotAvailabilityIntegrationTests
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.48 s -- in com.footballbooking.booking.FixedSlotBookingIntegrationTests
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.50 s -- in com.footballbooking.booking.OnlineBookingCancellationPolicyGateIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.434 s -- in com.footballbooking.booking.OwnerBookingManagementIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.04 s -- in com.footballbooking.booking.OwnerOfflineBookingIntegrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.131 s -- in com.footballbooking.chat.application.ChatPresenceServiceTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.89 s -- in com.footballbooking.chat.ChatIntegrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.17 s -- in com.footballbooking.chat.websocket.ChatWebSocketIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.826 s -- in com.footballbooking.chat.websocket.ChatWebSocketSecurityTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.104 s -- in com.footballbooking.common.api.HealthControllerTests
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.300 s -- in com.footballbooking.common.exception.GlobalExceptionHandlerTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.footballbooking.common.logging.RequestIdFilterTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.footballbooking.common.pagination.CursorCodecTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.footballbooking.common.ratelimit.ActivityRateLimitServiceTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.485 s -- in com.footballbooking.community.CommunityIntegrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.337 s -- in com.footballbooking.community.CommunityNotificationServiceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.011 s -- in com.footballbooking.config.AdminAccountInitializerIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.footballbooking.config.security.CorsPropertiesTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.096 s -- in com.footballbooking.config.security.LoginRateLimitFilterTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 100.2 s -- in com.footballbooking.demo.BookingActionsHttpTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.96 s -- in com.footballbooking.demo.CancellationHttpTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.234 s -- in com.footballbooking.demo.DefaultMockIsolationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.308 s -- in com.footballbooking.demo.DemoIsolationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 37.87 s -- in com.footballbooking.demo.DemoRefundHttpTests
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 35.67 s -- in com.footballbooking.demo.ExpiryHttpTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 24.53 s -- in com.footballbooking.demo.MockCheckoutHttpTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 72.79 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.29 s -- in com.footballbooking.demo.MockObservationHttpTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.05 s -- in com.footballbooking.demo.OfflineHttpTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.111 s -- in com.footballbooking.field.FieldIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.757 s -- in com.footballbooking.file.StoredFileIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in com.footballbooking.FootballBookingApiApplicationTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 138.6 s -- in com.footballbooking.FreshDatabaseMigrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s -- in com.footballbooking.occupancy.application.UnifiedOccupancyCommandServiceTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.879 s -- in com.footballbooking.occupancy.OccupancyPersistenceIntegrationTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.121 s -- in com.footballbooking.occupancy.UnifiedOccupancyCommandIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.156 s -- in com.footballbooking.OpenApiContractIntegrationTests
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.397 s -- in com.footballbooking.owner.StadiumApplicationIntegrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.657 s -- in com.footballbooking.payment.application.PaymentServiceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.97 s -- in com.footballbooking.payment.OnlinePaymentCompletionMigrationTests
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.32 s -- in com.footballbooking.payment.OnlinePaymentEffectIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.141 s -- in com.footballbooking.payment.PaymentRefundPersistenceIntegrationTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.772 s -- in com.footballbooking.payment.VnPayEventIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.342 s -- in com.footballbooking.payment.VnPayPaymentGatewayTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.575 s -- in com.footballbooking.PaymentRefundMigrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.018 s -- in com.footballbooking.pricing.application.FieldSlotGenerationServiceTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.521 s -- in com.footballbooking.pricing.FieldSlotPlanIntegrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.542 s -- in com.footballbooking.pricing.OwnerOverrideOccupancyIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.639 s -- in com.footballbooking.pricing.PricingIntegrationTests
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.836 s -- in com.footballbooking.review.ReviewIntegrationTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.442 s -- in com.footballbooking.safety.SafetyIntegrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.042 s -- in com.footballbooking.stadium.StadiumIntegrationTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.333 s -- in com.footballbooking.stadium.StadiumSearchIntegrationTests
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.386 s -- in com.footballbooking.user.UserProfileIntegrationTests
+[INFO] Tests run: 454, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  15:51 min
+[INFO] Finished at: 2026-12-16T18:58:28+07:00
+backend: .\mvnw.cmd -B -DskipTests package
+[INFO] BUILD SUCCESS
+[INFO] Total time:  5.616 s
+[INFO] Finished at: 2026-12-16T18:58:43+07:00
+jar football-booking-api-0.0.1-SNAPSHOT.jar sha256 42aa202604c99ca195d0ea401c5647509e61a595733bdd05d9e9a2408786a239
+Runtime migrations 45, no V39/V41 or legacy test fixtures
+BOOT-INF/classes/db/migration/V38__atomic_online_payment_completion.sql
+BOOT-INF/classes/db/migration/V40__stadium_cancellation_policy_versions.sql
+BOOT-INF/classes/db/migration/V42__booking_completion_worker.sql
+BOOT-INF/classes/db/migration/V43__mock_observation_foundation.sql
+BOOT-INF/classes/db/migration/V44__mock_checkout.sql
+BOOT-INF/classes/db/migration/V45__demo_refund_execution.sql
+BOOT-INF/classes/db/migration/V46__demo_expiry_and_mock_callbacks.sql
+BOOT-INF/classes/db/migration/V47__cash_collections.sql
+
+Local CI preflight, git archive 601db7ab7953b60845564234b8af76892376b9ff backend scripts
+git ls-tree: 100755 blob bd8896bf2217b46faa0291585e01ac1a3441a958 backend/mvnw
+tar -tvf: -rwxrwxr-x backend/mvnw
+PostgreSQL 17.11 via Testcontainers postgres:17-alpine
+docker build --progress=plain --tag football-booking-api:bd09-caa6 . (exit 0)
+docker compose --profile backup -f compose.yaml -f compose.backup.yaml config --quiet (exit 0)
+docker compose --profile restore -f compose.yaml -f compose.backup.yaml config --quiet (exit 0)
+#19 exporting manifest list sha256:d8b495b5cd86bb819067e5c5ab29dfc515440f253adf61fd23a3c24abff5170a 0.1s done
+#19 naming to docker.io/library/football-booking-api:bd09-caa6 0.0s done
+#19 unpacking to docker.io/library/football-booking-api:bd09-caa6 0.4s done

@@ -1,0 +1,111 @@
+{
+  "base": "ba31cc04f3064bc30dbdef761746274eec302137",
+  "originMainLocal": "ba31cc04f3064bc30dbdef761746274eec302137",
+  "localMain": "71307f7febdac72f55abe65de0244b670e0225a2",
+  "worktree": "caa6 detached",
+  "sourceTree": "601db7ab7953b60845564234b8af76892376b9ff",
+  "subtrees": [
+    "040000 tree 8fa3eef28a51d554bcc7c5acdba1d0c1716c1331\t.github",
+    "040000 tree 9703953c9c1a870501d9d6489c351919c29943e6\tbackend",
+    "040000 tree a2544a521990413d4af354e09f082f0c9644c3c0\tfrontend",
+    "040000 tree 739c47da42c073c0ddfe533dfdb5c19f11ffc43d\tscripts"
+  ],
+  "changes": [
+    {
+      "path": "backend/mvnw",
+      "mode": "100755",
+      "gitBlob": "bd8896bf2217b46faa0291585e01ac1a3441a958",
+      "sha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/booking/application/BookingService.java",
+      "mode": "100644",
+      "gitBlob": "96978d09115efed8c5464e5705654e92b13d1276",
+      "sha256": "ffde2dca851f893ec17c038f3e825fb8ad87cdd8cfb7864bc8d9ee155cd01656"
+    },
+    {
+      "path": "backend/src/main/java/com/footballbooking/occupancy/infrastructure/OccupancyConstraintViolationTranslator.java",
+      "mode": "100644",
+      "gitBlob": "2ac5e39c4f88a6d52bcca493c540f42a797914de",
+      "sha256": "c5f005c726bf67c32201636ca99de86cc2266d12a5d6b99b436d3dd2720412cf"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/booking/BookingCompletionMigrationTests.java",
+      "mode": "100644",
+      "gitBlob": "2418abf3e624cd3450aa1aafe89ee7a45656242f",
+      "sha256": "9c3f76e85899683d1e0098f6d3178da7162260bbc35a191d94becc893e4bb643"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/BookingActionsHttpTests.java",
+      "mode": "100644",
+      "gitBlob": "b3272b241fbcdd27cc4637a645e1c885e87c5dd1",
+      "sha256": "7a3a0167f2345c26b2978373d741e166db0528052ce4c7180c809e0f4aabc3c5"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DemoGateIT.java",
+      "mode": "100644",
+      "gitBlob": "ec0c9308a4912045cf3d305a9525c9f060a7a4c1",
+      "sha256": "443bea06abc7b33c744e7bd2007491c8e71d5f024c4a4ded2b74545a1db6ddaf"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DemoHttpFixture.java",
+      "mode": "100644",
+      "gitBlob": "50465f4bade1db0b3c985c32f2e31e746f1dfbf9",
+      "sha256": "39276dd28cf9ed2aa817ae4d0f20d4682d4678aae3f2e9246a622d7c8c17e381"
+    },
+    {
+      "path": "backend/src/test/java/com/footballbooking/demo/DemoIsolationTests.java",
+      "mode": "100644",
+      "gitBlob": "fc67c8ba88a3e0d3b52c297355a02426056aedfd",
+      "sha256": "94ea55259639a10397cc667d326cbd71b765b6249c0df63e4a74025e21f385cc"
+    },
+    {
+      "path": "frontend/demo-e2e/journey.spec.mjs",
+      "mode": "100644",
+      "gitBlob": "37b167f26073c6b218547996b08f9eac72ef6309",
+      "sha256": "674f8355a7a12fe44ba03750492d0c36eb88bae99672fe96a24791f7751ebc4d"
+    },
+    {
+      "path": "frontend/e2e/customer-booking-flow.spec.ts",
+      "mode": "100644",
+      "gitBlob": "3609dbf522dd7c0c823c774740651261d4b717d3",
+      "sha256": "b68e54b48b68bdd558b0d84480aad648c4086001c04a993d81788717a0362da8"
+    },
+    {
+      "path": "frontend/e2e/owner-booking-flow.spec.ts",
+      "mode": "100644",
+      "gitBlob": "2b392ab88763a65e243e57f782d10213125eb36e",
+      "sha256": "cbb5adb91848cfe308ed91c966fc407d98d4412ea9a3d72ab06f276d24874ae7"
+    },
+    {
+      "path": "frontend/package.json",
+      "mode": "100644",
+      "gitBlob": "9c518facb10bf90d5e04e6523b1dbe6ebdf719cf",
+      "sha256": "08bc614d681c8404e571008ab53e22561ee25f4b6d6ec6b9755d98ff7b31bc61"
+    },
+    {
+      "path": "frontend/playwright.config.ts",
+      "mode": "100644",
+      "gitBlob": "ac7f9b9211927e26f108f9b17f1e9f10a0c728eb",
+      "sha256": "c2f915de5f2d7f2cca31bb5c88123feee1e765bc7e3ac4f5014992880254f8ac"
+    },
+    {
+      "path": "frontend/playwright.demo.config.mjs",
+      "mode": "100644",
+      "gitBlob": "e1dd23c5a711f93991e14db0c19efc057bd87083",
+      "sha256": "2633897a23b8158fcee6243f035a17017db40389172df263fdac72f12b5b4397"
+    },
+    {
+      "path": "frontend/src/features/stadiums/components/StadiumCard.test.tsx",
+      "mode": "100644",
+      "gitBlob": "c5aefb9ef73a972a8d3e2f2468befb88536c8b73",
+      "sha256": "329e1e830186344bf436643b71f0e6508afffe93a651267574fef9c6e3a49c06"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "mode": "100644",
+      "gitBlob": "e7ad810d8e6204a1ebf7911fb0e1176ed865e0f1",
+      "sha256": "62dabc6f4b38e79ead4be92b2306adada0459c7d6f5cacf19cc8fe4fcc1e08c6"
+    }
+  ]
+}

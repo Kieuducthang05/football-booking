@@ -26,11 +26,12 @@ class BookingCompletionMigrationTests {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"38", "40"})
-	void upgradePreservesAppliedPaymentLedgerAndUnknownLegacyTimes(String version) throws Exception {
+	@ValueSource(strings = {"38", "39", "40"})
+	void migrationPreservesAppliedPaymentLedgerAndUnknownLegacyTimes(String version) throws Exception {
 		try (var postgres = new PostgreSQLContainer("postgres:17-alpine")) {
 			postgres.start();
 			var config = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()).locations("classpath:db/migration");
+			if (version.equals("39")) config.locations("classpath:db/migration", "classpath:legacy-s207");
 			config.target(version).load().migrate();
 			try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()); var sql = connection.createStatement()) {
 				connection.setAutoCommit(false);
@@ -56,6 +57,22 @@ class BookingCompletionMigrationTests {
 						""");
 				connection.commit(); connection.setAutoCommit(true);
 				assertThat(scalar(sql, "SELECT version FROM flyway_schema_history ORDER BY installed_rank DESC LIMIT 1")).isEqualTo(version);
+				if (version.equals("39")) {
+					sql.executeUpdate("INSERT INTO booking_completion_attempts VALUES(1,now(),'SKIPPED','UNKNOWN_LEGACY',1)");
+					String ledger = snapshot(sql);
+					String migrations = "SELECT jsonb_agg(to_jsonb(h) ORDER BY installed_rank)::text FROM flyway_schema_history h";
+					String attempts = "SELECT jsonb_agg(to_jsonb(a))::text FROM booking_completion_attempts a";
+					String history = scalar(sql, migrations);
+					String worker = scalar(sql, attempts);
+					var shipped = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+							.locations("classpath:db/migration").load();
+					assertThatThrownBy(shipped::migrate).hasMessageContaining("applied migration not resolved locally: 39");
+					assertThat(scalar(sql, migrations)).isEqualTo(history);
+					assertThat(scalar(sql, attempts)).isEqualTo(worker);
+					assertThat(snapshot(sql)).isEqualTo(ledger);
+					assertThat(scalar(sql, "SELECT to_regclass('stadium_cancellation_policies') IS NULL")).isEqualTo("t");
+					return;
+				}
 				assertThat(scalar(sql, "SELECT count(*) FROM flyway_schema_history WHERE version IN ('39','41','42')")).isEqualTo("0");
 				assertThat(scalar(sql, "SELECT to_regclass('booking_completion_attempts') IS NULL AND to_regclass('idx_bookings_completion_due') IS NULL")).isEqualTo("t");
 				boolean from40 = version.equals("40");

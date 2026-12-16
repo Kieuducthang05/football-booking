@@ -1,0 +1,1077 @@
+[
+  {
+    "name": "com.footballbooking.admin.AdminNotificationIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "adminApisRequireAdminAndListsSupportFiltersAndPagination",
+      "pendingVnPayAttemptDoesNotCreatePaidNotificationAndLegacyActionsFailClosed",
+      "userModerationRequiresValidStateAndWritesImmutableAuditLogs",
+      "stadiumApplicationChangesNotifyAdminAndApplicantAndAreAudited"
+    ]
+  },
+  {
+    "name": "com.footballbooking.auth.application.AuthServiceTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "unknownAccountStillChecksDummyHashAndReturnsGenericError"
+    ]
+  },
+  {
+    "name": "com.footballbooking.auth.application.PasswordResetServiceTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "validCodeChangesPasswordAndRevokesExistingSessions",
+      "requestCodeSendsAZeroPaddedSixDigitCodeForAnActiveAccount",
+      "unknownAccountReturnsTheSameGenericResponseWithoutSendingMail",
+      "fiveInvalidAttemptsPermanentlyInvalidateTheCode"
+    ]
+  },
+  {
+    "name": "com.footballbooking.auth.AuthIntegrationTests",
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "privateApiRejectsMissingTamperedExpiredWrongIssuerAndWrongTypeTokens",
+      "anAccountBlockedAfterLoginCannotKeepUsingItsAccessToken",
+      "invalidCredentialsAndInactiveAccountsUseTheSamePublicError",
+      "authenticationDtosRedactSecretsFromDiagnosticStrings",
+      "expiredRefreshTokenIsRejected",
+      "logoutIsIdempotentAndRevokesTheSession",
+      "registerRejectsInvalidPayloads",
+      "duplicateEmailAndPhoneAreRejectedCaseInsensitively",
+      "loginReturnsValidClaimsAndMeReturnsCurrentUser",
+      "refreshRotatesTokenAndOldTokenCannotBeUsedAgain",
+      "googleLoginEndpointIsPublicAndReportsMissingConfiguration",
+      "endpointAuthorizationMatchesEveryRole(UserRole)[1]",
+      "endpointAuthorizationMatchesEveryRole(UserRole)[2]",
+      "endpointAuthorizationMatchesEveryRole(UserRole)[3]",
+      "endpointAuthorizationMatchesEveryRole(UserRole)[4]",
+      "publicRegistrationCannotChooseRoleOrStatus",
+      "passwordResetEndpointsArePublicAndDoNotRevealUnknownEmails",
+      "registerNormalizesDataAndAlwaysCreatesAnActiveCustomer",
+      "forbiddenResponseUsesTheStandardErrorContract",
+      "concurrentRegistrationCreatesAtMostOneUser",
+      "passwordResetRejectsCodesThatAreNotExactlySixDigits",
+      "concurrentRefreshAllowsOnlyOneRequest"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.application.BookingServiceTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsPastBookingBeforeReadingUserOrFieldData"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.application.BookingTransitionPolicyTests",
+    "tests": 55,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[1]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[2]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[3]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[4]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[5]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[6]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[7]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[8]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[9]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[10]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[11]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[12]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[13]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[14]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[15]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[16]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[17]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[18]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[19]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[20]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[21]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[22]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[23]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[24]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[25]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[26]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[27]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[28]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[29]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[30]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[31]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[32]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[33]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[34]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[35]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[36]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[37]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[38]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[39]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[40]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[41]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[42]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[43]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[44]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[45]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[46]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[47]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[48]",
+      "exhaustiveAcceptedTransitionTable(BookingStatus, BookingStatus, boolean)[49]",
+      "onlineConfirmationRequiresSystemCallbackAndVerifiedPaidEvidence",
+      "terminalAndLegacyStatesCannotReviveOrEnterNewFlow",
+      "confirmedCancellationIsOnlyBeforeStartForCustomerOrOwningOwner",
+      "pendingPaymentCustomerCancellationDoesNotDependOnPaymentOutcome",
+      "expiryUsesInclusiveExpiresAtBoundaryAndRejectsPaidBooking",
+      "completionUsesInclusiveEndBoundaryAndOfflineUnpaidCashIsEligible"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.application.BookingTransitionServiceTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "directCancellationFailsClosedWhenCanonicalOccupancyNeedsAtomicRelease",
+      "directExpiryFailsClosedWhenCanonicalOccupancyNeedsAtomicRelease",
+      "amountMismatchCannotConfirmBookingEvenWhenPaymentRowIsPaid",
+      "invalidTransitionDoesNotMutateBookingOrWriteHistory",
+      "paidConfirmationRequiresMatchingTrustedPaymentEvidence",
+      "paidMockCannotEnterVerifiedProviderBoundary",
+      "validOwnerCompletionUsesOneInstantAndWritesCompleteAuditMetadata"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.BookingAutoCompletionIntegrationTests",
+    "tests": 22,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "duplicateRunsAndConcurrentWorkersPublishAndReleaseOnlyOnce",
+      "onlinePaymentReviewRemainsUnresolvedAfterCompletion",
+      "synchronousPublicationFailureRollsBackAllBusinessEffects",
+      "historyFailureRollsBackAndRetryRotatesWithoutLosingOtherBooking",
+      "attemptMetadataLockFailureIsBoundedAndDoesNotStopRemainingBatch",
+      "duplicateIpnAndCompletionRaceCannotReviveOrReleaseOtherClaim",
+      "crashAfterBusinessCommitBeforeAttemptMetadataIsHarmlessOnRerun",
+      "completedClaimReleasesCanonicalConflictForNewBookingWithoutRewritingGeneration",
+      "beforeExactAndAfterEndUseCanonicalInstantAndActualTransitionTime",
+      "firstVerifiedPaymentAndWorkerRaceCompleteOnNextRunWithoutReapplication",
+      "authoritativeLegacyWithoutCanonicalClaimIsSkippedAndNeverFabricated",
+      "dayGuardIsAcquiredBeforeWaitingForBookingLockAndStateIsReread",
+      "finiteBatchAndDurableRetryRotationDoNotStarveHealthyRows",
+      "concurrentDistinctSystemCommandsCreateOneTransition",
+      "registeredSpringTaskCompletesDueBookingOnlyOnce(ScheduledAnnotationBeanPostProcessor)",
+      "ownerCannotCompleteOnlineOrForeignBookingEvenAfterSystemCompletion",
+      "occupancyReleaseFailureRollsBackHistoryTimestampAndPublicationThenRetrySucceeds",
+      "concurrentManualAndSystemCompletionShareGuardAndAtomicRelease",
+      "legacyUnknownTimeAndMissingOccupancyRemainObservableWithoutRepair",
+      "lockTimeoutRollsBackOneBookingAndRetriesAfterLockIsReleased",
+      "unpaidReviewAndUnresolvedRefundEvidenceCannotBlockOrBeChangedByCompletion",
+      "paidOnlineCompletionPreservesLedgerAndDuplicateSignedIpnFailsClosed"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.BookingCompletionMigrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "freshInstallHasOrderedHistoryAndCanRestart",
+      "migrationPreservesAppliedPaymentLedgerAndUnknownLegacyTimes(String)[1]",
+      "migrationPreservesAppliedPaymentLedgerAndUnknownLegacyTimes(String)[2]",
+      "migrationPreservesAppliedPaymentLedgerAndUnknownLegacyTimes(String)[3]"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.BookingConflictServiceTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "overlapUsesStrictEdgesForPartialCoveringAndAdjacentRanges"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.BookingIntegrationTests",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "historyInsertFailureRollsBackBookingTransition",
+      "legacyBookingWithoutSlotRemainsReadableFromStoredSnapshots",
+      "createApiRejectsLegacyTimesWhenSlotTemplateIdIsMissing",
+      "customerCanOnlyCancelOwnedPendingPaymentBookingAndAuditIsComplete",
+      "bookingApisRequireAuthenticationAndCustomerRole",
+      "financialOperationFailsClosedForLegacyUnknownFinancialSnapshot"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.CancellationPolicyMigrationTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "v39UpgradePreservesPaymentEvidenceCompletionHistoryAndUnknownSnapshots",
+      "freshMigrationSeedIsExplicitIdempotentAndRequiresDemoMarker"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.CanonicalAvailabilityRepositoryIntegrationTests",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "everyCanonicalSourceBlocksAllAndOnlyOverlappingFixedCandidates",
+      "releaseIsInvisibleUntilCommitAndRollbackKeepsTheSlotClosed",
+      "rangeAntiJoinUsesHalfOpenBoundariesAndCannotBeBypassedByTemplateIdentity",
+      "principalQueryPlanCanUseExactAndActiveRangeIndexes",
+      "replaceBecomesVisibleAtomicallyAfterCommitAndRollsBackAsOneUnit",
+      "releasedHistoryDoesNotBlockAvailability"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.domain.BookingSnapshotTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "policySnapshotShapePreservesIdentityVersionAndCompleteTiers",
+      "nativeFinancialSnapshotIsWholeVndAndAuthoritative",
+      "fractionalVndAndUnauditedDerivedSnapshotsAreRejected",
+      "derivedSnapshotsRetainAuditableRuleAndComponentSpecificProvenance"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.domain.BookingTemporalSnapshotTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsInvalidRangesAndFailsClosedForUnknownLegacyIntervals",
+      "resolvesFixedSlotInLockedBusinessTimezoneAndSetsExactOnlineExpiry",
+      "ignoresJvmDefaultTimezoneWhenResolvingCanonicalInstants",
+      "usesHalfOpenIntervalsSoAdjacentSlotsDoNotOverlap"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.FixedSlotAvailabilityIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "stadiumAvailabilityGroupsShiftsBeforeReturningOnlyAvailableFields",
+      "returnsEveryFixedSlotWithPriceStatusAndBookedSlot",
+      "fullDayOverrideTakesPriorityAndDatesWithoutAPlanReturnNoSlots",
+      "restrictiveLegacyOverrideWithoutCanonicalOccupancyDoesNotBlockTheSlot"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.FixedSlotBookingIntegrationTests",
+    "tests": 29,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsTemplateOwnedByAnotherField",
+      "commandKeyScopeIsPerCustomerAndNeverReplaysAnotherCustomersBooking",
+      "committedReplayReturnsSameBookingWithoutDuplicatingAtomicEffects",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[1]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[2]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[3]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[4]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[5]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[6]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[7]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[8]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[9]",
+      "concurrentFixedSlotRequestsCreateOnlyOneBookingAndAdjacentSlotRemainsAvailable()[10]",
+      "rejectsMissingMalformedAndMismatchedIdempotencyKeys",
+      "futurePolicySourceCanPersistAndReadACompleteImmutableSnapshot",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[1]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[2]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[3]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[4]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[5]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[6]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[7]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[8]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[9]",
+      "overlappingConfiguredRangesAllowExactlyOneAtomicReservation()[10]",
+      "createsAtomicFixedSlotSnapshotAndRejectsBlockedSlot",
+      "concurrentSameKeySameIntentReturnsOneCreatedOneReplayForSameBooking",
+      "canonicalBlockClosureAndLegacyQuarantineAllRejectOnlineReserve",
+      "failureAfterOccupancyMutationRollsBackEverythingAndDoesNotConsumeKey"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.OnlineBookingCancellationPolicyGateIntegrationTests",
+    "tests": 23,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[1]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[2]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[3]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[4]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[5]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[6]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[7]",
+      "invalidPoliciesAreRejectedWithoutPersistingVersion(String)[8]",
+      "ownerCreatesImmutableVersionsAndCannotReadOrWriteForeignStadium",
+      "productionCreateFailsClosedWhenNoAuthoritativeCancellationPolicyExists",
+      "runtimeOpenApiExposesBothOwnerPolicyOperations",
+      "offlineWithoutPolicyFailsClosedWithNoBookingOrPayment",
+      "seedRefusesOrdinaryTestDatabaseEvenWithExplicitIds",
+      "onlineAndOfflineSnapshotsRemainAtCreationVersionAfterPolicyUpdateAndReplay",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[1]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[2]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[3]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[4]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[5]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[6]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[7]",
+      "injectedCreateReserveHistoryNotificationFailuresRollbackEntireGraph(String, boolean)[8]",
+      "concurrentOwnerUpdatesSerializeIntoDistinctVersions"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.OwnerBookingManagementIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "ownerOnlyListsFiltersPagesAndViewsBookingsForOwnedStadiums",
+      "ownerBookingApisRequireOwnerRoleAndStillEnforceOwnershipOnTransitions",
+      "legacyConfirmIsFailClosedAndOfflineCompletionUsesCentralGuard",
+      "legacyRejectValidatesRequestThenFailsClosedWithoutMutation"
+    ]
+  },
+  {
+    "name": "com.footballbooking.booking.OwnerOfflineBookingIntegrationTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "onlineAndOfflineSameSlotRaceHasExactlyOneAtomicWinner",
+      "blockFullDayClosureAndQuarantineCannotBeBypassed",
+      "paymentFailureAndPostOccupancyFailureRollbackEverything",
+      "customerAndForeignOwnerCannotCreateAndTemplateMustBelongToOwnedField",
+      "ownerCreatePersistsAuthoritativeBookingPaymentOccupancyAndAudit"
+    ]
+  },
+  {
+    "name": "com.footballbooking.chat.application.ChatPresenceServiceTests",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "activeConversationIsTrackedPerSession",
+      "concurrentTabsEmitOnlyOneOnlineAndOneOfflineTransition",
+      "multipleTabsKeepUserOnlineUntilTheLastSessionDisconnects"
+    ]
+  },
+  {
+    "name": "com.footballbooking.chat.ChatIntegrationTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "concurrentDirectRequestsStillCreateOneConversation",
+      "directConversationIsUniqueSearchableAndPrivate",
+      "messagesAreIdempotentPrivateReadableAndBlockAware",
+      "historyCursorAndReportedContextAuditAreEnforced",
+      "messageValidationOwnershipAndReadStateCannotBeBypassed"
+    ]
+  },
+  {
+    "name": "com.footballbooking.chat.websocket.ChatWebSocketIntegrationTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "realSocketDeliversOnlyUserEventsAndRejectsUnauthorizedTyping",
+      "realSocketRejectsInvalidAndNowInactiveAccessTokens"
+    ]
+  },
+  {
+    "name": "com.footballbooking.chat.websocket.ChatWebSocketSecurityTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "connectBearerTokenBecomesTheStompPrincipal",
+      "onlyExactUserQueuesAndApplicationDestinationsAreAllowed",
+      "heartbeatFramesAreAllowedThroughTheInboundChannel",
+      "invalidConnectTokenIsNotRetainedInTheFailure",
+      "missingConnectTokenIsRejected"
+    ]
+  },
+  {
+    "name": "com.footballbooking.common.api.HealthControllerTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "healthReturnsOkWithServiceStatus"
+    ]
+  },
+  {
+    "name": "com.footballbooking.common.exception.GlobalExceptionHandlerTests",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "namedActiveSlotUniqueIndexUsesStableConflictContract",
+      "namedOccupancyConstraintUsesStableConflictContract",
+      "notFoundUsesTheStandardErrorResponse",
+      "unrelatedDataIntegrityViolationIsNotMisclassifiedAsSlotConflict",
+      "unexpectedErrorsDoNotExposeTheirDetails",
+      "transitionalLegacyBookingSlotIndexUsesStableConflictContract"
+    ]
+  },
+  {
+    "name": "com.footballbooking.common.logging.RequestIdFilterTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "replacesUnsafeRequestIdWithUuid",
+      "preservesSafeRequestIdAndClearsMdcAfterRequest"
+    ]
+  },
+  {
+    "name": "com.footballbooking.common.pagination.CursorCodecTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsMalformedUnsupportedAndInvalidValues",
+      "roundTripsCreatedAtAndIdUsingAnOpaqueUrlSafeValue"
+    ]
+  },
+  {
+    "name": "com.footballbooking.common.ratelimit.ActivityRateLimitServiceTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsRequestsOverLimitAndAcceptsAgainInNextWindow"
+    ]
+  },
+  {
+    "name": "com.footballbooking.community.CommunityIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "reactionPutIsIdempotentAndConcurrentCountersRemainCorrect",
+      "blockReportModerationAuditAndCounterRebuildAreEnforced",
+      "commentsRepliesSharesAndInAppNotificationsFollowMvpRules",
+      "postCrudMediaOwnershipAndCursorAreEnforced"
+    ]
+  },
+  {
+    "name": "com.footballbooking.community.CommunityNotificationServiceTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "selfInteractionDoesNotPersistOrPublishNotification",
+      "socialNotificationIsPersistedInAppWithoutPublishingEmailDeliveryEvent"
+    ]
+  },
+  {
+    "name": "com.footballbooking.config.AdminAccountInitializerIntegrationTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "initializesAdminOnceWithEncryptedPasswordAndEnforcesAdminAuthorization(CapturedOutput)"
+    ]
+  },
+  {
+    "name": "com.footballbooking.config.security.CorsPropertiesTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "acceptsExactHttpOriginsAndRejectsWildcard"
+    ]
+  },
+  {
+    "name": "com.footballbooking.config.security.LoginRateLimitFilterTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsRequestsOverTheConfiguredPerClientWindow"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.BookingActionsHttpTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "tenSameSlotRacesAcrossCustomers",
+      "onlineExpiryRestrictsCheckoutWithoutChangingBooking",
+      "invalidSelectionHasNoEffectAndOnlyServerSetsPriceTimeAndStatus",
+      "offlineBoundariesAreDifferentForCashAndCancellation"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.CancellationHttpTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "tenCheckoutRacesWithDuplicateCancelAndRebook",
+      "accessReasonOwnerFullAndAudit",
+      "snapshotCutoffHalfUpZeroFullAndStalePreview",
+      "pendingTimeoutPreservesEvidenceAndReleasesOnceEvenAfterRebooking",
+      "cashUnpaidAndPaidUseDifferentBoundaries",
+      "startIsExclusiveForBothRolesAndPending",
+      "rollbackAtEveryWriteThenRetry"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.DefaultMockIsolationTests",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "defaultHasNoMockRouteOrCapability",
+      "noRefundWorkerOrObservationRoute",
+      "noDemoCashAck"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.DemoIsolationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "flagFailsOutsideDemoAndMixedProfilesFailEvenWithoutFlag",
+      "defaultOffAndExplicitDemoOptIn",
+      "refusesRemoteOrdinaryDbSharedUserAndUrlOptions",
+      "noObservationBeanUnlessBothProfileAndFlagArePresent"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.DemoRefundHttpTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "onlyOwnerOfOfflinePaidStadiumCanAcknowledgeOnce",
+      "boundedBatchAndTechnicalRetryExhaustionDoNotLoseCapacity",
+      "failureTimeoutAndExplicitRetryKeepTheSameObligation",
+      "adminGuardAndOwnedQueries",
+      "zeroWrongSourceAndOuterRollbackReserveNothing",
+      "failedEffectRollsBackThenNewApplicationResumesCommittedEvidence",
+      "concurrentTargetsSameKeyAndCompetingWorkersCannotMultiplyMoney"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.ExpiryHttpTests",
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "callbackBeforeDeadlineThenCancelAndReplayStoredSuccess",
+      "tenBarrierRacesCallbackWorkerDuplicateAndCancellation",
+      "completedChargeRemainsReplayWithoutNewRefund",
+      "tenMinuteWindowBoundedScanPaidAndMetrics",
+      "afterCancelOrExpiryDifferentCustomerHoldsSlotAndOnlyOneRefund",
+      "replaySavedSuccessAtDeadlineWithoutNewAttempt",
+      "callbackAtEqualityRollsBackWithRefundAndReplaysAfterRebooking",
+      "failureAtEqualityExpiresWithoutAssumingPaymentFailure",
+      "releaseFaultBackoffCapAndPerItemIsolation",
+      "partialRemainsPartialAndOtherChargeIsReview",
+      "historyFaultPendingRetrySurvivesApplicationRestart"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.MockCheckoutHttpTests",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "principalStrictPayloadAndEqualityBoundary",
+      "observationOnlySuccessResumesSameEvent",
+      "unknownRemainsPendingAcrossNewLoginAndReplay",
+      "failureRetrySuccessReplayAndReload",
+      "tenBarrierRacesSameAndDifferentKeys",
+      "freshApplicationReadsPaidAndUnknownWithoutCacheOrResubmission",
+      "refusesMismatchedAmountBeforeAnyEvidence",
+      "ledgerFaultRollsBackPaymentHistoryEvidenceAndKeepsClaim"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.MockMigrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "freshAndUpgradeAreAdditiveAndPreserveVnPayEvidence",
+      "missingMarkerRefusesMigrationAndBootstrapRefusesOrdinaryDatabase",
+      "lateV39CannotBeSilentlyDeliveredAfterV43",
+      "legacyV41IsRejectedBeforeAnyMigrationOrHistoryChange"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.MockObservationHttpTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "concurrentSameKeyHasOneAttemptAndEvent",
+      "actualHttpLoginCapabilitiesOpenApiAndIsolation",
+      "timeoutPreventsNewChargeAndReplaySurvivesExpiry",
+      "failureRetryReplayAndReadAreDurableWithoutFinancialEffects",
+      "eventInsertFailureRollsBackAttemptAndRetryUsesSameCommand",
+      "authorizationAndStrictPayloadDoNotPersistEvidence",
+      "rejectsRealPaymentAndExpiredBooking"
+    ]
+  },
+  {
+    "name": "com.footballbooking.demo.OfflineHttpTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "tenConcurrentDuplicateCollectionsVersusCancellation",
+      "collectionDuringPlayAndLegacyRouteShareTheDeadline",
+      "roleObjectSourceAndServerAmount",
+      "endBoundaryAndManualWorkerRacePreserveEvidence",
+      "receiptRollbackReplayAndSeparateCashRefund"
+    ]
+  },
+  {
+    "name": "com.footballbooking.field.FieldIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "duplicateNameWithinStadiumIsRejectedButSameNameInAnotherStadiumIsAllowed",
+      "fieldTypeAndDatabaseConstraintsAreEnforced",
+      "ownerCanCreateListUpdateChangeStatusAndSoftDeleteOwnField",
+      "ownerCannotManageAnotherOwnersFieldsAndNonOwnerCannotUseFieldApi"
+    ]
+  },
+  {
+    "name": "com.footballbooking.file.StoredFileIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "validatesMagicBytesExtensionAndFiveMegabyteLimit",
+      "uploaderCanReadMetadataAndContentButAnotherUserCannotEnumerateIt",
+      "ownerCanDeleteTemporaryFileAndCleanupRemovesExpiredRowsFromStorage",
+      "onlyTemporaryOwnedFilesWithTheExpectedPurposeCanBeAttached"
+    ]
+  },
+  {
+    "name": "com.footballbooking.FootballBookingApiApplicationTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "healthEndpointIsAvailable",
+      "unknownPrivateEndpointRequiresAuthentication",
+      "contextLoads",
+      "corsAllowsConfiguredOriginAndRejectsUnknownOrigin",
+      "actuatorReadinessIsPublic"
+    ]
+  },
+  {
+    "name": "com.footballbooking.FreshDatabaseMigrationTests",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "migrationBackfillsOnlyDeterministicCanonicalTimesAndPreservesUnknownLegacyRows",
+      "migrationBackfillsOnlyExactHistoricalVndAndNeverFabricatesPolicyOrCurrentPrice",
+      "v32BackfillsCurrentSourceGenerationWithoutRewritingExistingIdentity",
+      "migrationsStillUpgradeAnExistingV14DatabaseToTheCurrentSchema",
+      "v36PreservesLegacyHistoryWithoutFabricatingActorMetadata",
+      "migrationRenamesV20DataWithoutLosingApplicationLinksOrFilePurpose",
+      "migrationBackfillsDeterministicLegacyOccupancyFromAV28Upgrade",
+      "migrationsUpgradeAnExistingV18DatabaseToTheCurrentSchema",
+      "migrationsCreateTheCurrentSchemaFromScratch"
+    ]
+  },
+  {
+    "name": "com.footballbooking.occupancy.application.UnifiedOccupancyCommandServiceTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "normalizesReleaseReasonAndKeepsExplicitIdempotencyIdentity",
+      "validatesAggregateActorAndReplacementIdentity",
+      "classifiesDeadlockAndLockTimeoutWithoutTreatingOtherFailuresAsEither",
+      "sortsAndDeduplicatesMultiKeyLocksByFieldThenDate"
+    ]
+  },
+  {
+    "name": "com.footballbooking.occupancy.OccupancyPersistenceIntegrationTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "guardRowIsIdempotentUniqueAndLockable",
+      "bookingOccupancyPersistsCanonicalRangeAndReleaseKeepsImmutableHistory",
+      "schemaRepresentsEveryApprovedSourceAndLegacyQuarantineMapping",
+      "deferredValidationRejectsOrphanAndLifecycleDriftAtCommit",
+      "activeConstraintsRejectSameKeyAndRangeOverlapButAllowAdjacency",
+      "compositeForeignKeysRejectWrongFieldPlanTemplateAndPartialSourceReference",
+      "concurrentOnlineBookingAndOwnerBlockAllowExactlyOneActiveClaim"
+    ]
+  },
+  {
+    "name": "com.footballbooking.occupancy.UnifiedOccupancyCommandIntegrationTests",
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "bookingAndOwnerBlockRaceThroughTheSameBoundary",
+      "bookingB100ReplacementKeepsBothGenerationsAttributedToTheSameBooking",
+      "concurrentReserveAndReplaceSerializeOnTheTargetDay",
+      "injectedDomainFailureRollsBackOccupancyAndGeneration",
+      "concurrentReserveSameSlotAllowsExactlyOneCommand",
+      "reserveReleaseReactivationAndRetriesKeepStableGenerations",
+      "oppositeMultiKeyInputOrdersDoNotDeadlockOrLeavePartialReplacement",
+      "concurrentReserveAndReleaseLeaveAConsistentFinalOwner",
+      "replacePreservesAggregateAndSourceIdentityAndConflictRollsBackOldClaim",
+      "reserveCanCreateItsDomainAggregateAfterTheDayGuardInsideTheBoundary"
+    ]
+  },
+  {
+    "name": "com.footballbooking.OpenApiContractIntegrationTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "fixedSlotEndpointsAndBookingContractArePublished"
+    ]
+  },
+  {
+    "name": "com.footballbooking.owner.StadiumApplicationIntegrationTests",
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "stadiumApplicationDoesNotRequireDistrict",
+      "invalidOrIncompleteVerificationProfileIsRejected",
+      "ownerCanSubmitAnAdditionalStadiumApplicationAndKeepsOwnerRoleOnApproval",
+      "onlyAdminCanListApproveOrRejectRequests",
+      "twoAdminsCannotProcessTheSameRequestConcurrently",
+      "customerCanSubmitAndReadANormalizedRequest",
+      "adminCanListAndFilterRequests",
+      "ownerStaffAndAdminCannotSubmitStadiumApplications",
+      "concurrentSubmissionsCreateAtMostOnePendingRequest",
+      "rejectionRequiresAReasonAndKeepsCustomerRole",
+      "rejectingAnOwnersAdditionalLocationKeepsOwnerRoleAndCreatesNoStadium",
+      "approvalRejectsAnApplicantWhoseCurrentRoleIsNoLongerEligible",
+      "onlyOnePendingRequestCanExistAndFinishedRequestsMayBeResubmitted",
+      "adminApprovalChangesRoleAndFinishedRequestCannotBeProcessedAgain"
+    ]
+  },
+  {
+    "name": "com.footballbooking.payment.application.PaymentServiceTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "rejectsUnconfiguredOnlineMethodBeforeDatabaseOrGatewayWork"
+    ]
+  },
+  {
+    "name": "com.footballbooking.payment.OnlinePaymentCompletionMigrationTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "v37UpgradePreservesPendingRejectedAndRawEvidenceWithoutFabricatedCompletion"
+    ]
+  },
+  {
+    "name": "com.footballbooking.payment.OnlinePaymentEffectIntegrationTests",
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "splitStateMissingAndReleasedOccupancyFailClosed",
+      "historyFailureRollsBackPaymentBookingHistoryAndCompletionThenDuplicateRetries",
+      "concurrentDistinctSuccessObservationsSerializeOnePaymentEffect",
+      "canonicalDayLockPrecedesBookingAndPaymentLocks",
+      "eventFinalizationFailureRollsBackSynchronousNotificationsAndJobRecovers",
+      "differentProviderTransactionAfterCompletionIsNotCalledDuplicateSuccess",
+      "sameProviderChargeCannotConfirmTwoDifferentPaymentsConcurrently",
+      "trustedPersistedBoundaryDefensivelyRejectsIdentityAndMoneyMismatch",
+      "signedIpnAtomicallyConfirmsAndSequentialDuplicateDoesNotRepublish",
+      "workerRecoversIngestionCommitBeforeBusinessProcessingCrash",
+      "concurrentExactIpnReceiptsUseIndependentDatabaseTransactions",
+      "bookingFinancialSnapshotMustMatchAuthoritativePayment",
+      "invalidSignatureAndAdapterMismatchMatrixCannotMutateBusinessState",
+      "ineligiblePaymentLifecycleAndMissingPolicySnapshotCannotUseNormalSuccess",
+      "concurrentRetryAndIpnDeliveryCompleteOnce",
+      "persistedPaymentProviderMismatchFailsClosed",
+      "negativeObservationAfterPaidRetainsEvidenceAndCannotUndoConfirmation",
+      "distinctSuccessObservationsRetainEvidenceWithoutSecondEffect",
+      "lateSuccessForTerminalAndLegacyBookingsNeverRevivesOrRefunds",
+      "returnIsDisplayOnlyAndPublicCustomerOwnerCannotInjectPaidOrConfirmation"
+    ]
+  },
+  {
+    "name": "com.footballbooking.payment.PaymentRefundPersistenceIntegrationTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "stalePaymentAndRefundWritersCannotSilentlyOverwriteEachOther",
+      "cashPaymentStartsUnpaidAndCashRefundUsesEvidenceWithoutProviderFields",
+      "refundAmountsMustBePositiveWholeVndAndNotExceedOriginalPaidAmount",
+      "databaseAcceptsOnlyCanonicalPaymentAndRefundStatuses",
+      "refundedRequiresAcknowledgementAndEvidenceWhileValidEvidencePersists"
+    ]
+  },
+  {
+    "name": "com.footballbooking.payment.VnPayEventIntegrationTests",
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "staleNegativeObservationCannotDowngradePaidAndRawEvidencePurgesWithoutDeletingEvent",
+      "paymentAuthorityOwnershipAndUnavailableMethodsRemainEnforced",
+      "createsImmutableAttemptAndRemovesGenericCallbackSurface",
+      "mismatchMatrixAndBrowserReturnTamperingNeverMutatePaymentOrBooking",
+      "paymentReadsReuseAttemptAndNewAttemptGetsDifferentIdentity",
+      "invalidDeliveryCannotClaimIdentityOfLaterAuthenticObservation",
+      "checkoutWithoutIpnAndSignedUnknownPayloadDoNotBecomeSuccess",
+      "verifiedLegacySuccessRemainsDurablePendingAndCannotBypassNormalFlow",
+      "concurrentDuplicateGetsOneClaimAndDifferentLaterObservationIsPreserved"
+    ]
+  },
+  {
+    "name": "com.footballbooking.payment.VnPayPaymentGatewayTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "tamperingAndWrongMerchantFailClosedAndRawEvidenceIsRedacted",
+      "rejectsUnsupportedContractWithoutEchoingSecret",
+      "configurationStringNeverExposesMerchantCredentials",
+      "buildsOfficialCheckoutFromPersistedAttemptAndNeverExposesSecret",
+      "verifiesDeterministicV21HmacSha512Fixture"
+    ]
+  },
+  {
+    "name": "com.footballbooking.PaymentRefundMigrationTests",
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "v35PreservesLegacyEvidenceWithoutClaimingRefundSuccess"
+    ]
+  },
+  {
+    "name": "com.footballbooking.pricing.application.FieldSlotGenerationServiceTests",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "appliesBreakAndReportsUnusedTail",
+      "rejectsInvalidDurationBreakWindowAndPrice",
+      "generatesSixtyNinetyAndOneHundredTwentyMinuteSlots"
+    ]
+  },
+  {
+    "name": "com.footballbooking.pricing.FieldSlotPlanIntegrationTests",
+    "tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "ownerPreviewsCreatesPublishesAndManagesSlotPlan",
+      "ownershipRoleDraftDeleteCopyVersionAndOverrideRulesAreEnforced"
+    ]
+  },
+  {
+    "name": "com.footballbooking.pricing.OwnerOverrideOccupancyIntegrationTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "updateReplaceConflictAndUpdateDeleteRaceLeaveOneCoherentState",
+      "fullDayClosureAndBookingRaceHasExactlyOneWinner",
+      "failedDeleteRollsBackTombstoneAndOccupancyRelease",
+      "fullDayClosureProtectsEverySlotAndDeleteReopensAllSlots",
+      "blockDeleteIsAtomicIdempotentAuthorizedAndRecreatable",
+      "closureConflictsWithBookingAndQuarantineButAllowsAdjacentSlot",
+      "blockAndBookingRaceHasExactlyOneWinnerAndLegacyRangeAlsoBlocks"
+    ]
+  },
+  {
+    "name": "com.footballbooking.pricing.PricingIntegrationTests",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "legacyFieldPriceEndpointsAreNoLongerMapped",
+      "ownerCanReadEmptyHoursOfOwnedDraftStadium",
+      "ownerCanReplaceAndReadWeeklyHoursWhilePublicReadsActiveStadium",
+      "invalidHoursOwnershipAndOwnerRoleAreEnforced",
+      "legacyFieldPricesTableAndOriginalConstraintsRemainIntact"
+    ]
+  },
+  {
+    "name": "com.footballbooking.review.ReviewIntegrationTests",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "publicReviewsArePagedAndStadiumRatingReflectsCreateUpdateAndDelete",
+      "onlyBookingCustomerCanReviewAndBookingMustBeCompleted",
+      "eachBookingHasOneReviewAndOnlyItsAuthorCanEditOrDeleteIt"
+    ]
+  },
+  {
+    "name": "com.footballbooking.safety.SafetyIntegrationTests",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "cannotBlockSelfOrAnInactiveOrMissingUser",
+      "userReportValidatesTargetAndRejectsDuplicatePendingReport",
+      "onlyAdminCanListInspectAndResolveReportsAndResolutionIsAudited",
+      "blockIsIdempotentListsPublicSummaryAndUnblockIsIdempotent"
+    ]
+  },
+  {
+    "name": "com.footballbooking.stadium.StadiumIntegrationTests",
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "migrationCreatesOwnerForeignKeyAndRequiredIndexes",
+      "ownerCannotAccessOrMutateAnotherOwnersStadium",
+      "authenticatedSearchReturnsOnlyActiveStadiumsAndDetailRemainsPublic",
+      "directStadiumCreationEndpointIsRemovedAndOwnerApiRemainsProtected",
+      "ownerCanReadUpdateChangeStatusAndDeactivateOwnStadium",
+      "ownerCanUploadPublishAndRemoveStadiumCoverImage",
+      "ownerCanUploadPublishAndRemoveStadiumDiagram"
+    ]
+  },
+  {
+    "name": "com.footballbooking.stadium.StadiumSearchIntegrationTests",
+    "tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "searchAndDetailUseOnlyPublishedBookableFixedSlotPrices",
+      "invalidSearchParametersAreRejected",
+      "searchPaginatesAndSortsWithStableMetadata",
+      "publicDetailReturnsNotFoundForMissingOrInactiveStadium",
+      "searchRequiresAuthentication",
+      "detailReturnsOnlyActiveFieldsAndFixedSlotPriceRange",
+      "searchFiltersByTextLocationFieldTypeFixedSlotPriceAndDate",
+      "searchUsesAConstantNumberOfQueriesForMultipleResults"
+    ]
+  },
+  {
+    "name": "com.footballbooking.user.UserProfileIntegrationTests",
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      "invalidEditableFieldsAreRejected",
+      "updateProfileCanClearOptionalFieldsWithoutClearingOmittedFields",
+      "profileEndpointsRequireAuthentication",
+      "getProfileReturnsTheCurrentUserWithoutSensitiveData",
+      "uploadedAvatarCanBeAttachedToTheProfileAndReadPublicly",
+      "deleteAccountSoftDeletesUserAndRevokesEverySession",
+      "tokenOwnerCanOnlyUpdateTheirOwnProfile",
+      "duplicatePhoneIsRejectedAndOriginalProfileRemainsUnchanged",
+      "updateProfileOnlyChangesAllowedFieldsAndNormalizesValues",
+      "passwordChangeRequiresCurrentPasswordHashesTheNewPasswordAndRevokesRefreshTokens",
+      "passwordRequestDiagnosticStringRedactsBothSecrets"
+    ]
+  }
+]

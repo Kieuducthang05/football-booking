@@ -8,6 +8,6 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     css: true,
     testTimeout: 10_000,
-    exclude: ['e2e/**', 'node_modules/**'],
+    exclude: ['e2e/**', 'demo-e2e/**', 'node_modules/**'],
   },
 })

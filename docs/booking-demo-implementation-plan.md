@@ -2,7 +2,7 @@
 
 Ngày lập: 2026-12-15 (Asia/Bangkok). Quyết định phạm vi: DEC-012 trong [Decision Log](../DECISION_LOG.md).
 
-**Cập nhật 2026-12-16. BD-01 đến BD-08 DONE.** BD-08 trên f561014 giữ V47, đạt DT-23/24. Xem [bằng chứng đồng bộ UI](evidence/bd-08/README.md). BD-07 trên 926f33e, V47, đạt DT-20..22 trong demo. Xem [thu tiền mặt và hoàn tất](demo-offline.md) và [bằng chứng BD-07](evidence/bd-07/README.md). BD-06 trên 0e06f96, V46, đạt DT-16..19 trong demo. Xem [hết hạn và callback](demo-expiry.md) và [bằng chứng BD-06](evidence/bd-06/README.md). BD-05 trên ff9a408, giữ V45, đạt DT-10/11/12/15. Xem [hủy booking](demo-cancellation.md) và [bằng chứng BD-05](evidence/bd-05/README.md). BD-02 trên S2-07/V42 bf9e7e5 với V43 đạt 408/408, thử nghiệm V41/382 trước đó chỉ là lịch sử. BD-03 trên 74a30cc với V44 hoàn thành checkout MOCK và DT-08/09. BD-04 trên f6137b2 với V45 hoàn thành DT-13/14 và phần CASH ACK của DT-12. Xem [thứ tự khóa và transaction](demo-refunds.md), [bằng chứng local](evidence/bd-04/README.md) và [execution log](booking-demo-execution-log.md). Các bảng trạng thái ban đầu dưới đây ghi lại thời điểm lập BD-00.
+**Cập nhật 2026-12-16. BD-01 đến BD-08 DONE.** BD-09 đạt [32 mục kiểm thử local](evidence/bd-09/README.md) trên cùng mã. Kết quả CI của commit bàn giao được ghi riêng sau push. BD-08 trên f561014 giữ V47, đạt DT-23/24. Xem [bằng chứng đồng bộ UI](evidence/bd-08/README.md). BD-07 trên 926f33e, V47, đạt DT-20..22 trong demo. Xem [thu tiền mặt và hoàn tất](demo-offline.md) và [bằng chứng BD-07](evidence/bd-07/README.md). BD-06 trên 0e06f96, V46, đạt DT-16..19 trong demo. Xem [hết hạn và callback](demo-expiry.md) và [bằng chứng BD-06](evidence/bd-06/README.md). BD-05 trên ff9a408, giữ V45, đạt DT-10/11/12/15. Xem [hủy booking](demo-cancellation.md) và [bằng chứng BD-05](evidence/bd-05/README.md). BD-02 trên S2-07/V42 bf9e7e5 với V43 đạt 408/408, thử nghiệm V41/382 trước đó chỉ là lịch sử. BD-03 trên 74a30cc với V44 hoàn thành checkout MOCK và DT-08/09. BD-04 trên f6137b2 với V45 hoàn thành DT-13/14 và phần CASH ACK của DT-12. Xem [thứ tự khóa và transaction](demo-refunds.md), [bằng chứng local](evidence/bd-04/README.md) và [execution log](booking-demo-execution-log.md). Các bảng trạng thái ban đầu dưới đây ghi lại thời điểm lập BD-00.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -152,7 +152,7 @@ Task tiếp theo / blocker và bước gỡ:
 
 ## 8. Ma trận kiểm thử bắt buộc
 
-Các ID dưới đây là yêu cầu test mới hoặc mapping test hiện có khi triển khai; hiện **chưa được chạy**. Mỗi ID phải map tới tên test/file và evidence trong execution log trước BD-09 DONE.
+Đã chạy các ID dưới đây trên mã BD-09. Xem [nhật ký](booking-demo-execution-log.md) và [phạm vi nâng cấp V39 trên DB thử nghiệm riêng](evidence/bd-09/dt30.md). Mỗi ID phải map tới tên test/file và evidence trong execution log trước BD-09 DONE.
 
 | ID | Tầng | Tình huống/expected |
 |---|---|---|
@@ -198,7 +198,7 @@ Gate thực thi tại BD-09 (các lệnh mới dưới đây phải được BD-
 | `frontend/` | `npm.cmd test -- --maxWorkers=4` | Toàn bộ Vitest, không timing failure bị bỏ qua |
 | `frontend/` | `npm.cmd run build` | TypeScript + production assets PASS |
 | `frontend/` | `npm.cmd run test:e2e` | Toàn bộ suite hiện có sau sửa assertion/startup |
-| `frontend/` | `npm.cmd run test:e2e:demo` (sẽ thêm) | Backend demo + PostgreSQL riêng + frontend thật, Chromium, không intercept booking/payment/auth API |
+| `frontend/` | `npm.cmd run test:e2e:demo` | Backend demo + PostgreSQL riêng + frontend thật, Chromium, không intercept booking/payment/auth API |
 | Repo root | `git diff --check` | Không whitespace/conflict marker; review không ghi đè dirty changes có trước |
 | Backend profile tests | Default/local/staging/production + mock flag matrix | Routes/beans/provenance isolation và startup fail như mục 4 |
 

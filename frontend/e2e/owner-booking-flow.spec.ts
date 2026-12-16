@@ -60,6 +60,19 @@ const pendingBooking = {
 
 test('owner can log in, view a booking, and confirm it', async ({ page }) => {
   let currentBooking = pendingBooking
+  const offline = {
+    ...pendingBooking,
+    id: 102,
+    bookingCode: 'BK-OFFLINE',
+    status: 'CONFIRMED',
+    pricingMode: 'FIXED_SLOT',
+    slotTemplateId: 501,
+    durationMinutes: 120,
+    fixedSlotPrice: 400000,
+    source: 'OFFLINE_BOOKING',
+    allowedActions: ['COMPLETE'],
+    ownerActions: { complete: true, markPaid: false, cancel: false, paymentStatus: 'PAID' },
+  }
 
   await page.route('**/*', async (route) => {
     const request = route.request()
@@ -78,6 +91,10 @@ test('owner can log in, view a booking, and confirm it', async ({ page }) => {
     }
     if (url.pathname === '/api/auth/me' && request.method() === 'GET') {
       await route.fulfill({ status: 200, json: owner })
+      return
+    }
+    if (url.pathname === '/api/owner/bookings/102' && request.method() === 'GET') {
+      await route.fulfill({ status: 200, json: offline })
       return
     }
     if (url.pathname === '/api/owner/stadiums' && request.method() === 'GET') {
@@ -111,7 +128,7 @@ test('owner can log in, view a booking, and confirm it', async ({ page }) => {
   await page.goto('/login')
   await page.getByLabel('Email').fill(owner.email)
   await page.getByLabel('Mật khẩu').fill('StrongPass123')
-  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   await expect(page).toHaveURL(/\/owner$/)
 
   await page.goto('/owner/bookings')
@@ -125,5 +142,8 @@ test('owner can log in, view a booking, and confirm it', async ({ page }) => {
 
   await expect(page.getByText('Đã xác nhận booking')).toBeVisible()
   await expect(page.getByText('Đã xác nhận', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Đánh dấu hoàn thành' })).toHaveCount(0)
+  await page.goto('/owner/bookings/102')
+  await expect(page.getByRole('heading', { name: 'BK-OFFLINE' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Đánh dấu hoàn thành' })).toBeVisible()
 })

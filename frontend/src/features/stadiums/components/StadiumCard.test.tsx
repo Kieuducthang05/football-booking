@@ -1,11 +1,19 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { StadiumCard } from './StadiumCard'
+afterEach(() => {
+  vi.unstubAllEnvs()
+  vi.resetModules()
+})
 
 describe('StadiumCard', () => {
-  it('renders the stadium cover image returned by the search API', () => {
+  it.each([
+    ['', window.location.origin],
+    ['http://localhost:8080', 'http://localhost:8080'],
+  ])('resolves the search cover with API base "%s"', async (base, origin) => {
+    vi.stubEnv('VITE_API_BASE_URL', base)
+    const { StadiumCard } = await import('./StadiumCard')
     render(
       <MemoryRouter>
         <StadiumCard stadium={{
@@ -23,7 +31,7 @@ describe('StadiumCard', () => {
     const image = screen.getByRole('img', { name: 'Ảnh đại diện Sân Trung Tâm' })
     expect(image).toHaveAttribute(
       'src',
-      'http://localhost:8080/api/public/stadiums/12/cover-image?v=41',
+      `${origin}/api/public/stadiums/12/cover-image?v=41`,
     )
   })
 })

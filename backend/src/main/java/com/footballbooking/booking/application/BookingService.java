@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +41,7 @@ import com.footballbooking.occupancy.domain.OccupancyActorType;
 import com.footballbooking.occupancy.domain.OccupancyReference;
 import com.footballbooking.occupancy.domain.OccupancySourceAggregate;
 import com.footballbooking.occupancy.domain.OccupancySourceType;
+import com.footballbooking.occupancy.infrastructure.OccupancyConstraintViolationTranslator;
 import com.footballbooking.pricing.application.FixedSlotBookingResolver;
 import com.footballbooking.pricing.application.FixedSlotBookingSnapshot;
 import com.footballbooking.stadium.domain.StadiumStatus;
@@ -127,6 +129,11 @@ public class BookingService {
 					.findByCustomerIdAndCreateCommandKey(customerId, commandKey);
 			if (winner.isPresent()) {
 				return replay(winner.get(), fingerprint);
+			}
+			// The day guard references the field before lockAndReread can report its absence.
+			if (exception instanceof DataIntegrityViolationException violation
+					&& OccupancyConstraintViolationTranslator.isMissingDayField(violation.getMostSpecificCause())) {
+				throw new ResourceNotFoundException("Field not found");
 			}
 			throw exception;
 		}

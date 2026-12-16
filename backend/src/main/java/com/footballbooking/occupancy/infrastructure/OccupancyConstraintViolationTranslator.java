@@ -18,6 +18,13 @@ public final class OccupancyConstraintViolationTranslator {
 	private OccupancyConstraintViolationTranslator() {
 	}
 
+	public static boolean isMissingDayField(Throwable cause) {
+		return cause instanceof PSQLException error
+				&& "23503".equals(error.getSQLState())
+				&& error.getServerErrorMessage() != null
+				&& "fk_field_occupancy_days_field".equals(error.getServerErrorMessage().getConstraint());
+	}
+
 	public static boolean isOccupancyConflict(Throwable exception) {
 		Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
 		Throwable current = exception;

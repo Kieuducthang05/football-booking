@@ -1,0 +1,37 @@
+{
+  "checked": "2026-12-16T20:06:03.5635295+07:00",
+  "remote": "ba31cc04f3064bc30dbdef761746274eec302137\trefs/heads/main",
+  "apiMain": "ba31cc04f3064bc30dbdef761746274eec302137",
+  "workflow": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+    }
+  ],
+  "actions": [
+    {
+      "path": ".github/workflows/backend-ci.yml",
+      "state": "active"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "state": "active"
+    }
+  ],
+  "hooks": 0,
+  "deployments": 0,
+  "environments": 0,
+  "statuses": 0,
+  "checks": [
+    {
+      "name": "backend",
+      "app": "github-actions",
+      "head": "ba31cc04f3064bc30dbdef761746274eec302137"
+    },
+    {
+      "name": "frontend",
+      "app": "github-actions",
+      "head": "ba31cc04f3064bc30dbdef761746274eec302137"
+    }
+  ]
+}

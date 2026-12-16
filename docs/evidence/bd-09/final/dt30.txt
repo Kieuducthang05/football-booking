@@ -1,0 +1,25 @@
+PostgreSQL 17.11, Testcontainers postgres:17-alpine
+V39 origin, test fixture and shipped V42: normalized LF SHA-256 485dd885a2c6b9d0b4803d87439fc7a6990ce4ad3f863d3ff2ed1c3c7a43de4d
+targeted: .\mvnw.cmd -B -Dtest=V39UpgradeTests test
+DT30 v39 source=71095927fb6898c7385ebc35febccd1b0876a054d5deb6d0b629d4760f0c833f V47=71095927fb6898c7385ebc35febccd1b0876a054d5deb6d0b629d4760f0c833f
+DT30 v39 -> canonical 42 -> 47, tables=18 sequences=10 history=ee326f7d67fda0987fc7a7b38833f13ac21d25f6329fe47ce327c0efc677f34e shape/history rejection, rollback, dirty rejection, parity, next ID, restart, HTTP OK
+DT30 v39_v40 source=83bab6c223b98437d17052eaf1bb3fe74d5bbeae0df9cb83d189fbab0c55c6be V47=83bab6c223b98437d17052eaf1bb3fe74d5bbeae0df9cb83d189fbab0c55c6be
+DT30 v39_v40 -> canonical 42 -> 47, tables=19 sequences=11 history=e99c686be4012f9c01d640b937b17698bc212a863d1f9e56146a2b511e85c9cf shape/history rejection, rollback, dirty rejection, parity, next ID, restart, HTTP OK
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 128.1 s -- in com.footballbooking.booking.V39UpgradeTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-16T19:53:49+07:00
+full: .\mvnw.cmd -B clean test
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 61.03 s -- in com.footballbooking.booking.BookingCompletionMigrationTests
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.43 s -- in com.footballbooking.booking.CancellationPolicyMigrationTests
+DT30 v39 source=3e63995855030790a3cdf923eee11f24264f3ed28e1308fa2c48f849e62b5bab V47=3e63995855030790a3cdf923eee11f24264f3ed28e1308fa2c48f849e62b5bab
+DT30 v39 -> canonical 42 -> 47, tables=18 sequences=10 history=387410ab181b86dd8dee5ce98885d50dd537dd95140fb713f854500f5082f87d shape/history rejection, rollback, dirty rejection, parity, next ID, restart, HTTP OK
+DT30 v39_v40 source=2b298ba84e4639ee1888aa430dd3a98273a811dc9d870198640ec470a00beaaf V47=2b298ba84e4639ee1888aa430dd3a98273a811dc9d870198640ec470a00beaaf
+DT30 v39_v40 -> canonical 42 -> 47, tables=19 sequences=11 history=256a3adda975a5314d7567a99cd855b450703cb61e7d6b17cdd21e4a3d682947 shape/history rejection, rollback, dirty rejection, parity, next ID, restart, HTTP OK
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 51.02 s -- in com.footballbooking.booking.V39UpgradeTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 43.90 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 70.60 s -- in com.footballbooking.FreshDatabaseMigrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.021 s -- in com.footballbooking.payment.OnlinePaymentCompletionMigrationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.673 s -- in com.footballbooking.PaymentRefundMigrationTests
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-16T20:05:15+07:00
