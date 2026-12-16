@@ -1,0 +1,25 @@
+frontend / npm.cmd run test:e2e:demo / retries=0
+Chromium 151.0.7922.34 2026-12-21
+  ok 1 demo-e2e\journey.spec.mjs:93:1 › DT-25 online through completion and history (2.8s)
+  1 passed (5.7s)
+DT-25 PostgreSQL [{id=1, customer_id=2, status=COMPLETED, slot_template_id=1, method=MOCK, payment=PAID, held=false, refund=null, refund_state=null}]
+Chromium 151.0.7922.34 2026-12-21
+  ok 1 demo-e2e\journey.spec.mjs:105:1 › DT-26 expiry and rebooking (5.6s)
+  1 passed (10.1s)
+DT-26 PostgreSQL [{id=2, customer_id=2, status=EXPIRED, slot_template_id=1, method=null, payment=null, held=false, refund=null, refund_state=null}, {id=3, customer_id=3, status=PENDING_PAYMENT, slot_template_id=1, method=null, payment=null, held=true, refund=null, refund_state=null}]
+Chromium 151.0.7922.34 2026-12-21
+  ok 1 demo-e2e\journey.spec.mjs:144:1 › DT-27 cancellations, refunds and late payment (17.7s)
+  1 passed (21.2s)
+DT-27 PostgreSQL [{id=4, customer_id=2, status=CANCELLED, slot_template_id=1, method=null, payment=null, held=false, refund=null, refund_state=null}, {id=5, customer_id=2, status=CANCELLED, slot_template_id=1, method=MOCK, payment=PAID, held=false, refund=75000.00, refund_state=REFUNDED}, {id=6, customer_id=2, status=CANCELLED, slot_template_id=1, method=MOCK, payment=PAID, held=false, refund=150000.00, refund_state=REFUNDED}, {id=7, customer_id=2, status=CANCELLED, slot_template_id=1, method=MOCK, payment=PAID, held=false, refund=150000.00, refund_state=REFUNDED}, {id=8, customer_id=3, status=PENDING_PAYMENT, slot_template_id=1, method=null, payment=null, held=true, refund=null, refund_state=null}]
+Chromium 151.0.7922.34 2026-12-21
+  ok 1 demo-e2e\journey.spec.mjs:196:1 › DT-28 owner policy, offline cash and unpaid completion (8.9s)
+  1 passed (13.3s)
+DT-28 PostgreSQL [{id=9, customer_id=2, status=COMPLETED, slot_template_id=1, method=CASH, payment=PAID, held=false, refund=null, refund_state=null}, {id=10, customer_id=2, status=COMPLETED, slot_template_id=2, method=CASH, payment=UNPAID, held=false, refund=null, refund_state=null}]
+Chromium 151.0.7922.34 2026-12-21
+  ok 1 demo-e2e\journey.spec.mjs:221:1 › DT-29 two contexts, access control and navigation (4.7s)
+  1 passed (8.2s)
+DT-29 PostgreSQL [{id=11, customer_id=2, status=CONFIRMED, slot_template_id=1, method=MOCK, payment=PAID, held=true, refund=null, refund_state=null}]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 90.85 s -- in com.footballbooking.demo.DemoGateIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Finished at: 2026-12-16T21:07:54+07:00

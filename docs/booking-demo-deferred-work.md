@@ -23,6 +23,20 @@ Mock chỉ thay giao tiếp với cổng thanh toán/hoàn tiền trong môi tr�
 
 Các cải tiến không cần cho vòng đời đặt sân như scale ngang, thêm gateway khác, mở rộng community/chat, arbitrary-range booking không thuộc BD-01..10. Giữ backlog gốc; không tự thêm dependency khiến demo phải chờ các phần đó.
 
+## Đối chiếu BD-10 ngày 16/12/2026
+
+Mã ứng dụng `7846ea93a5af16bb38c338e6827f2347ab32768b`. Đối chiếu [tên test và kết quả](evidence/bd-10/regression.txt), [diễn tập](evidence/bd-10/README.md) và [runbook](booking-demo-runbook.md) trước khi tiếp tục. Cả 12 phần bổ sung vẫn DEFERRED.
+
+| Việc | Có thể dùng lại | Còn thiếu |
+|---|---|---|
+| DF-01, DF-02, DF-12 | OnlinePaymentEffectIntegrationTests và hành trình trình duyệt DT-25 | Merchant, Return/IPN và E2E qua provider thật |
+| DF-03, DF-05 | DemoRefundHttpTests, ExpiryHttpTests, DT-26/27 | Đối soát giao dịch muộn và xác nhận hoàn của provider |
+| DF-04 | CancellationHttpTests và snapshot. V39UpgradeTests chỉ so sánh fixture tổng hợp trên hai DB riêng | Đánh giá dữ liệu đích, cutover và kiểm thử với tiền thật theo AC gốc |
+| DF-06 | OfflineHttpTests và DT-28 | Đối chiếu AC, chứng cứ giao tiền và vận hành ngoài demo |
+| DF-07, DF-08 | BookingAutoCompletionIntegrationTests xác định ranh giới completion | Chưa thực hiện settlement, adjustment, điều kiện giữ tiền hay payout |
+| DF-09 | DT-27 dùng quyền Admin trong demo để ACK | Công cụ recovery và timeline kiểm toán thực tế |
+| DF-10, DF-11 | Ma trận demo và khởi động lại JAR với DB riêng | Release gate, backup/restore, secrets, giám sát và quy trình vận hành thật |
+
 ## Thứ tự nối lại sau báo cáo
 
 1. Chốt revision DEMO_READY và evidence; kiểm kê shared code đã được dùng lại, migration và các task gốc còn PARTIAL/BLOCKED.

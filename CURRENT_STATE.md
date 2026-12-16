@@ -1,5 +1,15 @@
 # Current State của Football Booking
 
+## BD-10 • 16/12/2026
+
+**DEMO_READY — payment/refund MOCK**
+
+[Runbook tiếng Việt](docs/booking-demo-runbook.md) và [bằng chứng](docs/evidence/bd-10/README.md) cho build ứng dụng 7846ea93a5af16bb38c338e6827f2347ab32768b cùng seed và trình diễn BD-10. Đã diễn tập hai lần trên DB mới, dừng và mở lại JAR cùng PostgreSQL, đọc lại đúng đơn và ca trống. DT-25..29 qua 5/5 trên cùng mã, dùng Clock inject trong test. Hồi quy đạt 456 backend, 132 frontend và 2 Playwright cũ.
+
+Chỉ áp dụng cho demo cô lập. Chưa kiểm chứng VNPay thật, hoàn tiền thật, Pilot hoặc production. V39 chỉ có bằng chứng so sánh fixture tổng hợp trên DB riêng. Xem [các việc hoãn](docs/booking-demo-deferred-work.md). Các mốc bên dưới phản ánh thời điểm audit trước demo.
+
+## Phạm vi audit lịch sử
+
 Ngày audit ban đầu: 2026-09-10; runtime/implementation evidence cập nhật: 2026-10-08
 Nguồn chỉ đạo: Football Booking Final Master Plan v1.0 ngày 2026-09-09  
 Phạm vi: kiểm tra tĩnh repository và chạy build/test có thể thực hiện trong môi trường hiện tại. Tài liệu này không coi sự hiện diện của entity, controller hoặc UI là bằng chứng hoàn thành.

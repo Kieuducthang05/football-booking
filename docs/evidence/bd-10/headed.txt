@@ -1,0 +1,66 @@
+2026-12-16T21:07:55.5363485+07:00
+2.34.0-desktop.1
+bd10-cb2d6976653c4b208518cc824e979822
+PID 31960 / backend/target/bd10-cb2d6976653c4b208518cc824e979822-ca6edbb8-b828-4b4b-976f-5dd45e76b8cc.log
+{"paymentMode":"MOCK","mockCheckout":true,"mockRefunds":true}
+DO
+      current_database       |     current_user      | environment |                                         version
+-----------------------------+-----------------------+-------------+------------------------------------------------------------------------------------------
+ football_booking_demo_local | football_booking_demo | DEMO        | PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+ count | max
+-------+-----
+    45 |  47
+(1 row)
+
+ id |       email       |   role
+----+-------------------+----------
+  1 | demo4@example.com | ADMIN
+  2 | demo1@example.com | OWNER
+  3 | demo2@example.com | CUSTOMER
+  4 | demo3@example.com | CUSTOMER
+(4 rows)
+
+ count
+-------
+     0
+(1 row)
+
+DO
+Chromium 151.0.7922.34 ../backend/target/report-1797430104251
+Policy 60 min / 50%
+2026-12-21 Demo / Field 06:00 available
+1 BK-q6NoWz5YPxTCQUlPMkwt 2026-12-21 PENDING_PAYMENT
+BK-q6NoWz5YPxTCQUlPMkwt CONFIRMED / MOCK PAID 150000
+BK-q6NoWz5YPxTCQUlPMkwt CANCELLED / REFUND_PENDING 1
+1 BK-q6NoWz5YPxTCQUlPMkwt 2026-12-21 CANCELLED {"method":"MOCK","status":"PAID","amount":150000,"refunds":[{"id":1,"amount":75000,"status":"REFUNDED"}]}
+2026-12-21 Demo / Field 06:00 available
+Story seconds 90.008
+DO
+ id |      booking_code       | booking_date | field_id | slot_template_id | cancellation_policy_version |  status   | method | payment |  amount   |  refund  | returned | released
+----+-------------------------+--------------+----------+------------------+-----------------------------+-----------+--------+---------+-----------+----------+----------+----------
+  1 | BK-q6NoWz5YPxTCQUlPMkwt | 2026-12-21   |        1 |                1 |                           1 | CANCELLED | MOCK   | PAID    | 150000.00 | REFUNDED | 75000.00 | t
+(1 row)
+
+ bookings | charges | refunds | held | provider_events
+----------+---------+---------+------+-----------------
+        1 |       1 |       1 |    0 |               0
+(1 row)
+
+PID 4928 / backend/target/bd10-cb2d6976653c4b208518cc824e979822-8c4dad0b-d4b0-43ed-8d0c-5b753fb30e30.log
+{"paymentMode":"MOCK","mockCheckout":true,"mockRefunds":true}
+Chromium 151.0.7922.34 ../backend/target/report-1797430222358
+1 BK-q6NoWz5YPxTCQUlPMkwt 2026-12-21 CANCELLED {"method":"MOCK","status":"PAID","amount":150000,"refunds":[{"id":1,"amount":75000,"status":"REFUNDED"}]}
+2026-12-21 Demo / Field 06:00 available
+ id |      booking_code       | booking_date | field_id | slot_template_id | cancellation_policy_version |  status   | method | payment |  amount   |  refund  | returned | released
+----+-------------------------+--------------+----------+------------------+-----------------------------+-----------+--------+---------+-----------+----------+----------+----------
+  1 | BK-q6NoWz5YPxTCQUlPMkwt | 2026-12-21   |        1 |                1 |                           1 | CANCELLED | MOCK   | PAID    | 150000.00 | REFUNDED | 75000.00 | t
+(1 row)
+
+ bookings | charges | refunds | held | provider_events
+----------+---------+---------+------+-----------------
+        1 |       1 |       1 |    0 |               0
+(1 row)
+
+2026-12-16T21:10:26.5756689+07:00

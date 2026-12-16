@@ -1,0 +1,69 @@
+BD-10 / detached 2e0b / base and unmodified application
+7846ea93a5af16bb38c338e6827f2347ab32768b
+040000 tree 8fa3eef28a51d554bcc7c5acdba1d0c1716c1331	.github
+040000 tree 9dc2258cb3c5363b364ae4cff8718a92e17976b7	backend
+040000 tree a2544a521990413d4af354e09f082f0c9644c3c0	frontend
+040000 tree 739c47da42c073c0ddfe533dfdb5c19f11ffc43d	scripts
+Only additions outside documentation (Git blob / path)
+c3ffe284847ab40188f25a5d14980a5123817da2 frontend/report-demo.mjs
+43a163409d780ae836fe70e41b3fd3e883af6b7d scripts/demo/seed-report.sql
+JAR SHA-256 / Windows build
+8811F1BB2A5619502067EE3EA48F6C4DF6E2627B7CAF0CADF426754EDE611842 football-booking-api-0.0.1-SNAPSHOT.jar
+frontend/dist file count and SHA-256 before rehearsal and after test:e2e:demo rebuild
+Sorted relative paths (UTF-8, slash separators), each followed by raw 32-byte SHA-256 of file.
+68 ed7bec226c71a29b2e9510c2207cff54a64cdb5bd0a88c95db5d06780519bb40
+Screenshots before and after restart / SHA-256
+C3F372DF15AFD51542E623AD7EF6AFD71409707EA965961C94734D0EDBFCF61D report-1797429787361/available.png
+6473000B778C47906586446F8F0FB07B068EADA0764205706E62CEE9915BE783 report-1797429787361/confirmed.png
+DC160B68C69B18B9B0432B82C3EB8128BC889BFBB260CE51C17296630B1D84D2 report-1797429787361/policy.png
+C9D09793EB03C82FFE0FBC06CA3DDD39DFB186A129301BB8C0E3CBA55F716DDF report-1797429787361/quote.png
+6E762B0F9D12EF251898823E93E29488735A4107B6B706D06493511718AA9C27 report-1797429787361/refunded.png
+A9E41776B1ED5558C31B19AB49F92038403583757BB7C4978A3C4819181D531B report-1797429787361/released.png
+6E762B0F9D12EF251898823E93E29488735A4107B6B706D06493511718AA9C27 report-1797429902490/refunded.png
+A9E41776B1ED5558C31B19AB49F92038403583757BB7C4978A3C4819181D531B report-1797429902490/released.png
+jar tf / 45 SQL migrations / no V39, V41, Fixture, bd09, DemoGateIT, seed-report or report-demo entries
+BOOT-INF/classes/db/migration/V10__create_payments.sql
+BOOT-INF/classes/db/migration/V11__create_reviews.sql
+BOOT-INF/classes/db/migration/V12__create_admin_audit_logs_and_notifications.sql
+BOOT-INF/classes/db/migration/V13__extend_owner_requests_and_create_verification_documents.sql
+BOOT-INF/classes/db/migration/V14__create_password_reset_codes_and_user_identities.sql
+BOOT-INF/classes/db/migration/V15__create_shared_files_and_social_safety.sql
+BOOT-INF/classes/db/migration/V16__create_community_forum.sql
+BOOT-INF/classes/db/migration/V17__create_direct_chat.sql
+BOOT-INF/classes/db/migration/V18__make_stadium_district_optional.sql
+BOOT-INF/classes/db/migration/V19__create_fixed_field_slots.sql
+BOOT-INF/classes/db/migration/V1__initialize_database.sql
+BOOT-INF/classes/db/migration/V20__add_stadium_verification_profiles.sql
+BOOT-INF/classes/db/migration/V21__rename_owner_requests_to_stadium_applications.sql
+BOOT-INF/classes/db/migration/V22__remove_field_capacity.sql
+BOOT-INF/classes/db/migration/V23__remove_stadium_coordinates.sql
+BOOT-INF/classes/db/migration/V24__add_stadium_cover_images.sql
+BOOT-INF/classes/db/migration/V25__add_stadium_diagrams.sql
+BOOT-INF/classes/db/migration/V26__add_immutable_booking_snapshots.sql
+BOOT-INF/classes/db/migration/V27__add_canonical_booking_timestamps.sql
+BOOT-INF/classes/db/migration/V28__protect_canonical_booking_timestamps.sql
+BOOT-INF/classes/db/migration/V29__create_occupancy_persistence_foundation.sql
+BOOT-INF/classes/db/migration/V2__create_authentication_tables.sql
+BOOT-INF/classes/db/migration/V30__preflight_and_backfill_legacy_occupancy.sql
+BOOT-INF/classes/db/migration/V31__activate_gated_occupancy_constraints.sql
+BOOT-INF/classes/db/migration/V32__add_occupancy_source_generation_history.sql
+BOOT-INF/classes/db/migration/V33__add_online_booking_create_idempotency.sql
+BOOT-INF/classes/db/migration/V34__add_owner_override_tombstones.sql
+BOOT-INF/classes/db/migration/V35__separate_payment_and_refund_lifecycles.sql
+BOOT-INF/classes/db/migration/V36__centralize_booking_transition_audit.sql
+BOOT-INF/classes/db/migration/V37__create_vnpay_attempt_and_event_foundation.sql
+BOOT-INF/classes/db/migration/V38__atomic_online_payment_completion.sql
+BOOT-INF/classes/db/migration/V3__add_user_profile_fields.sql
+BOOT-INF/classes/db/migration/V40__stadium_cancellation_policy_versions.sql
+BOOT-INF/classes/db/migration/V42__booking_completion_worker.sql
+BOOT-INF/classes/db/migration/V43__mock_observation_foundation.sql
+BOOT-INF/classes/db/migration/V44__mock_checkout.sql
+BOOT-INF/classes/db/migration/V45__demo_refund_execution.sql
+BOOT-INF/classes/db/migration/V46__demo_expiry_and_mock_callbacks.sql
+BOOT-INF/classes/db/migration/V47__cash_collections.sql
+BOOT-INF/classes/db/migration/V4__create_owner_requests.sql
+BOOT-INF/classes/db/migration/V5__create_stadiums.sql
+BOOT-INF/classes/db/migration/V6__create_fields.sql
+BOOT-INF/classes/db/migration/V7__create_pricing_and_operating_hours.sql
+BOOT-INF/classes/db/migration/V8__create_bookings.sql
+BOOT-INF/classes/db/migration/V9__create_booking_status_history.sql

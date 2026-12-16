@@ -1,0 +1,38 @@
+{
+  "checked": "2026-12-16T21:00:57.1981255+07:00",
+  "gitAndApi": "7846ea93a5af16bb38c338e6827f2347ab32768b",
+  "workflow": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+    }
+  ],
+  "actions": [
+    {
+      "path": ".github/workflows/backend-ci.yml",
+      "state": "active"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "state": "active"
+    }
+  ],
+  "hooks": 0,
+  "deployments": 0,
+  "environments": 0,
+  "statuses": 0,
+  "checks": [
+    {
+      "name": "backend",
+      "app": "github-actions",
+      "head": "7846ea93a5af16bb38c338e6827f2347ab32768b",
+      "result": "success"
+    },
+    {
+      "name": "frontend",
+      "app": "github-actions",
+      "head": "7846ea93a5af16bb38c338e6827f2347ab32768b",
+      "result": "success"
+    }
+  ]
+}

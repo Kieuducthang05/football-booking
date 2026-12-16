@@ -15,8 +15,8 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 | BD-06 | DONE | [V46, expiry và callback MOCK](evidence/bd-06/README.md) |
 | BD-07 | DONE | [V47, Owner offline và completion](evidence/bd-07/README.md) |
 | BD-08 | DONE | [DT-23/24, quyền và trạng thái sau reload](evidence/bd-08/README.md) |
-| BD-09 | VERIFYING | [§8 đạt 32/32 local](evidence/bd-09/README.md). Xác nhận SHA và CI sau push trong receipt cục bộ |
-| BD-10 | BLOCKED_DEPENDENCY | Chờ BD-09; chưa có runbook thực thi hoặc DEMO_READY |
+| BD-09 | DONE | [§8 đạt 32/32 local](evidence/bd-09/README.md), [CI đúng SHA](https://github.com/Kieuducthang05/football-booking/actions/runs/49803812126) |
+| BD-10 | DONE (local) | [Runbook](booking-demo-runbook.md), [kiểm thử và hai lượt restart](evidence/bd-10/README.md). SHA và CI sau push ở receipt cục bộ |
 
 ## BD-00 — 2026-12-15
 
@@ -235,3 +235,17 @@ Worktree d701 detached sạch tại f561014d812d60e7cf9e6a3207bc6d6d3f0e2bfb, kh
 - [Backend và JAR](evidence/bd-09/final/backend.txt), [từng test](evidence/bd-09/final/suites.json). Trong backend của archive b9d65400, Java 21, Maven 3.9.16, PostgreSQL 17.11 Testcontainers, .\mvnw.cmd -B clean test qua 456/456 trong 70 suite, 0 failure, 0 error, 0 skip. Bao gồm VNPay gateway 5, event 9, online effect 20, completion migration 1, S2-07 22, các profile mặc định, local, staging, prod, production và demo. Ba race tranh sân, trả tiền với hết hạn và hủy với trả tiền có barrier, mỗi loại 10 lượt. Sau khi xanh chạy .\mvnw.cmd -B -DskipTests package thành công. JAR chứa 45 migration tới V47 và không chứa V39/V41, fixture hoặc công cụ test.
 - [Ma trận DT-01..32](evidence/bd-09/README.md) đạt toàn bộ §8 local. [Preflight 20:06 +07](evidence/bd-09/final/push-preflight.json) khớp ba31cc04f3064bc30dbdef761746274eec302137 trên ls-remote và GitHub API. Metadata còn tên backend-ci.yml nhưng cây Git tại SHA cha và candidate chỉ có ci.yml. Workflow chạy kiểm thử, build và kiểm tra cấu hình, không có bước deploy. Không có webhook, deployment, environment hoặc status context ngoài hai check của Actions.
 - Kiểm tra git diff --check, git diff --cached --check và đối chiếu backend, frontend, scripts, .github với tree đã chạy. Chỉ một commit BD-09 nên SHA, đối chiếu git ls-remote --exit-code origin refs/heads/main sau git push origin HEAD:refs/heads/main và CI push của đúng SHA được lưu riêng ở docs/evidence/bd-09/remote-verification.json trong caa6. Chỉ kết luận DONE khi cả hai job thành công. Dừng ở BD-09.
+
+### BD-09 — DONE — 2026-12-16
+
+Đã đọc receipt cục bộ caa6 tại docs/evidence/bd-09/remote-verification.json. Đúng một commit 7846ea93a5af16bb38c338e6827f2347ab32768b trên origin/main lúc 20:07 +07. CI push 49803812126 thành công cả hai job lúc kiểm tra 20:15 +07.
+
+## BD-10 — 2026-12-16 (+07) — READY → IN_PROGRESS → VERIFYING
+
+- Bắt đầu tại 2e0b, detached sạch, HEAD và origin/main local trùng SHA trên. Bốn subtree backend, frontend, scripts và .github trùng [mã BD-09 đã test](evidence/bd-09/final/tested-source.json). Main cục bộ 71307f7 nằm ngoài phạm vi.
+- AC theo §9 và §8. Cần tạo DB riêng, chạy JAR và UI, kiểm tra sau restart, diễn tập 90 giây và DT-25..29, kiểm tra hồi quy và chốt giới hạn. Chỉ bổ sung seed báo cáo và trình diễn bằng Chromium cùng tài liệu, không thay API, migration, runtime hoặc workflow.
+- Bổ sung scripts/demo/seed-report.sql có guard và frontend/report-demo.mjs dùng Chromium với preview dist. [Runbook](booking-demo-runbook.md) ghi lệnh, env, tài khoản, kịch bản và phương án dự phòng. [Build](evidence/bd-10/build.txt) ghi SHA-256 và Git blob. Backend và cấu hình chạy giữ nguyên suốt lượt. Tệp seed ngoài Flyway và trình diễn ngoài bundle, không tham gia Maven. Không sửa mã sau khi diễn tập.
+- [Hồi quy](evidence/bd-10/regression.txt). Docker bị chặn trong sandbox, đã chạy với approval. Backend dùng .\mvnw.cmd -B clean test, 70 suite, 456/456, 0 failure/error/skip. Sau đó .\mvnw.cmd -B -DskipTests package, 45 migration V1..47 trừ V39/V41, không có fixture test trong JAR. DT-30 giữ giới hạn side-by-side V39 và V39 → V40 tổng hợp. Frontend dùng npm.cmd ci --offline --no-fund --no-audit, test -- --maxWorkers=4 qua 132/132, run build và run test:e2e qua 2/2. Tất cả exit 0.
+- [21:02–21:05](evidence/bd-10/restart.txt) theo giờ Bangkok. Docker Compose DB mới có marker, seed lặp không ghi thêm. Chromium đi từ policy đến ca trống, booking BK-XrbkEbGMAqAGtfh6MQ9F, trả MOCK 150.000, hủy, ACK hoàn 75.000 rồi kiểm tra đúng ca 06:00 ngày 21/12 đã trống. Dừng JVM và DB, mở lại cùng volume, đăng nhập lại, kiểm tra GET, UI và SQL, không sửa giao dịch thủ công. Exit 0.
+- [21:06–21:07](evidence/bd-10/chromium.txt) tại frontend chạy npm.cmd run test:e2e:demo, exit 0. DT-25..29 qua 5/5, 0 retry, 0 skip, Clock test. Dist build lại khớp 68 tệp. DB test độc lập. [21:07–21:10](evidence/bd-10/headed.txt) reset bằng project mới và chạy story --headed, xác minh lại sau restart, exit 0. Đã dừng hai stack và giữ volume. Chưa thử riêng chế độ serve thủ công. Không xác minh thiết bị trình chiếu của hội đồng.
+- Rà lại [DF-01..12](booking-demo-deferred-work.md), giữ DEFERRED. Không gọi provider, không deploy. Kiểm tra link mới, cú pháp PowerShell, whitespace, log và scope. Link receipt BD-01 lịch sử không có trong checkout này, giữ nguyên ngoài phạm vi. [Kiểm tra remote](evidence/bd-10/preflight.json) và review ci.yml không thấy tự deploy. Chỉ chốt DONE toàn phiên sau push thường, đối chiếu ref Git/API và CI push xanh trên đúng SHA trong receipt 2e0b docs/evidence/bd-10/remote-verification.json ngoài commit.
