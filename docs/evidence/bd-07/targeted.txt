@@ -1,0 +1,39 @@
+bd07-regression
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 50.87 s -- in com.footballbooking.booking.BookingAutoCompletionIntegrationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.362 s -- in com.footballbooking.booking.OwnerOfflineBookingIntegrationTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.01 s -- in com.footballbooking.demo.CancellationHttpTests
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.22 s -- in com.footballbooking.demo.DemoRefundHttpTests
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 57.24 s -- in com.footballbooking.demo.MockMigrationTests
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:52 min
+[INFO] Finished at: 2026-12-16T15:40:27+07:00
+bd07-http
+org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.footballbooking.booking.domain.Booking.cancellationPolicySnapshotTiers' with key '13' (no session)
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 37.63 s <<< FAILURE! -- in com.footballbooking.demo.OfflineHttpTests
+[ERROR] Tests run: 4, Failures: 1, Errors: 0, Skipped: 0
+[INFO] BUILD FAILURE
+[INFO] Total time:  55.703 s
+[INFO] Finished at: 2026-12-16T15:41:39+07:00
+bd07-target
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 38.19 s -- in com.footballbooking.demo.CancellationBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.149 s -- in com.footballbooking.demo.DemoRefundBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.07 s -- in com.footballbooking.demo.ExpiryBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.17 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.23 s -- in com.footballbooking.demo.OfflineBrowserIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.815 s -- in com.footballbooking.demo.OfflineHttpTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:55 min
+[INFO] Finished at: 2026-12-16T15:44:25+07:00
+bd07-final
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 49.85 s -- in com.footballbooking.demo.CancellationBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.91 s -- in com.footballbooking.demo.DemoRefundBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.565 s -- in com.footballbooking.demo.ExpiryBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.38 s -- in com.footballbooking.demo.MockCheckoutBrowserIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.31 s -- in com.footballbooking.demo.OfflineBrowserIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.952 s -- in com.footballbooking.demo.OfflineHttpTests
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:09 min
+[INFO] Finished at: 2026-12-16T15:46:54+07:00

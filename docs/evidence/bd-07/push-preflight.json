@@ -1,0 +1,69 @@
+{
+  "checked": "2026-12-16T15:54:12.5876840+07:00",
+  "remote": "926f33e3531815ee92f51f44a42f499d72ece948\trefs/heads/main",
+  "workflow": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "e0ff8a930c81d2242a81009f9a37dd8301650e5c"
+    }
+  ],
+  "ciBlob": "e0ff8a930c81d2242a81009f9a37dd8301650e5c",
+  "actions": [
+    {
+      "path": ".github/workflows/backend-ci.yml",
+      "state": "active"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "state": "active"
+    }
+  ],
+  "hooks": 0,
+  "deployments": 0,
+  "environments": 0,
+  "statuses": 0,
+  "runs": [
+    {
+      "url": "https://github.com/Kieuducthang05/football-booking/actions/runs/49676878966",
+      "status": "completed",
+      "result": "failure",
+      "jobs": [
+        {
+          "name": "frontend",
+          "status": "completed",
+          "result": "failure",
+          "failedSteps": [
+            "Run npm test"
+          ],
+          "annotations": [
+            {
+              "path": ".github",
+              "start_line": 111,
+              "error": "Process completed with exit code 1."
+            },
+            {
+              "path": "frontend/src/features/stadiums/components/StadiumCard.test.tsx",
+              "start_line": 24,
+              "error": "Error: expect(element).toHaveAttribute(\"src\", \"http://localhost:8080/api/public/stadiums/12/cover-image?v=41\") // element.getAttribute(\"src\") === \"http://localhost:8080/api/public/stadiums/12/cover-image?v=41\"\n\nExpected the element to have attribute:\n  src=\"http://localhost:8080/api/public/stadiums/12/cover-image?v=41\"\nReceived:\n  src=\"http://localhost:3000/api/public/stadiums/12/cover-image?v=41\"\n ❯ src/fe"
+            }
+          ]
+        },
+        {
+          "name": "backend",
+          "status": "completed",
+          "result": "failure",
+          "failedSteps": [
+            "Test backend and migrations"
+          ],
+          "annotations": [
+            {
+              "path": ".github",
+              "start_line": 9,
+              "error": "Process completed with exit code 126."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

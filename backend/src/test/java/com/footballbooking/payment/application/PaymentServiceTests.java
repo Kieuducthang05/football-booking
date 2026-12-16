@@ -37,7 +37,7 @@ class PaymentServiceTests {
 				attemptService,
 				eventPublisher,
 				new SecureRandom(),
-				Clock.systemUTC());
+				Clock.systemUTC(), mock(CashCollectionService.class));
 		BusinessException exception = catchThrowableOfType(
 				() -> service.create(
 						new CreatePaymentRequest(1L, PaymentMethod.MOMO),

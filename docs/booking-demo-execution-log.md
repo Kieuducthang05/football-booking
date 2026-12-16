@@ -13,8 +13,8 @@ Kế hoạch: [BD-00..10](booking-demo-implementation-plan.md). Việc hoãn: [D
 | BD-04 | DONE | V45, reserve và worker MOCK, Owner CASH. Xem [bằng chứng BD-04](evidence/bd-04/README.md) |
 | BD-05 | DONE | [HTTP, Chromium, rollback và hồi quy](evidence/bd-05/README.md) |
 | BD-06 | DONE | [V46, expiry và callback MOCK](evidence/bd-06/README.md) |
-| BD-07 | Chưa mở | Ngoài phạm vi lượt BD-06 |
-| BD-08 | BLOCKED_DEPENDENCY | Chờ BD-07 |
+| BD-07 | DONE | [V47, Owner offline và completion](evidence/bd-07/README.md) |
+| BD-08 | Chưa mở | Ngoài phạm vi lượt BD-07 |
 | BD-09 | BLOCKED_DEPENDENCY | Chờ BD-08; DT-01..32 chưa chạy |
 | BD-10 | BLOCKED_DEPENDENCY | Chờ BD-09; chưa có runbook thực thi hoặc DEMO_READY |
 
@@ -174,3 +174,20 @@ Worktree bade sạch, detached tại 0e06f967bee8b50adc7c60963286cbcf925aad48. C
 - DT-16/17/18/19 đạt. Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, JAR thành công, [444/444 trong 67 suite](evidence/bd-06/result.json), 0 failure/error/skip, kể cả VNPay, S2-07, CASH, isolation và migration. [Tên từng test](evidence/bd-06/suites.json). Bốn browser IT chạy riêng.
 - [Preflight](evidence/bd-06/push-preflight.json) sau clean verify khớp parent 0e06f96. Tree chỉ có ci.yml, khớp blob GitHub, không thấy auto-deploy. Bàn giao một commit từ detached HEAD, push thường HEAD:refs/heads/main. Biên nhận SHA thực và CI sau push nằm ngoài commit ở docs/evidence/bd-06/remote-verification.json.
 - Không xác nhận CI xanh, toàn bộ Playwright, DEMO_READY, provider thật hay production. Không mở BD-07.
+
+## BD-07 — IN_PROGRESS — 2026-12-16 15:35 +07:00
+
+Worktree e2c1 sạch, detached. HEAD, origin/main và ls-remote cùng 926f33e3531815ee92f51f44a42f499d72ece948. Chỉ DT-20..22 và hành động Owner tương ứng. Kiểm tra quyền, replay, race, rollback, thời gian và giữ nguyên bằng chứng tài chính trên PostgreSQL riêng, HTTP, browser, build, Vitest và clean verify.
+
+### BD-07 — VERIFYING → FIXING → VERIFYING
+
+- npm ci offline exit 0. Build và Vitest MockCheckout trên base trong sandbox cùng exit 1 khi Vite không đọc được thư mục cha. Đã chạy lại ngoài sandbox theo quyền nền tảng, build exit 0 và 9/9 PASS. Docker Desktop ban đầu chưa chạy, khởi động bằng docker desktop start, kiểm tra server 28.0.4. GitHub plugin trả 404, Git trong sandbox lỗi Schannel. Đọc Git và GitHub API theo quyền nền tảng.
+- [Hợp đồng và khóa](demo-offline.md), [manifest](evidence/bd-07/tested-source.json). V47 bổ sung cash_collections. Hồi quy đầu 45/45, frontend OwnerBookingManagement 10/10 và build exit 0. HTTP mới 3/4 exit 1. Worker hoàn tất trước, PATCH Owner cần 200 nhưng trả 500 vì LazyInitializationException khi dựng cancellationPolicySnapshotTiers sau transaction. Đưa mapping vào transaction REQUIRED của Owner, giữ nguyên worker và guard. Chạy lại 4 HTTP + 5 Chromium IT exit 0.
+- Bổ sung kiểm tra sát endAt trước 1 ns, lưu paidAt cùng độ chính xác microsecond khi trả về và replay. Không thay đổi đồng hồ máy. Chỉ Vitest đặt VITE_API_BASE_URL=http://localhost:8080.
+
+### BD-07 — DONE — 2026-12-16 15:54 (Asia/Bangkok)
+
+- DT-20/21/22 và phần UI Owner đạt trong demo. [Targeted cuối](evidence/bd-07/targeted.txt) 5 HTTP + 5 Chromium IT exit 0, gồm 10 race mark-paid và hủy. [Chromium](evidence/bd-07/chromium.txt) đăng nhập, tạo offline, thu, tải lại và hoàn tất đúng endAt. [Frontend](evidence/bd-07/frontend.txt) build exit 0, Vitest 122/122 trong 35 file exit 0.
+- Từ root chạy `mvn.cmd -f backend/pom.xml clean verify`, exit 0, [449/449 trong 68 suite](evidence/bd-07/result.json), 0 failure/error/skip, JAR PASS. [Danh sách test](evidence/bd-07/suites.json) gồm migration, 22 S2-07, VNPay, CASH ACK và BD-05/06. Browser IT chạy riêng.
+- [Preflight](evidence/bd-07/push-preflight.json) sau clean verify khớp parent 926f33e. GitHub Actions liệt kê cả backend-ci.yml nhưng tree chỉ có ci.yml khớp blob local. Không có hook active, deployment, environment hay dấu hiệu tự deploy. CI parent lỗi backend exit 126, wrapper mode 100644 và frontend StadiumCard dòng 24. Giữ nguyên CI và hai phần này.
+- Một commit detached, push thường HEAD:refs/heads/main. Biên nhận sau push tại docs/evidence/bd-07/remote-verification.json để untracked. Không xác nhận CI xanh, toàn bộ Playwright, settlement/payout, S2-08 production hoặc DEMO_READY. Không mở BD-08.

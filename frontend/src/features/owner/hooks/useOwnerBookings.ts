@@ -45,6 +45,7 @@ export function useOwnerBooking(bookingId: number | undefined) {
   return useQuery({
     queryKey: ownerBookingQueryKeys.detail(bookingId ?? 0),
     queryFn: () => getOwnerBooking(bookingId as number),
+    refetchInterval: query => query.state.data?.status === 'CONFIRMED' ? 15000 : false,
     enabled: bookingId !== undefined
       && Number.isSafeInteger(bookingId)
       && bookingId > 0,

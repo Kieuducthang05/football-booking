@@ -18,6 +18,7 @@ import com.footballbooking.common.api.PageResponse;
 import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
+import com.footballbooking.payment.application.CashCollectionService;
 
 @Service
 public class OwnerBookingManagementService {
@@ -25,13 +26,16 @@ public class OwnerBookingManagementService {
 	private static final int MAXIMUM_PAGE_SIZE = 100;
 
 	private final BookingRepository bookingRepository;
+	private final CashCollectionService collections;
 	private final CurrentUserProvider currentUserProvider;
 	private final BookingTransitionService transitionService;
 
 	public OwnerBookingManagementService(
 			BookingRepository bookingRepository,
 			CurrentUserProvider currentUserProvider,
-			BookingTransitionService transitionService) {
+			BookingTransitionService transitionService,
+			CashCollectionService collections) {
+		this.collections = collections;
 		this.bookingRepository = bookingRepository;
 		this.currentUserProvider = currentUserProvider;
 		this.transitionService = transitionService;
@@ -66,10 +70,11 @@ public class OwnerBookingManagementService {
 
 	@Transactional(readOnly = true)
 	public BookingResponse get(Long bookingId) {
-		return BookingResponse.from(bookingRepository.findOwnedById(
+		Booking booking = bookingRepository.findOwnedById(
 				bookingId,
 				currentUserProvider.requireUserId())
-				.orElseThrow(() -> new ResourceNotFoundException("Booking not found")));
+				.orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+		return BookingResponse.from(booking, collections.actions(booking));
 	}
 
 	@Transactional
@@ -84,6 +89,7 @@ public class OwnerBookingManagementService {
 		throw legacyTransitionUnavailable();
 	}
 
+	@Transactional
 	public BookingResponse complete(Long bookingId) {
 		return BookingResponse.from(transitionService.completeOfflineByOwner(
 				bookingId,

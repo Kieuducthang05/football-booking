@@ -28,6 +28,7 @@ import { ApiError } from '../../api/apiError'
 import { getFieldAvailability } from '../bookings/api/bookingApi'
 import type { Booking } from '../bookings/types/booking'
 import {
+  markCashPaid,
   completeOwnerBooking,
   confirmOwnerBooking,
   createOwnerOfflineBooking,
@@ -43,11 +44,13 @@ import {
 import { OwnerBookingDetailPage } from './pages/OwnerBookingDetailPage'
 import { OwnerBookingListPage } from './pages/OwnerBookingListPage'
 import type {
+  OwnerBooking,
   OwnerBookingCatalog,
   OwnerBookingFilters,
 } from './types/ownerBooking'
 
 vi.mock('./api/ownerBookingApi', () => ({
+  markCashPaid: vi.fn(),
   completeOwnerBooking: vi.fn(),
   confirmOwnerBooking: vi.fn(),
   createOwnerOfflineBooking: vi.fn(),
@@ -166,7 +169,7 @@ describe('owner booking status rules', () => {
       'confirm',
       'reject',
     ])
-    expect(getOwnerBookingStatusActions('CONFIRMED')).toEqual(['complete'])
+    expect(getOwnerBookingStatusActions('CONFIRMED')).toEqual([])
     expect(getOwnerBookingStatusActions('PENDING_PAYMENT')).toEqual([])
     expect(getOwnerBookingStatusActions('COMPLETED')).toEqual([])
     expect(getOwnerBookingStatusActions('CANCELLED')).toEqual([])
@@ -420,9 +423,7 @@ describe('owner booking detail actions', () => {
       ).toBe(true)
       expect(getOwnerBooking).toHaveBeenCalledTimes(2)
     })
-    expect(screen.getByRole('button', {
-      name: 'Đánh dấu hoàn thành',
-    })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Đánh dấu hoàn thành' })).not.toBeInTheDocument()
   })
 
   it('requires a reason and submits reject only once', async () => {
@@ -510,8 +511,43 @@ describe('owner booking detail actions', () => {
     )).toBeInTheDocument()
   })
 
-  it('offers only complete for a confirmed backend status', async () => {
-    const confirmedBooking: Booking = {
+  it('requires receipt details and submits only once when the server allows cash', async () => {
+    const booking: OwnerBooking = {
+      ...pendingBooking, source: 'OFFLINE_BOOKING', status: 'CONFIRMED',
+      ownerActions: { paymentStatus: 'UNPAID', cancel: false, complete: false, markPaid: true },
+    }
+    vi.mocked(getOwnerBooking).mockResolvedValue(booking)
+    vi.mocked(markCashPaid).mockResolvedValue(undefined)
+    renderOwnerRoute('/owner/bookings/101', '/owner/bookings/:id', <OwnerBookingDetailPage />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Ghi nhận thu tiền' }))
+    const submit = screen.getByRole('button', { name: 'Xác nhận đã thu' })
+    expect(submit).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Mã biên nhận'), { target: { value: 'A01' } })
+    fireEvent.change(screen.getByLabelText('Lý do thu'), { target: { value: 'Thu tại sân' } })
+    fireEvent.click(submit)
+    fireEvent.click(submit)
+    await waitFor(() => expect(markCashPaid).toHaveBeenCalledTimes(1))
+    expect(markCashPaid).toHaveBeenCalledWith(101, {
+      reason: 'Thu tại sân', reference: 'A01', commandKey: expect.any(String),
+    })
+    expect(screen.queryByText('Đánh dấu hoàn thành')).not.toBeInTheDocument()
+  })
+
+  it('hides offline commands for online bookings even with inconsistent flags', async () => {
+    vi.mocked(getOwnerBooking).mockResolvedValue({
+      ...pendingBooking, status: 'CONFIRMED', source: 'ONLINE_BOOKING',
+      ownerActions: { paymentStatus: 'UNPAID', cancel: false, complete: true, markPaid: true },
+    })
+    renderOwnerRoute('/owner/bookings/101', '/owner/bookings/:id', <OwnerBookingDetailPage />)
+    await screen.findByRole('heading', { name: 'BK-2026-0101' })
+    expect(screen.queryByText('Ghi nhận thu tiền')).not.toBeInTheDocument()
+    expect(screen.queryByText('Đánh dấu hoàn thành')).not.toBeInTheDocument()
+  })
+
+  it('offers complete only with the server offline completion action', async () => {
+    const confirmedBooking: OwnerBooking = {
+      source: 'OFFLINE_BOOKING',
+      ownerActions: { paymentStatus: 'UNPAID', cancel: false, complete: true, markPaid: false },
       ...pendingBooking,
       status: 'CONFIRMED',
     }

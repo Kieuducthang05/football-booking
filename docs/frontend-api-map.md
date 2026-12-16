@@ -1,6 +1,6 @@
 # Frontend API map
 
-Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-09-21. Snapshot hiện có 109 path, 137 operation và 124 schema.
+Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-09-21. BD-07 cập nhật phần Owner offline. Snapshot có 111 path, 140 operation và 129 schema. Xem [quy tắc thu tiền và hoàn tất](demo-offline.md).
 
 ## Quy ước
 
@@ -65,7 +65,7 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | owner | PUT/DELETE | `/api/owner/fields/{fieldId}/slot-overrides/{overrideId}` | Protected | `OWNER` | cập nhật bằng `UpsertFieldSlotOverrideRequest` | `FieldSlotOverrideResponse` / - | 200/204 | AUTH; REQ; NF |
 | owner | POST | `/api/owner/bookings` | Protected | `OWNER` | `CreateOwnerOfflineBookingRequest` (`customerId`, `fieldId`, `bookingDate`, `slotTemplateId`, liên hệ, ghi chú); giá/giờ/source/status do server quyết định | `BookingResponse` | 201 | AUTH; REQ; NF; `INVALID_BOOKING_DATE` (400); `FIELD_NOT_AVAILABLE` và xung đột slot/occupancy (409) |
 | owner | GET | `/api/owner/bookings` | Protected | `OWNER` | query `stadiumId,fieldId,date,status,page,size` | `PageResponse<BookingResponse>` | 200 | AUTH; REQ |
-| owner | GET | `/api/owner/bookings/{id}` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF |
+| owner | GET | `/api/owner/bookings/{id}` | Protected | `OWNER` | path `id` | `BookingResponse` kèm `ownerActions` khi có dữ liệu | 200 | AUTH; REQ; NF |
 | owner | PATCH | `/api/owner/bookings/{id}/confirm` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
 | owner | PATCH | `/api/owner/bookings/{id}/reject` | Protected | `OWNER` | `RejectBookingRequest` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
 | owner | PATCH | `/api/owner/bookings/{id}/complete` | Protected | `OWNER` | path `id` | `BookingResponse` | 200 | AUTH; REQ; NF; `BOOKING_STATUS_TRANSITION_NOT_ALLOWED` (409) |
@@ -74,7 +74,8 @@ Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và s
 | payments | GET | `/api/payments/{id}` | Protected | `CUSTOMER` | path `id` | `PaymentResponse` | 200 | AUTH; REQ; NF |
 | payments | POST | `/api/payments/callbacks/{provider}` | Public | cổng thanh toán | path `provider`; header `X-Payment-Signature`; `PaymentCallbackRequest` | `PaymentResponse` | 200 | REQ; NF; `UNSUPPORTED_PAYMENT_PROVIDER` (400); `INVALID_PAYMENT_SIGNATURE` (401); `PAYMENT_PROVIDER_MISMATCH`, `PAYMENT_AMOUNT_MISMATCH`, `PROVIDER_TRANSACTION_ALREADY_USED`, `PAYMENT_CALLBACK_CONFLICT`, `PAYMENT_ALREADY_FINALIZED` (409) |
 | owner | GET | `/api/owner/bookings/{bookingId}/payments` | Protected | `OWNER` | path `bookingId` | `List<PaymentResponse>` | 200 | AUTH; REQ; NF |
-| owner | PATCH | `/api/owner/payments/{paymentId}/paid` | Protected | `OWNER` | path `paymentId` | `PaymentResponse` | 200 | AUTH; REQ; NF; `PAYMENT_METHOD_NOT_CASH`, `PAYMENT_ALREADY_FINALIZED`, `BOOKING_NOT_PAYABLE` (409) |
+| owner | PATCH | `/api/owner/bookings/{id}/mark-paid` | Protected | `OWNER` | `MarkCashPaidRequest` gồm commandKey, reason, reference | `PaymentResponse` | 200 | AUTH, REQ, NF, 409 khi sai nguồn, quá hạn, trùng khác nội dung hoặc sai occupancy |
+| owner | PATCH | `/api/owner/payments/{paymentId}/paid` | Protected | `OWNER` | path `paymentId` | `PaymentResponse` | 200 | AUTH; REQ; NF; `PAYMENT_METHOD_NOT_CASH`, `CASH_COLLECTION_CONFLICT`, `BOOKING_NOT_PAYABLE` (409) |
 | reviews | POST | `/api/bookings/{id}/review` | Protected | `CUSTOMER` | path `id`; `CreateReviewRequest` | `ReviewResponse` | 201 | AUTH; REQ; NF; `BOOKING_NOT_COMPLETED`, `REVIEW_ALREADY_EXISTS` (409) |
 | reviews | PUT | `/api/reviews/{id}` | Protected | `CUSTOMER` | path `id`; `UpdateReviewRequest` | `ReviewResponse` | 200 | AUTH; REQ; NF |
 | reviews | DELETE | `/api/reviews/{id}` | Protected | `CUSTOMER` | path `id` | - | 204 | AUTH; REQ; NF |

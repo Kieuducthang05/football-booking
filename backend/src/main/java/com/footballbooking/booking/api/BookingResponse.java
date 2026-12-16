@@ -10,6 +10,7 @@ import com.footballbooking.booking.domain.BookingPricingMode;
 import com.footballbooking.booking.domain.BookingStatus;
 import com.footballbooking.booking.domain.SnapshotProvenance;
 import com.footballbooking.occupancy.domain.OccupancySourceType;
+import com.footballbooking.payment.domain.PaymentStatus;
 
 public record BookingResponse(
 		Long id,
@@ -49,9 +50,16 @@ public record BookingResponse(
 		Instant completedAt,
 		Instant cancelledAt,
 		Instant createdAt,
-		Instant updatedAt) {
+		Instant updatedAt,
+		OwnerActions ownerActions) {
+
+	public record OwnerActions(PaymentStatus paymentStatus, boolean cancel, boolean markPaid, boolean complete) {}
 
 	public static BookingResponse from(Booking booking) {
+		return from(booking, null);
+	}
+
+	public static BookingResponse from(Booking booking, OwnerActions actions) {
 		var financialSnapshot = booking.getFinancialSnapshot();
 		var temporalSnapshot = booking.getTemporalSnapshot();
 		return new BookingResponse(
@@ -94,6 +102,6 @@ public record BookingResponse(
 				booking.getCompletedAt(),
 				booking.getCancelledAt(),
 				booking.getCreatedAt(),
-				booking.getUpdatedAt());
+				booking.getUpdatedAt(), actions);
 	}
 }

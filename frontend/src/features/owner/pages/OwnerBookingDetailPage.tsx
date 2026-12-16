@@ -26,6 +26,7 @@ import {
   formatBookingTime,
 } from '../../bookings/components'
 import { CancellationAction } from '../../bookings/components/CancellationAction'
+import { CashCollection } from '../components/CashCollection'
 import { getOwnerBookingStatusActions } from '../components/ownerBookingActions'
 import {
   useOwnerBooking,
@@ -75,7 +76,7 @@ const actionContent: Record<
   },
   complete: {
     title: 'Hoàn tất booking',
-    message: 'Chỉ xác nhận khi khách hàng đã sử dụng sân xong.',
+    message: 'Chỉ xác nhận khi khách hàng đã sử dụng sân xong. Hoàn tất không ghi nhận thu tiền.',
     confirmLabel: 'Đánh dấu hoàn thành',
     successTitle: 'Đã hoàn tất booking',
     successMessage: 'Trạng thái booking đã được cập nhật thành Hoàn thành.',
@@ -207,7 +208,7 @@ export function OwnerBookingDetailPage() {
   }
 
   const booking = bookingQuery.data
-  const allowedActions = getOwnerBookingStatusActions(booking.status)
+  const allowedActions = getOwnerBookingStatusActions(booking.status, booking)
   const field = catalogQuery.data?.fields.find((item) => item.id === booking.fieldId)
   const stadium = field
     ? catalogQuery.data?.stadiums.find((item) => item.id === field.stadiumId)
@@ -297,12 +298,16 @@ export function OwnerBookingDetailPage() {
           </section>
         </div>
 
+        {booking.source === 'OFFLINE_BOOKING' && booking.ownerActions?.paymentStatus && (
+          <CashCollection key={booking.id} booking={booking} />
+        )}
+
         <footer className="booking-detail-card__actions owner-booking-detail-actions">
           <Link className="button button--secondary" to="/owner/bookings">
             Về danh sách
           </Link>
           <div>
-            {booking.status === 'CONFIRMED' && booking.pricingMode === 'FIXED_SLOT' && (
+            {booking.status === 'CONFIRMED' && booking.pricingMode === 'FIXED_SLOT' && booking.ownerActions?.cancel && (
               <CancellationAction key={booking.id} bookingId={booking.id} owner />
             )}
             {allowedActions.includes('reject') && (
@@ -335,7 +340,7 @@ export function OwnerBookingDetailPage() {
                 Đánh dấu hoàn thành
               </button>
             )}
-            {allowedActions.length === 0 && (
+            {allowedActions.length === 0 && booking.status !== 'CONFIRMED' && (
               <p className="owner-booking-no-actions">
                 Trạng thái {bookingStatusLabels[booking.status]} không có thao tác xử lý.
               </p>

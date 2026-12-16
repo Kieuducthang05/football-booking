@@ -75,3 +75,11 @@ export async function getOwnerBookingCatalog(): Promise<OwnerBookingCatalog> {
     fields: fieldsByStadium.flat(),
   }
 }
+
+export async function markCashPaid(bookingId: number, receipt: {
+  commandKey: string
+  reason: string
+  reference: string
+}) {
+  await apiClient.patch(`/api/owner/bookings/${bookingId}/mark-paid`, receipt)
+}

@@ -1,0 +1,16 @@
+bd07-ui
+✓ 453 modules transformed.
+✓ built in 4.65s
+> vitest run OwnerBookingManagement --maxWorkers=4
+✓ src/features/owner/OwnerBookingManagement.test.tsx (10 tests) 2346ms
+Test Files  1 passed (1)
+Tests  10 passed (10)
+Duration  10.66s (transform 1.16s, setup 723ms, collect 3.44s, tests 2.35s, environment 3.67s, prepare 213ms)
+bd07-frontend
+✓ 453 modules transformed.
+✓ built in 4.96s
+> vitest run --maxWorkers=4
+✓ src/features/owner/OwnerBookingManagement.test.tsx (10 tests) 2902ms
+Test Files  35 passed (35)
+Tests  122 passed (122)
+Duration  47.56s (transform 3.60s, setup 16.44s, collect 27.60s, tests 42.41s, environment 74.41s, prepare 7.36s)

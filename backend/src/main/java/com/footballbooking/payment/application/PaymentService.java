@@ -21,6 +21,7 @@ import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.common.exception.ResourceNotFoundException;
 import com.footballbooking.config.security.CurrentUserProvider;
 import com.footballbooking.payment.api.CreatePaymentRequest;
+import com.footballbooking.payment.api.MarkCashPaidRequest;
 import com.footballbooking.payment.api.PaymentResponse;
 import com.footballbooking.payment.domain.Payment;
 import com.footballbooking.payment.domain.PaymentAttempt;
@@ -53,6 +54,7 @@ public class PaymentService {
 	private final ApplicationEventPublisher eventPublisher;
 	private final SecureRandom secureRandom;
 	private final Clock clock;
+	private final CashCollectionService collections;
 
 	public PaymentService(
 			PaymentRepository paymentRepository,
@@ -62,7 +64,9 @@ public class PaymentService {
 			PaymentAttemptService attemptService,
 			ApplicationEventPublisher eventPublisher,
 			SecureRandom secureRandom,
-			Clock clock) {
+			Clock clock,
+			CashCollectionService collections) {
+		this.collections = collections;
 		this.paymentRepository = paymentRepository;
 		this.refundRepository = refundRepository;
 		this.bookingRepository = bookingRepository;
@@ -143,33 +147,17 @@ public class PaymentService {
 
 	@Transactional
 	public PaymentResponse markCashPaid(Long paymentId) {
-		Payment observed = paymentRepository.findById(paymentId)
-				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
-		Booking booking = bookingRepository.findOwnerOwnedByIdForUpdate(
-				observed.getBooking().getId(),
-				currentUserProvider.requireUserId())
-				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
-		Payment payment = paymentRepository.findByIdForUpdate(paymentId)
-				.orElseThrow(() -> new ResourceNotFoundException("Payment not found"));
+		return collectionResponse(collections.collectByPayment(paymentId));
+	}
 
-		if (payment.getMethod() != PaymentMethod.CASH) {
-			throw conflict("PAYMENT_METHOD_NOT_CASH", "Only cash payments can be recorded manually");
-		}
-		if (payment.getStatus() == PaymentStatus.PAID) {
-			return toResponse(payment, attemptService.latestAttempt(payment).orElse(null));
-		}
-		if (payment.getStatus() != PaymentStatus.UNPAID) {
-			throw paymentFinalized(payment);
-		}
-		if (isCancelledBooking(booking)) {
-			throw conflict("BOOKING_NOT_PAYABLE", "A cancelled booking cannot be paid");
-		}
+	@Transactional
+	public PaymentResponse collectCash(long bookingId, MarkCashPaidRequest request) {
+		return collectionResponse(collections.collectByBooking(bookingId, request));
+	}
 
-		PaymentStatus oldStatus = payment.getStatus();
-		payment.markPaid(null, Instant.now(clock));
-		Payment saved = paymentRepository.saveAndFlush(payment);
-		publishStatusChanged(saved, oldStatus);
-		return toResponse(saved, attemptService.latestAttempt(saved).orElse(null));
+	private PaymentResponse collectionResponse(CashCollectionService.Result result) {
+		if (result.applied()) publishStatusChanged(result.payment(), PaymentStatus.UNPAID);
+		return toResponse(result.payment(), null);
 	}
 
 	@EventListener
@@ -209,12 +197,6 @@ public class PaymentService {
 		// Keep the current payment/check-out representation compatible while the
 		// authoritative snapshot itself remains integer VND.
 		return booking.getFinancialSnapshot().getGrossAmount().setScale(2);
-	}
-
-	private boolean isCancelledBooking(Booking booking) {
-		return booking.getStatus() == BookingStatus.CANCELLED
-				|| booking.getStatus() == BookingStatus.REJECTED
-				|| booking.getStatus() == BookingStatus.EXPIRED;
 	}
 
 	private String normalizeReason(String reason, String fallback) {
@@ -260,12 +242,6 @@ public class PaymentService {
 				booking.getField().getStadium().getOwner().getId(),
 				oldStatus,
 				payment.getStatus()));
-	}
-
-	private BusinessException paymentFinalized(Payment payment) {
-		return conflict(
-				"PAYMENT_ALREADY_FINALIZED",
-				"Payment is already in status %s".formatted(payment.getStatus()));
 	}
 
 	private BusinessException conflict(String code, String message) {

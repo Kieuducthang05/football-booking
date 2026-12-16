@@ -38,4 +38,11 @@ export interface CreateOwnerOfflineBookingRequest {
   notes?: string
 }
 
-export type OwnerBooking = Booking
+export interface OwnerBooking extends Booking {
+  ownerActions?: {
+    paymentStatus: 'UNPAID' | 'PAID' | 'NEEDS_REVIEW' | 'PENDING' | 'FAILED' | null
+    cancel: boolean
+    markPaid: boolean
+    complete: boolean
+  } | null
+}

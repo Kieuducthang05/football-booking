@@ -1,5 +1,5 @@
 import type { BookingStatus } from '../../bookings/types/booking'
-import type { OwnerBookingStatusAction } from '../types/ownerBooking'
+import type { OwnerBooking, OwnerBookingStatusAction } from '../types/ownerBooking'
 
 const ownerActionsByStatus: Record<
   BookingStatus,
@@ -7,13 +7,15 @@ const ownerActionsByStatus: Record<
 > = {
   PENDING_PAYMENT: [],
   PENDING_CONFIRMATION: ['confirm', 'reject'],
-  CONFIRMED: ['complete'],
+  CONFIRMED: [],
   COMPLETED: [],
   CANCELLED: [],
   REJECTED: [],
   EXPIRED: [],
 }
 
-export function getOwnerBookingStatusActions(status: BookingStatus) {
+export function getOwnerBookingStatusActions(status: BookingStatus, booking?: OwnerBooking): readonly OwnerBookingStatusAction[] {
+  if (status === 'CONFIRMED' && booking?.source === 'OFFLINE_BOOKING'
+    && booking.ownerActions?.complete === true) return ['complete']
   return ownerActionsByStatus[status]
 }
