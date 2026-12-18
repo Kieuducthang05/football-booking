@@ -272,6 +272,7 @@ class SafetyIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private void cleanDatabase() {
+		adminAuditLogRepository.deleteAllInBatch();
 		contentReportRepository.deleteAllInBatch();
 		userBlockRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
