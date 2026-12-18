@@ -54,6 +54,7 @@ public abstract class PostgresIntegrationTest {
 		registry.add("debug", () -> "false");
 		// Retry workers are invoked explicitly by tests; do not race test fixture setup/cleanup.
 		registry.add("app.payment.online-effect-retry-delay-ms", () -> "3600000");
+		registry.add("app.booking.completion.delay-ms", () -> "3600000");
 		registry.add("logging.level.root", () -> "INFO");
 	}
 }

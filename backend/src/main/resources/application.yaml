@@ -76,6 +76,12 @@ app:
     google-client-id: ${GOOGLE_CLIENT_ID:}
   mail:
     from: ${MAIL_FROM:${MAIL_USERNAME:}}
+  booking:
+    completion:
+      delay-ms: ${BOOKING_COMPLETION_DELAY_MS:60000}
+      batch-size: ${BOOKING_COMPLETION_BATCH_SIZE:100}
+      retry-delay: ${BOOKING_COMPLETION_RETRY_DELAY:60s}
+      lock-timeout: ${BOOKING_COMPLETION_LOCK_TIMEOUT:5s}
   payment:
     vnpay:
       contract-version: ${VNPAY_CONTRACT_VERSION}

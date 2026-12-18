@@ -29,6 +29,10 @@ public class PaymentAttemptService {
 	}
 
 	public PaymentAttempt createInitialAttempt(Payment payment, String requestIpAddress) {
+		if (gateway.provider() == com.footballbooking.payment.domain.PaymentProvider.MOCK) {
+			throw new com.footballbooking.common.exception.BusinessException("MOCK_CHECKOUT_NOT_AVAILABLE",
+					"Mock checkout is not enabled by the BD-02 observation foundation", org.springframework.http.HttpStatus.CONFLICT);
+		}
 		if (payment.getMethod() != PaymentMethod.VNPAY || payment.getProvider() != gateway.provider()) {
 			throw new IllegalArgumentException("Only VNPay payments can create a VNPay attempt");
 		}

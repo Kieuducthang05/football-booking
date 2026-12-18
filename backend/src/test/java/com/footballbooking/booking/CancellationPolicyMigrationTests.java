@@ -7,11 +7,20 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 class CancellationPolicyMigrationTests {
-	@Test void v39UpgradePreservesPaymentEvidenceCompletionHistoryAndUnknownSnapshots() throws Exception {
+	@Test void latestPrePolicyUpgradePreservesPaymentEvidenceCompletionHistoryAndUnknownSnapshots() throws Exception {
 		try (var postgres = new PostgreSQLContainer("postgres:17-alpine").withDatabaseName("football_booking_demo_bd01")) {
 			postgres.start();
 			var config = Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()).locations("classpath:db/migration");
-			config.target("39").load().migrate();
+			// Resolve the baseline from this checkout, not from uncommitted migrations elsewhere.
+			var availableVersions = java.util.Arrays.stream(config.load().info().all())
+					.map(org.flywaydb.core.api.MigrationInfo::getVersion)
+					.filter(java.util.Objects::nonNull).toList();
+			var policyVersion = org.flywaydb.core.api.MigrationVersion.fromVersion("40");
+			var baseline = availableVersions.stream().filter(version -> version.compareTo(policyVersion) < 0)
+					.max(java.util.Comparator.naturalOrder()).orElseThrow();
+			assertThat(baseline).isGreaterThanOrEqualTo(org.flywaydb.core.api.MigrationVersion.fromVersion("38"));
+			boolean hasV39 = availableVersions.contains(org.flywaydb.core.api.MigrationVersion.fromVersion("39"));
+			config.target(baseline).load().migrate();
 			try (var connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()); var sql = connection.createStatement()) {
 				connection.setAutoCommit(false);
 				sql.executeUpdate("""
@@ -34,6 +43,8 @@ class CancellationPolicyMigrationTests {
 						""");
 				connection.commit(); connection.setAutoCommit(true);
 				boolean hasCompletionLedger = "true".equals(scalar(sql, "SELECT (to_regclass('booking_completion_attempts') IS NOT NULL)::text"));
+				assertThat(hasCompletionLedger).isEqualTo(hasV39);
+				System.out.printf("BD02_POLICY_UPGRADE baseline=%s completionLedger=%s%n", baseline, hasCompletionLedger);
                 if (hasCompletionLedger) sql.executeUpdate("INSERT INTO booking_completion_attempts VALUES (1, now(), 'SKIPPED', 'UNKNOWN_LEGACY', 1)");
                 String before = snapshot(sql);
 				Flyway.configure().dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword()).locations("classpath:db/migration").load().migrate();

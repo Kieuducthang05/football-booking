@@ -1,5 +1,18 @@
 # Risk Register của Football Booking
 
+## Phạm vi demo được bổ sung 2026-12-15
+
+DEC-012 cho phép payment/refund mock để hoàn thiện booking cho báo cáo. [BD-01..10](docs/booking-demo-implementation-plan.md) xử lý policy/create/cancel/expiry/completion và kiểm thử; chưa task implementation nào được hoàn thành trong lượt cập nhật tài liệu. [DF-01..12](docs/booking-demo-deferred-work.md) giữ nguyên phần rủi ro chưa xử lý cho tiền thật.
+
+| Risk mới | Trạng thái | Biện pháp và gate |
+|---|---|---|
+| DR-01: Mock bị bật trên dữ liệu/môi trường có tiền thật | OPEN — phải chặn trước DEMO_READY | Profile + flag + DB marker, provenance MOCK, startup-negative tests, không gọi network merchant; BD-02, DT-06/07/30 |
+| DR-02: Demo PASS bị hiểu nhầm là payment/refund thật đã hoàn thành | OPEN | UI/runbook gắn nhãn mock, evidence tách riêng, không tự đóng task production; BD-09/10 + DF-01..12 |
+| DR-03: Bỏ guard/policy/release hoặc intercept API để làm demo có vẻ chạy | OPEN | Backend/PostgreSQL thật, đủ snapshot/policy, atomic lifecycle, real-stack E2E và concurrency/rollback tests; DT-01..32 |
+| DR-04: Mất việc hoãn hoặc ghi đè thay đổi S2-07 hiện có | OPEN | Không reset worktree; execution log có revision/diff và mapping task gốc; deferred ledger có điều kiện tiếp tục |
+
+Các risk production bên dưới giữ nguyên cho đến khi có evidence đạt AC gốc; approval mock không giải quyết merchant Sandbox, reconciliation, settlement hoặc ops readiness.
+
 Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Likelihood. P0 là rủi ro có thể làm mất booking, sai tiền hoặc mất khả năng vận hành.
 
 | ID | Risk | Stage | I | L | Score | Mức | Bằng chứng hiện tại | Mitigation và gate | Owner đề xuất |
@@ -137,6 +150,17 @@ Thang đánh giá: Impact và Likelihood từ 1 đến 5; Score = Impact × Like
 - **R-004/R-006 residual:** terminal/legacy/ineligible or split state, missing/released occupancy and different charge on finalized payment keep pending evidence and explicit failure codes. They do not revive/reclaim, independently mark PAID or create refund. Financial/recovery handling remains S2-06/S3-01; release/expiry/policy tasks remain unchanged.
 - **Retry/operational residual:** the persisted-evidence worker retries eligible pending rows in bounded batches, preserves errors and rotates failed attempts; permanently ineligible rows remain visible pending downstream handling. Alerting/operational triage remains R-018/S3-02. No QueryDr/reconciliation subsystem is added.
 - **R-014 remains P0 release blocker:** S2-02A Sandbox closure is still pending. Local S2-03 success does not open real-payment/Pilot gate, configure merchant credentials or establish actual-target migration readiness. Production online-create policy gate remains closed until S2-05A.
+
+## S2-07 local closure update — 2026-10-08
+
+- **Dependency audit:** S2-02, S1-00B và S0-16 là dependency chi tiết và đều CLOSED/Accepted. Reduced diagram giữ dependency từng task; không thêm S2-04/05/06 hoặc sử dụng DEC-007 exception.
+- **R-002/R-006/R-020 completion mitigation:** bounded scheduler calls central guard with existing sorted day locks → booking re-read → occupancy/generation validation. CONFIRMED-only, canonical now >= endAt; actual transition timestamp/history/synchronous persisted notifications/release commit atomically. Rerun and concurrent workers/manual commands preserve one committed history/publication/release and immutable source history; no legacy repair/reclaim.
+- **R-007 partial integration:** existing canonical Owner completion shares the same atomic boundary and checks CASH plus OFFLINE/legacy source, time, ownership and replay. A CASH row cannot authorize manual completion of ONLINE_BOOKING. S2-08 mark-paid and remaining surface remain open.
+- **R-018 observation/retry:** V39 technical attempts rotate skipped/failed rows behind unattempted work; finite configurable batch and cadence, bounded business and metadata lock waits, completed/skipped/retry/failure counters and fixed reason logs. Operational alert thresholds/runbooks and actual-target monitoring still belong to Stage 3.
+- **R-001/R-003/R-004/R-015 financial and replay residual:** completion does not alter payment/refund/normal online completion ledger. Exact signed VNPay duplicate after completion remains fail closed (`99`); distinct same-charge evidence remains pending with explicit failure. Existing payment retry can keep retrying these terminal observations until downstream review. No acknowledgment contract/financial policy change is introduced.
+- **Evidence limit:** settlement/recovery/dispute persistence does not exist. Preserving representable payment/refund blockers is demonstrated on PostgreSQL; production settlement BLOCKED/24h eligibility/dispatch revocation is **not implemented or claimed**. S2-09 must independently re-read blockers and use actual completedAt; no mocked settlement proof. Merchant Sandbox, cancellation-policy enablement and actual-target/Pilot gates remain unchanged.
+- **Migration:** V39 adds attempts/index only; V38 applied payment ledger/observations/raw evidence and unknown legacy time are preserved. Fresh/representative and preserved-evidence upgrades pass 11/11, included in regression/full counts.
+- **Executed closure evidence:** S2-07 CLOSED (LOCAL CODE/TEST SCOPE); final clean targeted 28/28, related regression subset 120/120, full clean backend 347/347 across 58 suites (0 failures/errors/skipped); Java 21 executable package PASS 2026-10-08. This closes the tested completion mitigation only; financial, operational and real-payment/Pilot residuals above remain open. Details: CURRENT_STATE.md and docs/p0-test-traceability.md.
 
 ## Top risks cần xử lý trước mọi giao dịch thật
 

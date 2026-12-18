@@ -2,7 +2,7 @@
 
 Ngày lập: 2026-12-15 (Asia/Bangkok). Quyết định phạm vi: DEC-012 trong [Decision Log](../DECISION_LOG.md).
 
-**Cập nhật 2026-12-15: BD-01 DONE; BD-02 trở đi chưa triển khai.** Chi tiết kiểm thử và bàn giao nằm trong [execution log](booking-demo-execution-log.md). Các bảng trạng thái ban đầu dưới đây ghi lại thời điểm lập BD-00; PASS lịch sử không thay thế bằng chứng triển khai mới.
+**Cập nhật 2026-12-15: BD-01 DONE; BD-02 VERIFYING — TEST_GATE_PASS (382/382 trên nguồn sạch, độc lập S2-07/V39); chưa commit/push theo yêu cầu lượt kiểm chứng; BD-03 trở đi chưa triển khai.** Chi tiết kiểm thử và bàn giao nằm trong [execution log](booking-demo-execution-log.md). Các bảng trạng thái ban đầu dưới đây ghi lại thời điểm lập BD-00; PASS lịch sử không thay thế bằng chứng triển khai mới.
 
 ## 1. Mục tiêu và phạm vi
 

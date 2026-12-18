@@ -1,5 +1,7 @@
 # Frontend API map
 
+> Kế hoạch demo 2026-12-15: [BD-01..08](booking-demo-implementation-plan.md) dự kiến bổ sung policy, capability, demo observations/clock/jobs và Owner cancel/mark-paid/cash-refund acknowledgement. Đây chưa phải API đã tồn tại. Mỗi task phải cập nhật OpenAPI và bảng dưới đây khi code được triển khai. BD-08 đồng bộ allowedActions/source/time và error codes; không dùng frontend interception để chứng minh E2E.
+
 Nguồn chuẩn: `frontend/openapi.json`, controller/DTO, `SecurityConfig` và service backend tại ngày 2026-09-21. Snapshot hiện có 109 path, 137 operation và 124 schema.
 
 ## Quy ước

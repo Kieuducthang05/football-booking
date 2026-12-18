@@ -7,5 +7,6 @@ import com.footballbooking.payment.infrastructure.vnpay.VnPayProperties;
 
 @Configuration
 @EnableConfigurationProperties(VnPayProperties.class)
+@org.springframework.context.annotation.Profile("!demo")
 class PaymentConfiguration {
 }

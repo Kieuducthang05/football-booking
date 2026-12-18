@@ -1,5 +1,18 @@
 # Decision Log của Football Booking
 
+**Ưu tiên phạm vi 2026-12-15:** DEC-012 bên dưới cho phép hoàn thiện vòng đời đặt sân với payment/refund MOCK trong môi trường demo riêng để báo cáo giảng viên. Giới hạn “mock chỉ dùng trong test fixtures” của DEC-007 được thay thế riêng cho nhánh demo này; điều kiện merchant Sandbox/real-payment/Pilot vẫn giữ nguyên. Đây là kế hoạch đã được yêu cầu, chưa phải implementation hoặc test PASS.
+
+### DEC-012 Hoàn thiện booking trước, dùng thanh toán mock cho báo cáo
+
+- **Status:** Accepted về phạm vi và thứ tự theo yêu cầu trực tiếp của chủ dự án ngày 2026-12-15. Thiết kế kỹ thuật và API đích được mô tả trong kế hoạch, cần hiện thực và kiểm thử trước khi coi là có sẵn.
+- **Yêu cầu:** hoàn thiện luồng đặt sân trước; thanh toán có thể mock để báo cáo; ghi rõ phần hoãn và chia task đến khi kiểm thử thành công toàn bộ.
+- **Decision:** ưu tiên BD-00..10 trong [kế hoạch demo](docs/booking-demo-implementation-plan.md). Backend/PostgreSQL/booking/occupancy/policy/phân quyền chạy thật; chỉ giả lập tương tác payment/refund provider. Có provenance MOCK, profile/cờ/DB demo riêng và nhãn UI. Không giả mạo VNPay verified evidence, không bypass guard hoặc cho client gán tùy ý PAID/CONFIRMED.
+- **Sequencing:** được tách shared policy, cancellation, expiry, refund intent và offline actions khỏi dependency provider thật cho nhánh demo. Không cần chờ S2-02A merchant Sandbox hoặc S2-05 provider thật để triển khai shared core + mock adapter. Không đổi thứ tự release có tiền thật hoặc AC production gốc.
+- **Authority:** các quyết định booking state machine, fixed slot, canonical Clock/timezone, pricing, cancellation tiers/refund cap và occupancy vẫn áp dụng. Không có Owner confirm/reject cho new online flow; mock success hợp lệ tự confirm qua guard.
+- **Deferred:** provider execution/reconciliation thật, settlement/payout, admin financial recovery và release/ops gates trong [sổ việc hoãn lại](docs/booking-demo-deferred-work.md). Các task production chưa đạt đủ AC tiếp tục PARTIAL/BLOCKED; không đóng bằng mock evidence.
+- **Definition of Done:** BD-01..10 đạt AC và toàn bộ gate DT-01..32 PASS trên cùng revision, có runbook/evidence, status chỉ là DEMO_READY — payment/refund MOCK. Lượt cập nhật quyết định này không thay code hoặc chạy runtime tests.
+- **Supersession:** chỉ thay giới hạn mock runtime của DEC-007 và dependency provider thật trong phạm vi demo; không mở real-payment/Pilot và không thay contract xác minh/replay của adapter VNPay hiện có.
+
 Stage 0 P0 Decision Package và các clarification S0-14/S0-15/S0-16 được project owner khóa đến ngày 2026-09-12 là source of truth mới nhất cho booking/payment/refund/occupancy/time. Wording cũ mâu thuẫn về `PAID_OFFLINE`, refund `FAILED`, persisted `NONE`, arbitrary-range booking, new-flow `PENDING_CONFIRMATION/REJECTED` hoặc canonical local-only booking time bị supersede.
 
 Trạng thái: `Proposed`, `Accepted`, `Rejected`, `Superseded`. Các quyết định ảnh hưởng tiền, trạng thái hoặc quyền phải được chủ dự án chấp thuận trước implementation phụ thuộc.

@@ -359,7 +359,8 @@ class OnlinePaymentEffectIntegrationTests extends PostgresIntegrationTest {
 					case "PAID" -> jdbcTemplate.update("UPDATE payments SET status = 'PAID', provider_transaction_id = '900001', paid_at = now() WHERE id = ?", payment.get("id").asLong());
 					case "CONFIRMED" -> jdbcTemplate.update("UPDATE bookings SET status = 'CONFIRMED' WHERE id = ?", fixture.booking().getId());
 					case "MISSING" -> jdbcTemplate.update("UPDATE bookings SET occupancy_id = NULL, occupancy_source_id = NULL, occupancy_source_type = NULL WHERE id = ?", fixture.booking().getId());
-					case "RELEASED" -> jdbcTemplate.update("UPDATE field_slot_occupancies SET released_at = now(), released_actor_type = 'SYSTEM', release_reason = 'test', release_correlation_id = ? WHERE id = ?", UUID.randomUUID(), fixture.booking().getOccupancyReference().getOccupancyId());
+					// Deterministic valid release shape; host JVM and container wall clocks can differ.
+					case "RELEASED" -> jdbcTemplate.update("UPDATE field_slot_occupancies SET released_at = created_at + interval '1 second', released_actor_type = 'SYSTEM', release_reason = 'test', release_correlation_id = ? WHERE id = ?", UUID.randomUUID(), fixture.booking().getOccupancyReference().getOccupancyId());
 				}
 			} finally {
 				jdbcTemplate.execute("ALTER TABLE bookings ENABLE TRIGGER USER");

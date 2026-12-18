@@ -1,0 +1,23 @@
+package com.footballbooking.demo;
+
+import com.footballbooking.PostgresIntegrationTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class DefaultMockIsolationTests extends PostgresIntegrationTest {
+    @Autowired MockMvc http;
+    @Test @WithMockUser(username="2",roles="CUSTOMER")
+    void defaultHasNoMockRouteOrCapability() throws Exception {
+        http.perform(get("/api/capabilities")).andExpect(status().isOk()).andExpect(jsonPath("$.mockObservations").value(false)).andExpect(jsonPath("$.paymentMode").value("VNPAY"));
+        http.perform(post("/api/demo/payments/1/observations").contentType("application/json").content("{\"outcome\":\"SUCCESS\",\"commandKey\":\"command_001\"}")).andExpect(status().isNotFound());
+        http.perform(get("/v3/api-docs")).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/api/demo/payments/"))));
+    }
+}

@@ -1,5 +1,7 @@
 # Central booking transition guard (S2-02)
 
+> Kế hoạch bổ sung 2026-12-15: [BD-00..10](booking-demo-implementation-plan.md), theo [DEC-012](../DECISION_LOG.md), sẽ thêm source/evidence MOCK riêng cho nhánh demo và hoàn thiện cancellation/expiry atomic release. Các entry point mới chưa được triển khai. Matrix production dưới đây vẫn áp dụng cho VNPay; không đưa mock qua guard bằng cách giả mạo VERIFIED_PAYMENT_CALLBACK. Task production còn thiếu được ghi ở [deferred ledger](booking-demo-deferred-work.md).
+
 Status: CLOSED 2026-09-23  
 Authority: DEC-001, DEC-002, S0-11 and S0-16
 
@@ -42,7 +44,7 @@ V36 is additive and legacy-safe. Historical rows retain their original data and 
 
 - Existing legacy `PENDING_CONFIRMATION` and `REJECTED` values remain readable. Owner confirm/reject endpoints preserve object authorization but fail closed with `BOOKING_LEGACY_TRANSITION_UNAVAILABLE`.
 - The generic callback surface was removed by S2-02A. S2-03 now consumes persisted verified VNPay evidence and invokes the guarded paid-to-confirmed command inside one payment/booking/history/completion transaction; see `atomic-paid-to-confirmed.md`.
-- Direct cancellation, expiry, or Owner completion fails closed with `BOOKING_LIFECYCLE_ORCHESTRATION_REQUIRED` when a canonical occupancy exists. S2-05A/S2-04/S2-08 must invoke the guard inside the unified occupancy lifecycle transaction.
+- Direct cancellation and expiry fail closed with `BOOKING_LIFECYCLE_ORCHESTRATION_REQUIRED` when a canonical occupancy exists, pending S2-05A/S2-04 orchestration (shared demo work: BD-05/06). Owner offline completion already uses the S2-07 atomic completion/release boundary; see `system-auto-completion.md`. Remaining Owner mark-paid/API/UI work is S2-08 (demo work: BD-07).
 - S2-04 owns the expiry worker and atomic release; S2-07 owns system completion; S2-05/S2-06 own refund and late-payment orchestration; S3-01 owns Admin recovery through the same invariant boundary.
 - No scheduler, official provider adapter, refund execution, policy engine, or Admin recovery command is introduced by S2-02.
 

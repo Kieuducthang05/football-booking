@@ -30,6 +30,7 @@ import com.footballbooking.payment.domain.PaymentProvider;
 import com.footballbooking.payment.domain.ProviderEventResult;
 
 @Component
+@org.springframework.context.annotation.Profile("!demo")
 public class VnPayPaymentGateway implements PaymentGateway {
 
 	static final String SUPPORTED_CONTRACT_VERSION = "2.1.0";

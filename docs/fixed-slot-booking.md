@@ -1,5 +1,7 @@
 # Đặt sân theo ca cố định
 
+> Hướng triển khai bổ sung 2026-12-15: [kế hoạch demo BD-00..10](booking-demo-implementation-plan.md) hoàn thiện policy, create/cancel/expiry và completion với payment/refund MOCK. Những mục đó chưa được triển khai bởi việc cập nhật tài liệu này. Quy tắc fixed slot, authority backend và canonical occupancy vẫn giữ nguyên; chỉ mock tương tác provider theo DEC-012.
+
 ## Quy tắc tương thích
 
 - Booking mới luôn yêu cầu plan `PUBLISHED` phù hợp ngày đặt và ca cố định.

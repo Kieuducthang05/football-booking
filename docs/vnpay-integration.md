@@ -1,5 +1,7 @@
 # S2-02A VNPay event foundation
 
+> Cập nhật 2026-12-15: [DEC-012](../DECISION_LOG.md) cho phép runtime payment/refund MOCK trong môi trường demo riêng để báo cáo; triển khai theo [BD-00..10](booking-demo-implementation-plan.md). Giới hạn mock chỉ trong test fixtures ở nội dung lịch sử bên dưới áp dụng cho VNPay/production path, không cấm nhánh demo mới. Mock có provenance riêng, không tạo signed VNPay evidence giả. Merchant Sandbox closure và real-payment gates trong tài liệu này vẫn chưa được thay bằng mock PASS; xem [DF-01..05/12](booking-demo-deferred-work.md).
+
 Trạng thái: **IMPLEMENTED, closure BLOCKED**. Adapter và durable event foundation đã được triển khai theo contract 2.1.0; PostgreSQL/Testcontainers execution đã PASS. Closure chỉ còn chờ contract test với merchant-approved VNPay Sandbox credentials/network endpoints.
 
 Project-owner approval ngày 2026-10-07 (DEC-007): local foundation PASS cho phép bắt đầu S2-03 code/test bằng synthetic signed observations trên PostgreSQL ngay khi Sandbox chưa có. S2-02A vẫn chưa CLOSED; merchant Sandbox contract test là gate bắt buộc trước real-payment activation/Pilot. Mock fixtures chỉ ở isolated tests; runtime verification và secure merchant configuration giữ nguyên.
