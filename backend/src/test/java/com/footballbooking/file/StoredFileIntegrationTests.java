@@ -84,6 +84,24 @@ class StoredFileIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	void unicodeDownloadNameUsesAnAsciiHeaderAndRoundTripsToTheOriginalName() throws Exception {
+		User uploader = createUser("unicode-file@example.com", "Unicode Uploader");
+		String token = tokenService.createAccessToken(uploader);
+		String fileName = "hồ-sơ-sân.txt";
+		long id = upload(token, fileName, "text/plain", "Evidence".getBytes(),
+				"CHAT_ATTACHMENT", 201).get("id").asLong();
+		var response = mockMvc.perform(get("/api/files/{id}/content", id)
+				.header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andReturn().getResponse();
+		String disposition = response.getHeader("Content-Disposition");
+		assertThat(disposition).isNotNull();
+		assertThat(disposition.chars().allMatch(value -> value >= 32 && value < 127)).isTrue();
+		assertThat(org.springframework.http.ContentDisposition.parse(disposition).getFilename())
+				.isEqualTo(fileName);
+	}
+
+	@Test
 	void uploaderCanReadMetadataAndContentButAnotherUserCannotEnumerateIt() throws Exception {
 		User uploader = createUser("file-uploader@example.com", "File Uploader");
 		User other = createUser("file-other@example.com", "Other User");

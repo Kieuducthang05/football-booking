@@ -1,5 +1,7 @@
 package com.footballbooking.file.api;
 
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
@@ -29,7 +31,7 @@ public class PublicAvatarController {
 		AuthorizedStoredFileContent authorized = fileAccessService.loadPublicAvatar(id);
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentDisposition(ContentDisposition.inline()
-				.filename(authorized.metadata().originalFileName())
+				.filename(authorized.metadata().originalFileName(), StandardCharsets.UTF_8)
 				.build());
 		headers.setCacheControl(CacheControl.noCache().mustRevalidate());
 		headers.set("X-Content-Type-Options", "nosniff");
