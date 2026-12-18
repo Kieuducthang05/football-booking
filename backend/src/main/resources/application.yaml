@@ -68,6 +68,9 @@ logging:
     # STOMP debug/trace output includes native headers and frame payloads.
     org.springframework.messaging: INFO
     org.springframework.web.socket: INFO
+    # JDBC exception text may contain row values and SQL parameters.
+    org.hibernate.orm.jdbc.error: "OFF"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
 
 app:
   admin:
