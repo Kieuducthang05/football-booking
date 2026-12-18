@@ -170,7 +170,8 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ErrorResponse> handleUnexpected(
 			Exception exception,
 			HttpServletRequest request) {
-		log.error("Unexpected error while processing {}", request.getRequestURI(), exception);
+		log.error("Unexpected error type={} requestId={}", exception.getClass().getSimpleName(),
+				request.getAttribute(RequestIdFilter.REQUEST_ATTRIBUTE));
 		return buildResponse(
 				HttpStatus.INTERNAL_SERVER_ERROR,
 				"INTERNAL_ERROR",
@@ -202,8 +203,8 @@ public class GlobalExceptionHandler {
 					Map.of());
 		}
 
-		log.error("Unhandled data-integrity error while processing {}",
-				request.getRequestURI(), exception);
+		log.error("Unhandled data-integrity error type={} requestId={}", exception.getClass().getSimpleName(),
+				request.getAttribute(RequestIdFilter.REQUEST_ATTRIBUTE));
 		return buildResponse(
 				HttpStatus.INTERNAL_SERVER_ERROR,
 				"INTERNAL_ERROR",
