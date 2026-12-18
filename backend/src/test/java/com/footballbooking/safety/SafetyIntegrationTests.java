@@ -206,6 +206,10 @@ class SafetyIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(jsonPath("$.targetType").value("USER"))
 				.andExpect(jsonPath("$.targetId").value(target.getId()));
 
+		List<Long> previousAuditIds = adminAuditLogRepository
+				.findAllByTargetTypeAndTargetIdOrderByCreatedAtAscIdAsc("CONTENT_REPORT", reportId)
+				.stream().map(AdminAuditLog::getId).toList();
+
 		mockMvc.perform(patch("/api/admin/content-reports/{id}/resolve", reportId)
 				.header("Authorization", bearer(adminToken))
 				.contentType(MediaType.APPLICATION_JSON)
@@ -223,7 +227,8 @@ class SafetyIntegrationTests extends PostgresIntegrationTest {
 		List<AdminAuditLog> auditLogs = adminAuditLogRepository
 				.findAllByTargetTypeAndTargetIdOrderByCreatedAtAscIdAsc(
 						"CONTENT_REPORT",
-						reportId);
+						reportId)
+				.stream().filter(log -> !previousAuditIds.contains(log.getId())).toList();
 		assertThat(auditLogs).singleElement().satisfies(log -> {
 			assertThat(log.getAdminId()).isEqualTo(admin.getId());
 			assertThat(log.getAction()).isEqualTo("CONTENT_REPORT_RESOLVED");
@@ -272,7 +277,6 @@ class SafetyIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	private void cleanDatabase() {
-		adminAuditLogRepository.deleteAllInBatch();
 		contentReportRepository.deleteAllInBatch();
 		userBlockRepository.deleteAllInBatch();
 		refreshTokenRepository.deleteAllInBatch();
