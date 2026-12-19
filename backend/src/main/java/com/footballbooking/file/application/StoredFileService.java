@@ -246,7 +246,7 @@ public class StoredFileService {
 				file.recordPhysicalDeletionAttempt(now, true);
 				deleted++;
 			}
-			catch (IOException exception) {
+			catch (IOException | RuntimeException exception) {
 				// Keep the file temporary so a later cleanup run can retry.
 				cleanupFailureCounter.increment();
 				log.warn(

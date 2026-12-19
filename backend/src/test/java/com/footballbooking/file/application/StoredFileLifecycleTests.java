@@ -119,6 +119,30 @@ class StoredFileLifecycleTests {
 		verify(storage, never()).delete(any());
 	}
 
+	@Test
+	void temporaryCleanupContinuesAfterRuntimeStorageFailureAndRetriesLater() throws Exception {
+		StoredFile failing = StoredFile.temporary(7L, StoredFilePurpose.CHAT_ATTACHMENT,
+				"failing.txt", "text/plain", 4, "failing.txt", "abc",
+				now.minusSeconds(120), now.minusSeconds(60));
+		StoredFile working = StoredFile.temporary(7L, StoredFilePurpose.CHAT_ATTACHMENT,
+				"working.txt", "text/plain", 4, "working.txt", "abc",
+				now.minusSeconds(120), now.minusSeconds(60));
+		when(repository.findExpiredTemporaryFilesForUpdate(any(), any()))
+				.thenReturn(List.of(failing, working), List.of(failing));
+		doThrow(new IllegalStateException("Storage temporarily unavailable")).doNothing()
+				.when(storage).delete("failing.txt");
+		assertThat(service.cleanupExpiredTemporaryFiles()).isEqualTo(1);
+		assertThat(failing.getStatus()).isEqualTo(StoredFileStatus.TEMPORARY);
+		assertThat(failing.getPhysicalDeletedAt()).isNull();
+		assertThat(working.getStatus()).isEqualTo(StoredFileStatus.DELETED);
+		assertThat(working.getPhysicalDeletedAt()).isEqualTo(now);
+		assertThat(service.cleanupExpiredTemporaryFiles()).isEqualTo(1);
+		assertThat(failing.getStatus()).isEqualTo(StoredFileStatus.DELETED);
+		assertThat(failing.getPhysicalDeletedAt()).isEqualTo(now);
+		verify(storage, times(2)).delete("failing.txt");
+		verify(storage).delete("working.txt");
+	}
+
 	private StoredFile attachedFile() {
 		StoredFile file = StoredFile.temporary(7L, StoredFilePurpose.AVATAR, "old.jpg", "image/jpeg", 4,
 				"old.jpg", "abc", now.minusSeconds(3600), now.plusSeconds(60));
