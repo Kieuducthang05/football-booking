@@ -20,5 +20,5 @@ public record CreateFieldSlotPlanRequest(
 		@NotNull LocalDate effectiveFrom,
 		LocalDate effectiveTo,
 		@NotNull Set<DayOfWeek> days,
-		@NotNull List<@Valid FieldSlotTemplateRequest> slots) {
+		@NotNull List<@NotNull @Valid FieldSlotTemplateRequest> slots) {
 }
