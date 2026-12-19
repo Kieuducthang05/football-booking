@@ -144,13 +144,14 @@ public class StadiumApplicationEvidenceService {
 				.findExpiredTemporaryForUpdate(cutoff, PageRequest.of(0, CLEANUP_BATCH_SIZE))) {
 			try {
 				if (evidence.getStorageKey() != null) fileStorageService.delete(evidence.getStorageKey());
-				evidence.markDeleted();
-				evidenceRepository.save(evidence);
-				count++;
 			}
-			catch (IOException ignored) {
+			catch (IOException | RuntimeException ignored) {
 				// Keep the row temporary so the next scheduled run can retry the storage deletion.
+				continue;
 			}
+			evidence.markDeleted();
+			evidenceRepository.save(evidence);
+			count++;
 		}
 		return count;
 	}

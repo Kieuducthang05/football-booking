@@ -1,6 +1,7 @@
 package com.footballbooking.owner;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 import static org.mockito.ArgumentMatchers.*;
 
@@ -61,6 +62,34 @@ class StadiumApplicationEvidenceCleanupTests {
 		assertThat(success.getStatus()).isEqualTo(EvidenceStatus.DELETED);
 		verify(repository, never()).save(failed);
 		verify(repository).save(success);
+	}
+
+	@Test
+	void runtimeStorageFailureDoesNotBlockOtherEvidenceAndCanBeRetried() throws Exception {
+		var failed = file("failed.pdf");
+		var success = file("success.pdf");
+		when(repository.findExpiredTemporaryForUpdate(any(), any()))
+				.thenReturn(List.of(failed, success), List.of(failed));
+		doThrow(new IllegalStateException("storage unavailable")).doNothing()
+				.when(storage).delete("failed.pdf");
+		assertThat(service.deleteExpiredTemporaryFiles()).isEqualTo(1);
+		assertThat(failed.getStatus()).isEqualTo(EvidenceStatus.TEMPORARY);
+		assertThat(success.getStatus()).isEqualTo(EvidenceStatus.DELETED);
+		verify(repository, never()).save(failed);
+		verify(repository).save(success);
+		assertThat(service.deleteExpiredTemporaryFiles()).isEqualTo(1);
+		assertThat(failed.getStatus()).isEqualTo(EvidenceStatus.DELETED);
+		verify(storage, times(2)).delete("failed.pdf");
+		verify(repository).save(failed);
+	}
+
+	@Test
+	void databaseFailureIsPropagatedInsteadOfBeingTreatedAsStorageFailure() {
+		var evidence = file("expired.pdf");
+		var failure = new IllegalStateException("database unavailable");
+		when(repository.findExpiredTemporaryForUpdate(any(), any())).thenReturn(List.of(evidence));
+		when(repository.save(evidence)).thenThrow(failure);
+		assertThatThrownBy(service::deleteExpiredTemporaryFiles).isSameAs(failure);
 	}
 
 	@Test
