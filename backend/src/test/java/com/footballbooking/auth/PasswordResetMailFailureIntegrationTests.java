@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.DirtiesContext;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import com.footballbooking.PostgresIntegrationTest;
@@ -28,6 +29,8 @@ import com.footballbooking.user.domain.User;
 import com.footballbooking.user.infrastructure.UserRepository;
 
 @SpringBootTest(properties = "app.security.auth-rate-limit.enabled=false")
+// This mock-specific context must release its connection pool before later suites.
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @AutoConfigureMockMvc
 class PasswordResetMailFailureIntegrationTests extends PostgresIntegrationTest {
 	@Autowired MockMvc mvc;
