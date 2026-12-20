@@ -249,3 +249,9 @@ Kiểm tra gzip chỉ phát hiện hỏng dữ liệu, không xác minh nguồn 
   log `Rollback upload cleanup failed storageKey=...` cần được xử lý bởi vận hành: bản ghi
   DB của upload đã rollback không còn để job định kỳ tìm thấy. Mất tiến trình đột ngột
   cũng cần đối soát storage với DB; callback không bảo đảm chạy khi process bị kill.
+
+### Header từ reverse proxy
+
+Backend dùng `server.forward-headers-strategy=framework`, vì vậy chỉ nhận lưu lượng production qua Caddy hoặc proxy đã được kiểm soát. Caddyfile loại bỏ `Forwarded`, `X-Forwarded-Prefix` và `X-Forwarded-Port` do client gửi; Caddy tự tạo `X-Forwarded-For`, `X-Forwarded-Proto` và `X-Forwarded-Host`. Không mở cổng backend trực tiếp ra Internet. Nếu bổ sung CDN hoặc một tầng proxy khác, phải cấu hình danh sách proxy tin cậy và kiểm tra lại IP client, HTTPS và giới hạn request.
+
+CI chạy `deploy/test_proxy_headers.py` với Caddy thật và upstream echo trên loopback, kiểm tra cả request bình thường lẫn request mang header giả mạo. Có thể chạy local bằng `CADDY_BIN=/path/to/caddy python3 -B -m unittest discover -s deploy -p 'test_proxy_headers.py'`.

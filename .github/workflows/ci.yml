@@ -26,6 +26,11 @@ jobs:
           problem-matcher: true
       - name: Verify environment files stay outside Git
         run: python3 -B -m unittest discover -s deploy -p 'test_gitignore_secrets.py'
+      - name: Verify proxy forwarding boundary
+        run: |
+          docker run --rm --network none --entrypoint cat caddy:2.10-alpine /usr/bin/caddy > "$RUNNER_TEMP/football-caddy"
+          chmod +x "$RUNNER_TEMP/football-caddy"
+          CADDY_BIN="$RUNNER_TEMP/football-caddy" python3 -B -m unittest discover -s deploy -p 'test_proxy_headers.py'
       - name: Test backup publication and restore
         run: |
           sh deploy/test_publish_backup.sh
