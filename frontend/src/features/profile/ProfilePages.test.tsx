@@ -98,37 +98,41 @@ describe('profile pages', () => {
     })
   })
 
-  it('submits the exact update profile DTO and refreshes cached identity', async () => {
-    const user = userEvent.setup()
-    const updatedProfile = {
-      ...profile,
-      fullName: 'Nguyễn Văn B',
-      phone: '+84909999999',
-    }
-    mockedUpdateProfile.mockResolvedValue(updatedProfile)
-    renderPage('profile')
+  it.each([null, '/api/public/avatars/7', 'https://images.example.test/avatar.jpg'])(
+    'updates profile fields without resubmitting the existing avatar %s',
+    async (avatarUrl) => {
+      const user = userEvent.setup()
+      mockedGetProfile.mockResolvedValue({ ...profile, avatarUrl })
+      const updatedProfile = {
+        ...profile,
+        avatarUrl,
+        fullName: 'Nguyễn Văn B',
+        phone: '+84909999999',
+      }
+      mockedUpdateProfile.mockResolvedValue(updatedProfile)
+      renderPage('profile')
 
-    const fullNameInput = await screen.findByLabelText(
-      'Họ và tên *',
-      {},
-      { timeout: 3_000 },
-    )
-    expect(fullNameInput).toHaveValue(profile.fullName)
-    await user.clear(fullNameInput)
-    await user.type(fullNameInput, updatedProfile.fullName)
-    const phoneInput = screen.getByLabelText('Số điện thoại')
-    await user.clear(phoneInput)
-    await user.type(phoneInput, updatedProfile.phone)
-    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+      const fullNameInput = await screen.findByLabelText(
+        'Họ và tên *',
+        {},
+        { timeout: 3_000 },
+      )
+      expect(fullNameInput).toHaveValue(profile.fullName)
+      await user.clear(fullNameInput)
+      await user.type(fullNameInput, updatedProfile.fullName)
+      const phoneInput = screen.getByLabelText('Số điện thoại')
+      await user.clear(phoneInput)
+      await user.type(phoneInput, updatedProfile.phone)
+      await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
-    expect(await screen.findByText('Hồ sơ đã được cập nhật.')).toBeInTheDocument()
-    expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
-      fullName: 'Nguyễn Văn B',
-      phone: '+84909999999',
-      avatarUrl: null,
-    })
-    expect(syncUser).toHaveBeenCalledWith(updatedProfile)
-  })
+      expect(await screen.findByText('Hồ sơ đã được cập nhật.')).toBeInTheDocument()
+      expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
+        fullName: 'Nguyễn Văn B',
+        phone: '+84909999999',
+      })
+      expect(syncUser).toHaveBeenCalledWith(updatedProfile)
+    },
+  )
 
   it('shows PHONE_ALREADY_EXISTS on the phone field', async () => {
     const user = userEvent.setup()
@@ -152,54 +156,55 @@ describe('profile pages', () => {
     )).toBeInTheDocument()
   })
 
-  it('uploads an image selected from the device and attaches it to the profile', async () => {
-    const user = userEvent.setup()
-    const avatar = new File(
-      [new Uint8Array([0xff, 0xd8, 0xff])],
-      'avatar.jpg',
-      { type: 'image/jpeg' },
-    )
-    mockedUploadAvatar.mockResolvedValue({
-      id: 42,
-      purpose: 'AVATAR',
-      status: 'TEMPORARY',
-      originalFileName: 'avatar.jpg',
-      contentType: 'image/jpeg',
-      fileSize: avatar.size,
-      contentUrl: '/api/files/42/content',
-    })
-    mockedUpdateProfile.mockResolvedValue({
-      ...profile,
-      avatarUrl: '/api/public/avatars/42',
-    })
-    renderPage('profile')
+  it.each([null, '/api/public/avatars/7'])(
+    'attaches a new avatar without resubmitting existing profile values or avatar %s',
+    async (avatarUrl) => {
+      const user = userEvent.setup()
+      mockedGetProfile.mockResolvedValue({ ...profile, avatarUrl })
+      const avatar = new File(
+        [new Uint8Array([0xff, 0xd8, 0xff])],
+        'avatar.jpg',
+        { type: 'image/jpeg' },
+      )
+      mockedUploadAvatar.mockResolvedValue({
+        id: 42,
+        purpose: 'AVATAR',
+        status: 'TEMPORARY',
+        originalFileName: 'avatar.jpg',
+        contentType: 'image/jpeg',
+        fileSize: avatar.size,
+        contentUrl: '/api/files/42/content',
+      })
+      mockedUpdateProfile.mockResolvedValue({
+        ...profile,
+        avatarUrl: '/api/public/avatars/42',
+      })
+      renderPage('profile')
 
-    await screen.findByLabelText('Họ và tên *', {}, { timeout: 3_000 })
-    expect(screen.queryByLabelText('Đường dẫn ảnh đại diện')).not.toBeInTheDocument()
-    expect(screen.queryByText('Hoặc tải ảnh từ thiết bị')).not.toBeInTheDocument()
+      await screen.findByLabelText('Họ và tên *', {}, { timeout: 3_000 })
+      expect(screen.queryByLabelText('Đường dẫn ảnh đại diện')).not.toBeInTheDocument()
+      expect(screen.queryByText('Hoặc tải ảnh từ thiết bị')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Mở tùy chọn ảnh đại diện' }))
-    expect(screen.getByRole('button', { name: 'Xem ảnh đại diện' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đổi ảnh đại diện' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Đổi ảnh đại diện' }))
-    await user.upload(screen.getByLabelText('Chọn ảnh đại diện từ thiết bị'), avatar)
+      await user.click(screen.getByRole('button', { name: 'Mở tùy chọn ảnh đại diện' }))
+      expect(screen.getByRole('button', { name: 'Xem ảnh đại diện' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Đổi ảnh đại diện' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Đổi ảnh đại diện' }))
+      await user.upload(screen.getByLabelText('Chọn ảnh đại diện từ thiết bị'), avatar)
 
-    expect(screen.getByAltText('Xem trước ảnh đại diện mới'))
-      .toHaveAttribute('src', 'blob:avatar-preview')
-    await user.click(screen.getByRole('button', { name: 'Lưu ảnh đại diện' }))
+      expect(screen.getByAltText('Xem trước ảnh đại diện mới'))
+        .toHaveAttribute('src', 'blob:avatar-preview')
+      await user.click(screen.getByRole('button', { name: 'Lưu ảnh đại diện' }))
 
-    expect(mockedUploadAvatar).toHaveBeenCalledWith(avatar)
-    expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
-      fullName: profile.fullName,
-      phone: profile.phone,
-      avatarUrl: null,
-      avatarFileId: 42,
-    })
-    expect(syncUser).toHaveBeenCalledWith(expect.objectContaining({
-      avatarUrl: '/api/public/avatars/42',
-    }))
-    expect(await screen.findByText('Ảnh đại diện đã được cập nhật.')).toBeInTheDocument()
-  })
+      expect(mockedUploadAvatar).toHaveBeenCalledWith(avatar)
+      expect(mockedUpdateProfile.mock.calls[0]?.[0]).toEqual({
+        avatarFileId: 42,
+      })
+      expect(syncUser).toHaveBeenCalledWith(expect.objectContaining({
+        avatarUrl: '/api/public/avatars/42',
+      }))
+      expect(await screen.findByText('Ảnh đại diện đã được cập nhật.')).toBeInTheDocument()
+    },
+  )
 
   it('opens the current avatar in a viewer from the avatar actions', async () => {
     const user = userEvent.setup()

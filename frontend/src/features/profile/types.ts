@@ -13,9 +13,9 @@ export interface Profile {
 }
 
 export interface UpdateProfileRequest {
-  fullName: string
-  phone: string | null
-  avatarUrl: string | null
+  fullName?: string
+  phone?: string | null
+  avatarUrl?: string | null
   avatarFileId?: number
 }
 

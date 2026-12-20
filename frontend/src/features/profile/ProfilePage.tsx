@@ -139,9 +139,6 @@ function ProfileForm({ profile }: { profile: Profile }) {
     try {
       uploadedAvatarId = (await uploadAvatar(selectedAvatar)).id
       const updatedProfile = await updateMutation.mutateAsync({
-        fullName: profile.fullName,
-        phone: profile.phone,
-        avatarUrl: profile.avatarUrl,
         avatarFileId: uploadedAvatarId,
       })
       setSelectedAvatar(null)
@@ -165,7 +162,6 @@ function ProfileForm({ profile }: { profile: Profile }) {
       const updatedProfile = await updateMutation.mutateAsync({
         fullName: values.fullName.trim(),
         phone: values.phone.trim() || null,
-        avatarUrl: profile.avatarUrl,
       })
       reset({
         fullName: updatedProfile.fullName,
