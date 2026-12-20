@@ -2,6 +2,7 @@ package com.footballbooking.owner.api;
 
 import java.util.List;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -19,5 +20,5 @@ public record CreateStadiumApplicationRequest(
 		@Size(max = 2048) String googleMapsUrl,
 		@Size(max = 500) String locationNote,
 		@NotNull @Size(max = 10) List<@NotBlank @Size(max = 2048) String> verificationDocuments,
-		@Size(max = 10) List<CreateStadiumApplicationEvidenceRequest> evidences) {
+		@Size(max = 10) List<@Valid CreateStadiumApplicationEvidenceRequest> evidences) {
 }
