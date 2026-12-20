@@ -1,5 +1,7 @@
 package com.footballbooking.auth.api;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.footballbooking.common.exception.BusinessException;
 import com.footballbooking.auth.application.AuthService;
 import com.footballbooking.auth.application.ClientMetadata;
 import com.footballbooking.auth.application.GoogleAuthService;
@@ -20,6 +23,8 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+	private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
 	private final AuthService authService;
 	private final GoogleAuthService googleAuthService;
@@ -55,7 +60,17 @@ public class AuthController {
 	@PostMapping("/forgot-password")
 	@ResponseStatus(HttpStatus.ACCEPTED)
 	public MessageResponse forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
-		return new MessageResponse(passwordResetService.requestCode(request));
+		try {
+			return new MessageResponse(passwordResetService.requestCode(request));
+		}
+		catch (BusinessException exception) {
+			if (!"EMAIL_DELIVERY_UNAVAILABLE".equals(exception.getCode())) {
+				throw exception;
+			}
+			// Catch outside the service transaction so failed delivery still rolls back issuance.
+			log.warn("Password reset email delivery unavailable");
+			return new MessageResponse(PasswordResetService.GENERIC_RESPONSE);
+		}
 	}
 
 	@PostMapping("/reset-password")

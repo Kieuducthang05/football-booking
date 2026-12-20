@@ -24,7 +24,7 @@ import com.footballbooking.user.infrastructure.UserRepository;
 @Service
 public class PasswordResetService {
 
-	private static final String GENERIC_RESPONSE =
+	public static final String GENERIC_RESPONSE =
 			"If an active account exists for this email, a reset code has been sent";
 
 	private final UserRepository userRepository;
