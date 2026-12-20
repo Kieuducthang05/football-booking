@@ -103,11 +103,11 @@ public class ChatRealtimeEventListener {
 		}
 		catch (RuntimeException exception) {
 			log.error(
-					"Failed to publish chat event conversationId={} messageId={} senderId={}",
+					"Failed to publish chat event conversationId={} messageId={} senderId={} type={}",
 					event.conversationId(),
 					event.messageId(),
 					event.senderId(),
-					exception);
+					exception.getClass().getSimpleName());
 		}
 	}
 
@@ -133,10 +133,10 @@ public class ChatRealtimeEventListener {
 		}
 		catch (RuntimeException exception) {
 			log.error(
-					"Failed to publish chat update conversationId={} messageId={}",
+					"Failed to publish chat update conversationId={} messageId={} type={}",
 					event.conversationId(),
 					event.messageId(),
-					exception);
+					exception.getClass().getSimpleName());
 		}
 	}
 
@@ -168,10 +168,10 @@ public class ChatRealtimeEventListener {
 		}
 		catch (RuntimeException exception) {
 			log.error(
-					"Failed to publish chat read event conversationId={} readerId={}",
+					"Failed to publish chat read event conversationId={} readerId={} type={}",
 					event.conversationId(),
 					event.readerId(),
-					exception);
+					exception.getClass().getSimpleName());
 		}
 	}
 
@@ -206,11 +206,11 @@ public class ChatRealtimeEventListener {
 		}
 		catch (RuntimeException exception) {
 			log.error(
-					"Failed to publish chat block event blockerId={} blockedUserId={} blocked={}",
+					"Failed to publish chat block event blockerId={} blockedUserId={} blocked={} type={}",
 					event.blockerId(),
 					event.blockedUserId(),
 					event.blocked(),
-					exception);
+					exception.getClass().getSimpleName());
 		}
 	}
 
