@@ -104,6 +104,9 @@ public class OwnerBookingManagementService {
 		if (size < 1 || size > MAXIMUM_PAGE_SIZE) {
 			throw validationError("size must be between 1 and 100");
 		}
+		if (page > Integer.MAX_VALUE / size) {
+			throw validationError("page is too large");
+		}
 	}
 
 	private BusinessException legacyTransitionUnavailable() {
