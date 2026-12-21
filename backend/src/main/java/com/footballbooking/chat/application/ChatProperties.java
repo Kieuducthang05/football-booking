@@ -43,13 +43,17 @@ public record ChatProperties(
 			Duration sendTimeLimit) {
 
 		public WebSocket {
+			if (allowedOrigins != null) {
+				allowedOrigins = allowedOrigins.stream()
+						.map(origin -> origin == null ? "" : origin.trim())
+						.toList();
+			}
 			if (allowedOrigins == null || allowedOrigins.isEmpty()
 					|| allowedOrigins.stream().anyMatch(
 							origin -> origin == null || origin.isBlank() || "*".equals(origin))) {
 				throw new IllegalStateException(
 						"Chat WebSocket allowed origins must be explicit");
 			}
-			allowedOrigins = allowedOrigins.stream().map(String::trim).toList();
 			if (heartbeatSend == null || heartbeatSend.isNegative()
 					|| heartbeatReceive == null || heartbeatReceive.isNegative()) {
 				throw new IllegalStateException(
