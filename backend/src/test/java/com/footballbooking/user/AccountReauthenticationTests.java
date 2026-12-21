@@ -58,7 +58,7 @@ class AccountReauthenticationTests {
 	}
 	@ParameterizedTest @CsvSource({"7,true", "8,false"})
 	void googleProofMustBelongToCurrentUser(long identityUserId, boolean accepted) {
-		when(google.verify("credential")).thenReturn(new GoogleUserProfile("subject", "same@example.com", "Name", null));
+		when(google.verify("credential")).thenReturn(new GoogleUserProfile("subject", "same@example.com", "Name", null, false));
 		User identityUser = mock(User.class);
 		when(identityUser.getId()).thenReturn(identityUserId);
 		when(identities.findWithUser(IdentityProvider.GOOGLE, "subject"))
@@ -69,7 +69,7 @@ class AccountReauthenticationTests {
 		verifyNoInteractions(passwords);
 	}
 	@Test void doesNotLinkAnUnknownGoogleIdentityByEmail() {
-		when(google.verify("credential")).thenReturn(new GoogleUserProfile("new-subject", "same@example.com", "Name", null));
+		when(google.verify("credential")).thenReturn(new GoogleUserProfile("new-subject", "same@example.com", "Name", null, false));
 		assertThatThrownBy(() -> service.verify(user, new DeleteAccountRequest(null, "credential")))
 				.isInstanceOf(BusinessException.class);
 		verify(identities, never()).save(any());

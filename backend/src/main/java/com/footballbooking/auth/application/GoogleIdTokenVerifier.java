@@ -1,6 +1,7 @@
 package com.footballbooking.auth.application;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
@@ -55,7 +56,10 @@ public class GoogleIdTokenVerifier implements GoogleCredentialVerifier {
 
 			String name = jwt.getClaimAsString("name");
 			String picture = jwt.getClaimAsString("picture");
-			return new GoogleUserProfile(subject, email, name, safePictureUrl(picture));
+			String hostedDomain = jwt.getClaimAsString("hd");
+			boolean emailAuthoritative = email.toLowerCase(Locale.ROOT).endsWith("@gmail.com")
+					|| (hostedDomain != null && !hostedDomain.isBlank());
+			return new GoogleUserProfile(subject, email, name, safePictureUrl(picture), emailAuthoritative);
 		}
 		catch (JwtException exception) {
 			throw invalidCredential();

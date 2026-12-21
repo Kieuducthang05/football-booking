@@ -123,3 +123,10 @@ off-host đã mã hóa. Hướng dẫn restore, staging, HTTPS và rollback nằ
 
 Hibernate chỉ kiểm tra schema với `ddl-auto: validate`. Mọi thay đổi schema phải là migration
 Flyway mới trong `src/main/resources/db/migration`; không sửa migration đã phát hành.
+
+
+### Google account linking
+
+A returning Google identity is matched by its stable `sub`, not by its current email. Automatic linking to an existing local account requires a verified Google-hosted email: Gmail (`@gmail.com`) or Google Workspace (`email_verified` plus a non-blank `hd` claim). A verified third-party email without `hd` cannot automatically take over an existing email/password account; that user must use the existing account's login method. New Google account registration and previously linked identities keep their existing behavior.
+
+This follows [Google's server-side verification guidance](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token): `email_verified` alone may reflect historical ownership of a third-party mailbox.

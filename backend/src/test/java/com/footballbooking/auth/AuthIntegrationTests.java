@@ -84,6 +84,9 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 	@Autowired
 	private AuthProperties authProperties;
 
+	@Autowired
+	private com.footballbooking.auth.application.AuthService authService;
+
 	private ExecutorService executor;
 
 	@BeforeEach
@@ -465,6 +468,19 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
 				.andExpect(jsonPath("$.validationErrors.code").exists());
+	}
+
+	@Test
+	void thirdPartyGoogleEmailCannotPersistAnIdentityOrSessionForAnExistingAdmin() {
+		User user = createUser("existing-admin@example.test", UserRole.ADMIN);
+		org.assertj.core.api.Assertions.assertThatThrownBy(() -> authService.loginWithGoogle(
+				new com.footballbooking.auth.application.GoogleUserProfile(
+						"unlinked-subject", user.getEmail(), "Google User", null, false),
+				new com.footballbooking.auth.application.ClientMetadata(null, null)))
+				.isInstanceOfSatisfying(com.footballbooking.common.exception.BusinessException.class,
+						error -> assertThat(error.getCode()).isEqualTo("GOOGLE_CREDENTIAL_INVALID"));
+		assertThat(jdbcTemplate.queryForObject("select count(*) from user_identities where user_id = ?", Long.class, user.getId())).isZero();
+		assertThat(jdbcTemplate.queryForObject("select count(*) from refresh_tokens where user_id = ?", Long.class, user.getId())).isZero();
 	}
 
 	@Test

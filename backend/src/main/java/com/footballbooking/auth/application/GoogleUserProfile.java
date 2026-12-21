@@ -4,5 +4,6 @@ public record GoogleUserProfile(
 		String subject,
 		String email,
 		String fullName,
-		String avatarUrl) {
+		String avatarUrl,
+		boolean emailAuthoritative) {
 }

@@ -113,7 +113,8 @@ public class AuthService {
 		String email = normalizer.email(profile.email());
 		User user = userRepository.findByEmailForUpdate(email).orElse(null);
 		if (user != null) {
-			if (!user.isActive()
+			// A verified third-party email alone does not prove current mailbox ownership.
+			if (!profile.emailAuthoritative() || !user.isActive()
 					|| userIdentityRepository.existsByUserIdAndProvider(
 							user.getId(), IdentityProvider.GOOGLE)) {
 				throw invalidGoogleCredential();
