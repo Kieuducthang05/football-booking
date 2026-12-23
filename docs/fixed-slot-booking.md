@@ -12,9 +12,7 @@
 - Từ V26, booking mới còn lưu immutable authoritative `bookingPrice`,
   `grossAmount`, `currency = VND` với `financialSnapshotProvenance = NATIVE`.
   Các field cũ vẫn được giữ để backward compatibility.
-- Cancellation-policy snapshot có storage riêng và provenance độc lập. S1-06
-  không đoán/fabricate policy: production online create fail closed cho tới khi
-  S2-05A cung cấp một policy hợp lệ; valid-policy path ghi snapshot `NATIVE`.
+- Cả tạo đơn online và tại quầy yêu cầu chính sách có phiên bản của sân, lưu bản chụp độc lập với giá. Thiếu chính sách hợp lệ thì từ chối. Dùng phiên bản lúc đặt khi hủy theo [YC-05](production-srs.md#yc-05).
 
 ## Vòng đời plan
 
@@ -63,7 +61,7 @@ normalized intent trả `200` với cùng booking; cùng key nhưng khác intent
 `409 IDEMPOTENCY_KEY_REUSE_CONFLICT`. Thiếu/sai UUID trả stable `400`. Attempt
 rollback không consume key, nên client phải reuse key sau timeout/network error.
 
-Khi hủy booking, ca xuất hiện lại là `AVAILABLE`. Payment, notification và
+Khi hủy, trả đúng lượt giữ và kiểm tra lại khả dụng theo lịch hiện hành. Payment, notification và
 owner booking tiếp tục dùng event booking hiện có. Payment creation dùng
 authoritative `grossAmount`; nếu financial provenance là `LEGACY_UNKNOWN`, nó
 fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
@@ -80,9 +78,7 @@ fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
   identity/version. Snapshot hoàn chỉnh có thể reconstruct qua read API.
 - Snapshot columns không có application update path và được bảo vệ khỏi UPDATE
   bằng database trigger. Tier UPDATE cũng bị từ chối.
-- S2-05A vẫn sở hữu authoritative policy persistence/configuration/versioning,
-  tier validation và cancellation calculation. Tại cutover, task đó phải bắt
-  buộc complete `NATIVE` policy snapshot cho mọi booking new-flow.
+- V40 đã có nguồn chính sách. S2-05A kiểm chứng bản chụp đầy đủ `NATIVE` cho cả hai luồng khi chuyển sang vận hành.
 
 ## Canonical time foundation (V27/V28)
 
@@ -97,8 +93,7 @@ fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
   template sau creation không recompute lịch sử booking.
 - Online booking ở trạng thái `PENDING_PAYMENT` ghi `expiresAt` đúng bằng
   authoritative `createdAt + 10 phút`; boundary hết hạn là `now >= expiresAt`.
-  S1-00B chỉ cung cấp timestamp/boundary foundation, không tạo scheduler hoặc
-  state transition/release job.
+  Theo [YC-02](production-srs.md#yc-02), S2-04A kiểm tra ngưỡng nhận đơn của từng sân trên lịch và khi tạo. Tải lại, thử lại và đổi ngưỡng không thay đổi hạn. Biên còn đúng 10 phút trước giờ đá chưa chốt.
 - `completedAt` và `cancelledAt` là instant thực tế của transition hiện có,
   không suy ra completion từ `endAt`. Service và history dùng cùng instant từ
   injected `Clock` để test deterministic.
@@ -129,9 +124,7 @@ fail closed với `BOOKING_FINANCIAL_SNAPSHOT_REQUIRES_REVIEW`.
   từ chối partial/orphan/source mismatch hoặc active/inactive lifecycle drift.
 - V29 tạo durable legacy quarantine case/mapping nhưng không fabricate hoặc
   backfill historical occupancy. S1-02 sở hữu preflight/protective backfill.
-- Production booking/override write paths chưa chuyển sang ledger. Active
-  exact-slot partial unique và GiST range exclusion chưa được bật; S1-03 sở hữu
-  hai final conflict guards sau S1-02.
+- Luồng ghi hiện dùng sổ chung. V31 chỉ bật ràng buộc khi đích có bằng chứng `s1_03_ready = true`.
 
 ## Dữ liệu giá legacy
 

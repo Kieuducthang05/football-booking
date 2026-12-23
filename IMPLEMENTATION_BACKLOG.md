@@ -1,5 +1,11 @@
 # Implementation Backlog theo Final Master Plan
 
+## Phạm vi đã chốt ngày 23/12/2026
+
+[DEC-013](DECISION_LOG.md#dec-013) ghi nhận [11 lựa chọn](docs/production-srs.md#truy-vết) và [22 ca nghiệm thu](docs/production-srs.md#nghiệm-thu). Yêu cầu mới áp dụng cho phần việc còn lại, không đổi kết quả lịch sử. Hai việc bổ sung nằm ở [S2-03A và S2-04A](#bổ-sung-theo-dec-013). Bản báo cáo dùng mock theo DEC-012, giữ phạm vi [BD-00..10](docs/booking-demo-implementation-plan.md) và bằng chứng riêng.
+
+Thứ tự thực hiện, điều kiện dừng và hồ sơ theo từng phiên nằm trong [kế hoạch DF](docs/booking-demo-deferred-work.md#thứ-tự-thực-hiện) và [nhật ký production](docs/production-execution-log.md). Các kết quả S1, S2 ghi theo ngày phản ánh phạm vi tại mốc đó. BD-10 đã hoàn tất riêng với MOCK.
+
 Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận hành. Trạng thái dùng `BLOCKED`, `READY`, `PARTIAL`, `CLOSED`, `LATER`; `PARTIAL` nghĩa là đã có một phần implementation nhưng chưa đạt acceptance criteria.
 
 ## Stage 0 task breakdown
@@ -140,7 +146,7 @@ Backlog này ưu tiên invariant P0 về booking, tiền và khả năng vận h
 
 ## Stage 4 đến Stage 7
 
-- **Stage 4:** chỉ mở cohort 3–5 sân, 20–30 user, một khu vực sau khi Stage 0–3 gate xanh và không còn P0 blocker. Merchant-approved VNPay Sandbox contract evidence và S2-02A CLOSED là gate bắt buộc trước real-payment activation/Pilot; local mock tests của S2-03 không thay thế gate này. Settlement/refund thủ công chỉ được phép có owner, runbook và audit.
+- **Stage 4 theo DEC-008 và DEC-013** — Sau khi qua Stage 0–3, S2-02A và DF-10, không còn lỗi P0 và được duyệt, mở trong một khu vực với 1–3 sân và tối đa 50 tài khoản mời. Quyết toán tuần tự động, chuyển khoản thủ công có duyệt chéo và đối soát.
 - **Stage 5:** đóng P0 theo root cause và regression test; security/dependency review; core load test; gateway timeout/retry; structured metrics; restore/migration/rollback rehearsal; privacy/retention; CI/CD smoke.
 - **Stage 6:** cohort 5–10 owner, 50–100+ user; đo funnel, repeat booking, refund, calendar freshness, zero result; game day payment/refund outage và restore; weekly go/no-go.
 - **Stage 7:** chốt địa lý/capacity/support/SLO/launch owner; freeze high-risk changes; full smoke; rollback/status/incident command; review 24h, 72h và 2 tuần.
@@ -462,7 +468,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** thay generic HMAC prototype bằng contract VNPay chính thức trước callback/refund orchestration.
 - **Priority:** P0
 - **Scope:** gateway abstraction + VNPay adapter; merchant configuration; checkout/request/reference identity; official callback/IPN signature verification; merchant/account/currency/amount/booking reference validation; persisted provider transaction/reference/raw evidence theo retention policy; idempotent event processing và duplicate/out-of-order strategy.
-- **Acceptance criteria:** invalid signature/merchant/amount/reference không đổi money/booking state; cùng provider event/reference không xử lý hai lần; out-of-order không downgrade `PAID`; secrets không log/persist plaintext; timeout/unknown có durable evidence để reconcile; callback handler chỉ gọi central payment/booking guards.
+- **Acceptance criteria:** invalid signature/merchant/amount/reference không đổi money/booking state; cùng provider event/reference không xử lý hai lần; out-of-order không downgrade `PAID`; secrets không log/persist plaintext; timeout/unknown có durable evidence để reconcile; callback handler chỉ gọi central payment/booking guards. Q1 yêu cầu kiểm thử cả tiếp nhận IPN lẫn kết quả cuối của đơn hợp lệ trên bản tích hợp. Return không thể tự xác nhận đơn. Xem T01–03, T17.
 - **Dependency:** S2-01, S2-02, DEC-007; merchant Sandbox credentials/network contract là execution dependency cho S2-02A closure và real-payment/Pilot release, không chặn S2-03 local implementation theo clarification 2026-10-07.
 - **Files likely affected:** payment gateway ports/adapter/config, checkout/callback API, provider-event repository, secret configuration, observability.
 - **Migration impact:** có thể có; durable provider event/reference/idempotency tables/indexes.
@@ -499,13 +505,13 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Stage:** 2
 - **Task ID:** S2-04
 - **Tên task:** Idempotent expiration job
-- **Mục tiêu:** hết hạn pending payment/booking và release occupancy an toàn.
+- **Mục tiêu** — Hết hạn đơn và trả sân an toàn. Không suy ra kết quả thanh toán từ việc đơn đã hết hạn.
 - **Priority:** P0
 - **Scope:** `expiresAt`, batch/job claim, transition guard, occupancy release, metrics; không xử lý late paid refund.
-- **Acceptance criteria:** job rerun an toàn; không expire payment đã paid; release cùng transaction; callback-vs-expiry race có một kết quả theo matrix.
+- **Acceptance criteria:** job rerun an toàn; không expire payment đã paid; release cùng transaction; callback-vs-expiry race có một kết quả theo matrix. Q2 giữ chính xác 10 phút theo thời điểm tạo ban đầu. Kiểm tra hạn trên đường tạo giao dịch, thử lại và áp dụng IPN dù tác vụ quét chưa chạy. T04, T05, T20.
 - **Dependency:** S2-02, S1-04, S1-00B, S2-05A, S0-12.
 - **Files likely affected:** booking/payment application, scheduler/config, repositories, metrics.
-- **Migration impact:** có; expiry timestamp/index.
+- **Migration** — Giữ mốc thời gian và ràng buộc 10 phút V27. Kiểm tra nhu cầu chỉ mục quét đơn và cấu hình đặt trước riêng của S2-04A.
 - **Test cần có:** boundary time, batch retry, concurrent callback/expiry, crash-after-claim.
 - **Risk nếu triển khai sai:** giữ slot vô hạn hoặc release booking đã thanh toán.
 
@@ -514,10 +520,10 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Stage:** 2
 - **Task ID:** S2-05
 - **Tên task:** Refund intent, attempt và acknowledgement
-- **Mục tiêu:** chỉ ghi `REFUNDED` sau provider acknowledgement.
+- **Mục tiêu:** chỉ ghi `REFUNDED` sau khi cổng xác nhận hoàn thành công. Phản hồi tiếp nhận chưa đủ.
 - **Priority:** P0
 - **Scope:** `REFUND_PENDING`; provider call; retry/idempotency; `REFUND_FAILED`/`NEEDS_REVIEW` outcome; amount invariant; không gồm late-callback orchestration.
-- **Acceptance criteria:** provider timeout không thành success; retry không duplicate refund; `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` dưới concurrency; raw evidence/audit được lưu theo policy.
+- **Nghiệm thu Q4** — Theo DEC-002/004, `totalRefundedAmount + reservedRefundAmount <= originalPaidAmount`. Giữ cả yêu cầu chờ, thất bại và cần xem xét còn nghĩa vụ. Khóa khi kiểm tra tổng, không tính trùng lần gửi lại. Chỉ cấp phần quyền lợi còn dư. Phải đối soát khi chưa rõ kết quả. Lưu bằng chứng theo chính sách. T07–08.
 - **Dependency:** S2-01, S2-02A, DEC-003/DEC-004.
 - **Files likely affected:** refund domain/service/repository, VNPay adapter, worker/outbox, audit/metrics.
 - **Migration impact:** dùng S2-01; có thể cần attempt/event tables.
@@ -531,8 +537,8 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Tên task:** Versioned cancellation policy và guarded cancellation execution
 - **Mục tiêu:** implement trọn S0-14 từ Owner configuration đến backend refund entitlement và customer cancellation.
 - **Priority:** P0
-- **Scope:** Owner-configurable per-stadium policy; validation/normalization/versioning; mandatory 0h tier; inclusive largest-qualified cutoff; monotonic 0–100%; snapshot integration với S1-00A; VND `HALF_UP`; cumulative target/new refund calculation; active pending reservation; customer/Owner pre-start cancellation; atomic booking `CANCELLED` + occupancy release; create refund intent qua S2-05 khi amount > 0.
-- **Acceptance criteria:** authoritative versioned policy persistence/configuration/source được implement; Customer chỉ cancel booking của chính mình và foreign booking bị server từ chối; frontend không phải security boundary; exact cutoff đúng; Owner cancellation trước start trả 100% nếu paid; từ `startAt` normal cancel bị từ chối; amount không nhận từ client; zero refund không tạo intent; repeated/concurrent cancel idempotent; booking/occupancy transition atomic; refund cap giữ dưới concurrency. Cutover chỉ enable new fixed-slot production flow sau khi booking creation atomically ghi complete policy snapshot với component provenance `NATIVE`; stadium thiếu policy hợp lệ bị từ chối và database/application enforcement được verify.
+- **Scope:** Owner-configurable per-stadium policy; validation/normalization/versioning; mandatory 0h tier; inclusive largest-qualified cutoff; monotonic 0–100%; snapshot integration với S1-00A; VND `HALF_UP`; cumulative target/new refund calculation; reservedRefundAmount theo Q4; customer/Owner pre-start cancellation; atomic booking `CANCELLED` + occupancy release; create refund intent qua S2-05 khi amount > 0.
+- **Acceptance criteria:** authoritative versioned policy persistence/configuration/source được implement; Customer chỉ cancel booking của chính mình và foreign booking bị server từ chối; frontend không phải security boundary; exact cutoff đúng; Owner cancellation trước start trả 100% nếu paid; từ `startAt` normal cancel bị từ chối; amount không nhận từ client; zero refund không tạo intent; repeated/concurrent cancel idempotent; booking/occupancy transition atomic; refund cap giữ dưới concurrency. Cutover chỉ enable new fixed-slot production flow sau khi booking creation atomically ghi complete policy snapshot với component provenance `NATIVE`; stadium thiếu policy hợp lệ bị từ chối và database/application enforcement được verify. Q5 áp dụng phiên bản tại thời điểm đặt cả online và tại quầy. Hiển thị số tiền dự kiến, tính lại khi xác nhận và yêu cầu khách duyệt lại nếu thay đổi. T06–07.
 - **Dependency:** S1-00A, S1-00B, S1-04, S2-01, S2-02, S2-05.
 - **Files likely affected:** cancellation-policy domain/API/repository, booking command/authorization, snapshot assembler, refund integration, owner/customer frontend consumers.
 - **Migration impact:** có; versioned policy/tier và booking snapshot support nếu S1-00A chưa đủ.
@@ -547,7 +553,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** xử lý payment đến sau cancel/expire theo DEC-002.
 - **Priority:** P0
 - **Scope:** detect late paid; giữ booking/occupancy released; tạo refund; chuyển review khi refund failed/anomalous.
-- **Acceptance criteria:** không tái chiếm slot; refund đi qua S2-05; duplicate late callback idempotent; failure vào đúng `NEEDS_REVIEW` theo matrix.
+- **Acceptance criteria:** không tái chiếm slot; refund đi qua S2-05; duplicate late callback idempotent; failure vào đúng `NEEDS_REVIEW` theo matrix. Phân biệt kết quả mới với bản gửi lại của khoản đã thu, kể cả sau hoàn một phần. Không tăng tiền hoàn khi gửi lại. Kết quả khác mã cần đối soát theo lần thử. T09–10.
 - **Dependency:** S2-04, S2-05, S2-05A, S0-12.
 - **Files likely affected:** payment callback orchestration, refund service, review/alert data.
 - **Migration impact:** none ngoài dependency dự kiến.
@@ -582,13 +588,13 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** Owner quản lý `UNPAID -> PAID` và complete thủ công đúng phạm vi đã khóa.
 - **Priority:** P1
 - **Scope:** owner-only object authorization; source guard; after-end guard; reason/reference/audit/idempotency.
-- **Acceptance criteria:** online booking không dùng được Owner action; foreign Owner bị từ chối; offline `UNPAID` vẫn có thể complete tại/sau `endAt`; complete trước end bị từ chối; repeated command trả cùng outcome và không nhân audit.
+- **Acceptance criteria:** online booking không dùng được Owner action; foreign Owner bị từ chối; offline `UNPAID` vẫn có thể complete tại/sau `endAt`; complete trước end bị từ chối; repeated command trả cùng outcome và không nhân audit. Q6 chỉ chủ sân xác nhận thu, hoàn tiền mặt có lưu vết. Báo cáo riêng và loại CASH khỏi số nền tảng phải trả. T11.
 - **Dependency:** S1-08, S2-02, S1-00B, S0-12.
 - **Files likely affected:** owner payment/booking controllers/services, audit, owner frontend.
 - **Migration impact:** none ngoài audit/source fields từ dependencies.
 - **Test cần có:** role/object/source/time matrix, repeated/concurrent calls.
 - **Risk nếu triển khai sai:** giả thu tiền hoặc complete booking chưa diễn ra.
-- **S2-07 integration note:** existing canonical manual completion now uses the same atomic release/idempotency boundary as the system to prevent races. This necessary integration does not close S2-08; mark-paid and its remaining API/frontend/audit work are still unimplemented.
+- **Đối chiếu ngày 23/12/2026** — Đã có API markCashPaid và cơ chế hoàn tất tại quầy dùng chung với S2-07. Kiểm tra nguồn đơn, quyền, ghi lịch sử, giao diện, xác nhận hoàn tiền mặt và tính lặp an toàn trước khi đóng S2-08.
 
 ### S2-09 — Settlement ledger và eligibility
 
@@ -598,7 +604,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** theo dõi entitlement độc lập với booking/payment và chỉ mở payout khi đủ điều kiện.
 - **Priority:** P0
 - **Scope:** settlement statuses, anchor, hold, blocker evaluation, remaining amount, immutable transitions/audit; chưa dispatch payout.
-- **Acceptance criteria:** cancelled partial-refund dùng original `endAt`; completed dùng actual `completedAt`; payment/recovery/refund/support blocker giữ settlement `BLOCKED` dù booking đã `COMPLETED`; blocker revoke availability trước dispatch; zero entitlement thành `NO_PAYOUT`; không suy luận settlement từ payment status.
+- **Acceptance criteria:** cancelled partial-refund dùng original `endAt`; completed dùng actual `completedAt`; payment/recovery/refund/support blocker giữ settlement `BLOCKED` dù booking đã `COMPLETED`; blocker revoke availability trước dispatch; zero entitlement thành `NO_PAYOUT`; không suy luận settlement từ payment status. Q7 phân biệt khoản bị chặn trước quyết toán với điều chỉnh sau chi. Q8 giữ nguyên thời gian chờ 24 giờ, sau đó khoản đủ điều kiện mới được xét vào kỳ tuần. T12.
 - **Dependency:** S0-15, S1-00B, S2-01, S2-02, S2-05, S2-05A, S2-07.
 - **Files likely affected:** settlement domain/application/repository, booking/refund events, scheduler, audit.
 - **Migration impact:** có; settlement table, constraints và eligibility indexes.
@@ -613,7 +619,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** giữ/offset refund liability sau payout mà không rewrite settlement lịch sử.
 - **Priority:** P0
 - **Scope:** `RESERVED/FINALIZED/RELEASED/NEEDS_REVIEW`; remaining amount; unique refund-owner-booking identity; immutable allocation/compensation.
-- **Acceptance criteria:** mỗi refund tạo tối đa một adjustment; released đóng góp 0; finalized allocation không double-consume; balance rebuild được hoàn toàn từ ledger; reserved/review chỉ hold.
+- **Nghiệm thu Q7 B** — Mỗi khoản hoàn, chủ sân và đơn có tối đa một điều chỉnh. Giữ riêng phần tranh chấp và tiếp tục chi phần khả dụng. Theo dõi số đã giữ qua nhiều kỳ. Khi có kết quả, chỉ bù phần được xác nhận một lần và hoàn trả phần giữ dư vào nguồn chi. Dựng lại số dư từ sổ và kiểm tra T13, T21.
 - **Dependency:** S0-15, S2-05, S2-09.
 - **Files likely affected:** owner-finance domain/application/repositories, refund integration, audit/recovery.
 - **Migration impact:** có; adjustment và adjustment-allocation tables/constraints.
@@ -624,11 +630,11 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 
 - **Stage:** 2
 - **Task ID:** S2-11
-- **Tên task:** Owner-scoped FIFO payout allocation
+- **Tên công việc** — Tự động quyết toán hằng tuần và phân bổ theo chủ sân.
 - **Mục tiêu:** claim settlement và adjustment capacity exactly once trước dispatch.
 - **Priority:** P0
-- **Scope:** Owner-level locking; FIFO settlement/adjustment ordering; holdback; payout `CREATED`; settlement `IN_PAYOUT`; immutable allocation.
-- **Acceptance criteria:** hai batch concurrent không consume cùng settlement/adjustment; payout amount dùng duy nhất ledger-derived balance; gateway fee không deduct; state change trước dispatch làm item `VOIDED` và release allocation.
+- **Phạm vi Q7–8** — Tự chốt theo giờ Việt Nam, một bảng cho mỗi chủ sân và kỳ. Khóa theo chủ sân, phân bổ theo FIFO. Lưu các nguồn, khấu trừ, giữ, giải tỏa và phần chờ chi. Phiên chạy lại hoặc tiếp tục sau sự cố phải dùng cùng bảng. Hệ thống không tự gửi lệnh ngân hàng.
+- **Nghiệm thu** — Áp dụng công thức DEC-003 cho từng phần tiền. Mỗi phần chỉ được phân bổ một lần. Không trừ phí cổng vào quyền nhận. Mốc tuần không rút ngắn thời gian chờ 24 giờ. Kỳ có số dư bằng 0 vẫn có bảng và không lập lệnh chuyển 0 đồng. Nếu điều kiện thay đổi trước khi gửi, hủy lệnh chưa gửi, giải phóng phân bổ của lệnh rồi tính và duyệt lại. T13, T21–22.
 - **Dependency:** S2-09, S2-10.
 - **Files likely affected:** payout domain/service/repositories, settlement/adjustment allocation repositories, batch job.
 - **Migration impact:** có; payout item/batch và allocation tables, unique active-allocation constraints.
@@ -643,7 +649,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** xử lý manual Pilot-0 payout item an toàn qua success, confirmed failure và unknown outcome.
 - **Priority:** P0
 - **Scope:** `CREATED/PROCESSING/PAID/FAILED/NEEDS_REVIEW/VOIDED`; dispatch boundary; stable idempotency; partial batch success; settlement release/re-evaluation.
-- **Acceptance criteria:** processing amount/allocation/reference immutable; `PAID` settles; confirmed `FAILED` terminal và retry bằng item mới; unknown giữ settlement `IN_PAYOUT`; không blind retry; partial batch không rollback item paid.
+- **Acceptance criteria:** processing amount/allocation/reference immutable; `PAID` settles; confirmed `FAILED` terminal và retry bằng item mới; unknown giữ settlement `IN_PAYOUT`; không blind retry; partial batch không rollback item paid. Q8 yêu cầu người lập và người duyệt khác nhau. Chuyển khoản thủ công trong Pilot, đối soát từng khoản bằng chứng từ trước khi ghi PAID. T14, T22.
 - **Dependency:** S2-11, payout/bank operating procedure.
 - **Files likely affected:** payout application/adapter, reconciliation worker, settlement integration, audit/metrics/admin support.
 - **Migration impact:** dùng schema S2-11; có thể cần immutable attempt/provider-event table.
@@ -658,7 +664,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Mục tiêu:** hỗ trợ recovery mà không bypass invariant.
 - **Priority:** P0 trước Pilot
 - **Scope:** explicit commands theo S0-11; preview; mandatory reason; actor/correlation; payment/refund/occupancy guards; không có arbitrary status setter.
-- **Acceptance criteria:** reason bắt buộc; immutable audit; command vi phạm slot/payment/refund bị từ chối; replay idempotent; authorization `ADMIN`.
+- **Acceptance criteria:** reason bắt buộc; immutable audit; command vi phạm slot/payment/refund bị từ chối; replay idempotent; authorization `ADMIN`. Q9 quy định xem trước, kiểm tra phiên bản khi thi hành và duyệt chéo các can thiệp tài chính thủ công. Cấm trực tiếp gán trạng thái đã thu, đã hoàn hoặc xóa lịch sử. T16.
 - **Dependency:** S2-02, S2-05, S2-06, S1-04.
 - **Files likely affected:** admin API/application/audit, booking/payment command services, admin frontend.
 - **Migration impact:** có thể cần recovery-command/audit correlation table.
@@ -674,7 +680,7 @@ Phần này là backlog source of truth có thứ tự dependency cho booking/pa
 - **Priority:** P0 gate
 - **Scope:** Testcontainers/PostgreSQL; online/offline/block/closure races; callback/expiry/refund/admin races; migration fresh/upgrade.
 - **Acceptance criteria:** CI chạy xanh lặp lại; mỗi P0 risk map tới test; exactly-one-success cho overlap; không test bằng H2 thay PostgreSQL.
-- **Dependency:** S1-03..08, S2-03..08, S3-01; trước real-payment/Pilot release bắt buộc S2-02A CLOSED với merchant-approved VNPay Sandbox contract evidence (DEC-007 clarification 2026-10-07).
+- **Phụ thuộc** — S1-03..08, S2-03..08, S2-03A, S2-04A, S3-01. Trước Pilot có thu tiền cần thêm S2-02A CLOSED với chứng cứ merchant Sandbox, S2-09..12, các ca T01–22, DF-11/12 và diễn tập theo DEC-008. Nghiệm thu mã nguồn không tự cấp phép phát hành.
 - **Files likely affected:** backend integration/concurrency tests, CI workflow, test fixtures/runbook.
 - **Migration impact:** none production; test migration verification.
 - **Test cần có:** toàn bộ matrix nêu trong scope, stress loop và failure diagnostics.
@@ -686,12 +692,33 @@ P0 business/design decision gates đã khóa: `DEC-005`, `S0-11`, `S0-12`, `S0-1
 
 S0-09 và M0-01 đã CLOSED. Planning/decision blockers tìm thấy bởi S0-10 đã được resolve và formal re-review ngày 2026-09-13 kết luận **GATE OPEN**.
 
-Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01 -> S1-08` đã hoàn tất. S1-06 online path vẫn fail closed cho tới policy hợp lệ từ S2-05A; đây là enablement gate, không phải dependency vòng với S2-02. Offline owner flow không đi qua online policy gate và giữ policy provenance legacy-unknown cho tới task policy cutover, không fabricate snapshot.
+Thứ tự production implementation: `S1-00A -> S1-00B -> S1-01 -> S1-02 -> S1-03 -> S1-04 -> S1-05/S1-06/S1-07`; `S2-01 -> S1-08` đã hoàn tất. Từ BD-01, cả hai luồng tạo đơn đọc chính sách có phiên bản. Không gán chính sách hiện tại cho đơn cũ thiếu nguồn. Luồng hủy và hết hạn vẫn phải nghiệm thu riêng.
 
-Payment/recovery draft: `S2-01 -> S2-02 -> S2-02A local foundation PASS -> S2-03 local implementation/test`; S2-02A merchant Sandbox closure chạy độc lập khi có cấu hình và vẫn bắt buộc trước real-payment/Pilot release. Nhánh `S2-02A -> S2-05 -> S2-05A -> S2-04 -> S2-06 -> S2-07/S2-08` giữ dependency chi tiết của từng task; exception 2026-10-07 chỉ mở S2-03 local work.
+Thứ tự sau BD-10 theo DEC-013 dùng S2-02A → S2-03A → S2-05 → S2-05A → S2-04A → S2-04 → S2-06. S2-03 và S2-07 đã đóng trong phạm vi cục bộ, giữ hồi quy cả hai. Xác minh riêng S2-08 trước quyết toán.
 
 S2-07 audit 2026-10-07: nhánh chi tiết `S2-02 + S1-00B + S0-16 -> S2-07` đã đủ prerequisite. Vị trí trong draft rút gọn không thêm dependency S2-04/05/06 hoặc Sandbox; S2-08 vẫn giữ dependency riêng. Đây là đối chiếu dependency hiện hành, không mở rộng DEC-007 exception hoặc đổi financial decision.
 
-Settlement/payout: `S2-01/S2-02/S2-05/S0-16 -> S2-09 -> S2-10 -> S2-11 -> S2-12 -> S3-01 -> S3-02`.
+Sau S2-05, S2-05A và S2-07 cùng các điều kiện chi tiết bên trên, thực hiện S2-09 → S2-10 → S2-11 → S2-12 → S3-01 → DF-11 → DF-12 → S3-02.
 
-Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-08` và `S2-01` đã CLOSED; availability, online/offline create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy, payment/refund persistence đã tách theo DEC-002. Production online acceptance vẫn fail closed đến khi S2-05A cung cấp policy hợp lệ. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
+Formal S0-10 re-review đã hoàn tất và cho phép production implementation. `S1-00A` through `S1-08` và `S2-01` đã CLOSED; availability, online/offline create và owner block/closure hiện cùng dùng canonical PostgreSQL occupancy, payment/refund persistence đã tách theo DEC-002. Chỉ tạo đơn khi có chính sách hợp lệ. Đánh giá điều kiện phát hành theo DEC-013. V31 chỉ được activate trên target có `s1_03_ready = true`; không có production/staging activation claim.
+
+## Bổ sung theo DEC-013
+
+Hai công việc P0 dưới đây mở rộng luồng đã có, không ghi đè các kết quả kiểm thử trước đây. Trạng thái ngày 23/12/2026 là **đã chốt thiết kế nghiệp vụ, chưa nghiệm thu triển khai**.
+
+### S2-03A — Q3 · Thanh toán lại và đối soát
+
+- Tận dụng lần thử VNPay và luồng xác nhận S2-03. Giữ một Payment cho một nghĩa vụ online. Lưu từng lần thử có mã riêng và kết quả bất biến. Khóa đơn và Payment khi tạo lần thử, chỉ một lần được mở.
+- Chỉ chuyển `FAILED → PENDING` khi lần trước thất bại rõ ràng, đơn còn hạn và còn giữ sân. Timeout và phản hồi mâu thuẫn phải đối soát. Không mở lại đồng hồ thanh toán. Không tự xác nhận qua Return.
+- Backend, frontend và QA kiểm tra T02–03, T09–10 cùng S2-04/06, gồm cả kết quả đến muộn của lần trước trong lúc lần sau đang xử lý. Chứng minh DB chống mở trùng khi bấm đồng thời và không ghi đè lịch sử.
+
+### S2-04A — Q2 · Điều kiện nhận đặt trước từng sân
+
+- Dựa trên S1-00B, S1-05 và S1-06. Cho chủ sân chỉnh điều kiện đặt sát giờ và thời gian tối thiểu phải đặt trước của sân mình. Lưu riêng với các mốc hoàn tiền. Không cho sửa thời gian giữ sân. Áp dụng khi xem lịch và kiểm tra lại khi đặt.
+- Backend giữ `expiresAt = createdAt + 10 phút`. Thử lại và thay đổi cấu hình chỉ áp dụng theo phạm vi đã chốt tại [YC-02](docs/production-srs.md#yc-02). Không sửa V27 hay các đơn cũ. Ghi quy ước so sánh biên và cách áp dụng cho sân chưa cấu hình trong đặc tả triển khai.
+- Kiểm tra T04–05, T20 với hai chủ sân, hai ngưỡng, điều kiện nhận đơn bị thay đổi giữa xem và đặt, nhận lại cùng mã lệnh và thanh toán lại trong khi sân đã ngừng nhận đơn mới.
+
+### Vận hành Q10–11
+
+- QA và vận hành chuẩn bị T17–19 với bản dựng ứng viên, sao lưu hằng ngày kèm nhật ký liên tục, sao chép ngoài máy chủ, khôi phục tách biệt và đối soát. Đo RPO DB 15 phút, RTO dịch vụ 2 giờ và thử dừng từng luồng.
+- Hồ sơ mở Pilot ghi khu vực, 1–3 sân, tối đa 50 tài khoản mời, người trực, kênh liên hệ, người có quyền dừng và mở lại. Đánh giá sau 7 ngày hoạt động và kiểm chứng chu kỳ quyết toán tuần trước khi đề nghị mở rộng.

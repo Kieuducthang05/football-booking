@@ -1,5 +1,11 @@
 # Current State của Football Booking
 
+## Production sau BD-10
+
+[DEC-013](DECISION_LOG.md#dec-013) chốt ngày 23/12/2026. Đọc [SRS và truy vết Q1–Q11](docs/production-srs.md#truy-vết), [rà soát](docs/production-readiness-review.md), [thứ tự DF](docs/booking-demo-deferred-work.md#thứ-tự-thực-hiện) và [nhật ký production](docs/production-execution-log.md). **Chưa cho phép tiền thật hoặc Pilot.** DF-01 bị chặn ở bước xác minh merchant Sandbox. DF-02 đến DF-12 chưa triển khai trong đợt này.
+
+Tại `1ec9679` có 45 migration runtime, V40 cho chính sách, V42 cho hoàn tất và V43–V47 cho các bước sau. Cả hai luồng tạo đơn lấy chính sách có phiên bản. Đã có API thu tiền mặt, hủy, hết hạn và thử nghiệm hoàn trong phạm vi BD. Còn phải nghiệm thu production, gồm S2-03A, S2-04A, chi trả và khôi phục. Các nhận định thiếu nguồn chính sách hoặc chưa có tác vụ trong phần audit cũ chỉ đúng tại ngày ghi nhận.
+
 ## BD-10 • 16/12/2026
 
 **DEMO_READY — payment/refund MOCK**
@@ -159,7 +165,7 @@ Contract và giới hạn còn lại:
 Khoảng trống P0 còn lại:
 
 - S2-02A đã thay generic checkout/callback production surface bằng VNPay 2.1.0 adapter, immutable PaymentAttempt/TxnRef và durable normalized IPN events trong V37. Signature/merchant/reference/relation/currency/exact amount được verify; mismatch không mutate Payment/Booking. PostgreSQL fingerprint unique là idempotency authority; raw evidence được redact và purge sau 180 ngày, normalized evidence giữ cùng payment history.
-- Cumulative invariant `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` chưa được serialize dưới payment lock. V35 chỉ enforce từng row; S2-05 sở hữu reservation, provider execution, retry/reconcile và concurrent over-refund proof.
+- DEC-013 Q4 cập nhật giới hạn thành `totalRefundedAmount + reservedRefundAmount <= originalPaidAmount`. V35 kiểm tra từng dòng. S2-05 phải chứng minh giới hạn tổng dưới khóa cho mọi nghĩa vụ còn mở.
 - `expiresAt` đã persist nhưng scheduler expiration, atomic occupancy release và callback-vs-expiry race thuộc S2-04/S2-06.
 - S2-02 đã gom existing-booking mutation vào `BookingTransitionService`, khóa exact matrix/actor/source/time/payment, ghi actor/reason/correlation và giữ legacy status read-only. Generic callback đã bị loại; S2-02A cung cấp official verified evidence và S2-03 đã atomically chuyển Payment PAID + Booking CONFIRMED qua guard, SYSTEM history và persisted completion.
 - Cancellation-policy authoritative source/calculation/customer authorization thuộc S2-05A. Offline owner-only create đã đóng ở S1-08; guarded cash mark-paid vẫn thuộc S2-08. Offline create không fabricate policy snapshot trong lúc S2-05A chưa tồn tại.

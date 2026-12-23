@@ -30,6 +30,8 @@ Mapping dữ liệu cũ là deterministic và fail closed:
 | `CANCELLED` | `NEEDS_REVIEW` | Không tạo row vì không có bằng chứng refund intent |
 | Các status còn lại hợp lệ | Giữ nguyên | Không tự tạo refund |
 
+Theo [YC-03](production-srs.md#yc-03), S2-03A phải giữ một Payment cho nghĩa vụ online, nhiều lần thử có mã riêng, tối đa một lần mở. Chỉ thử lại sau thất bại rõ khi còn hạn. Kết quả chưa rõ cần đối soát.
+
 Partial unique index trên payment chỉ giới hạn một checkout đang mở (`UNPAID/PENDING`) cho mỗi booking. `PAID/NEEDS_REVIEW` không nằm trong index để migration không làm mất hoặc từ chối lịch sử nhiều charge/refund trên cùng booking. Application lock/read path vẫn chặn tạo obligation mới khi booking đã có payment không còn hợp lệ để retry.
 
 Amount mới phải là whole VND. Check trên `payments` dùng `NOT VALID`: write mới bị enforce nhưng V35 không phá hủy hoặc âm thầm làm tròn row fractional cũ; row đó được giữ ở `NEEDS_REVIEW`. Refund bắt buộc dương, whole-VND và không lớn hơn `original_paid_amount`.
@@ -43,7 +45,7 @@ Amount mới phải là whole VND. Check trên `payments` dùng `NOT VALID`: wri
 
 ## Boundary chưa thuộc S2-01
 
-- V35 enforce từng refund không vượt original payment. Invariant cộng dồn `totalRefundedAmount + activeRefundPendingAmount <= originalPaidAmount` cần serialize dưới payment lock và thuộc S2-05; S2-01 không dùng trigger để giả vờ đã giải quyết race này.
+- V35 kiểm tra số tiền của từng dòng hoàn. Theo [DEC-013, Q4](../DECISION_LOG.md#dec-013), S2-05 phải kiểm tra `totalRefundedAmount + reservedRefundAmount <= originalPaidAmount` dưới khóa thanh toán. Tính một lần cho mỗi nghĩa vụ còn mở ở `REFUND_PENDING`, `REFUND_FAILED` hoặc `NEEDS_REVIEW`. Việc thử lại không tạo thêm hạn mức. S2-01 chưa xử lý tranh chấp đồng thời này.
 - Provider/IPN identity, merchant verification, immutable attempts và durable normalized/raw event đã được S2-02A triển khai trong V37; PostgreSQL execution gate đã PASS, chỉ merchant Sandbox contract còn chờ trước closure. S2-03/V38 đã nối normal paid-to-confirmed vào IPN và persisted-evidence retry; contract tại `atomic-paid-to-confirmed.md`.
 - Provider-confirmed refund execution, attempt/retry/reconcile và aggregate over-refund concurrency thuộc S2-05.
 - Booking transition guard, expiry và late-callback orchestration lần lượt thuộc S2-02, S2-04 và S2-06.
