@@ -31,6 +31,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -142,6 +144,55 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{}"))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+			"vnp_TxnRef,101", "vnp_TransactionNo,129", "vnp_PayDate,15",
+			"vnp_CurrCode,4", "vnp_ResponseCode,21", "vnp_TransactionStatus,21"
+	})
+	void malformedUnsignedFieldsAreRejectedAndRetainedWithoutDatabaseErrors(String field, int length)
+			throws Exception {
+		Map<String, String> payload = new LinkedHashMap<>(Map.of(
+				"vnp_TxnRef", "FBTEST", "vnp_TransactionNo", "123456",
+				"vnp_TmnCode", "TEST0001", "vnp_Amount", "15000000",
+				"vnp_ResponseCode", "00", "vnp_TransactionStatus", "00"));
+		payload.put(field, "X".repeat(length));
+
+		performIpn(payload).andExpect(jsonPath("$.RspCode").value("97"));
+
+		assertThat(eventRepository.findAll()).singleElement().satisfies(event -> {
+			assertThat(event.getVerificationStatus()).isEqualTo(ProviderEventVerificationStatus.REJECTED);
+			assertThat(event.getEffectStatus()).isEqualTo(ProviderEventEffectStatus.NOT_APPLICABLE);
+		});
+		String raw = jdbcTemplate.queryForObject(
+				"SELECT redacted_payload FROM payment_provider_event_raw_evidence", String.class);
+		assertThat(objectMapper.readTree(raw).get(field).asText()).isEqualTo(payload.get(field));
+		assertThat(paymentRepository.count()).isZero();
+		assertThat(bookingRepository.count()).isZero();
+	}
+
+	@Test
+	void nulInProviderFieldsAndRawEvidenceDoesNotAbortRejectedReceipt() throws Exception {
+		Map<String, String> payload = new LinkedHashMap<>(Map.of(
+				"vnp_TxnRef", "FB\u0000TEST", "vnp_TransactionNo", "12\u000034",
+				"vnp_TmnCode", "TEST0001", "vnp_Amount", "15000000",
+				"vnp_CurrCode", "V\u0000D", "vnp_ResponseCode", "0\u00000",
+				"vnp_TransactionStatus", "0\u00000", "vnp_PayDate", "20\u000026"));
+		payload.put("vnp_note\u0000", "raw\u0000\t\bvalue");
+
+		performIpn(payload).andExpect(jsonPath("$.RspCode").value("97"));
+
+		assertThat(eventRepository.findAll()).singleElement().satisfies(event -> {
+			assertThat(event.getVerificationStatus()).isEqualTo(ProviderEventVerificationStatus.REJECTED);
+			assertThat(event.getMerchantTransactionReference()).isNull();
+			assertThat(event.getProviderTransactionId()).isNull();
+		});
+		String raw = jdbcTemplate.queryForObject(
+				"SELECT redacted_payload FROM payment_provider_event_raw_evidence", String.class);
+		assertThat(objectMapper.readTree(raw).get("vnp_note\u0000").asText())
+				.isEqualTo(payload.get("vnp_note\u0000"));
+		assertThat(paymentRepository.count()).isZero();
 	}
 
 	@Test

@@ -105,7 +105,7 @@ public class VnPayPaymentGateway implements PaymentGateway {
 			String transactionStatus = required(safe, "vnp_TransactionStatus", 20);
 			BigDecimal amount = decodeAmount(required(safe, "vnp_Amount", 12));
 			String currency = safe.getOrDefault("vnp_CurrCode", properties.currency());
-			if (currency.length() != 3) {
+			if (currency.length() != 3 || currency.indexOf('\u0000') >= 0) {
 				throw new IllegalArgumentException("INVALID_CURRENCY");
 			}
 			String payDate = optional(safe.get("vnp_PayDate"), 14);
@@ -136,13 +136,13 @@ public class VnPayPaymentGateway implements PaymentGateway {
 					signatureVerified,
 					merchantMatches,
 					suppliedMerchant == null ? null : sha256(suppliedMerchant),
-					safe.get("vnp_TxnRef"),
-					safe.get("vnp_TransactionNo"),
-					safe.get("vnp_PayDate"),
+					boundedEvidenceValue(safe.get("vnp_TxnRef"), 100),
+					boundedEvidenceValue(safe.get("vnp_TransactionNo"), 128),
+					boundedEvidenceValue(safe.get("vnp_PayDate"), 14),
 					null,
-					safe.get("vnp_CurrCode"),
-					safe.get("vnp_ResponseCode"),
-					safe.get("vnp_TransactionStatus"),
+					boundedEvidenceValue(safe.get("vnp_CurrCode"), 3),
+					boundedEvidenceValue(safe.get("vnp_ResponseCode"), 20),
+					boundedEvidenceValue(safe.get("vnp_TransactionStatus"), 20),
 					ProviderEventResult.UNKNOWN,
 					canonical,
 					payloadHash,
@@ -240,7 +240,7 @@ public class VnPayPaymentGateway implements PaymentGateway {
 
 	private static String required(Map<String, String> values, String key, int maxLength) {
 		String value = values.get(key);
-		if (value == null || value.isBlank() || value.length() > maxLength) {
+		if (value == null || value.isBlank() || value.length() > maxLength || value.indexOf('\u0000') >= 0) {
 			throw new IllegalArgumentException("MISSING_OR_INVALID_" + key);
 		}
 		return value;
@@ -250,10 +250,17 @@ public class VnPayPaymentGateway implements PaymentGateway {
 		if (value == null) {
 			return null;
 		}
-		if (value.length() > maxLength) {
+		if (value.length() > maxLength || value.indexOf('\u0000') >= 0) {
 			throw new IllegalArgumentException("INVALID_OPTIONAL_FIELD");
 		}
 		return value;
+	}
+
+	private static String boundedEvidenceValue(String value, int maxLength) {
+		// Invalid fields belong only in escaped raw evidence, never in normalized
+		// VARCHAR columns. Do not truncate identities into potentially valid references.
+		return value == null || value.length() > maxLength || value.indexOf('\u0000') >= 0
+				? null : value;
 	}
 
 	private static String urlEncode(String value) {
@@ -277,12 +284,22 @@ public class VnPayPaymentGateway implements PaymentGateway {
 	}
 
 	private static String jsonString(String value) {
-		return "\"" + value
-				.replace("\\", "\\\\")
-				.replace("\"", "\\\"")
-				.replace("\r", "\\r")
-				.replace("\n", "\\n")
-				.replace("\u001f", "\\u001f") + "\"";
+		StringBuilder escaped = new StringBuilder("\"");
+		for (int index = 0; index < value.length(); index++) {
+			char character = value.charAt(index);
+			if (character == '\\' || character == '"') {
+				escaped.append('\\').append(character);
+			}
+			else if (character < 0x20) {
+				escaped.append("\\u00")
+						.append("0123456789abcdef".charAt(character >> 4))
+						.append("0123456789abcdef".charAt(character & 0x0f));
+			}
+			else {
+				escaped.append(character);
+			}
+		}
+		return escaped.append('"').toString();
 	}
 
 	private static void validateConfiguration(VnPayProperties properties) {
