@@ -12,6 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.web.firewall.RequestRejectedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -155,7 +156,8 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({
 			MissingServletRequestParameterException.class,
 			MissingServletRequestPartException.class,
-			MethodArgumentTypeMismatchException.class
+			MethodArgumentTypeMismatchException.class,
+			RequestRejectedException.class
 	})
 	public ResponseEntity<ErrorResponse> handleInvalidRequestParameter(
 			Exception exception,

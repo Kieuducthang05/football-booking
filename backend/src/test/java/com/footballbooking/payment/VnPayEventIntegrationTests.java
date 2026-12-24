@@ -181,7 +181,9 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 				"vnp_TransactionStatus", "0\u00000", "vnp_PayDate", "20\u000026"));
 		payload.put("vnp_note\u0000", "raw\u0000\t\bvalue");
 
-		performIpn(payload).andExpect(jsonPath("$.RspCode").value("97"));
+		// HTTP firewall rejects NUL before MVC; exercise persistence directly
+		// without weakening that independent HTTP boundary.
+		assertThat(eventService.processIpn(payload).responseCode()).isEqualTo("97");
 
 		assertThat(eventRepository.findAll()).singleElement().satisfies(event -> {
 			assertThat(event.getVerificationStatus()).isEqualTo(ProviderEventVerificationStatus.REJECTED);
@@ -192,6 +194,15 @@ class VnPayEventIntegrationTests extends PostgresIntegrationTest {
 				"SELECT redacted_payload FROM payment_provider_event_raw_evidence", String.class);
 		assertThat(objectMapper.readTree(raw).get("vnp_note\u0000").asText())
 				.isEqualTo(payload.get("vnp_note\u0000"));
+		assertThat(paymentRepository.count()).isZero();
+	}
+
+	@Test
+	void httpFirewallRejectsNulParametersWithBadRequestAndNoEvidenceWrite() throws Exception {
+		mockMvc.perform(get("/api/payments/vnpay/ipn").param("vnp_note\u0000", "private-value"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.code").value("INVALID_REQUEST_PARAMETER"));
+		assertThat(eventRepository.count()).isZero();
 		assertThat(paymentRepository.count()).isZero();
 	}
 
