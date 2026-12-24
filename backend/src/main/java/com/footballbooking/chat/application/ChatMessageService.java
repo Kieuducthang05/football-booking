@@ -190,6 +190,10 @@ public class ChatMessageService {
 		ChatMessage message = requireOwnedActiveMessage(messageId, userId);
 		Instant now = clock.instant();
 		requireWithinEditWindow(message, now);
+		// Editing carries new content to the peer just like sending a message.
+		Long otherId = accessService.otherUserId(
+				accessService.requireDirectMembers(message.getConversationId()), userId);
+		accessService.requireCanMessage(userId, otherId);
 		String content = normalizeContent(request.content());
 		if (content == null) {
 			throw validationError("Message content is required");

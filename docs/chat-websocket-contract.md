@@ -37,6 +37,12 @@ từ chối nếu một trong hai người đã chặn người kia.
 File binary không đi qua WebSocket. Client upload bằng `POST /api/files`, rồi gửi ID file trong
 REST message API.
 
+Quan hệ chặn áp dụng cho cả gửi mới và chỉnh sửa nội dung tin nhắn đang tồn tại:
+REST trả `403 USER_INTERACTION_BLOCKED` nếu một trong hai người đã chặn người kia.
+Chủ tin nhắn vẫn có thể thu hồi nội dung của mình trong thời hạn hiện có; thao tác này
+không đưa nội dung mới tới người nhận. Giao diện ẩn chỉnh sửa khi bị chặn, nhưng backend
+vẫn là nơi kiểm tra quyền quyết định.
+
 ## Event envelope
 
 ```json

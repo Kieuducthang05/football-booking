@@ -174,6 +174,7 @@ export function MessageList({ conversation }: MessageListProps) {
                 key={`${message.senderId}:${message.clientMessageId}`}
                 message={message}
                 showReadReceipt={showReadReceipt}
+                interactionBlocked={conversation.blocked}
                 onRetry={sendMessage.retry}
               />
             )

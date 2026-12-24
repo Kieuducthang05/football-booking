@@ -20,6 +20,8 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -467,6 +469,36 @@ class ChatIntegrationTests extends PostgresIntegrationTest {
 						"CONTENT_REPORT",
 						reportId))
 				.anyMatch(log -> "CHAT_REPORT_CONTEXT_VIEWED".equals(log.getAction()));
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = {true, false})
+	void eitherBlockDirectionPreventsEditingButStillAllowsWithdrawal(boolean recipientBlocksSender)
+			throws Exception {
+		User sender = createUser("Edit sender", UserRole.CUSTOMER);
+		User recipient = createUser("Edit recipient", UserRole.OWNER);
+		String senderToken = token(sender);
+		String recipientToken = token(recipient);
+		long conversationId = createConversation(senderToken, recipient.getId()).get("id").asLong();
+		long messageId = sendMessage(senderToken, conversationId, UUID.randomUUID(), "original", List.of())
+				.get("id").asLong();
+		String blockerToken = recipientBlocksSender ? recipientToken : senderToken;
+		Long blockedId = recipientBlocksSender ? sender.getId() : recipient.getId();
+		mockMvc.perform(put("/api/users/{id}/block", blockedId)
+				.header("Authorization", bearer(blockerToken))).andExpect(status().isOk());
+
+		mockMvc.perform(patch("/api/chat/messages/{id}", messageId)
+				.header("Authorization", bearer(senderToken))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"content\":\"replacement\"}"))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.code").value("USER_INTERACTION_BLOCKED"));
+		assertThat(messageRepository.findById(messageId).orElseThrow().getContent()).isEqualTo("original");
+		assertThat(messageRepository.findById(messageId).orElseThrow().getEditedAt()).isNull();
+
+		mockMvc.perform(delete("/api/chat/messages/{id}", messageId)
+				.header("Authorization", bearer(senderToken)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("DELETED_FOR_EVERYONE"));
 	}
 
 	private JsonNode createConversation(String token, Long otherUserId) throws Exception {

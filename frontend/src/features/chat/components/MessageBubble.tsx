@@ -16,6 +16,7 @@ import { ChatAttachmentView } from './ChatAttachmentView'
 interface MessageBubbleProps {
   message: ChatMessageItem
   showReadReceipt?: boolean
+  interactionBlocked?: boolean
   onRetry: (message: OptimisticChatMessage) => void
 }
 
@@ -31,6 +32,7 @@ function formatMessageTime(value: string) {
 export function MessageBubble({
   message,
   showReadReceipt = false,
+  interactionBlocked = false,
   onRetry,
 }: MessageBubbleProps) {
   const updateMessage = useUpdateMessage()
@@ -49,7 +51,7 @@ export function MessageBubble({
   )
 
   const saveEdit = async () => {
-    if (!serverMessage || updateMessage.isPending) return
+    if (!serverMessage || !canModify || interactionBlocked || updateMessage.isPending) return
     const content = editContent.trim()
     if (!content) {
       setActionError('Nội dung tin nhắn không được để trống.')
@@ -89,7 +91,7 @@ export function MessageBubble({
       data-message-id={message.id}
     >
       <div className={`message-bubble ${message.status !== 'ACTIVE' ? 'message-bubble--deleted' : ''}`}>
-        {isEditing ? (
+        {isEditing && !interactionBlocked ? (
           <div className="message-edit">
             <textarea
               rows={3}
@@ -156,9 +158,11 @@ export function MessageBubble({
             <div>
               {canModify && (
                 <>
-                  <button type="button" onClick={() => setIsEditing(true)}>
-                    Chỉnh sửa
-                  </button>
+                  {!interactionBlocked && (
+                    <button type="button" onClick={() => setIsEditing(true)}>
+                      Chỉnh sửa
+                    </button>
+                  )}
                   <button type="button" onClick={() => setIsDeleting(true)}>
                     Thu hồi
                   </button>
