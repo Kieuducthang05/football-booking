@@ -2,6 +2,8 @@
 
 ## Nguyên tắc phát hành
 
+**DF-01 BLOCKED theo DEC-013.** Bản hiện tại chỉ chấp nhận đích thanh toán Sandbox. Các bước triển khai bên dưới cần phê duyệt riêng. Không dùng stack, tài khoản, tên miền hoặc dữ liệu production cho Sandbox. Không promote cấu hình Sandbox sang production.
+
 1. Chỉ phát hành commit đã qua workflow `Backend CI`: unit/integration test, Docker build và
    smoke test với PostgreSQL sạch phải thành công.
 2. Image phải được đẩy lên registry bằng tag bất biến, ưu tiên Git SHA. Không triển khai bằng
@@ -15,14 +17,15 @@
 
 - Trỏ DNS `APP_DOMAIN` tới máy chạy Caddy và mở cổng TCP 80/443 cùng UDP 443.
 - Tạo `.env.staging` hoặc `.env.prod` từ file example trong kênh quản lý secret; không commit.
-- Dùng các secret ngẫu nhiên khác nhau cho database, JWT và payment callback.
+- Tách bí mật DB, JWT và khóa ký do merchant cấp. Không dùng tài khoản quản trị mẫu. Nạp [12 biến VNPay](../../docs/vnpay-integration.md) vào cùng môi trường bảo mật cho preflight và Compose. Hai biến callback và checkout cũ đã bỏ. Tệp mẫu chỉ để đối chiếu tên. Không ghi bí mật lên dòng lệnh.
+- Theo [runbook Sandbox](../../docs/vnpay-sandbox-closure-runbook.md), yêu cầu profile Spring `prod` duy nhất trên staging biệt lập, tắt MOCK. Đối chiếu cả hai URL đã đăng ký với định tuyến HTTPS của Caddy. Không ghi query, nội dung IPN hay URL checkout trong log.
 - Đặt `CORS_ALLOWED_ORIGINS` thành danh sách origin HTTPS chính xác; `*` bị ứng dụng từ chối.
 - Đặt `CHAT_WS_ALLOWED_ORIGINS` theo đúng origin của frontend (scheme `https`, không phải
   `wss`) và `VITE_CHAT_WS_URL=wss://<api-domain>/ws`.
 - Giữ `FILE_STORAGE_DIRECTORY=/app/storage` trong container. `compose.yaml` mount named volume
   `football-booking-stored-files` tại đường dẫn này.
 - Kiểm tra toàn bộ `CHAT_*`, giới hạn upload và activity rate-limit bằng
-  `docker compose ... config` trước khi deploy.
+  `docker compose ... config --quiet` trước khi deploy. Chỉ kiểm tra JSON đã nội suy với dữ liệu giả trong test.
 
 Caddy trong `compose.prod.yaml` tự cấp/gia hạn TLS và reverse proxy tới backend nội bộ.
 Directive `reverse_proxy` của Caddy chuyển WebSocket upgrade cho `/ws` và giữ stream hai chiều;

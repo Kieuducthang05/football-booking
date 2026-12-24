@@ -29,14 +29,15 @@ jobs:
         env:
           DB_PASSWORD: ci-database-password
           JWT_SECRET: ci-only-jwt-secret-with-at-least-32-bytes
-          PAYMENT_CALLBACK_SECRET: ci-only-callback-secret-at-least-32-bytes
-          PAYMENT_CHECKOUT_BASE_URL: https://payment.example/checkout
           CORS_ALLOWED_ORIGINS: https://web.example
           CHAT_WS_ALLOWED_ORIGINS: https://web.example
           RESTORE_ARCHIVE: stored_files_20260728T000000Z.tar.gz
         run: |
           docker compose --profile backup -f compose.yaml -f compose.backup.yaml config --quiet
           docker compose --profile restore -f compose.yaml -f compose.backup.yaml config --quiet
+      - name: Check VNPay Sandbox configuration with synthetic values
+        shell: pwsh
+        run: pwsh -NoProfile -File ../tools/Test-VnPaySandboxConfiguration.ps1
 
   frontend:
     runs-on: ubuntu-latest

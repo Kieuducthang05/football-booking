@@ -9,10 +9,15 @@ Backend Spring Boot cho hệ thống đặt sân bóng đá, tổ chức theo mo
 
 ## Chạy toàn bộ stack local bằng Docker
 
-Sao chép file môi trường và điền các giá trị secret đang để trống bằng giá trị local riêng:
+Sao chép mẫu trước, sau đó cấp cấu hình riêng qua môi trường an toàn. Ngoài demo, backend yêu cầu [12 biến VNPay](../docs/vnpay-integration.md) và chỉ hỗ trợ đích Sandbox trong DF-01. Thiếu cấu hình thì dừng. Không dùng cấu hình giả để chạy giao dịch. Chạy kiểm thử tự động không cần tài khoản merchant.
 
 ```powershell
 Copy-Item .env.example .env
+```
+
+Sau khi cấp cấu hình và được phép chạy Sandbox, kiểm tra theo [runbook](../docs/vnpay-sandbox-closure-runbook.md) trước khi chạy stack riêng.
+
+```powershell
 docker compose up --build -d
 docker compose ps
 Invoke-RestMethod http://localhost:8080/actuator/health/readiness
@@ -40,10 +45,9 @@ $env:DB_PASSWORD = "same-random-password-as-in-.env"
 $env:ADMIN_EMAIL = "admin@thang.com"
 $env:ADMIN_PASSWORD = "replace-with-a-private-initial-admin-password"
 $env:JWT_SECRET = "replace-with-at-least-32-random-characters"
-$env:PAYMENT_CALLBACK_SECRET = "replace-with-a-different-32-byte-random-secret"
-$env:PAYMENT_CHECKOUT_BASE_URL = "https://payment-gateway.example/checkout"
 $env:CORS_ALLOWED_ORIGINS = "http://localhost:3000,http://localhost:5173"
 .\mvnw.cmd clean test
+# Chỉ chạy ứng dụng sau khi đã cấp đủ 12 biến VNPay vào tiến trình Maven.
 .\mvnw.cmd spring-boot:run
 ```
 

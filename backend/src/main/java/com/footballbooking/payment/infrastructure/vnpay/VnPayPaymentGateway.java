@@ -292,9 +292,12 @@ public class VnPayPaymentGateway implements PaymentGateway {
 		}
 		requireConfigured(properties.tmnCode(), "VNPay terminal code");
 		requireConfigured(properties.hashSecret(), "VNPay signing secret");
-		validateAbsoluteUri(properties.paymentUrl(), "VNPay payment URL");
-		validateAbsoluteUri(properties.returnUrl(), "VNPay registered return URL");
-		validateAbsoluteUri(properties.ipnUrl(), "VNPay registered IPN URL");
+		// DF-01 is Sandbox-only. No fallback or switch to a live payment endpoint.
+		if (!"https://sandbox.vnpayment.vn/paymentv2/vpcpay.html".equals(properties.paymentUrl())) {
+			throw new IllegalStateException("Unsupported VNPay Sandbox payment endpoint");
+		}
+		validateCallback(properties.returnUrl(), "/api/payments/vnpay/return");
+		validateCallback(properties.ipnUrl(), "/api/payments/vnpay/ipn");
 		if (!"VND".equals(properties.currency())) {
 			throw new IllegalStateException("VNPay merchant currency must be VND");
 		}
@@ -312,16 +315,33 @@ public class VnPayPaymentGateway implements PaymentGateway {
 	}
 
 	private static void requireConfigured(String value, String name) {
-		if (value == null || value.isBlank()) {
+		if (value == null || value.isBlank() || value.contains("${") || !value.equals(value.strip())) {
 			throw new IllegalStateException(name + " must be supplied by secure server configuration");
 		}
 	}
 
-	private static void validateAbsoluteUri(String value, String name) {
-		requireConfigured(value, name);
-		URI uri = URI.create(value);
-		if (!uri.isAbsolute()) {
-			throw new IllegalStateException(name + " must be absolute");
+	private static void validateCallback(String value, String path) {
+		requireConfigured(value, "VNPay callback");
+		try {
+			URI uri = URI.create(value);
+			if ("https".equals(uri.getScheme()) && isCallbackDomain(uri.getHost())
+					&& uri.getRawUserInfo() == null && uri.getRawQuery() == null && uri.getRawFragment() == null
+					&& uri.getPort() != 0 && uri.getPort() <= 65535 && !uri.getRawAuthority().endsWith(":")
+					&& path.equals(uri.getRawPath())) {
+				return;
+			}
 		}
+		catch (IllegalArgumentException ignored) {
+			// URI parsing exceptions include the supplied value. Do not propagate it.
+		}
+		throw new IllegalStateException("Expected registered VNPay HTTPS endpoint for " + path);
+	}
+
+	private static boolean isCallbackDomain(String host) {
+		// URI has already parsed the DNS labels. Refuse IP literals and local-only names
+		// even when starting the application without the Compose preflight.
+		return host != null && host.indexOf('.') > 0 && !host.endsWith(".")
+				&& !host.contains(":") && !host.matches("[0-9.]+")
+				&& !host.toLowerCase(java.util.Locale.ROOT).endsWith(".localhost");
 	}
 }

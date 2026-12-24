@@ -171,8 +171,10 @@ class V39UpgradeTests {
                 "--app.booking.completion.delay-ms=3600000", "--app.payment.online-effect-retry-delay-ms=3600000",
                 "--CORS_ALLOWED_ORIGINS=http://localhost:5173", "--VNPAY_CONTRACT_VERSION=2.1.0",
                 "--VNPAY_TMN_CODE=TEST0001", "--VNPAY_HASH_SECRET=synthetic-test-signing-secret-only-for-this-fixture",
-                "--VNPAY_PAYMENT_URL=https://fixture.test/pay", "--VNPAY_RETURN_URL=https://fixture.test/return",
-                "--VNPAY_IPN_URL=https://fixture.test/ipn", "--VNPAY_CURRENCY=VND", "--VNPAY_RESPONSE_SUCCESS_CODE=00",
+                "--VNPAY_PAYMENT_URL=https://sandbox.vnpayment.vn/paymentv2/vpcpay.html",
+                "--VNPAY_RETURN_URL=https://fixture.test/api/payments/vnpay/return",
+                "--VNPAY_IPN_URL=https://fixture.test/api/payments/vnpay/ipn",
+                "--VNPAY_CURRENCY=VND", "--VNPAY_RESPONSE_SUCCESS_CODE=00",
                 "--VNPAY_TRANSACTION_SUCCESS_CODE=00", "--VNPAY_ORDER_TYPE=other", "--VNPAY_LOCALE=vn",
                 "--VNPAY_CHECKOUT_DURATION=15m")) {
             String api = "http://127.0.0.1:" + app.getEnvironment().getRequiredProperty("local.server.port") + "/api/";

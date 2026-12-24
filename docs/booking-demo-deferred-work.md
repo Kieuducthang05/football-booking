@@ -60,4 +60,4 @@ Mỗi DF là một phiên riêng theo thứ tự dưới đây. Cột đầu và
 
 Mỗi phiên xác minh SHA đầu vào, thực hiện đúng phạm vi, kiểm thử qua giao diện hoặc API sử dụng thực tế, chạy hồi quy, ghi [nhật ký](production-execution-log.md), kiểm tra diff và tạo đúng một commit task. Đẩy thường lên main khi vẫn an toàn. So khớp HEAD với ref từ xa và kiểm tra CI của lần push đó trước khi kết luận DONE. Không ghi đè công việc khác, sửa migration đã áp dụng hay xóa lịch sử tiền. Khi có sự cố vẫn tiếp nhận IPN và đối soát theo [YC-10](production-srs.md#yc-10).
 
-**Trạng thái sau đồng bộ** — Cả 12 việc chưa nghiệm thu production. DF-01 BLOCKED ở bước merchant Sandbox. DF-02 đến DF-12 DEFERRED. S2-03 và S2-07 giữ phạm vi CLOSED cục bộ. Chưa mở phiên DF nào.
+**Trạng thái** — Đã mở riêng [DF-01](production-execution-log.md#df-01). Compose đạt 12/12 với biến giả, đã kiểm tra Return, IPN và DB cục bộ. **BLOCKED** ở bước merchant Sandbox. Cần hợp đồng, cấu hình bảo mật, HTTPS đã đăng ký, quyền kết nối và bằng chứng từ cổng theo [runbook](vnpay-sandbox-closure-runbook.md). Cả 12 việc chưa nghiệm thu production. DF-02 đến DF-12 DEFERRED. S2-03 và S2-07 giữ phạm vi CLOSED cục bộ.

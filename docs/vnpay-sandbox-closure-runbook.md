@@ -1,6 +1,6 @@
 # S2-02A merchant Sandbox closure
 
-Status on 2026-10-07: **NOT EXECUTED**. Project owner has confirmed that no Sandbox merchant account/configuration is available. Local PostgreSQL tests are evidence for implementation only.
+**DF-01 · DEC-013 · BLOCKED · merchant run NOT EXECUTED.** No merchant account, approved contract, registered HTTPS endpoints or permission to connect have been supplied for this run. [Local evidence](production-execution-log.md#df-01) covers only synthetic tests. No production or Pilot authorization.
 
 ## Obtain merchant configuration
 
@@ -13,26 +13,37 @@ Use an isolated Sandbox application/database with no real payments. Return/IPN e
 - `/api/payments/vnpay/return`
 - `/api/payments/vnpay/ipn`
 
-Publishing a local service or changing merchant registration requires deliberate setup; this runbook does not install a tunnel or change production.
+Use registered DNS names with multiple labels and no trailing dot. Both preflight and application startup reject IP literals, single-label hosts and subdomains of localhost. Verify the actual destinations separately with the merchant. Publishing a local service or changing merchant registration requires deliberate setup. This runbook does not install a tunnel or change production.
 
 ## Configure safely and check readiness
 
 Set every variable listed in [vnpay-integration.md](vnpay-integration.md#merchant-contract-và-cấu-hình) in the application process through a secret manager or a local secure launch environment. Do not paste credentials into source code, shell command history, screenshots, Git, or this document. The fake test profile does not load merchant credentials and must not be used as Sandbox evidence.
 
-From the repository root, run:
+Use a dedicated stack and DB, with Spring profile `prod` only and MOCK disabled. Use separate admin credentials. Compare the registered callback DNS names and exact paths with the TLS proxy routes. Neither callback may contain userinfo, query or fragment. The adapter only supports the exact Sandbox endpoint in the configuration table. Stop if the approved contract differs. Verify the merchant rules for absent currency, status codes, signature input, IPN acknowledgments, delayed delivery, replay and lookup. Keep retry and refund workflows closed pending their own gates.
+
+For local regression **without merchant configuration**, run in a fresh PowerShell 7 process from the repository root. This command replaces the child process settings with a synthetic fixture, skips default env files, checks Compose JSON in memory and never starts a service.
+
+```powershell
+pwsh -NoProfile -File tools/Test-VnPaySandboxConfiguration.ps1
+```
+
+Only after project-owner authorization, run these checks from the repository root with the same secure environment injected into both commands. Stop on any error. No live values go in test scripts. The PowerShell check reads process variables, not Compose env files.
 
 ```powershell
 powershell -NoProfile -File tools/Test-VnPaySandboxReadiness.ps1
+if ($LASTEXITCODE -ne 0) { throw 'Sandbox preflight failed' }
+docker compose --env-file NUL -f backend/compose.yaml -f backend/compose.prod.yaml config --quiet
+if ($LASTEXITCODE -ne 0) { throw 'Compose validation failed' }
 ```
 
-This prints missing variable names only; PASS means configuration is present, not that the contract is verified. Keep HTTP request/query logging and credential-bearing response logging disabled at the application, proxy and tunnel. Checkout URLs contain the protocol's TmnCode/signature; do not commit or log them.
+Diagnostics name settings without printing their values. Use `/dev/null` in place of `NUL` on Linux. PASS only checks configuration. Confirm the running isolated application binds the approved values, advertises VNPAY with mock capabilities off and exposes both GET routes without demo handlers. Verify TLS and reachability with the merchant. Disable query and credential-bearing response logging, browser traces and network captures. Never save a full checkout URL.
 
 ## Execute the merchant contract
 
-1. In the isolated merchant Sandbox, use an authorized test customer and a stadium with a valid versioned policy. For the integrated test create a new online booking through the application. Check the price, policy snapshot, occupancy and payment deadline. A fixture for an adapter-only test cannot establish end-to-end readiness.
-2. As that customer, call `POST /api/payments` with `bookingId` and `method: VNPAY`. Record only payment ID, attempt UUID, TxnRef, expected integer VND and time. Read the same payment again and verify identical attempt identity and checkout URL privately.
+1. In the isolated merchant Sandbox, use an authorized test customer and a stadium with a valid versioned policy. Create a new online booking through the application. Check the price, policy snapshot, occupancy and payment deadline.
+2. As that customer, select VNPay in the booking detail UI. Verify `POST /api/payments` with `bookingId` and `method: VNPAY`. Record only payment ID, attempt UUID, redacted TxnRef, expected integer VND and time. Read the same payment again and verify identical attempt identity and checkout URL privately.
 3. Open the generated checkout URL and complete payment using the current [official Sandbox test data](https://sandbox.vnpayment.vn/apis/vnpay-demo/) or the merchant's approved test instructions. Confirm both registered Return and server IPN reach the application.
-4. Verify the signed observation, merchant, attempt, payment, amount, currency and success codes. In an isolated ingestion test, `PENDING_S2_03` is the intermediate result and no business state changes in that transaction. In the integrated Q1 test, a verified, eligible, on-time success must result in `PAID` and `CONFIRMED`, exactly one completion record and the original slot still reserved. Verify the completed effect after processing. Do not require staff to observe a transient state.
+4. Verify the signed observation, merchant, attempt, payment, amount, currency and success codes. In an isolated ingestion test, `PENDING_S2_03` is the intermediate result and no business state changes in that transaction. In the integrated Q1 test, a verified, eligible, on-time success must result in `PAID` and `CONFIRMED`, exactly one completion record and the original slot still reserved. Verify the completed effect after processing. Do not require staff to observe a transient state. Reload `GET /api/bookings/{id}` as the customer and compare `paymentSummary.status` and `status` with the DB. The Return endpoint currently returns display JSON. It cannot confirm a booking. A browser journey back to the booking screen still requires validation.
 5. Use separate bookings for merchant-approved failure, cancellation and unresolved scenarios. No unsuccessful observation may confirm a booking. Record the actual classification and retry eligibility. For Q3 acceptance, only a definitive failure permits a new attempt on the same Payment within its original booking deadline. Browser Return alone leaves the result unresolved until IPN or reconciliation.
 6. Exercise provider replay through the merchant-approved SIT/retry mechanism where available. Compare normalized event count and receipt count. A local replay can check application idempotency but must be labelled local, not a provider-generated observation. Never put captured credential-bearing payloads in files or command history.
 7. Run local mismatch/concurrency/retention tests and link their results to the Sandbox execution record. Do not submit tampered financial requests to live production.
@@ -51,6 +62,10 @@ ORDER BY e.first_received_at DESC;
 ```
 
 Missing IPN requires investigation. Record the unresolved attempt and reconcile before allowing another attempt. Track late payments, mismatches and refunds separately from S2-03. See [the Q1–Q11 acceptance plan](production-srs.md#nghiệm-thu).
+
+## Resume and stop conditions
+
+Resume DF-01 in the same worktree. Recheck main and the candidate build. Record Return before and after IPN, authenticated booking reload and the final database state. Separate observed provider failure, cancellation, unknown result and missing IPN from synthetic tampering or replay. A `NON_SUCCESS` observation alone cannot authorize another attempt. If a delivery is missing or evidence conflicts, stop new checkouts while preserving IPN ingress, pending events and reconciliation records. Never replay a charge to repair missing evidence. Escalate retry, refund and late-payment gaps to DF-02, DF-03 and DF-05 respectively. Do not start those tasks here.
 
 ## Closure evidence
 

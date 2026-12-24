@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -135,6 +136,74 @@ class OnlinePaymentEffectIntegrationTests extends PostgresIntegrationTest {
 		cleanDatabase();
 	}
 
+
+	@Test
+	void signedReturnBeforeAndAfterIpnOnlyDisplaysTheObservation() throws Exception {
+		Fixture fixture = createBookingThroughApi();
+		String authorization = "Bearer " + tokenService.createAccessToken(fixture.customer());
+		// A booking created by the customer API already has a creation history row.
+		long bookingId = fixture.booking().getId();
+		var initialHistory = historyRepository.findAllByBookingIdOrderByCreatedAtAscIdAsc(bookingId);
+		assertThat(initialHistory).hasSize(1);
+		JsonNode payment = createPayment(fixture);
+		var event = success(payment);
+		String occupancy = occupancySnapshot();
+		performReturn(event).andExpect(jsonPath("$.reportedResult").value("SUCCESS"));
+		assertThat(historyRepository.findAllByBookingIdOrderByCreatedAtAscIdAsc(bookingId)).hasSize(1);
+		assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM online_payment_completions", Integer.class)).isZero();
+		mockMvc.perform(get("/api/bookings/{id}", fixture.booking().getId()).header("Authorization", authorization))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING_PAYMENT"))
+				.andExpect(jsonPath("$.paymentSummary.status").value("PENDING"));
+		assertThat(eventRepository.count()).isZero();
+		performIpn(event).andExpect(jsonPath("$.RspCode").value("00"));
+		performReturn(event).andExpect(jsonPath("$.reportedResult").value("SUCCESS"));
+		performIpn(event).andExpect(jsonPath("$.RspCode").value("02"));
+		assertThat(historyRepository.findAllByBookingIdOrderByCreatedAtAscIdAsc(bookingId))
+				.extracting(row -> row.getSource())
+				.containsExactly(initialHistory.getFirst().getSource(), BookingTransitionSource.VERIFIED_PAYMENT_CALLBACK);
+		assertThat(jdbcTemplate.queryForObject("SELECT count(*) FROM online_payment_completions", Integer.class)).isOne();
+		mockMvc.perform(get("/api/bookings/{id}", fixture.booking().getId()).header("Authorization", authorization))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CONFIRMED"))
+				.andExpect(jsonPath("$.paymentSummary.status").value("PAID"))
+				.andExpect(jsonPath("$.paymentSummary.amount").value(150000));
+		assertThat(eventRepository.findAll()).singleElement().satisfies(observation -> {
+			assertThat(observation.getReceiptCount()).isEqualTo(2);
+			assertThat(observation.getEffectStatus()).isEqualTo(ProviderEventEffectStatus.APPLIED);
+		});
+		assertThat(paymentRepository.count()).isOne();
+		assertThat(attemptRepository.count()).isOne();
+		assertThat(occupancySnapshot()).isEqualTo(occupancy);
+	}
+
+	@Test
+	void signedNonSuccessAndIndeterminateObservationsCannotAuthorizeConfirmation() throws Exception {
+		Fixture fixture = fixture();
+		JsonNode payment = createPayment(fixture);
+		String reference = payment.get("providerTransactionReference").asText();
+		String occupancy = occupancySnapshot();
+		for (var codes : List.of(List.of("24", "02"), List.of("00", "02"), List.of("24", "00"), List.of("ZZ", "ZZ"))) {
+			var event = signedObservation(reference, "900091", "15000000", "VND", codes.get(0), codes.get(1), "TEST0001");
+			performReturn(event).andExpect(jsonPath("$.reportedResult").value("NON_SUCCESS"));
+			performIpn(event).andExpect(jsonPath("$.RspCode").value("00"));
+			assertPending(fixture, payment);
+		}
+		assertThat(jdbcTemplate.queryForObject("""
+				SELECT count(*) FROM payment_provider_events
+				WHERE signature_verified AND verification_status = 'VERIFIED'
+				AND normalized_result = 'NON_SUCCESS' AND effect_status = 'NOT_APPLICABLE'
+				""", Integer.class)).isEqualTo(4);
+		var malformed = signedObservation(reference, "900092", "invalid", "VND", "00", "00", "TEST0001");
+		performReturn(malformed).andExpect(jsonPath("$.reportedResult").value("UNKNOWN"));
+		performIpn(malformed).andExpect(jsonPath("$.RspCode").value("99"));
+		assertThat(jdbcTemplate.queryForObject("""
+				SELECT count(*) FROM payment_provider_events
+				WHERE signature_verified AND verification_status = 'REJECTED'
+				AND normalized_result = 'UNKNOWN' AND rejection_reason = 'MALFORMED_PAYLOAD'
+				""", Integer.class)).isOne();
+		assertPending(fixture, payment);
+		assertThat(attemptRepository.count()).isOne();
+		assertThat(occupancySnapshot()).isEqualTo(occupancy);
+	}
 
 	@Test
 	void signedIpnAtomicallyConfirmsAndSequentialDuplicateDoesNotRepublish() throws Exception {
@@ -603,8 +672,9 @@ class OnlinePaymentEffectIntegrationTests extends PostgresIntegrationTest {
         return fixture(true);
     }
 
-    private Fixture fixture(boolean nativePolicy) {
-        return transactionTemplate.execute(status -> {
+    private record Slot(User owner, User customer, Stadium stadium, Field field, LocalDate date, FieldSlotPlan plan) {}
+
+    private Slot publishedSlot() {
             String suffix = Long.toUnsignedString(System.nanoTime());
             User owner = createUser("owner-" + suffix + "@example.com", "Owner", UserRole.OWNER);
             User customer = createUser("customer-" + suffix + "@example.com", "Customer", UserRole.CUSTOMER);
@@ -618,11 +688,45 @@ class OnlinePaymentEffectIntegrationTests extends PostgresIntegrationTest {
             plan.replaceTemplates(List.of(new FieldSlotPlan.TemplateDefinition(LocalTime.of(8,0), BOOKING_TOTAL, true, 0)));
             plan.publish();
             plans.saveAndFlush(plan);
+            return new Slot(owner, customer, stadium, field, date, plan);
+    }
+
+    private Fixture createBookingThroughApi() throws Exception {
+        Slot slot = transactionTemplate.execute(status -> publishedSlot());
+        mockMvc.perform(put("/api/owner/stadiums/{id}/cancellation-policy", slot.stadium().getId())
+                .header("Authorization", "Bearer " + tokenService.createAccessToken(slot.owner()))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"tiers":[{"cutoffMinutes":1440,"refundPercentage":100},{"cutoffMinutes":0,"refundPercentage":0}]}
+                        """))
+                .andExpect(status().isOk());
+        var result = mockMvc.perform(post("/api/bookings")
+                .header("Authorization", "Bearer " + tokenService.createAccessToken(slot.customer()))
+                .header("Idempotency-Key", UUID.randomUUID())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"fieldId":%d,"bookingDate":"%s","slotTemplateId":%d,
+                         "contactName":"Test customer","contactPhone":"+84901234567"}
+                        """.formatted(slot.field().getId(), slot.date(), slot.plan().getTemplates().getFirst().getId())))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cancellationPolicySnapshot.policyVersion").value(1))
+                .andReturn();
+        long id = objectMapper.readTree(result.getResponse().getContentAsString()).get("id").asLong();
+        return new Fixture(slot.customer(), bookingRepository.findById(id).orElseThrow());
+    }
+
+    private Fixture fixture(boolean nativePolicy) {
+        return transactionTemplate.execute(status -> {
+            Slot slot = publishedSlot();
+            User customer = slot.customer();
+            Field field = slot.field();
+            LocalDate date = slot.date();
+            FieldSlotPlan plan = slot.plan();
             var template = plan.getTemplates().getFirst();
             var policy = ProvenancedCancellationPolicySnapshot.nativeSnapshot(new CancellationPolicySnapshot(
                     1, 1L, 1L, List.of(CancellationPolicyTierSnapshot.of(0, BigDecimal.ZERO))));
             if (!nativePolicy) policy = ProvenancedCancellationPolicySnapshot.legacyUnknown();
-            // Valid policy fixture is isolated here; production policy enablement remains S2-05A.
+            // Other orchestration cases deliberately isolate a native or legacy policy snapshot.
             Booking booking = Booking.createOnlineFixedSlot("BK-EFFECT-" + (++bookingSequence), customer, field,
                     date, template, LocalTime.of(8,0), LocalTime.of(9,0), 60, BOOKING_TOTAL, policy,
                     UUID.randomUUID(), "a".repeat(64), Instant.now(), customer.getFullName(), "+84901234567", null);
