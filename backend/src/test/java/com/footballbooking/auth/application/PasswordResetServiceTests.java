@@ -190,6 +190,8 @@ class PasswordResetServiceTests {
 				.isInstanceOf(InvalidPasswordResetCodeException.class);
 		assertThat(user.getPasswordHash()).isEqualTo(passwordBefore);
 		assertThat(user.getAuthVersion()).isEqualTo(versionBefore);
-		org.mockito.Mockito.verifyNoInteractions(refreshTokenRepository, userRepository);
+		org.mockito.Mockito.verify(userRepository).findByEmailForUpdate("customer@example.com");
+		org.mockito.Mockito.verifyNoMoreInteractions(userRepository);
+		org.mockito.Mockito.verifyNoInteractions(refreshTokenRepository);
 	}
 }

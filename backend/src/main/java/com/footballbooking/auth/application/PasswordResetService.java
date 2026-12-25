@@ -92,6 +92,9 @@ public class PasswordResetService {
 	public void resetPassword(ResetPasswordRequest request) {
 		validateBcryptLength(request.newPassword());
 		String email = normalizer.email(request.email());
+		// Match issuance's user -> reset-code order. Locking the code first can
+		// deadlock with a resend that already holds the user row.
+		userRepository.findByEmailForUpdate(email);
 		PasswordResetCode resetCode = codeRepository
 				.findFirstByUserEmailAndUsedAtIsNullOrderByCreatedAtDesc(email)
 				.orElse(null);
