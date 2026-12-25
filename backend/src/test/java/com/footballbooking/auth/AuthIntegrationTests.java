@@ -433,6 +433,58 @@ class AuthIntegrationTests extends PostgresIntegrationTest {
 	}
 
 	@Test
+	@org.junit.jupiter.api.Timeout(40)
+	void concurrentResetConsumesCodeOnceAndRevokesPriorAccessAndRefreshTokens() throws Exception {
+		User user = createUser("customer@example.com", UserRole.CUSTOMER);
+		long originalVersion = user.getAuthVersion();
+		JsonNode session = login(user.getEmail(), PASSWORD);
+		passwordResetCodeRepository.saveAndFlush(new com.footballbooking.auth.domain.PasswordResetCode(
+				user, passwordEncoder.encode("123456"), Instant.now().plusSeconds(600), 5));
+		CountDownLatch ready = new CountDownLatch(2);
+		CountDownLatch start = new CountDownLatch(1);
+		List<String> passwords = List.of("FirstReplacement123", "SecondReplacement123");
+		List<Future<Integer>> attempts = new ArrayList<>();
+		try {
+			for (String replacement : passwords) {
+				attempts.add(executor.submit(() -> {
+					ready.countDown();
+					if (!start.await(10, java.util.concurrent.TimeUnit.SECONDS)) {
+						throw new IllegalStateException("Reset test start timed out");
+					}
+					// Each HTTP invocation enters its own proxied service transaction.
+					return mockMvc.perform(post("/api/auth/reset-password")
+							.contentType(MediaType.APPLICATION_JSON)
+							.content("""
+									{"email":"customer@example.com","code":"123456","newPassword":"%s"}
+									""".formatted(replacement)))
+							.andReturn().getResponse().getStatus();
+				}));
+			}
+			assertThat(ready.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+			start.countDown();
+			List<Integer> statuses = new ArrayList<>();
+			for (Future<Integer> attempt : attempts) {
+				statuses.add(attempt.get(15, java.util.concurrent.TimeUnit.SECONDS));
+			}
+			assertThat(statuses).containsExactlyInAnyOrder(204, 400);
+			User updated = userRepository.findById(user.getId()).orElseThrow();
+			assertThat(updated.getAuthVersion()).isEqualTo(originalVersion + 1);
+			assertThat(passwordEncoder.matches(passwords.get(statuses.indexOf(204)), updated.getPasswordHash())).isTrue();
+			assertThat(passwordEncoder.matches(passwords.get(statuses.indexOf(400)), updated.getPasswordHash())).isFalse();
+			assertThat(jdbcTemplate.queryForObject(
+					"select count(*) from password_reset_codes where user_id = ? and used_at is not null",
+					Long.class, user.getId())).isEqualTo(1L);
+			mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + session.get("accessToken").asText()))
+					.andExpect(status().isUnauthorized());
+			refresh(session.get("refreshToken").asText(), 401);
+		}
+		finally {
+			start.countDown();
+			attempts.forEach(attempt -> attempt.cancel(true));
+		}
+	}
+
+	@Test
 	void passwordResetEndpointsArePublicAndDoNotRevealUnknownEmails() throws Exception {
 		mockMvc.perform(post("/api/auth/forgot-password")
 				.contentType(MediaType.APPLICATION_JSON)
