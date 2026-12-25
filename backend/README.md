@@ -7,6 +7,18 @@ Backend Spring Boot cho hệ thống đặt sân bóng đá, tổ chức theo mo
 - JDK 21 trở lên khi chạy trực tiếp bằng Maven.
 - Docker Desktop và Docker Compose khi chạy bằng container.
 
+### Kiểm tra tính toàn vẹn Maven Wrapper
+
+Wrapper ghim Maven 3.9.16 và `distributionSha256Sum` trong
+`.mvn/wrapper/maven-wrapper.properties`. Bootstrap mới trên Windows/POSIX kiểm tra
+ZIP trước khi giải nén; cache Maven đã tồn tại không được kiểm tra lại bởi cơ chế này.
+Không bỏ checksum để xử lý lỗi tải xuống.
+
+SHA-256 được tính từ đúng ZIP `apache-maven-3.9.16-bin.zip` sau khi đối chiếu
+[SHA-512 do Maven Central công bố](https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip.sha512).
+Khi nâng Maven, cập nhật URL và checksum cùng nhau từ distribution đã xác minh.
+Cơ chế property được mô tả trong [tài liệu Maven Wrapper](https://maven.apache.org/wrapper/).
+
 ## Chạy toàn bộ stack local bằng Docker
 
 Sao chép file môi trường và điền các giá trị secret đang để trống bằng giá trị local riêng:
